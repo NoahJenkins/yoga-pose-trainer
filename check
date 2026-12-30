@@ -13,5 +13,8 @@ if [[ -f package.json ]]; then
   npm run lint
   npm test
   npm run build
+  # Browser tests run against the build above.
+  npx playwright install --only-shell chromium
+  npm run test:e2e
   npm audit --audit-level=high
 fi

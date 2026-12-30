@@ -1,0 +1,388 @@
+import { z } from "zod";
+
+/** The pose and safety content the site serves. docs/ARCHITECTURE.md maps Wanda's fields to these names. */
+
+export const MUSCLE_GROUPS = [
+  "Glutes", "Core", "Quads", "Hamstrings", "Front Delts", "Upper Back", "Triceps", "Traps", "Biceps", "Calves",
+  "Forearms", "Lower Back", "Chest", "Lats", "Adductors", "Rear Delts", "Side Delts", "Hip Flexors", "Obliques",
+  "Abductors", "Tibialis", "Neck",
+] as const;
+
+export const CATEGORIES = [
+  "standing", "balance", "seated", "kneeling", "prone", "supine", "twist", "hip-opener", "backbend", "forward-fold",
+  "rest",
+] as const;
+
+export const CAUTION_FLAGS = [
+  "head-below-heart", "arms-overhead", "mild-inversion", "prone-pregnancy", "supine-pregnancy", "pregnancy-modify",
+  "knee-load", "wrist-load", "shoulder-load", "hip-load", "backbend", "twist", "balance",
+] as const;
+
+/** The areas TalktoFit can highlight on a wrong form. */
+export const REGIONS = [
+  "back", "torso", "elbows", "knees", "hips", "shoulders", "neck", "feet", "wrists", "chest", "arms",
+] as const;
+
+export const PROPS = ["mat", "block", "strap", "bolster", "chair", "wall"] as const;
+
+/** These stay in the library, but no generated flow may use them. */
+export const NEVER_IN_FLOWS: readonly string[] = ["legs-up-the-wall", "garland-pose"];
+
+/** Shown for a pose that has no picture yet. It shows no pose, so do not describe it with the pose's alt text. */
+export const PLACEHOLDER_STILL = "/poses/placeholder.svg";
+
+/** English and Sanskrit names of the poses Wanda excludes. Matched against lowercase text without accents. */
+const EXCLUDED_POSES: Record<string, RegExp> = {
+  // Wanda includes Head-to-Knee Pose (Jānu Śīrṣāsana) and Bridge Pose (Setu Bandha Sarvāṅgāsana).
+  headstand: /head ?stand|(?<!\bjanu )\bsh?irsh?asana/,
+  shoulderstand: /shoulder ?stand|(?<!\bsetu bandha )sarvangasana/,
+  plow: /\bplow\b|\bplough\b|\bhalasana/,
+  handstand: /hand ?stand|adho mukha vrks/,
+  "forearm stand": /forearm (stand|balance)|pincha mayurasana/,
+  "full wheel": /\bwheel\b|urdhva dhanurasana|\bchakrasana|upward bow/,
+};
+
+/** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
+const EXCLUDED_PRACTICES: Record<string, RegExp> = {
+  "breath retention (kumbhaka)": /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+  "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/,
+  "jumping transitions": /\bjump/,
+  "hot yoga": /\bhot[ -]yoga|\bheated room/,
+  "deep twists during pregnancy": /\bdeep(er)? twist/,
+};
+const NEGATED = /\b(do not|don['’]t|never|without|avoid|no) ((?!and |then |but )\w+ ){0,4}$/;
+
+export const EXCLUDED_POSE_NAMES = Object.keys(EXCLUDED_POSES);
+export const EXCLUDED_PRACTICE_NAMES = Object.keys(EXCLUDED_PRACTICES);
+
+const plain = (text: string) =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[-_\s]+/g, " ");
+
+/** The first excluded pose or practice that a text teaches, if any. */
+export function findExcluded(text: string): string | undefined {
+  const value = plain(text);
+  for (const [name, pattern] of Object.entries(EXCLUDED_POSES)) if (pattern.test(value)) return name;
+  for (const [name, pattern] of Object.entries(EXCLUDED_PRACTICES)) {
+    for (const match of value.matchAll(new RegExp(pattern, "g"))) {
+      if (!NEGATED.test(value.slice(0, match.index))) return name;
+    }
+  }
+  return undefined;
+}
+
+const text = z.string().trim().min(1);
+const poseId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be a kebab-case id");
+const index = z.int().min(0);
+const still = z.string().regex(/^\/poses\/[a-z0-9_/-]+\.(webp|svg)$/, "must be a picture under /poses/");
+const titled = z.strictObject({ title: text, text });
+
+export const animationStatus = z.enum(["none", "draft", "pending-review", "approved"]);
+
+/** Frames in the TTF1 file, counted from 0. The end frame is included. */
+const frameRange = z
+  .strictObject({ startFrame: index, endFrame: index })
+  .refine((range) => range.startFrame <= range.endFrame, "startFrame must not be after endFrame");
+
+const segments = z
+  .strictObject({ enter: frameRange, hold: frameRange, exit: frameRange.optional() })
+  .refine(
+    ({ enter, hold, exit }) =>
+      enter.endFrame <= hold.startFrame && (!exit || hold.endFrame <= exit.startFrame),
+    "clips must run in the order enter, hold, exit",
+  );
+
+/** One TTF1 file for one body, with Wanda's approval of exactly that file. */
+const approval = {
+  animationStatus,
+  animationUrl: z
+    .string()
+    .regex(/^\/data\/clips\/[a-z0-9_-]+-(male|female)\.bin$/, "must be /data/clips/<name>-<male|female>.bin")
+    .optional(),
+  reviewedBy: text.optional(),
+  /** SHA-256 of the reviewed TTF1 file. The build compares it with the file that ships. */
+  contentHash: z.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 in lowercase hex").optional(),
+};
+
+/** An approved record must say what was approved and by whom. */
+function requireWhenApproved(fields: string[]) {
+  return (record: { animationStatus: string }, context: z.RefinementCtx) => {
+    if (record.animationStatus !== "approved") return;
+    for (const field of fields) {
+      if (!(record as Record<string, unknown>)[field]) {
+        context.addIssue({ code: "custom", path: [field], message: `an approved clip needs ${field}` });
+      }
+    }
+  };
+}
+const approvedFile = ["animationUrl", "reviewedBy", "contentHash"];
+const approvedClip = [...approvedFile, "clips"];
+
+const clip = { ...approval, clips: segments.optional(), props: z.array(z.enum(PROPS)).optional() };
+
+export const bodyMediaSchema = z
+  .strictObject({
+    ...clip,
+    /** Held pose in correct form, 1024² and 512². Shown whenever there is no approved clip. */
+    posterUrl: still,
+    thumbnailUrl: still,
+    /** Who approved the pictures. Not needed for the placeholder, which shows no pose. */
+    stillsReviewedBy: text.optional(),
+    /** One per keyframe, for reduced motion. */
+    keyframeStillUrls: z.array(still).optional(),
+    /** The left side of a one-sided pose. */
+    mirrored: z.strictObject(clip).superRefine(requireWhenApproved(approvedClip)).optional(),
+    modifications: z
+      .array(
+        z
+          .strictObject({ modificationIndex: index, ...clip, stillUrl: still.optional() })
+          .superRefine(requireWhenApproved(approvedClip)),
+      )
+      .optional(),
+  })
+  .superRefine(requireWhenApproved(approvedClip))
+  .refine(
+    (media) =>
+      [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
+        (url) => url === PLACEHOLDER_STILL,
+      ) || media.stillsReviewedBy,
+    { path: ["stillsReviewedBy"], message: "pictures of a pose need a reviewer" },
+  );
+
+/** A wrong form on one body, approved separately from the correct form. */
+export const variantReviewSchema = z
+  .strictObject({ ...approval, stillUrl: still.optional() })
+  .superRefine(requireWhenApproved(approvedFile));
+
+const muscles = z
+  .array(z.strictObject({ name: z.enum(MUSCLE_GROUPS), share: z.number().gt(0).max(1) }))
+  .refine((list) => new Set(list.map((muscle) => muscle.name)).size === list.length, "a muscle is listed twice");
+
+export const poseSchema = z
+  .strictObject({
+    id: poseId,
+    order: z.int().min(1),
+    name: text,
+    sanskritName: text,
+    sanskritSimple: text.regex(/^[\x20-\x7e]+$/, "must be plain ASCII"),
+    categories: z.array(z.enum(CATEGORIES)).min(1).max(2),
+    difficulty: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    summary: text,
+    benefits: z.array(text).min(2).max(3),
+    /** Wanda's full keyframe texts. media.keyframes has the timing, in the same order. */
+    steps: z.array(text).min(3).max(5),
+    cues: z.array(text).min(3).max(5),
+    commonMistakes: z.array(text).min(2).max(4),
+    mistakeVariants: z
+      .array(
+        z.strictObject({
+          id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*__[a-z0-9]+(-[a-z0-9]+)*$/),
+          /** Index into commonMistakes. */
+          mistakeIndex: index,
+          label: text,
+          animation: text,
+          correction: text,
+          region: z.enum(REGIONS),
+          male: variantReviewSchema,
+          female: variantReviewSchema,
+        }),
+      )
+      .max(3),
+    textOnlyMistakes: z.array(text),
+    modifications: z.array(titled).min(1).max(2),
+    cautions: z.array(text).min(1),
+    cautionFlags: z.array(z.enum(CAUTION_FLAGS)),
+    /** Links can be empty here: links to poses that are not published yet are left out. */
+    easier: z.array(poseId).max(3),
+    harder: z.array(poseId).max(3),
+    relatedPoseIds: z.array(poseId),
+    availableInFlows: z.boolean(),
+    targetMuscles: z.strictObject({ working: muscles, stretched: muscles }),
+    flashcardKeyInfo: z.strictObject({ front: text, back: z.array(text) }),
+    altText: text,
+    /** The top-level fields are the male body; `female` has its own files and approvals. */
+    media: bodyMediaSchema.safeExtend({
+      altText: text,
+      /** "alternate" is only for Cat–Cow, whose hold is a loop between two shapes. */
+      playback: z.enum(["hold", "alternate"]),
+      keyframes: z.array(
+        z.strictObject({
+          label: text,
+          durationSec: z.number().positive(),
+          clip: z.enum(["enter", "hold", "exit"]),
+          /** Seconds from the start of that clip. */
+          time: z.number().min(0),
+        }),
+      ),
+      female: bodyMediaSchema,
+    }),
+  })
+  .superRefine((pose, context) => {
+    const fail = (path: PropertyKey[], message: string) => context.addIssue({ code: "custom", path, message });
+
+    const taught = [
+      pose.id, pose.name, pose.sanskritName, pose.sanskritSimple, pose.summary, pose.altText,
+      ...pose.benefits, ...pose.steps, ...pose.cues, ...pose.easier, ...pose.harder, ...pose.flashcardKeyInfo.back,
+      ...pose.modifications.flatMap(({ title, text }) => [title, text]),
+      ...pose.mistakeVariants.flatMap(({ label, animation, correction }) => [label, animation, correction]),
+    ];
+    for (const value of taught) {
+      const excluded = findExcluded(value);
+      if (excluded) fail([], `teaches excluded content (${excluded}): ${value}`);
+    }
+    const isTwist = pose.categories.includes("twist") || pose.cautionFlags.includes("twist");
+    if (isTwist && !pose.cautionFlags.some((flag) => flag.includes("pregnancy"))) {
+      fail(["cautionFlags"], "a twist needs a pregnancy flag");
+    }
+    if (pose.availableInFlows && NEVER_IN_FLOWS.includes(pose.id)) {
+      fail(["availableInFlows"], "this pose must not be used in generated flows");
+    }
+
+    pose.mistakeVariants.forEach((variant, i) => {
+      if (variant.mistakeIndex >= pose.commonMistakes.length) {
+        fail(["mistakeVariants", i, "mistakeIndex"], "does not point to a common mistake");
+      }
+      if (!variant.id.startsWith(`${pose.id}__`)) fail(["mistakeVariants", i, "id"], "must start with the pose id");
+    });
+    if (new Set(pose.mistakeVariants.map(({ id }) => id)).size < pose.mistakeVariants.length) {
+      fail(["mistakeVariants"], "two variants have the same id");
+    }
+    pose.textOnlyMistakes.forEach((mistake, i) => {
+      if (!pose.commonMistakes.includes(mistake)) fail(["textOnlyMistakes", i], "is not a common mistake");
+    });
+
+    const { back } = pose.flashcardKeyInfo;
+    const cueCount = back.filter((line) => line.startsWith("Cue: ")).length;
+    const cautionCount = back.filter((line) => line.startsWith("Caution: ")).length;
+    if (cueCount < 1 || cueCount > 2 || cautionCount !== 1 || back.length !== cueCount + cautionCount) {
+      fail(["flashcardKeyInfo", "back"], "needs 1–2 cue lines and exactly one caution line");
+    }
+
+    const { media } = pose;
+    if (media.altText !== pose.altText) fail(["media", "altText"], "must equal the pose's altText");
+    if (media.keyframes.length !== pose.steps.length) fail(["media", "keyframes"], "needs one keyframe per step");
+    media.keyframes.forEach((frame, i) => {
+      const previous = media.keyframes.slice(0, i).filter(({ clip }) => clip === frame.clip).at(-1);
+      if (previous && previous.time >= frame.time) {
+        fail(["media", "keyframes", i, "time"], "must be after the previous keyframe of the clip");
+      }
+    });
+
+    for (const { body, path, record } of clipRecords(pose)) {
+      const url = record.animationUrl;
+      if (url && !(url.startsWith(`/data/clips/${pose.id}-`) || url.startsWith(`/data/clips/${pose.id}__`))) {
+        fail([...path, "animationUrl"], "is a clip of another pose");
+      }
+      if (url && !url.endsWith(`-${body}.bin`)) fail([...path, "animationUrl"], `is not a clip of the ${body} body`);
+    }
+    for (const [body, bodyMedia] of [["male", media], ["female", media.female]] as const) {
+      const path = body === "male" ? ["media"] : ["media", "female"];
+      const stills = bodyMedia.keyframeStillUrls;
+      if (stills && stills.length !== pose.steps.length) {
+        fail([...path, "keyframeStillUrls"], "needs one picture per keyframe");
+      }
+      bodyMedia.modifications?.forEach(({ modificationIndex }, i) => {
+        if (modificationIndex >= pose.modifications.length) {
+          fail([...path, "modifications", i, "modificationIndex"], "does not point to a modification");
+        }
+      });
+    }
+  });
+
+export type Pose = z.infer<typeof poseSchema>;
+export type BodyMedia = z.infer<typeof bodyMediaSchema>;
+export type VariantReview = z.infer<typeof variantReviewSchema>;
+/** A default, mirrored, or modified clip. */
+export type ClipRecord = Pick<BodyMedia, "animationStatus" | "animationUrl" | "clips" | "contentHash" | "props">;
+
+/** Every clip record of a pose: default, mirrored, modified, and wrong form, for both bodies. */
+export function clipRecords(pose: Pick<Pose, "media" | "mistakeVariants">) {
+  const records: { body: "male" | "female"; path: PropertyKey[]; record: VariantReview }[] = [];
+  for (const body of ["male", "female"] as const) {
+    const media = body === "male" ? pose.media : pose.media.female;
+    const path = body === "male" ? ["media"] : ["media", "female"];
+    records.push({ body, path, record: media });
+    if (media.mirrored) records.push({ body, path: [...path, "mirrored"], record: media.mirrored });
+    media.modifications?.forEach((record, i) => records.push({ body, path: [...path, "modifications", i], record }));
+    pose.mistakeVariants.forEach((variant, i) =>
+      records.push({ body, path: ["mistakeVariants", i, body], record: variant[body] }),
+    );
+  }
+  return records;
+}
+
+/** What a review preview shows: finished poses only, links that all resolve, and also clips that are not approved. */
+export const reviewPosesSchema = z
+  .array(poseSchema)
+  .min(1)
+  .max(36)
+  .superRefine((poses, context) => {
+    const ids = new Set<string>();
+    poses.forEach((pose, i) => {
+      if (ids.has(pose.id)) context.addIssue({ code: "custom", path: [i, "id"], message: `duplicate id ${pose.id}` });
+      ids.add(pose.id);
+    });
+    poses.forEach((pose, i) => {
+      for (const field of ["easier", "harder", "relatedPoseIds"] as const) {
+        for (const id of pose[field]) {
+          if (!ids.has(id) || id === pose.id) {
+            context.addIssue({ code: "custom", path: [i, field], message: `${pose.id} links to ${id}` });
+          }
+        }
+      }
+    });
+  });
+
+/** `/content/poses.json`: like a review preview, but with no trace of an unapproved clip. */
+export const publishedPosesSchema = reviewPosesSchema.superRefine((poses, context) => {
+  poses.forEach((pose, i) => {
+    for (const { path, record } of clipRecords(pose)) {
+      if (record.animationStatus !== "approved" && record.animationUrl) {
+        context.addIssue({ code: "custom", path: [i, ...path], message: "an unapproved clip must not be published" });
+      }
+    }
+  });
+});
+
+/** `/content/safety.json`: Wanda's site-wide text and flow rules. */
+export const safetySchema = z
+  .strictObject({
+    disclaimerVersion: z.int().min(1),
+    disclaimer: z.array(text).min(1),
+    shortNote: text,
+    rules: z.array(titled).min(1),
+    /** Badge text for every caution flag. */
+    cautionFlags: z.record(z.enum(CAUTION_FLAGS), text),
+    excludedPoses: z.array(text).min(1),
+    excludedPractices: z.array(text).min(1),
+    starterDeck: z.array(poseId),
+    flows: z.strictObject({
+      allowedPoseIds: z.array(poseId),
+      excludedPoseIds: z.array(poseId),
+      sequencingRules: z.array(titled).min(1),
+      /** Directional: from a pose id to the poses that may follow it. */
+      allowedTransitions: z.record(poseId, z.array(poseId)),
+    }),
+  })
+  .superRefine(({ starterDeck, flows }, context) => {
+    const fail = (path: PropertyKey[], message: string) => context.addIssue({ code: "custom", path, message });
+    const allowed = new Set(flows.allowedPoseIds);
+    const unique = (path: PropertyKey[], ids: string[]) => {
+      if (new Set(ids).size < ids.length) fail(path, "an id is listed twice");
+    };
+    unique(["starterDeck"], starterDeck);
+    unique(["flows", "allowedPoseIds"], flows.allowedPoseIds);
+    for (const id of [...NEVER_IN_FLOWS, ...flows.excludedPoseIds]) {
+      if (allowed.has(id)) fail(["flows", "allowedPoseIds"], `${id} must not be used in generated flows`);
+    }
+    for (const id of allowed) {
+      if (!flows.allowedTransitions[id]) fail(["flows", "allowedTransitions"], `no entry for ${id}`);
+    }
+    for (const [from, targets] of Object.entries(flows.allowedTransitions)) {
+      unique(["flows", "allowedTransitions", from], targets);
+      for (const id of [from, ...targets]) {
+        if (!allowed.has(id)) fail(["flows", "allowedTransitions", from], `${id} is not in the flow allowlist`);
+      }
+    }
+  });
+
+export type SafetyContent = z.infer<typeof safetySchema>;

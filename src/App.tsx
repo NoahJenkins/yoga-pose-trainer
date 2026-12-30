@@ -1,11 +1,40 @@
+import { createBrowserRouter, RouterProvider } from "react-router";
+import { Layout } from "./Layout";
+import { HomePage } from "./pages/HomePage";
+import { LicensesPage } from "./pages/LicensesPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
+import { ProgressPage, StudyPage } from "./pages/placeholders";
+import { PoseDetailPage } from "./pages/PoseDetailPage";
+import { PosesPage } from "./pages/PosesPage";
+import { SafetyPage } from "./pages/SafetyPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { detailRoute, libraryRoute } from "./poses/content";
+import { SafetyGate } from "./Safety";
+
+const router = createBrowserRouter([
+  {
+    Component: Layout,
+    children: [
+      { path: "/", Component: HomePage },
+      { path: "/poses", Component: PosesPage, ...libraryRoute },
+      {
+        Component: SafetyGate,
+        children: [
+          { path: "/poses/:poseId", Component: PoseDetailPage, ...detailRoute },
+          { path: "/study", Component: StudyPage },
+        ],
+      },
+      { path: "/progress", Component: ProgressPage },
+      { path: "/settings", Component: SettingsPage },
+      { path: "/safety", Component: SafetyPage },
+      { path: "/licenses", Component: LicensesPage },
+      { path: "*", Component: NotFoundPage },
+    ],
+  },
+]);
+
 export function App() {
-  return (
-    <main>
-      <h1>Yoga Pose Trainer</h1>
-      <p>
-        This site is being built. It will teach beginner yoga poses with flash cards, spaced repetition, and
-        interactive 3D pose animations.
-      </p>
-    </main>
-  );
+  // The 3D view updates its controls many times a second. A transition would wait for a pause in that, so a slow phone
+  // would stay on the page for seconds.
+  return <RouterProvider router={router} useTransitions={false} />;
 }
