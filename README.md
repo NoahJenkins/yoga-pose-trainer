@@ -7,14 +7,21 @@ no accounts in v1.
 
 ## Status
 
-Scaffold only. The software factory builds the features from requests in
+The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, and
+settings with backups are built. Every pose shows a placeholder picture until Wanda has approved its pictures and animation; until
+then a flash card also shows Wanda's description of the pose as text. The progress page is a placeholder.
+The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
 ## How it is built
 
 A static React + Vite + TypeScript site with the vendored TalktoFit player and Three.js for the 3D viewer, hosted on Vercel.
-Pose content is typed data in this repository, checked by a zod schema. See
+Pose content is typed data in this repository: the build reads `content/poses.md` and `content/media.json`, checks them
+with a zod schema, and serves `/content/poses.json` and `/content/safety.json`. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+Progress lives in the browser. `src/progress/` has the scheduler (SM-2, behind the `Scheduler` interface) and every change to the
+progress as plain functions, and `src/storage.ts` saves the result in IndexedDB, or else in localStorage, or else in memory.
 
 Wanda's content for 36 beginner poses, site-wide safety rules, flow rules, and the animation review checklist are in
 [content/poses.md](content/poses.md). This replaces the earlier
@@ -23,4 +30,13 @@ Emma's UX and visual design spec is in [docs/design/ux.md](docs/design/ux.md).
 
 ## Checks
 
-Run `./check`.
+Run `./check`. It includes Playwright browser tests at desktop and phone sizes. To run only those:
+`npm run build && npx playwright install --only-shell chromium && npm run test:e2e`.
+
+To see the site while you work, run `npm run dev`. No pose has an approved animation yet, so to see the 3D viewer run
+`npm run fixture` and open `/poses/bridge-pose` or `/study?pose=bridge-pose`, which then have [test clips](fixtures/README.md).
+
+## Animation review
+
+Clips that Wanda has not approved stay in [review/](review/README.md), and the site leaves them out. `npm run review`
+shows the site with them, and `npm run review:render` draws the pictures for the review.
