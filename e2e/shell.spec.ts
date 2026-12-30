@@ -12,7 +12,7 @@ const OPEN_ROUTES = [
   { path: "/no-such-page", heading: "We couldn't find that page." },
 ];
 const GATED_ROUTES = [
-  { path: "/poses/tree-pose", heading: "Pose guide" },
+  { path: "/poses/tree-pose", heading: "Tree Pose" },
   { path: "/study", heading: "Study" },
 ];
 const GATE = "Before you practice";
@@ -100,7 +100,7 @@ test("an older disclaimer version asks again", async ({ page }) => {
 test("full disclaimer links: the page from a pose, a dialog during study", async ({ page }) => {
   await page.goto("/poses/tree-pose");
   await acknowledge(page);
-  await page.getByRole("link", { name: "Read safety notes ›" }).click();
+  await page.getByRole("link", { name: "Read safety notes ›" }).first().click();
   await expect(page).toHaveURL("/safety");
   for (const paragraph of DISCLAIMER) await expect(page.getByText(paragraph, { exact: true })).toBeVisible();
 

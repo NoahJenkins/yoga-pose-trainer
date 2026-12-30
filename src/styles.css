@@ -26,6 +26,9 @@ h2,
 h3,
 p,
 ul,
+ol,
+dl,
+dd,
 pre {
   margin: 0;
 }
@@ -342,6 +345,399 @@ pre.card {
   background: var(--primary-soft);
 }
 
+/* Poses */
+
+.note,
+.caption {
+  max-width: 640px;
+  color: var(--ink-muted);
+  font: var(--text-small);
+}
+
+.caption {
+  font: var(--text-caption);
+}
+
+.sanskrit {
+  color: var(--ink-muted);
+  font-style: italic;
+}
+
+.chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 600 0.875rem/1.25rem var(--font-body);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip-filter {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--space-4);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.chip-filter:focus-visible {
+  border-radius: var(--radius-full);
+}
+
+.chip-filter[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.filters {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* One row that scrolls sideways to the edge of the screen. The padding leaves room for focus rings. */
+.chip-row {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-1) var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.search-field {
+  position: relative;
+  display: block;
+}
+
+.search-field svg {
+  position: absolute;
+  top: 12px;
+  left: var(--space-3);
+  color: var(--ink-muted);
+}
+
+.search-field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-3) 0 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--text-body);
+}
+
+.search-field input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.pose-grid,
+.related,
+.caution-badges {
+  padding: 0;
+  list-style: none;
+}
+
+.pose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.pose-tile {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.pose-tile:hover {
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+}
+
+.pose-tile:focus-visible {
+  border-radius: var(--radius-lg);
+}
+
+.pose-tile img,
+.viewer img {
+  display: block;
+  background: var(--viewer-bg);
+  object-fit: contain;
+}
+
+.pose-grid .pose-tile {
+  flex-direction: column;
+}
+
+.pose-grid img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+.pose-tile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.pose-tile-text .sanskrit {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.pose-tile-text .chip {
+  margin-top: auto;
+  padding-inline: var(--space-2);
+  font: var(--text-caption);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.pose-columns,
+.pose-text {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pose-columns > *,
+.pose-text > * {
+  min-width: 0;
+}
+
+.pose-visual,
+.pose-title {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pose-visual .safety-note {
+  margin: 0;
+}
+
+/* The viewer and still images are light in both themes, so this part uses the light colors. */
+.viewer {
+  --ink: #1f2a26;
+  --ink-muted: #5b6660;
+
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--viewer-bg);
+  color: var(--ink);
+  color-scheme: light;
+}
+
+.viewer img {
+  width: 100%;
+  min-height: 320px;
+  max-height: 60vh;
+  aspect-ratio: 4 / 5;
+}
+
+.viewer dl {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0 var(--space-5) var(--space-4);
+  font: var(--text-small);
+}
+
+.viewer dl div {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+}
+
+dt {
+  font-weight: 700;
+}
+
+.caution-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.caution-badges li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 14px;
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+  font: 600 0.875rem/1.25rem var(--font-body);
+}
+
+.caution-badges svg,
+.caution-card svg {
+  flex: none;
+}
+
+.pose-title .sanskrit {
+  font-size: 1.125rem;
+}
+
+.practice {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.practice [role="status"]:empty {
+  margin: 0;
+}
+
+.practice .button {
+  flex: 1;
+}
+
+.button-secondary,
+.button-secondary:hover {
+  border: 1px solid var(--primary);
+  background: none;
+  color: var(--primary);
+}
+
+.button-secondary:hover {
+  background: var(--primary-soft);
+}
+
+.pose-text .card :is(ul, ol, dl) {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.pose-text .card :is(ul, ol) {
+  padding-left: var(--space-5);
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary h2 {
+  display: inline;
+}
+
+details.card {
+  padding-block: 0;
+}
+
+details.card summary {
+  margin-inline: calc(-1 * var(--space-5));
+  padding: var(--space-3) var(--space-5);
+}
+
+details.card[open] {
+  padding-bottom: var(--space-5);
+}
+
+.pose-text details.card > :is(ul, ol, dl) {
+  margin-top: 0;
+}
+
+.caution-card {
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+}
+
+.caution-card h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.related-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.related {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+}
+
+.related .pose-tile {
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+}
+
+.related img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+}
+
+/* Nothing shows for the first 300 ms, so that a quick load does not flash. */
+.skeleton {
+  animation: appear 0s 300ms both;
+}
+
+.skeleton div:not(:has(*)) {
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+
+.skeleton-line {
+  width: 50%;
+  height: 2rem;
+}
+
+.skeleton-tile {
+  height: 16rem;
+}
+
+.skeleton-still {
+  height: 60vh;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 640px) {
+  .pose-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* Dialogs */
 
 dialog {
@@ -410,5 +806,43 @@ dialog .actions {
 @media (min-width: 1024px) {
   html {
     --gutter: var(--space-6);
+  }
+
+  .library {
+    grid-template-columns: 1fr 320px;
+  }
+
+  .library > :not(h1, .search-field) {
+    grid-column: 1 / -1;
+  }
+
+  .chip-row {
+    flex-wrap: wrap;
+  }
+
+  .pose-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .pose-columns {
+    grid-template-columns: 7fr 5fr;
+    gap: var(--space-6);
+  }
+
+  .pose-visual {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+  }
+
+  .viewer img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pose-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

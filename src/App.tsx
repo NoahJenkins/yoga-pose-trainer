@@ -3,9 +3,12 @@ import { Layout } from "./Layout";
 import { HomePage } from "./pages/HomePage";
 import { LicensesPage } from "./pages/LicensesPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PoseDetailPage, PosesPage, ProgressPage, StudyPage } from "./pages/placeholders";
+import { ProgressPage, StudyPage } from "./pages/placeholders";
+import { PoseDetailPage } from "./pages/PoseDetailPage";
+import { PosesPage } from "./pages/PosesPage";
 import { SafetyPage } from "./pages/SafetyPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { detailRoute, libraryRoute } from "./poses/content";
 import { SafetyGate } from "./Safety";
 
 const router = createBrowserRouter([
@@ -13,11 +16,11 @@ const router = createBrowserRouter([
     Component: Layout,
     children: [
       { path: "/", Component: HomePage },
-      { path: "/poses", Component: PosesPage },
+      { path: "/poses", Component: PosesPage, ...libraryRoute },
       {
         Component: SafetyGate,
         children: [
-          { path: "/poses/:poseId", Component: PoseDetailPage },
+          { path: "/poses/:poseId", Component: PoseDetailPage, ...detailRoute },
           { path: "/study", Component: StudyPage },
         ],
       },

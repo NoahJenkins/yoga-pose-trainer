@@ -5,6 +5,30 @@ export interface Meta {
   disclaimerAcceptedAt?: string;
 }
 
+/** docs/design/ux.md §15.2 */
+export interface PracticeLogEntry {
+  id: string;
+  /** Local date, YYYY-MM-DD. */
+  date: string;
+  kind: "study" | "pose" | "flow";
+  reviewLogId?: number;
+  endedForSafety?: boolean;
+}
+
+export interface DailyStats {
+  date: string;
+  reviews: number;
+  newIntroduced: number;
+  sessionsCompleted: number;
+  practiced?: boolean;
+}
+
+/** What is saved in localStorage while IndexedDB does not work. */
+interface Fallback {
+  meta?: Meta;
+  practiceLog?: PracticeLogEntry[];
+}
+
 const FALLBACK_KEY = "ypt.fallback";
 
 let memory: Meta = {};
@@ -26,44 +50,79 @@ function openDatabase() {
   return database;
 }
 
-function readFallback(): Meta {
+function readFallback(): Fallback {
   try {
-    return JSON.parse(localStorage.getItem(FALLBACK_KEY) ?? "{}").meta ?? {};
+    return JSON.parse(localStorage.getItem(FALLBACK_KEY) ?? "{}") ?? {};
   } catch {
     return {};
   }
 }
 
-async function writeToDatabase(values: Meta) {
-  const tx = (await openDatabase()).transaction("meta", "readwrite");
-  await Promise.all([...Object.entries(values).map(([key, value]) => tx.store.put({ key, value })), tx.done]);
+/** Saves all of it or nothing. Saving the same entries again changes nothing. */
+async function writeToDatabase({ meta = {}, practiceLog = [] }: Fallback) {
+  const tx = (await openDatabase()).transaction(["meta", "practiceLog", "dailyStats"], "readwrite");
+  const write = async () => {
+    for (const [key, value] of Object.entries(meta)) await tx.objectStore("meta").put({ key, value });
+    for (const entry of practiceLog) {
+      await tx.objectStore("practiceLog").put(entry);
+      const day: DailyStats | undefined = await tx.objectStore("dailyStats").get(entry.date);
+      const none = { date: entry.date, reviews: 0, newIntroduced: 0, sessionsCompleted: 0 };
+      await tx.objectStore("dailyStats").put({ ...none, ...day, practiced: true });
+    }
+  };
+  await Promise.all([write(), tx.done]);
+}
+
+/** If IndexedDB did not work on an earlier visit, moves what was saved then. */
+async function moveFallback() {
+  const fallback = readFallback();
+  if (Object.keys(fallback).length === 0) return;
+  await writeToDatabase(fallback);
+  localStorage.removeItem(FALLBACK_KEY);
 }
 
 export async function readMeta(): Promise<Meta> {
   const fallback = readFallback();
   try {
-    if (Object.keys(fallback).length > 0) {
-      // IndexedDB did not work on an earlier visit. Move what was saved then.
-      await writeToDatabase(fallback);
-      localStorage.removeItem(FALLBACK_KEY);
-    }
+    await moveFallback();
     const rows: { key: string; value: unknown }[] = await (await openDatabase()).getAll("meta");
     return { ...Object.fromEntries(rows.map((row) => [row.key, row.value])), ...memory };
   } catch {
-    return { ...fallback, ...memory };
+    return { ...fallback.meta, ...memory };
   }
 }
 
-/** Saves to IndexedDB, or else to localStorage, or else only until the page closes. */
-export async function writeMeta(values: Meta) {
-  memory = { ...memory, ...values };
+/** Saves to IndexedDB, or else to localStorage. Returns whether one of them worked. */
+async function save(values: Fallback) {
   try {
     await writeToDatabase(values);
+    return true;
   } catch {
     try {
-      localStorage.setItem(FALLBACK_KEY, JSON.stringify({ meta: { ...readFallback(), ...values } }));
+      const saved = readFallback();
+      const all: Fallback = {
+        ...saved,
+        meta: { ...saved.meta, ...values.meta },
+        practiceLog: [...(saved.practiceLog ?? []), ...(values.practiceLog ?? [])],
+      };
+      localStorage.setItem(FALLBACK_KEY, JSON.stringify(all));
+      return true;
     } catch {
-      // Neither storage works. The copy in memory lasts for this visit.
+      return false;
     }
   }
+}
+
+/** Also keeps a copy in memory, which lasts for this visit when neither storage works. */
+export async function writeMeta(values: Meta) {
+  memory = { ...memory, ...values };
+  await save({ meta: values });
+}
+
+/** Records that someone practiced a pose today. It does not touch the review cards. Returns whether it was saved. */
+export function logPosePractice() {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return save({ practiceLog: [{ id: crypto.randomUUID(), date, kind: "pose" }] });
 }

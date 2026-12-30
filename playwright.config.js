@@ -6,6 +6,7 @@ const url = `http://127.0.0.1:${process.env.PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
   projects: [
