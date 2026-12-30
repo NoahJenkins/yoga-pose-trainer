@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Every check of this project. GitHub runs it for each change, and so does everyone who works on it.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [[ -f package.json ]]; then
+  if [[ -f package-lock.json ]]; then
+    npm ci --no-audit --no-fund
+  else
+    npm install --no-audit --no-fund
+  fi
+  npm run typecheck
+  npm run lint
+  npm test
+  npm run build
+  npm audit --audit-level=high
+fi
