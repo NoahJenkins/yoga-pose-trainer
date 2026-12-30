@@ -1,6 +1,6 @@
 # Architecture
 
-Status: scaffold. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell built; the other screens are placeholders. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -315,5 +315,4 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
 - Playwright: library and detail pages, a study session with ratings, reload keeps progress,
   export then import, reduced-motion shows the poster, viewer canvas renders (or falls back),
   desktop and phone sizes.
-- `./check` runs typecheck, lint, Vitest, build, and `npm audit`. Add Playwright to `./check` or CI
-  when the first pages exist.
+- `./check` runs typecheck, lint, Vitest, build, Playwright (`e2e/`, against the build), and `npm audit`.
