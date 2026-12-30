@@ -7,10 +7,12 @@ character source, storage, and playback details.
 
 ## Goals and limits
 
-- Teach 36 beginner poses with flash cards, spaced repetition, and an interactive 3D animation per pose.
+- The working name is "Yoga Pose Trainer". Use Emma's style board ([docs/design/style-board.png](design/style-board.png)), with no separate brand colors.
+- Teach the beginner poses Wanda has finished, up to 36, with flash cards, spaced repetition, and an interactive 3D animation per pose.
 - As close to passive as possible: no server, no accounts, no database, no secrets.
-- Free tiers only. Light theme only: no dark theme, PWA, service worker, or offline mode in v1.
-- All 36 poses ship as cards at launch. Flows are a stretch feature.
+- Free tiers only. No PWA, service worker, or offline mode in v1.
+- Optional dark theme: add it only if cheap, with CSS variables and `@media (prefers-color-scheme: dark)`, following the system setting and Emma's dark colors in §12.1. Skip it if it adds more than trivial work.
+- Every pose Wanda has finished, up to 36, ships as a card at launch. Guided flows are deferred to v1.1; hide flow routes, navigation, and teaser cards in v1.
 - Wanda's disclaimer is shown once, with an "I understand" button, before the first practice. Acknowledgement is stored as `disclaimerAcceptedAt` in `meta`. The disclaimer remains reachable from every pose page, flash card, and animation screen.
 - Educational content only, not medical advice. Wanda's safety rules apply to every pose page and animation.
 
@@ -24,7 +26,7 @@ character source, storage, and playback details.
 | Content | Static JSON (served at `/content/poses.json`, later `/content/flows.json`), validated by `zod` at build time | Reviewed text lives in the repo; schema catches mistakes in CI |
 | Progress | `IndexedDB` through `idb` (not Dexie) for SRS cards and review log, falling back to `localStorage`; settings in `localStorage` | No accounts in v1; export/import as JSON |
 | SRS | SM-2 variant behind a small scheduler interface, so FSRS can replace it later | Again / Hard / Good / Easy ratings |
-| Style | Plain CSS with design tokens from Emma's spec; self-hosted Fraunces and Nunito Sans; Lucide icons | Light theme only in v1; no analytics |
+| Style | Plain CSS with design tokens from Emma's spec; self-hosted Fraunces and Nunito Sans; Lucide icons | Light theme, optional system-following dark theme; no analytics |
 | Tests | Vitest for logic, Playwright for pages and the viewer | Matches the factory's preferred website tests |
 | Hosting | Vercel (Hobby) | See below |
 
@@ -36,7 +38,7 @@ very interactive browser app with no server-side needs, and Noah asked for a sta
 
 ## Hosting
 
-**Decision: Vercel Hobby, as a static build (`dist/`).**
+**Decision: Vercel Hobby, as a static build (`dist/`). Noah confirmed this.**
 
 - The factory deploys to Vercel. Its release guard knows Vercel's deployment status (`check: "Vercel"`),
   and new factory projects get a Vercel project automatically. Cloudflare Pages would need its own
@@ -46,9 +48,9 @@ very interactive browser app with no server-side needs, and Noah asked for a sta
   move it to Cloudflare Pages/Workers static assets (free plan allows commercial use) or upgrade Vercel
   to Pro. A static build moves without code changes. Ask Noah before any monetization.
 
-Release guard note: the page is rendered in the browser, so `index.html` keeps a static fallback
-(`<h1>` and a paragraph) inside `#root` for the text check, or the factory config uses `app` with a
-static `/health.json`. Add `production` to the factory config only after the first deploy is live.
+Release guard: Vercel deploys directly from `main`, and the factory watches `check: "Vercel"`. No separate
+release workflow is needed. The page is rendered in the browser, so the factory config uses `app` with the
+static `public/health.json`, served at `/health.json` as `{"status":"ok"}`. Keep that file and an `h1` on the home page.
 
 Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.json`). Do not rewrite missing static assets such as models and content to HTML.
 
@@ -60,7 +62,7 @@ Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.jso
 - `/study` flash-card session with Again / Hard / Good / Easy; `?pose=:poseId` studies one pose, `?deck=new` learns new ones
 - `/progress` streak, counts, review heatmap, per-pose mastery
 - `/settings` study settings, motion preference, export/import, reset, disclaimer, credits
-- `/flows` and `/flows/:flowId` (stretch) short flows from learned poses
+- `/flows` and `/flows/:flowId` (deferred to v1.1) short flows from learned poses; not built in v1
 - Unknown routes and pose ids show a not-found page
 - Wanda's safety disclaimer is shown once before the first practice and is dismissed with "I understand"; it remains accessible from every pose page, card, and animation
 
@@ -95,7 +97,7 @@ Site-wide text (Wanda's disclaimer, safety rules, excluded poses, flow allowlist
 transitions) lives in `/content/safety.json` or equivalent validated files.
 The zod schema validates all content in a Vitest test and before `vite build`, so bad content fails `./check`.
 
-Seed content: all 36 poses in [content/poses.md](../content/poses.md), the main source.
+Seed content: every pose Wanda has finished, up to 36, in [content/poses.md](../content/poses.md), the main source. If some poses are not included, hide links to them.
 The earlier [content/beginner-poses.md](../content/beginner-poses.md) is superseded and kept for reference.
 Excluded from beginner content, including as optional or harder variations: headstand, shoulderstand, plow,
 handstand, forearm stand, full wheel, breath retention, forceful breathing, jumping transitions, hot yoga.
@@ -119,7 +121,7 @@ Follow section 15 of [docs/design/ux.md](design/ux.md).
 - Export downloads `yoga-progress-YYYY-MM-DD.json` as `ProgressExport`. Import validates with zod, shows a
   preview, and offers Replace or Merge as in §15.7. A bad file never overwrites existing data.
 
-Flows use only learned or mastered poses and do not change SRS scheduling.
+Flows (v1.1) use only learned or mastered poses and do not change SRS scheduling.
 
 ## 3D asset pipeline
 
@@ -157,8 +159,7 @@ except for the character and animation sources, which are decided here.
    (polar angle 30°–100°); zoom is 0.6×–1.8×; auto-rotate is off by default. If WebGL fails, show the still image
    and keep the rest of the page working.
 
-   Open item: Noah originally asked for a looping animation per pose and might still want the full animation
-   to loop instead.
+   Playback: decided: entrance once, then breathing hold.
 
 ### Size budgets
 
