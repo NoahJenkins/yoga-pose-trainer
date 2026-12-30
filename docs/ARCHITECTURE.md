@@ -1,6 +1,6 @@
 # Architecture
 
-Status: scaffold. Emma's UX spec (v1.1) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: scaffold. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -61,6 +61,7 @@ Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.jso
 - `/poses/:poseId` pose detail: names, steps, cues, modifications, cautions, 3D viewer
 - `/study` flash-card session with Again / Hard / Good / Easy; `?pose=:poseId` studies one pose, `?deck=new` learns new ones
 - `/progress` streak, counts, review heatmap, per-pose mastery
+- `/safety` full safety disclaimer from Wanda; every full-disclaimer link points here
 - `/licenses` open-source licenses and credits, linked from Settings
 - `/settings` study settings, motion preference, export/import, reset, disclaimer, credits
 - `/flows` and `/flows/:flowId` (deferred to v1.1) short flows from learned poses; not built in v1
@@ -116,7 +117,7 @@ but are excluded from auto-generated flows.
 
 Follow section 15 of [docs/design/ux.md](design/ux.md).
 
-- IndexedDB database `yoga-pose-trainer`, version 1, accessed through `idb` (not Dexie), with stores `cards`, `reviewLog`, `dailyStats`, and `meta`. Store `disclaimerAcceptedAt` in `meta`. If the fallback has saved data, migrate it back to IndexedDB when IndexedDB becomes available.
+- IndexedDB database `yoga-pose-trainer`, version 1, accessed through `idb` (not Dexie), with stores `cards`, `reviewLog`, `dailyStats`, `practiceLog`, and `meta`. Preserve existing data when upgrading earlier databases; `practiceLog` records logged practice on pose detail and counts each local day once toward the streak, without changing SRS scheduling. Store `disclaimerAcceptedAt` in `meta`. If the fallback has saved data, migrate it back to IndexedDB when IndexedDB becomes available.
 - Settings in localStorage under `ypt.settings`. If IndexedDB is unavailable, fall back to localStorage;
   if both fail, run in memory and show a notice.
 - SM-2 variant with learning steps of 1 and 10 minutes and relearning of 10 minutes, using Again / Hard / Good / Easy.
@@ -196,7 +197,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    Show only the mild change Wanda describes; never exaggerate a dangerous range.
 6. **Props and stills:** include the props listed under "Props for 3D views" in
    [content/poses.md](../content/poses.md). Blocks and straps are the minimum; add mats, cushions, bolsters,
-   walls, or chairs where needed. Never show a body resting on an invisible prop. Use TalktoFit's simple parts or generated equipment; gym machines are
+   walls, or chairs where needed. Never show a body resting on an invisible prop. Style props as in Emma's spec §13.1 (matte neutral gray, #8C8C8C to #A6A6A6) and list visible props under the canvas. Use TalktoFit's simple parts or generated equipment; gym machines are
    not needed. Render stills with the same TalktoFit viewer (upstream `see.py` needs Chrome on a Mac, so use the
    project's Playwright browser) as WebP under `public/poses/<poseId>/`: 512² thumbnail, 1024² poster, and one
    still per keyframe. Public stills, thumbnails, and flash cards use approved correct form only.
