@@ -7,7 +7,9 @@ no accounts in v1.
 
 ## Status
 
-Scaffold only. The software factory builds the features from requests in
+The app shell is built: routes, navigation, design tokens with a system-following dark theme, Wanda's safety
+disclaimer, and the licenses page. Pose library, pose detail, study, progress, and settings are placeholders.
+The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
 ## How it is built
@@ -23,4 +25,7 @@ Emma's UX and visual design spec is in [docs/design/ux.md](docs/design/ux.md).
 
 ## Checks
 
-Run `./check`.
+Run `./check`. It includes Playwright browser tests at desktop and phone sizes. To run only those:
+`npm run build && npx playwright install --only-shell chromium && npm run test:e2e`.
+
+To see the site while you work, run `npm run dev`.
