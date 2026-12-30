@@ -3,7 +3,7 @@
 Status: scaffold. Emma's UX spec (v1.1) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
-character source, storage, and playback details.
+TalktoFit viewer and characters, storage, and playback details.
 
 ## Goals and limits
 
@@ -21,7 +21,7 @@ character source, storage, and playback details.
 | Part | Choice | Why |
 | --- | --- | --- |
 | App | React 19 + Vite + TypeScript, client-rendered | Interactive flash cards and a WebGL viewer; no server rendering needed |
-| 3D | Three.js through `@react-three/fiber` and `@react-three/drei` | Declarative scene, lazy loading, orbit controls |
+| 3D | Vendored TalktoFit `ExercisePlayer` and Three.js, wrapped in React | Reuses the MIT player, male and female bodies, muscle highlighting, and mistake comparison |
 | Routing | React Router client-side routes for `/`, `/poses`, `/poses/:poseId`, etc. | Emma's sitemap; add a Vercel rewrite to `/index.html` |
 | Content | Static JSON (served at `/content/poses.json`, later `/content/flows.json`), validated by `zod` at build time | Reviewed text lives in the repo; schema catches mistakes in CI |
 | Progress | `IndexedDB` through `idb` (not Dexie) for SRS cards and review log, falling back to `localStorage`; settings in `localStorage` | No accounts in v1; export/import as JSON |
@@ -61,6 +61,7 @@ Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.jso
 - `/poses/:poseId` pose detail: names, steps, cues, modifications, cautions, 3D viewer
 - `/study` flash-card session with Again / Hard / Good / Easy; `?pose=:poseId` studies one pose, `?deck=new` learns new ones
 - `/progress` streak, counts, review heatmap, per-pose mastery
+- `/licenses` open-source licenses and credits, linked from Settings
 - `/settings` study settings, motion preference, export/import, reset, disclaimer, credits
 - `/flows` and `/flows/:flowId` (deferred to v1.1) short flows from learned poses; not built in v1
 - Unknown routes and pose ids show a not-found page
@@ -88,6 +89,9 @@ Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/pos
 | `easier`, `harder` | Preserve both, and combine them into `relatedPoseIds` |
 
 Follow the rest of Emma's mapping in §14.1: summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted unless Wanda adds them.
+
+Add `targetMuscles` and `mistakeVariants` as described under [3D asset pipeline](#3d-asset-pipeline).
+Each media clip records its body (`male` or `female`), TTF1 file, and entrance, hold, and optional exit frame ranges.
 
 Add `media.animationStatus` (`none`, `draft`, `pending-review`, or `approved`, per §5.8), `media.reviewedBy`, and optional modification and mirrored
 clips. Allow media to be absent or placeholder until assets exist. Do not invent health claims for fields Wanda
@@ -125,67 +129,144 @@ Flows (v1.1) use only learned or mastered poses and do not change SRS scheduling
 
 ## 3D asset pipeline
 
-Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, camera, and character look,
-except for the character and animation sources, which are decided here.
+**Decision: use [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises), pinned to commit
+[8fc05f3660be8f147a9da154aa6e653af374ee83](https://github.com/cihataykas/talktofit-3d-exercises/tree/8fc05f3660be8f147a9da154aa6e653af374ee83).**
+This replaces the earlier Quaternius character, Blender pipeline, and React Three Fiber viewer.
+The viewer uses TalktoFit's clean white studio look and controls. Emma's palette and page chrome remain around it.
+This decision takes precedence over conflicting viewer details in section 13 of [docs/design/ux.md](design/ux.md).
 
-1. **Character:** one rigged humanoid, the Quaternius CC0 humanoid mannequin (Universal Base Characters),
-   recolored to Emma's greige (`#D8CBBF`, matte), with at most 25k triangles. Do not use Mixamo or any other
-   asset that requires a sign-in. Keep one stable skeleton for every clip, at most 65 bones and 4 bone influences per vertex.
-2. **Order:** ship a labeled placeholder mannequin with the viewer first. Real clips replace it per pose after review.
-3. **Animation sources:** real clips are created in Blender by a headless `bpy` script, with keyframes authored
-   from Wanda's keyframes, breathing labels, and hold times. Use Rokoko Vision or DeepMotion only if a pose truly
-   needs motion capture.
-4. **Blender output:** show the beginner version by default. Use smooth ease-in and ease-out and slow entry and exit.
-   Transitions between entrance, breathing hold, and exit must be seamless. Export glTF 2.0 binary (`.glb`) at 30 fps
-   and compress with `gltfpack` using Meshopt. Keep one shared character file and one animation-only GLB per pose.
-5. **Names:** `public/models/character.glb`, `public/models/poses/<poseId>.glb`. Clips inside:
-   `pose__<poseId>__enter`, `pose__<poseId>__hold`, `pose__<poseId>__exit`, with `__modified` or left/right
-   variants where needed; `transition__<fromPoseId>__<toPoseId>`; `idle__standing`.
-   Default clips show the right side of one-sided poses; mirror only on a symmetric rig.
-   Stills are WebP renders of the same scene under `public/poses/<poseId>/`: 512² thumbnail, 1024² poster,
-   and one still per keyframe.
-6. **Props:** include simple mats, blocks, cushions, bolsters, walls, or chairs where Wanda's content needs them to show a safe modification.
-7. **Review:** share a preview link or render front, side, and three-quarter views of the entry, held pose,
+1. **Player and bodies:** TalktoFit is a private npm package, not a published library. Copy its TypeScript
+   `web/src/player` into `src/vendor/talktofit/player` at the pinned commit and wrap `ExercisePlayer` in a React
+   component. It needs only `three` (and its OrbitControls). Create the player on mount and call `dispose()` on
+   unmount, including React Strict Mode remounts. Record local patches beside the vendored code.
+   Reuse both the male and female bodies and their skin textures, keeping their smooth light-gray anatomical look.
+   Ship only the hand/rig variants the yoga clips use: `palm` for ordinary open hands and `palm-bend` for hands
+   planted on the floor. Do not copy the whole ~300 MB upstream repository.
+2. **Motion format:** one binary TTF1 clip per pose and body at
+   `public/data/clips/<poseId>-male.bin` and `public/data/clips/<poseId>-female.bin`, with rigs and skins under
+   `public/data/rigs/` and `public/data/skins/`. The file starts with `TTF1`, a uint32 offset, a JSON header, and
+   arrays of joint matrices. The `good` path holds correct form and other paths hold mistake variants.
+   `public/data/catalog.json` lists each clip's muscles and mistakes. Copy upstream `docs/FORMAT.md` into the
+   vendored documentation. Mirrored and modified versions use separate ids such as `<poseId>__left` and
+   `<poseId>__modified`.
+3. **Generation:** vendor the needed parts of upstream `motions/` (Python 3.10+, numpy; optional numba) under
+   `tools/talktofit/`. A yoga script generates both bodies' clips from structured joint angles and hand and foot
+   targets mapped to Wanda's text keyframes, breathing labels, and hold times. Wanda's keyframes are written as
+   prose, so each one needs an authored TalktoFit key pose; do not pretend the text alone defines joint angles.
+   Change upstream `build.py`, which duplicates the first pose at the end of every clip, so the entrance is solved
+   once and flows seamlessly into a separate breathing loop. Store entrance, hold, and optional exit frame ranges in
+   the clip header (for example `segments`) and in `media`. Use one breath cycle for the hold and match the
+   breathing labels to it. Upstream `build.py` imports every exercise set, some of which read gym equipment at
+   import time, so the yoga builder must load only the yoga definitions. No video or motion capture.
+4. **Muscles:** store `targetMuscles` as a list of `{ name, share }`, where `name` is one of the 22 TalktoFit groups
+   and `share` is greater than 0 and at most 1, with the primary muscle at 1.
+   The 22 groups are: Glutes, Core, Quads, Hamstrings, Front Delts, Upper Back, Triceps, Traps, Biceps, Calves,
+   Forearms, Lower Back, Chest, Lats, Adductors, Rear Delts, Side Delts, Hip Flexors, Obliques, Abductors, Tibialis, Neck.
+   Wanda's current file has no target-muscle field. Allow an empty list until Wanda supplies or approves each pose's
+   muscles; any proposed mapping stays hidden from learners until she approves it. An approved animated clip needs
+   Wanda's approval of its muscle mapping. Do not present highlights as measurements or health claims.
+   The player receives the shares in the same order through `load(id, sex, shares)`; `select(n)` highlights the
+   nth muscle (starting at 1), and `select(0)` shows all.
+5. **Mistakes:** keep Wanda's original `commonMistakes`. Add `mistakeVariants`, up to three per pose, each with
+   `id`, `mistakeIndex` (index into `commonMistakes`), a short `label`, `region`, and its own review status.
+   Supported regions are back, torso, elbows, knees, hips, shoulders, neck, feet, wrists, chest, and arms.
+   Animate 1–3 mistakes where a visible, mild demonstration makes sense; otherwise keep the mistake as text.
+   Write explicit variants from Wanda's mistakes and change only the relevant angles. Do not use upstream
+   `mistakes.of()`, which generates generic gym mistakes from exercise names.
+   A mistake clip defaults to hidden behind the **Wrong form** toggle. It always shows a persistent notice
+   "Don't do this — wrong form", with the mistake and the correct cue, and highlights the stressed joint red.
+   Use only a small deviation from correct form; never exaggerate a dangerous range. Leave mistakes that cannot be
+   shown mildly as text only.
+6. **Props and stills:** include simple mats, blocks, cushions, bolsters, walls, or chairs where Wanda's content
+   needs them to show a safe modification. Use TalktoFit's simple parts or generated equipment; gym machines are
+   not needed. Render stills with the same TalktoFit viewer (upstream `see.py` needs Chrome on a Mac, so use the
+   project's Playwright browser) as WebP under `public/poses/<poseId>/`: 512² thumbnail, 1024² poster, and one
+   still per keyframe. Public stills, thumbnails, and flash cards use approved correct form only.
+7. **Review:** share a review preview or render front, side, and three-quarter views of the entry, held pose,
    modification, and exit, plus a recording or several consecutive frames to check transitions.
-   Wanda checks every default, mirrored, and modified clip against section 6 of
-   [content/poses.md](../content/poses.md). Only clips with `animationStatus: "approved"` are loaded or shown to learners;
-   every other pose shows the still-image state in §5.8 of Emma's spec; the placeholder mannequin is for early builds and pipeline testing. Do not publish unapproved clips as learner-facing assets.
-   Changes to an approved animation need another review.
+   Wanda checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
+   bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
+   mistake variant with the reviewed content hash. Only approved clips load for learners; every other pose shows
+   the still-image state in §5.8 of Emma's spec. Because a TTF1 file bundles all forms, publish only files that
+   contain approved forms: strip or rebuild unapproved variants out of the public file, or store mistake variants
+   separately. Keep review-only drafts outside `public/` and out of the production build. Changes to an approved
+   animation, its muscles, or its mistake warning need another review.
 8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
-   load one pose clip at a time; show the poster while loading. Self-host the Meshopt decoder.
-9. **Playback:** on pose detail, play the entrance once, then hold the pose with a subtle, continuous breathing loop,
-   per Emma. The user can pause, replay, step, scrub, change speed (0.25×, 0.5×, 1×), and reset the view.
-   Flash cards show the held pose with the breathing hold loop on both sides, without replaying the entrance. Orbit has no panning; the camera stays above the floor
-   (polar angle 30°–100°); zoom is 0.6×–1.8×; auto-rotate is off by default. If WebGL fails, show the still image
-   and keep the rest of the page working.
+   load one pose clip and only the selected body's rig and skin; show the poster while loading. Self-host all data.
+9. **Appearance and controls:** white background, TalktoFit's hemisphere light and three directional lights, and its
+   soft contact shadow. The viewer stays white in the optional dark theme. Target muscles glow red; hovering or
+   focusing a muscle tag highlights that muscle, and clicking or tapping pins it.
+   **Male / Female** toggle switches bodies while keeping the pose and playback state where possible.
+   Drag to orbit, no panning, camera stays above the floor (polar angle 30°–100°), zoom 0.6×–1.8×.
+   Disable TalktoFit's default auto-rotation unless the user turns it on.
+   Playback bar: play/pause, scrubber, frame counter (current / total), and speed selector (1×, 0.5×).
+   Keep replay, keyframe stepping, and reset view. **Correct form / Wrong form** toggle with a pill for each
+   approved mistake, using `compare({ id, region })`; `compare(null)` returns to the normal view.
+10. **Playback:** on pose detail, play the entrance once, then hold the pose with a subtle, continuous breathing loop.
+    TalktoFit's player loops the entire clip, so patch its clock to jump from the end of the hold back to the start
+    of the hold. Flash cards show the held pose with the breathing hold loop on both sides, without replaying the
+    entrance. The front of a flash card must not reveal the pose name through a warning or labels.
+    If WebGL fails, show the still image and keep the rest of the page working.
 
-   Playback: decided: entrance once, then breathing hold.
+    Playback: decided: entrance once, then breathing hold.
+
+### Known limits of TalktoFit for yoga
+
+- Floor support exists in the solver: `root='rest'` rests the lowest skin of chosen body parts on the floor,
+  `root='pin'` fixes a point, and `root='fix'` places the hips. Upstream examples include supine lying, prone
+  press-ups, side lying, seated 90/90 hips, cat-camel on hands and knees, pike push-ups (similar to an inverted V),
+  and single-leg balance. There is no ready-made set of yoga poses.
+- The body can sink into the floor or itself by a few centimetres. Contact is not a physics simulation, and contact
+  shadows are fixed spots computed across sampled frames. Check every clip on both bodies with the upstream floor,
+  sliding, and reach checks plus Wanda's visual review.
+- Each clip uses one root mode, one leg mode and arm mode per side, and one rig. The `mix` arm mode blends between
+  free and planted hands. Moving from standing to sitting or lying needs custom authoring or several solved segments;
+  start each entrance in the position Wanda specifies for that pose.
+- Center-of-mass balancing corrects the body over the feet. It does not solve combined hand-and-foot support.
+- Feet have no toe joint, and hands have limited finger control, so toe tucking and spread fingers are approximate.
+  Deep crossed-leg, bound-angle, and other hip-opening poses need extra checks for self-intersection.
+- The rigs are designed mainly for gym exercises; much of the upstream code concerns weights and machines, which
+  the yoga build can leave out.
+- Slow calculated movements suit yoga, but transitions can look mechanical.
 
 ### Size budgets
 
+Upstream demo: the whole demo page is about 594 KB of JavaScript (148 KB gzip) plus 4.6 KB of CSS.
+Upstream clips range from 42 KB to 530 KB, median 154 KB. Each body rig is about 1.2–1.3 MB and compresses poorly;
+skin textures are 662 KB (female) and 741 KB (male). A male palm-bend rig has about 43,500 triangles and 21 joints.
+
 | Asset | Budget |
 | --- | --- |
-| Shared character GLB | <= 1.5 MB compressed; <= 25k triangles (target 12–20k); whole scene <= 30k |
-| One pose clip GLB | <= 300 KB |
-| Textures | <= 1024², prefer none |
-| Draw calls | <= 10 per frame |
+| One body rig plus its skin texture | <= 2.2 MB transferred; reuse upstream meshes (at most about 45k triangles per body) |
+| One pose clip per body, including up to 3 approved mistakes | Target <= 300 KB transferred; hard limit 750 KB transferred. Measure gzip or Brotli transfer and record it |
+| Textures | Original TalktoFit skin or an optimized version no larger than the original |
+| Draw calls | Keep close to upstream; record and report if props make a scene exceed 20 |
 | Poster image | <= 100 KB |
 | Initial JS (no 3D) | <= 200 KB gzip |
-| 3D chunk (three + r3f + drei subset) | <= 250 KB gzip, loaded lazily |
+| 3D chunk (three + TalktoFit player) | <= 250 KB gzip, loaded lazily |
+
+Longer yoga entrances plus mistakes can make clips larger than upstream exercise loops. Prefer merging duplicate
+hold samples and compressing through static hosting. Check the first-frame target on a mid-range phone.
 
 ### Licensing notes
 
-- Quaternius Universal Base Characters: CC0, no sign-in needed. Verify the license when downloading.
-- Rokoko Vision and DeepMotion: use only if a pose truly needs motion capture. Check current free-tier terms
-  for commercial use and ownership of output. Reference videos must be Noah's own recordings or clearly licensed.
-- Record license and source for every model, clip, font, and image in `docs/ASSETS.md`, and show credits in Settings.
+- TalktoFit 3D Exercises: MIT License, Copyright (c) 2026 Mustafa Cihat Aykaş. The license covers the players,
+  exercises, and body models, including commercial use. Keep the full copyright and permission notice in the
+  vendored source and in `docs/ASSETS.md`, and show the full notice on a `/licenses` page linked from Settings.
+  The TalktoFit name and logo are not licensed; do not use them as the site's branding.
+- Upstream `PROVENANCE.md` says the bodies were generated by the author with Tripo on a paid plan, and the
+  movements were written as code. Keep a copy of that provenance note with the vendored code.
+- Upstream gym machines come from gym3d (MIT, devteamdrew). Do not ship them unless needed; if shipped, include
+  their license too. Include the Three.js MIT license on the licenses page.
+- Record license and source for every model, clip, font, and image in `docs/ASSETS.md`, and link to licenses from
+  the credits in Settings.
 
 ## Performance
 
 - Lighthouse mobile performance >= 90 on library and pose pages with the poster shown; Lighthouse accessibility >= 95 on Home, Library, Detail, and Study.
 - Viewer reaches first frame within 3 s on a mid-range phone over 4G.
 - No layout shift when the viewer loads (reserve its aspect ratio).
-- Pause rendering when the tab is hidden or the viewer is off screen; use `frameloop="demand"` when paused.
+- Pause rendering when the tab is hidden or the viewer is off screen; the TalktoFit player already renders on demand when paused.
 - Target 60 fps on a mid-range phone, at least 30 fps. Clamp device pixel ratio to 1–2.
 
 ## Accessibility and reduced motion
