@@ -16,8 +16,10 @@ A static React + Vite + TypeScript site with react-three-fiber for the 3D viewer
 Pose content is typed data in this repository, checked by a zod schema. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-The reviewed beginner pose content, site-wide safety rules, and the animation review checklist are in
-[content/beginner-poses.md](content/beginner-poses.md).
+Wanda's content for 36 beginner poses, site-wide safety rules, flow rules, and the animation review checklist are in
+[content/poses.md](content/poses.md). This replaces the earlier
+[content/beginner-poses.md](content/beginner-poses.md), which is kept for reference.
+Emma's UX and visual design spec is in [docs/design/ux.md](docs/design/ux.md).
 
 ## Checks
 

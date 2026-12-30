@@ -1,11 +1,11 @@
 # Architecture
 
-Status: scaffold. Decisions below are the starting point for the factory; Emma's UX spec
-(`design/ux.md`, pending) may refine layout and visual style without changing the stack.
+Status: scaffold. Emma's UX spec is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 
 ## Goals and limits
 
-- Teach 13 beginner poses with flash cards, spaced repetition, and a looping 3D animation per pose.
+- Teach 36 beginner poses with flash cards, spaced repetition, and a looping 3D animation per pose.
 - As close to passive as possible: no server, no accounts, no database, no secrets.
 - Free tiers only.
 - Educational content only, not medical advice. Wanda's safety rules apply to every pose page and animation.
@@ -16,10 +16,11 @@ Status: scaffold. Decisions below are the starting point for the factory; Emma's
 | --- | --- | --- |
 | App | React 19 + Vite + TypeScript, client-rendered | Interactive flash cards and a WebGL viewer; no server rendering needed |
 | 3D | Three.js through `@react-three/fiber` and `@react-three/drei` | Declarative scene, lazy loading, orbit controls |
-| Routing | Client-side routes (`react-router` or a tiny hash router; builder picks, with a written reason) | Library, pose detail, study, progress |
-| Content | TypeScript/JSON modules in `src/content/`, validated by `zod` | Reviewed text lives in the repo; schema catches mistakes in CI |
-| Progress | `localStorage` for settings and SRS state; `IndexedDB` only if data outgrows it | No accounts in v1; export/import as JSON |
-| SRS | FSRS-lite or SM-2, implemented in the repo (no package unless justified) | Again / Hard / Good / Easy ratings |
+| Routing | React Router client-side routes for `/`, `/poses`, `/poses/:poseId`, etc. | Emma's sitemap; add a Vercel rewrite to `/index.html` |
+| Content | Static JSON (served at `/content/poses.json`, later `/content/flows.json`), validated by `zod` at build time | Reviewed text lives in the repo; schema catches mistakes in CI |
+| Progress | `IndexedDB` (native API or a small library such as `idb`) for SRS cards and review log; `localStorage` for small settings | No accounts in v1; export/import as JSON |
+| SRS | SM-2 variant behind a small scheduler interface, so FSRS can replace it later | Again / Hard / Good / Easy ratings |
+| Style | Plain CSS with design tokens from Emma's spec; self-hosted Fraunces and Nunito Sans; Lucide icons | Light theme only in v1; no analytics |
 | Tests | Vitest for logic, Playwright for pages and the viewer | Matches the factory's preferred website tests |
 | Hosting | Vercel (Hobby) | See below |
 
@@ -45,141 +46,155 @@ Release guard note: the page is rendered in the browser, so `index.html` keeps a
 (`<h1>` and a paragraph) inside `#root` for the text check, or the factory config uses `app` with a
 static `/health.json`. Add `production` to the factory config only after the first deploy is live.
 
-Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.json`), unless hash routing is used.
+Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.json`). Do not rewrite missing static assets such as models and content to HTML.
 
 ## Pages (v1)
 
-- `/` home: start studying, continue, progress summary
-- `/poses` library of all poses
-- `/poses/:slug` pose detail: names, steps, cues, modifications, cautions, 3D viewer
-- `/study` flash-card session with Again / Hard / Good / Easy
-- `/progress` learned poses, due cards, export/import
-- `/flows` (stretch) short flows from learned poses
-- Safety disclaimer reachable from every pose page
+- `/` home: first-run welcome card; returning users see due cards, stats, and recent or featured poses
+- `/poses` library with search and filters stored in query parameters
+- `/poses/:poseId` pose detail: names, steps, cues, modifications, cautions, 3D viewer
+- `/study` flash-card session with Again / Hard / Good / Easy; `?pose=:poseId` studies one pose, `?deck=new` learns new ones
+- `/progress` streak, counts, review heatmap, per-pose mastery
+- `/settings` study settings, motion preference, export/import, reset, disclaimer, credits
+- `/flows` and `/flows/:flowId` (stretch) short flows from learned poses
+- Unknown routes and pose ids show a not-found page
+- Wanda's safety disclaimer is shown before the first practice and is accessible from every pose page, card, and animation
+
+Navigation: bottom tab bar below 768px (Home, Poses, Study, Progress), hidden during study and flows; top header from 768px.
 
 ## Data model
 
-### Pose content (`src/content/poses/*.ts` or one JSON file)
+### Pose content (`/content/poses.json`)
 
-```ts
-type Pose = {
-  id: string;                 // stable slug, e.g. "tadasana"; never reused
-  sanskrit: string;           // "Tadasana"
-  english: string;            // "Mountain Pose"
-  level: "beginner";
-  focus: string[];
-  steps: string[];
-  cues: string[];
-  modifications: string[];
-  cautions: string[];         // contraindications, including heart/blood-pressure and pregnancy notes
-  cautionBadges: ("head-below-heart" | "arms-overhead" | "pregnancy" | "heart-blood-pressure")[];
-  animation: {
-    clip: string;             // "/models/poses/<id>.glb" or clip name inside a shared file
-    poster: string;           // still image for reduced motion and loading
-    mustShow: string[];       // Wanda's "animation must-show" list
-    safetyReview: "pending" | "approved";
-    reviewedBy?: string;
-  };
-  source: string;             // where the text came from, e.g. "content/beginner-poses.md"
-};
-```
+Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/poses.json` is an array of
+`Pose`, and `/content/flows.json` holds flows. Map Wanda's fields to it:
 
-Site-wide text (disclaimer, safety rules, excluded poses) lives in `src/content/safety.ts`.
-The zod schema validates all content in a Vitest test, so bad content fails `./check`.
+| Wanda (`content/poses.md`) | App field |
+| --- | --- |
+| `id` | `id`, stable kebab-case; source order gives `order` |
+| `english_name`, `sanskrit_name`, `sanskrit_ascii` | `name`, `sanskritName`, `sanskritSimple` |
+| `category` | `categories`, keeping Wanda's allowed values (add `hip-opener`; do not enable `inversion` for v1) |
+| `difficulty` | Preserve `difficulty` (1–3); map to `level` `beginner` for 1–2, and keep 3 as an optional variation |
+| `keyframes` | `steps` as text derived from the keyframe descriptions, and `media.keyframes` with start times |
+| `cues`, `common_mistakes` | `cues`, and preserve `commonMistakes` |
+| `modifications` | `modifications`: `{ title, text }` |
+| `contraindications`, `caution_flags` | `cautions`, and preserve `cautionFlags` for badges |
+| `easier`, `harder` | Preserve both, and combine them into `relatedPoseIds` |
 
-Seed content: the 13 poses in [content/beginner-poses.md](../content/beginner-poses.md). Excluded from
-beginner content: headstand, shoulderstand, plow, handstand, forearm stand, wheel/full backbends,
-deep twists in pregnancy, breath retention, forceful breathing, hot yoga.
+Add `media.safetyReview` (`pending` or `approved`), `media.reviewedBy`, and optional modification and mirrored
+clips. Allow media to be absent or placeholder until assets exist. Do not invent health claims for fields Wanda
+did not write; hide empty optional sections.
+
+Site-wide text (Wanda's disclaimer, safety rules, excluded poses, flow allowlist, sequencing rules, and allowed
+transitions) lives in `/content/safety.json` or equivalent validated files.
+The zod schema validates all content in a Vitest test and before `vite build`, so bad content fails `./check`.
+
+Seed content: all 36 poses in [content/poses.md](../content/poses.md), the main source.
+The earlier [content/beginner-poses.md](../content/beginner-poses.md) is superseded and kept for reference.
+Excluded from beginner content, including as optional or harder variations: headstand, shoulderstand, plow,
+handstand, forearm stand, full wheel, breath retention, forceful breathing, jumping transitions, hot yoga.
+`legs-up-the-wall` and `garland-pose` stay in the library as individual learning cards with their cautions,
+but are excluded from auto-generated flows.
 
 ### SRS state (browser storage)
 
-```ts
-type CardState = {
-  poseId: string;
-  due: string;                // ISO date
-  stability?: number;         // FSRS
-  difficulty?: number;        // FSRS
-  intervalDays: number;       // SM-2
-  ease: number;               // SM-2, starts at 2.5
-  reps: number;
-  lapses: number;
-  lastRating?: "again" | "hard" | "good" | "easy";
-  lastReviewed?: string;
-};
+Follow section 15 of [docs/design/ux.md](design/ux.md).
 
-type ProgressFile = {
-  version: 1;
-  exportedAt: string;
-  cards: CardState[];
-  settings: { reducedMotion?: boolean; dailyNewLimit?: number };
-};
-```
+- IndexedDB database `yoga-pose-trainer`, version 1, with stores `cards`, `reviewLog`, `dailyStats`, and `meta`.
+- Settings in localStorage under `ypt.settings`. If IndexedDB is unavailable, fall back to localStorage;
+  if both fail, run in memory and show a notice.
+- SM-2 variant with learning steps of 1 and 10 minutes and relearning of 10 minutes, using Again / Hard / Good / Easy.
+  The scheduler sits behind a small interface so FSRS can replace it later.
+- Mastery: new (never reviewed), learning (learning or relearning, or review interval under 7 days),
+  learned (7 to under 21 days), mastered (21 days or more).
+- Queue: due learning cards, then due reviews, then new poses up to the daily limit (default 5). Cap at 40 cards per session.
+- Export downloads `yoga-progress-YYYY-MM-DD.json` as `ProgressExport`. Import validates with zod, shows a
+  preview, and offers Replace or Merge as in §15.7. A bad file never overwrites existing data.
 
-Storage key: `yoga-pose-trainer:progress:v1`. Import validates with zod, rejects unknown versions
-safely, and never silently drops data. Export downloads the JSON file.
-
-"Learned" for flows: a card with `reps >= 2` and interval of at least 3 days (tune later).
+Flows use only learned or mastered poses and do not change SRS scheduling.
 
 ## 3D asset pipeline
 
-1. **Character:** one rigged humanoid from Mixamo (T-pose or A-pose), same skeleton for every clip.
+Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, camera, and character look.
+
+1. **Character:** one rigged humanoid, Mixamo Y Bot as the starting point, recolored to a neutral greige body and
+   sage outfit. Same skeleton for every clip: Mixamo-compatible names, at most 65 bones and 4 bone influences per vertex.
 2. **Motion sources:**
    - Mixamo animations where a matching yoga motion exists;
    - Rokoko Vision or DeepMotion to turn a reference video of the pose into motion;
-   - Blender to hand-key or clean up poses, fix joints, and add the beginner modification.
-3. **Blender cleanup:** retarget to the Mixamo skeleton, keep the beginner version, make the loop
-   seamless (first and last frames match), slow entry and exit, trim to one cycle plus transitions.
-4. **Export:** glTF binary (`.glb`) with meshopt compression (`gltf-transform optimize --compress meshopt`)
-   or Draco for meshes; resample and prune unused animation data. Keep one shared character file and
-   one animation-only GLB per pose when that is smaller than repeating the mesh.
-5. **Names:** `public/models/character.glb`, `public/models/poses/<pose-id>.glb`,
-   `public/models/poses/<pose-id>-modified.glb` for a modification variant,
-   `public/posters/<pose-id>.webp`. Clip names inside files match the pose id.
-6. **Review:** render a turntable preview (front, side, and three-quarter views) or share a preview
-   link. Wanda checks it against the 7-point animation checklist in
-   [content/beginner-poses.md](../content/beginner-poses.md). Only `safetyReview: "approved"` clips ship;
-   others show the poster or placeholder.
-7. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
-   load one pose clip at a time; show the poster while loading.
+   - Blender to hand-key or clean up poses, fix joints, and add the beginner modification. Most yoga clips are
+     expected to be hand-keyed in Blender.
+3. **Blender cleanup:** retarget to the shared skeleton and follow Wanda's keyframes. Show the beginner version by
+   default. Use smooth ease-in and ease-out and slow entry and exit. The final frame matches the first exactly.
+4. **Export:** glTF 2.0 binary (`.glb`), preferably with Meshopt (`gltf-transform optimize --compress meshopt`);
+   Draco is also supported. Resample at 30 fps and prune unused animation data. Keep one shared character file and
+   one animation-only GLB per pose.
+5. **Names:** `public/models/character.glb`, `public/models/poses/<poseId>.glb`. Clips inside:
+   `pose__<poseId>__enter`, `pose__<poseId>__hold`, `pose__<poseId>__exit`, with `__modified` or left/right
+   variants where needed; `transition__<fromPoseId>__<toPoseId>`; `idle__standing`.
+   Default clips show the right side of one-sided poses; mirror only on a symmetric rig.
+   Stills are WebP renders of the same scene under `public/poses/<poseId>/`: 512² thumbnail, 1024² poster,
+   and one still per keyframe.
+6. **Props:** include simple mats, blocks, cushions, bolsters, walls, or chairs where Wanda's content needs them to show a safe modification.
+7. **Review:** share a preview link or render front, side, and three-quarter views of the entry, held pose,
+   modification, and exit, plus a recording or several consecutive frames to check the loop.
+   Wanda checks every default, mirrored, and modified clip against section 6 of
+   [content/poses.md](../content/poses.md). Only `safetyReview: "approved"` clips are shown to learners;
+   others show a labeled placeholder. Changes to an approved animation need another review.
+8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
+   load one pose clip at a time; show the poster while loading. Self-host any decoder.
+9. **Playback:** on pose detail, play the entrance once, then use the looping gentle hold when one exists or hold the pose;
+   the user can replay the full sequence. The user can pause, step, scrub,
+   change speed (0.25×, 0.5×, 1×), and reset the view. Flash-card fronts show the static held pose.
+   Orbit has no panning; the camera stays above the floor (polar angle 30°–100°); zoom is 0.6×–1.8×;
+   auto-rotate is off by default. If WebGL fails, show the still image and keep the rest of the page working.
 
 ### Size budgets
 
-| Asset | Budget (compressed, transferred) |
+| Asset | Budget |
 | --- | --- |
-| Shared character GLB | <= 1.5 MB |
+| Shared character GLB | <= 1.5 MB compressed; <= 25k triangles (target 12–20k); whole scene <= 30k |
 | One pose clip GLB | <= 300 KB |
-| Poster image | <= 60 KB |
-| Initial JS (no 3D) | <= 120 KB gzip |
+| Textures | <= 1024², prefer none |
+| Draw calls | <= 10 per frame |
+| Poster image | <= 100 KB |
+| Initial JS (no 3D) | <= 200 KB gzip |
 | 3D chunk (three + r3f + drei subset) | <= 250 KB gzip, loaded lazily |
 
 ### Licensing notes
 
 - Mixamo: free with an Adobe account; characters and animations can be used in projects, but raw
-  assets must not be redistributed as standalone files. Serving GLBs from the site is normal use;
-  do not publish the source files as a download pack. Record the source of each asset in
-  `docs/ASSETS.md`.
+  assets must not be redistributed as standalone files or used to train ML models. Downloading needs an Adobe sign-in.
+- Quaternius Universal Base Characters (CC0) is a fallback if Mixamo assets cannot be obtained; it needs retargeting.
 - Rokoko Vision and DeepMotion free tiers: check each tool's current terms for commercial use and
   ownership of output before monetizing.
 - Reference videos used for motion capture must be Noah's own recordings or clearly licensed.
-- Record license and source for every model, clip, font, and image.
+- Record license and source for every model, clip, font, and image in `docs/ASSETS.md`, and show credits in Settings.
 
 ## Performance
 
-- Lighthouse mobile performance >= 90 on library and pose pages with the poster shown.
+- Lighthouse mobile performance >= 90 on library and pose pages with the poster shown; Lighthouse accessibility >= 95 on Home, Library, Detail, and Study.
 - Viewer reaches first frame within 3 s on a mid-range phone over 4G.
 - No layout shift when the viewer loads (reserve its aspect ratio).
-- Pause rendering when the tab is hidden or the viewer is off screen.
+- Pause rendering when the tab is hidden or the viewer is off screen; use `frameloop="demand"` when paused.
+- Target 60 fps on a mid-range phone, at least 30 fps. Clamp device pixel ratio to 1–2.
 
 ## Accessibility and reduced motion
 
-- Every control works with the keyboard; visible focus; ratings are buttons, not only swipes.
+Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.md).
+
+- Every control works with the keyboard; visible focus; ratings are buttons, not only swipes. Touch targets are at least 44 × 44 px.
+- Layouts work from 320px width and at 200% zoom. Mark Sanskrit names with `lang="sa-Latn"`.
 - The viewer has a text description of the pose and a poster image as an alternative.
-- `prefers-reduced-motion`: show the poster (or a stepped set of stills) instead of the loop, with a
-  control to play it. No auto-rotating camera.
+- `prefers-reduced-motion` and the in-app setting (Follow system / Always reduce motion / Always animate):
+  reduced motion replaces animation with still images, one per step, that the user can step through.
+  No auto-play, auto-rotation, or skeleton shimmer. Flash-card flips become 150 ms crossfades.
 - Color is not the only way to show a rating or caution; caution badges include text.
-- Contrast meets WCAG AA.
+- Contrast: 4.5:1 for body text, 3:1 for large text and UI boundaries.
 
 ## Testing
+
+- Playwright and other new checks are added to `./check` or an npm script it calls, not by changing `.github/`.
 
 - Vitest: zod content validation, SRS scheduling (each rating, lapses, due dates), storage
   export/import round trip and bad-file handling, "learned" rule.
