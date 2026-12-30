@@ -1,14 +1,16 @@
 # Yoga Pose Trainer: UX & Visual Design Spec (v1, pre-factory)
 
+**Changelog:** v1.1, 2026-12-30 — applied Jarvis's engineering decisions, added the no-clip state and single-level undo, applied Noah's product decisions, and aligned pose detail with Wanda's `poses.md` fields.
+
 | | |
 |---|---|
 | **Owner (design)** | Emma · Creative Director |
 | **Engineering lead** | Jarvis · Lead Engineer (hands off to the software factory) |
 | **Pose content & safety** | Wanda · Health & Fitness |
-| **Status** | First draft for review, Dec 30, 2026 |
-| **Stack (v1)** | React + Vite + TypeScript, react-three-fiber / three.js / @react-three/drei, free static hosting. **No accounts.** All progress lives in the browser. |
+| **Status** | v1.1 for review, Dec 30, 2026 |
+| **Stack (v1)** | React + Vite + TypeScript, react-three-fiber / three.js / @react-three/drei, static hosting on Vercel Hobby. Working name: "Yoga Pose Trainer". **No accounts.** All progress lives in the browser. |
 
-> **Content boundary.** Pose instructions, cues, benefits, modifications, cautions, and any health claims belong to Wanda. This spec only defines **where** that content goes (slots marked `[[WANDA: …]]`) and its **shape** (schema in §14). Example pose names in wireframes (e.g. "Warrior II") are labels for layout only, not content.
+> **Content boundary.** Pose cues, common mistakes, modifications, contraindications, caution flags, and any health claims belong to Wanda. This spec only defines **where** that content goes (slots marked `[[WANDA: …]]`) and its **shape** (schema in §14). Example pose names in wireframes (e.g. "Warrior II") are labels for layout only, not content.
 
 ---
 
@@ -17,7 +19,7 @@
 2. Scope & technical constraints (v1)
 3. Sitemap & routes
 4. User flows
-5. Screen specs (Home, Library, Pose detail, Study session, Progress, Flow player, Settings/Data)
+5. Screen specs (Home, Library, Pose detail, Study session, Progress, Flow player, Settings/Data, no-clip state)
 6. Global states: loading, empty, error
 7. Component inventory
 8. Responsive behavior
@@ -36,7 +38,9 @@
 
 ## 1. Goals, audience, principles
 
-**Product.** A free website that teaches yoga poses through (a) pose flash cards scheduled with spaced repetition, (b) an interactive 3D animation of each pose in the browser, and (c) progress tracking. A flow player (a sequence of poses with timers) is a nice-to-have.
+**Product.** A free website that teaches yoga poses through (a) pose flash cards scheduled with spaced repetition, (b) an interactive 3D animation of each pose in the browser, and (c) progress tracking. A flow player (a sequence of poses with timers) is deferred to **product v1.1**.
+
+**Launch content.** Launch with the poses in Wanda's `poses.md` that are **finished**, up to 36, as flash cards. Unfinished poses are not published. A published pose without a safety-approved animation clip shows a still image instead (§5.8).
 
 **Audience.** Beginners to intermediate home practitioners, mostly on phones, often with a few spare minutes. Many are visual learners who want to *see* alignment rather than read it. Assume no prior Sanskrit knowledge.
 
@@ -61,19 +65,28 @@
 | Area | v1 decision |
 |---|---|
 | Framework | React 18+ with Vite and TypeScript. Client-side routing with React Router (or equivalent). Static build. |
-| Hosting | Any free static host (e.g. Cloudflare Pages, GitHub Pages, Vercel static). No server functions required. |
+| Hosting | **Confirmed: Vercel Hobby (free)**, static build. Configure SPA rewrites so deep links such as `/poses/:poseId` load `index.html`. No server functions. |
 | Auth | **None.** No accounts, no login UI. |
-| Persistence | Browser storage. **IndexedDB** (via the small `idb` library or Dexie) for SRS cards and review log; **localStorage** for small settings. See §15. |
-| Data portability | **Export / import progress as a JSON file** (nice touch, strongly recommended; it is the only backup without accounts). |
-| 3D | `three`, `@react-three/fiber`, `@react-three/drei`. Character and clips as GLB (glTF 2.0), Draco or Meshopt compressed. Lazy-load the 3D bundle only on screens that show 3D. |
-| Content | Pose content is static JSON shipped with the build (`/content/poses.json`, `/content/flows.json`), validated against the schema in §14 at build time. |
+| Persistence | **Decided:** **IndexedDB via `idb`** for SRS cards and review log, with a **localStorage fallback**. No Dexie. localStorage also holds small settings. See §15. |
+| Data portability | **Decided:** **Export / import progress as a JSON file** in v1 (the only backup without accounts). |
+| 3D | `three`, `@react-three/fiber`, `@react-three/drei`. Character and clips as GLB (glTF 2.0), **compressed with Meshopt via `gltfpack`**. Decode with three.js `MeshoptDecoder`. Character is the **Quaternius CC0 mannequin** (§13). Lazy-load the 3D bundle only on screens that show 3D. |
+| Content | Pose content is static JSON shipped with the build (`/content/poses.json`; `/content/flows.json` in product v1.1), validated against the schema in §14 at build time. |
 | Fonts | Self-hosted via `@fontsource` packages (Fraunces, Nunito Sans). No runtime calls to Google Fonts. |
 | Icons | `lucide-react`. |
-| SRS algorithm | SM-2 variant with four grades (Again / Hard / Good / Easy), specified in §15. Scheduler sits behind a small interface so FSRS can replace it later. |
+| Animation production | **Decided:** a placeholder mannequin ships first. Real clips are hand-keyed in Blender by a headless `bpy` script driven by Wanda's keyframes and hold times. Rokoko/DeepMotion capture only if a pose needs it (§13.5). |
+| SRS algorithm | **Decided: SM-2**, with four grades (Again / Hard / Good / Easy), specified in §15. Undo is v1 and covers the last rating only (§5.4). |
 | Analytics | None in v1 (keeps it free and private). |
-| Offline | Nice-to-have: a service worker (e.g. `vite-plugin-pwa`) caching the app shell, content JSON, and GLBs after first load. |
+| Offline | **Decided: no PWA or offline mode in v1.** A service worker is a follow-up. |
 
-**Out of scope for v1:** accounts, sync across devices, social features, payments, video, audio narration, user-authored poses.
+**Out of scope for v1:** accounts, sync across devices, social features, payments, video, audio narration, user-authored poses, PWA/offline mode, Flow player (product v1.1), Mixamo assets.
+
+### Confirmed product decisions (Noah)
+- **Working name:** **"Yoga Pose Trainer"**. `yoga-pose-trainer` remains only the repository/storage identifier.
+- **Hosting:** **Vercel Hobby (free)**.
+- **Brand:** no existing brand colors; use the palette in §12 and on the style board.
+- **Flows:** Flow player and its routes ship in **product v1.1**. Hide all flow navigation and Home teasers in v1; retain the wireframes (§5.6).
+- **Dark theme:** optional in v1, **only if cheap to implement**. If included, follow the system setting `prefers-color-scheme` automatically; no separate theme toggle (§12.1).
+- **Launch poses:** publish Wanda's finished poses only, up to 36. Published poses without a safety-approved clip use a still image (§5.8).
 
 ---
 
@@ -84,10 +97,10 @@ graph TD
   H["/ Home"] --> S["/study Study session"]
   H --> L["/poses Pose library"]
   H --> P["/progress Progress"]
-  H --> F["/flows Flows (nice-to-have)"]
+  H --> F["/flows Flows (product v1.1)"]
   L --> D["/poses/:poseId Pose detail"]
   D --> S2["/study?pose=:poseId Study this pose"]
-  D --> D2["/poses/:relatedId Related pose"]
+  D --> D2["/poses/:relatedId Easier / harder pose"]
   S --> SUM["Session summary (state of /study)"]
   F --> FP["/flows/:flowId Flow player"]
   H --> SET["/settings Settings & data"]
@@ -98,18 +111,18 @@ graph TD
 | Route | Screen | Notes |
 |---|---|---|
 | `/` | Home / dashboard | Hero, today's due count, quick actions, featured poses. |
-| `/poses` | Pose library | Grid of pose cards; search + filters via query params (`?level=&category=&q=`). |
-| `/poses/:poseId` | Pose detail | 3D viewer + Wanda content slots + related poses. Unknown id → not-found state. |
+| `/poses` | Pose library | Grid of pose cards; search + filters via query params (`?difficulty=&category=&q=`). |
+| `/poses/:poseId` | Pose detail | 3D viewer + Wanda content slots + easier/harder variations. Unknown id → not-found state. |
 | `/study` | Flash-card study session | Optional `?pose=:poseId` to study one pose; `?deck=new` to learn new poses only. |
 | `/progress` | Progress | Streak, counts, heatmap, per-pose mastery. |
-| `/flows` | Flow list (nice-to-have) | |
-| `/flows/:flowId` | Flow player (nice-to-have) | |
+| `/flows` | Flow list (product v1.1) | |
+| `/flows/:flowId` | Flow player (product v1.1) | |
 | `/settings` | Settings & data | Motion preference, daily new-card limit, export/import, reset, disclaimer, credits. |
 | `*` | Not found | Friendly message + link Home. |
 
 **Navigation.**
-- **Mobile (< 768px):** bottom tab bar, fixed, 4 tabs: **Home** (house), **Poses** (person-standing), **Study** (layers), **Progress** (chart-no-axes-column). Flows is reached from Home and Library. Settings via a gear icon in the Home header. The tab bar is **hidden during an active study session and flow playback** to avoid mis-taps; an "End session" / "Exit" control replaces it.
-- **Desktop (≥ 1024px):** top header bar: logo/wordmark left; Home, Poses, Study, Progress, Flows center; settings gear right.
+- **Mobile (< 768px):** bottom tab bar, fixed, 4 tabs: **Home** (house), **Poses** (person-standing), **Study** (layers), **Progress** (chart-no-axes-column). From product v1.1, Flows is reached from Home and Library. Settings via a gear icon in the Home header. The tab bar is **hidden during an active study session and flow playback** to avoid mis-taps; an "End session" / "Exit" control replaces it.
+- **Desktop (≥ 1024px):** top header bar: logo/wordmark left; Home, Poses, Study, Progress center (add Flows in product v1.1); settings gear right.
 - **Tablet (768–1023px):** top header like desktop.
 
 ---
@@ -137,17 +150,17 @@ Returning visitor: Home shows the dashboard state (§5.1).
 7. "End session" (X) at any time → confirm only if ≥ 1 card was shown; answered cards are already saved.
 
 ### 4.3 Browsing the pose library
-1. `/poses` → grid. Search by English or Sanskrit name; filter chips for level and category.
-2. Each library card shows thumbnail (still image), English name, Sanskrit name, level badge, and a small mastery dot (new / learning / learned / mastered).
+1. `/poses` → grid. Search by English or Sanskrit name; filter chips for difficulty (1–3) and category.
+2. Each library card shows thumbnail (still image), English name, Sanskrit name, difficulty badge, and a small mastery dot (new / learning / learned / mastered).
 3. Tap → `/poses/:poseId`. Back returns to the library with filters and scroll position preserved (filters live in the URL).
 
 ### 4.4 Pose detail
-1. Viewer loads (poster still shown meanwhile). Auto-plays the transition into the pose once, then holds (unless reduced motion).
-2. User orbits, plays/pauses, scrubs steps, changes speed.
-3. Scrolls content slots (Wanda), sees related poses.
+1. If the pose has a safety-approved clip, the viewer loads (poster still shown meanwhile), then plays the **enter** clip once and continues into the looping **hold** clip with subtle continuous breathing (unless reduced motion; §13.5). If there is no safety-approved clip, the viewer shows the no-clip state (§5.8).
+2. User orbits, plays/pauses, scrubs keyframes, changes speed.
+3. Scrolls Wanda's content sections, then easier/harder variations.
 4. Actions: **"Study this pose"** (→ `/study?pose=`), **"Add to review" / "Suspend"** toggle for this pose's card.
 
-### 4.5 Flow (nice-to-have)
+### 4.5 Flow (product v1.1)
 1. `/flows` → choose a flow → `/flows/:flowId` shows overview (pose list, total time) → **Start**.
 2. Player shows current pose in 3D (or still), countdown ring, next pose preview. Auto-advances through transition → hold.
 3. Pause / previous / next / exit. End screen: "Flow complete", total time, "Practice again", "Back to flows". Flows do **not** change SRS scheduling in v1.
@@ -166,12 +179,12 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 **Purpose:** orient, show what's due today, get the user into a session in one tap.
 
 **Layout blocks (top to bottom, mobile):**
-1. Header: wordmark "Yoga Pose Trainer" (working name, see open questions) left, settings gear right.
+1. Header: wordmark "Yoga Pose Trainer" left, settings gear right.
 2. Greeting line: time-of-day neutral, e.g. "Welcome back" (returning) — no personal name (no accounts).
 3. **Today card** (primary): "12 poses due today" + streak chip "🔥 4-day streak" (icon: Lucide `flame`) + primary button **"Review 12 poses"**. If nothing due: "You're all caught up for today." + secondary button "Learn new poses" (if new poses remain) or "Browse poses".
 4. Quick stats row: 3 small tiles — **Learned**, **Mastered**, **Due**.
-5. **Continue / featured poses**: horizontal scroll of 4–6 pose thumbnails (recently viewed, else a curated starter set flagged `featured: true` in content).
-6. Flows teaser card (only if flows ship): "Try a 10-minute flow".
+5. **Continue / featured poses**: horizontal scroll of 4–6 pose thumbnails (recently viewed, else the first six poses in `poses.md` order, or a curated starter set if Wanda flags poses as `featured: true`).
+6. Flows teaser card (**product v1.1 only**; hidden in v1): "Try a 10-minute flow".
 7. Short safety note (one line + "Read safety notes" link).
 8. Bottom tab bar.
 
@@ -203,7 +216,7 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 └───────────────────────────────┘
 ```
 
-**Mobile (returning)**
+**Mobile (returning)** — the Flow teaser shown here appears only in product v1.1.
 ```
 ┌───────────────────────────────┐
 │ Yoga Pose Trainer         [⚙] │
@@ -231,10 +244,10 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 └───────────────────────────────┘
 ```
 
-**Desktop (returning)**
+**Desktop (returning)** — the Flow teaser shown here appears only in product v1.1.
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Yoga Pose Trainer      Home   Poses   Study   Progress   Flows        [⚙] │
+│ Yoga Pose Trainer      Home   Poses   Study   Progress                [⚙] │
 ├──────────────────────────────────────────────────────────────────────────┤
 │  Welcome back                                                            │
 │  ╭───────────────────────────────────────╮  ╭──────────────────────────╮ │
@@ -259,9 +272,9 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 
 ### 5.2 Pose Library (`/poses`)
 
-**Blocks:** header with title "Poses"; search field (placeholder "Search poses"); horizontally scrollable filter chips: **All · Beginner · Intermediate** and category chips from content (`category` values); result count ("24 poses"); responsive grid of **PoseTile**s.
+**Blocks:** header with title "Poses"; search field (placeholder "Search poses"); horizontally scrollable filter chips: **All · 1 · Foundational · 2 · Beginner · 3 · Gentle progression** and category chips from content (`category` values); result count ("{n} poses", the number of published poses); responsive grid of **PoseTile**s.
 
-**PoseTile:** 4:5 thumbnail (still image, `loading="lazy"`), English name (semibold), Sanskrit name (smaller, muted, italic), level badge, mastery indicator (dot + text label for screen readers: "Mastered"). Entire tile is one link.
+**PoseTile:** 4:5 thumbnail (still image, `loading="lazy"`), `english_name` (semibold), `sanskrit_name` (smaller, muted, italic), difficulty badge, mastery indicator (dot + text label for screen readers: "Mastered"). Entire tile is one link.
 
 **Grid columns:** mobile 2; ≥ 640px 3; ≥ 1024px 4; ≥ 1280px 5.
 
@@ -270,15 +283,15 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 ┌───────────────────────────────┐
 │ Poses                         │
 │ [🔍 Search poses            ] │
-│ (All)(Beginner)(Intermediate)→│
+│ (All)(1 Foundational)(2 Beg.)→│
 │ (Standing)(Seated)(Balance) → │
-│ 24 poses                      │
+│ {n} poses                     │
 │ ┌────────────┐ ┌────────────┐ │
 │ │  [thumb]   │ │  [thumb]   │ │
 │ │            │ │            │ │
 │ │ Pose name  │ │ Pose name  │ │
 │ │ sanskrit   │ │ sanskrit   │ │
-│ │ Beginner ● │ │ Interm.  ● │ │
+│ │ 1 Found. ● │ │ 2 Begin. ● │ │
 │ └────────────┘ └────────────┘ │
 │ ┌────────────┐ ┌────────────┐ │
 │ │  [thumb]   │ │  [thumb]   │ │
@@ -291,11 +304,11 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 **Desktop**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Yoga Pose Trainer      Home   Poses   Study   Progress   Flows        [⚙] │
+│ Yoga Pose Trainer      Home   Poses   Study   Progress                [⚙] │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Poses                                          [🔍 Search poses        ] │
-│ (All) (Beginner) (Intermediate)  (Standing) (Seated) (Balance) (Twist)   │
-│ 24 poses                                                                 │
+│ (All) (1 Foundational) (2 Beginner) (3 Gentle prog.) (Standing) (Seated) │
+│ {n} poses                                                                │
 │ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐              │
 │ │ [thumb] │ │ [thumb] │ │ [thumb] │ │ [thumb] │ │ [thumb] │              │
 │ │ name    │ │ name    │ │ name    │ │ name    │ │ name    │              │
@@ -316,102 +329,106 @@ Wireframes: [mobile](wireframe-pose-detail-mobile.png) · [desktop](wireframe-po
 **Purpose:** learn one pose in depth: see it from any angle, watch the transition in, read Wanda's guidance.
 
 **Blocks:**
-1. Top bar: back button (returns to library or previous), pose English name as page `<h1>`, overflow menu (⋯): "Suspend from reviews" / "Resume reviews".
+1. Top bar: back button (returns to library or previous), `english_name` as the visible page title, overflow menu (⋯): "Suspend from reviews" / "Resume reviews". Only one `<h1>` per page: the title in the title block is the `<h1>`.
 2. **3D viewer** (component `PoseViewer`): aspect 1:1 on mobile (min height 320, max 60vh), 4:3 on desktop. Poster still image shown until the model is ready.
-   - Overlay controls, bottom of viewer: **Play/Pause** (left), **step controls** ◀ step ▶ with step label ("Step 2 of 4 · [[WANDA: step label]]"), **speed** segmented control (0.25× / 0.5× / 1×), **Reset view** (rotate-ccw icon).
-   - Timeline scrubber above the controls: draggable, with tick marks at each step keyframe.
+   - Overlay controls, bottom of viewer: **Play/Pause** (left), **step controls** ◀ step ▶ with step label ("Keyframe 2 of 4 · [[WANDA: keyframes]]"), **speed** segmented control (0.25× / 0.5× / 1×), **Reset view** (rotate-ccw icon).
+   - Mobile viewer: timeline first, then one row of buttons (play/pause, previous, next, speed, reset), then the keyframe label on its own line below the buttons.
+   - Timeline scrubber: draggable, with tick marks at each keyframe.
    - Hint chip, first visit only: "Drag to rotate · Pinch to zoom".
    - Orbit: drag/one-finger rotate; pinch or wheel zoom (clamped); no pan. Polar angle clamped 30°–100° from vertical so the camera never goes under the floor. Auto-rotate: off by default; toggle in viewer menu.
-3. Title block: English name (`h1` on desktop may move here; only one `h1` per page), Sanskrit name + transliteration, level badge, category chips, one-line summary `[[WANDA: summary]]`.
+   - **Caution badge strip directly below the viewer:** compact badges for `caution_flags`, using Wanda's flag vocabulary (`poses.md` §2). Show this strip for every viewer state, including no-clip and reduced motion, so the badges accompany the animation as Wanda requires. Hide the strip when the pose has no flags.
+3. Title block, in `poses.md` field order: `english_name` (`h1`), `sanskrit_name` (`sanskrit_ascii` is used for search only), **category** chips (primary first, then optional secondary), **difficulty** badge. No summary field: Wanda's schema has none.
+   - Difficulty labels: **1 · Foundational**, **2 · Beginner**, **3 · Gentle progression**. Wanda's definitions: 1 = foundational; 2 = beginner with more balance, strength, or mobility; 3 = optional harder variation that remains gentle and safe. Use the same labels in the library and on flash cards.
 4. Mastery strip: state label + next due ("Learned · next review in 6 days") and button **"Study this pose"**.
-5. Content sections, in order, each a collapsible `<section>` on mobile (Cues and Steps open by default), all open on desktop. Field names follow Wanda's content spec (`poses.md` §3); see §14 for the mapping:
-   - **Caution badges** row directly under the title block: one badge per `caution_flags` entry, using Wanda's flag vocabulary and badge wording. Icon + short label; never color alone.
-   - **Steps / keyframes**: `keyframes` (3–5 numbered frames: entry, held pose, exit) shown as an ordered list with durations; tapping a frame seeks the viewer.
-   - **Cues**: `cues`
-   - **Common mistakes**: `common_mistakes`
-   - **Modifications**: `modifications`
-   - **Cautions**: `contraindications` — visually distinct card with warning icon and the caution color tokens (§12). Always rendered if non-empty; never collapsed on desktop.
-   - **Easier / harder**: `easier` and `harder` pose links (replace a generic "related poses" list).
-6. **Related poses**: covered by the Easier / harder links above; render as horizontal PoseTiles.
-7. Short safety note + link to full disclaimer.
-
-**Step ↔ content link:** tapping a step in the Steps list seeks the viewer to that step's keyframe and pauses (nice-to-have).
+5. Content sections, **in the same order as `poses.md` §3**, each a collapsible `<section>` on mobile (Cues open by default), all open on desktop:
+   1. **Cues** — `cues` (3–5 items)
+   2. **Common mistakes** — `common_mistakes` (2–4 items)
+   3. **Modifications** — `modifications` (1–2 items). If a modification has its own safety-approved clip, show a toggle on that item to view it; otherwise show text only.
+   4. **Contraindications** — `contraindications` — visually distinct card with warning icon and the caution color tokens (§12). Always expanded; never collapsible.
+   5. **Easier variations** — `easier` (1–3 pose ids), rendered as a horizontal row of PoseTiles.
+   6. **Harder variations** — `harder` (1–3 pose ids), rendered as a separate horizontal row of PoseTiles, with the caption "Optional progression". These are suggestions, not automatic flow transitions.
+   7. **Keyframes** — `keyframes` (3–5 numbered frames: entry, held pose, exit), an ordered list with each frame's duration in seconds and Wanda's text including breath labels. Each keyframe maps to a clip and time (§13.5); tapping a frame seeks the viewer there and pauses when an approved clip exists; in reduced motion it shows that frame's still; in the no-clip state the list is plain text.
+   8. **Caution flags** — `caution_flags` — full list of Wanda's caution wording for each flag. Skip this section and the strip when flags are none.
+6. Short safety note + link to full disclaimer.
 
 **Mobile**
 ```
-┌───────────────────────────────┐
-│ [←]  Pose name            [⋯] │
-│ ┌───────────────────────────┐ │
-│ │                           │ │
-│ │                           │ │
-│ │       [ 3D FIGURE ]       │ │
-│ │                           │ │
-│ │  (drag to rotate)         │ │
-│ │ ──●────|──────|─────────  │ │
-│ │ [❚❚] [◀][▶] Step 2/4 0.5× │ │
-│ │              [↺ reset]    │ │
-│ └───────────────────────────┘ │
-│ Pose name                     │
-│ Sanskrit name · translit.     │
-│ [Beginner] [Standing]         │
-│ [[WANDA: summary]]            │
-│ ┌───────────────────────────┐ │
-│ │ Learned · next in 6 days  │ │
-│ │ [   Study this pose    ]  │ │
-│ └───────────────────────────┘ │
-│ ▾ Steps                       │
-│   1. [[WANDA: step]]          │
-│   2. [[WANDA: step]]          │
-│ ▾ Cues                        │
-│   • [[WANDA: cue]]            │
-│ ▸ Benefits                    │
-│ ▸ Modifications               │
-│ ┌───────────────────────────┐ │
-│ │ ⚠ Cautions                │ │
-│ │ [[WANDA: cautions]]       │ │
-│ └───────────────────────────┘ │
-│ Related poses                 │
-│ ┌─────┐┌─────┐┌─────┐         │
-│ │thumb││thumb││thumb│ →       │
-│ └─────┘└─────┘└─────┘         │
-│ ⓘ Read safety notes ›         │
-├───────────────────────────────┤
-│ [Home] [Poses] [Study] [Prog] │
-└───────────────────────────────┘
+┌─────────────────────────────────────────┐
+│ [←]  Pose name                     [⋯]  │
+│ +-------------------------------------+ │
+│ |                                     | │
+│ |            [ 3D FIGURE ]            | │
+│ |                                     | │
+│ |  (drag to rotate)                   | │
+│ |  ──●────|──────|─────────           | │
+│ |  [❚❚] [◀][▶] Keyframe 2/4  0.5×     | │
+│ |                        [↺ reset]    | │
+│ +-------------------------------------+ │
+│ △ [[WANDA: caution_flags]]              │
+│ Pose name (english_name)                │
+│ Sanskrit name (sanskrit_name)           │
+│ [category: Standing]                    │
+│ [difficulty: 1 · Foundational]          │
+│ +-------------------------------------+ │
+│ | Learned · next in 6 days            | │
+│ | [        Study this pose          ] | │
+│ +-------------------------------------+ │
+│ ▾ Cues                                  │
+│   • [[WANDA: cues]]                     │
+│ ▾ Common mistakes                       │
+│   • [[WANDA: common_mistakes]]          │
+│ ▸ Modifications                         │
+│   [[WANDA: modifications]]              │
+│ +-------------------------------------+ │
+│ | △ Contraindications                 | │
+│ | [[WANDA: contraindications]]        | │
+│ +-------------------------------------+ │
+│ Easier variations                       │
+│ [thumb] [[WANDA: easier]] ›             │
+│ Harder variations                       │
+│ [thumb] [[WANDA: harder]] ›             │
+│ ▸ Keyframes                             │
+│   1. [[WANDA: keyframes]]  (2 s)        │
+│   2. [[WANDA: keyframes]]  (2 s)        │
+│ Caution flags                           │
+│ [[WANDA: caution_flags]]                │
+│ ⓘ Read safety notes ›                   │
+├─────────────────────────────────────────┤
+│ [Home]   [Poses]   [Study]   [Progress] │
+└─────────────────────────────────────────┘
 ```
 
 **Desktop**
 ```
-┌──────────────────────────────────────────────────────────────────────────┐
-│ Yoga Pose Trainer      Home   Poses   Study   Progress   Flows        [⚙] │
-├──────────────────────────────────────────────────────────────────────────┤
-│ [←] Back to poses                                                        │
-│ ┌──────────────────────────────────────┐  Pose name                  [⋯] │
-│ │                                      │  Sanskrit name · translit.      │
-│ │                                      │  [Beginner] [Standing]          │
-│ │                                      │  [[WANDA: summary]]             │
-│ │           [ 3D FIGURE ]              │  ┌────────────────────────────┐ │
-│ │                                      │  │ Learned · next in 6 days │ │
-│ │                                      │  │ [ Study this pose ]      │ │
-│ │                                      │  └────────────────────────────┘ │
-│ │  ────●─────|────────|──────────────  │  Steps                          │
-│ │  [❚❚] [◀] [▶]  Step 2 of 4           │   1. [[WANDA: step]]             │
-│ │  Speed (0.25×)(0.5×)(●1×)   [↺ Reset]│   2. [[WANDA: step]]             │
-│ └──────────────────────────────────────┘  Cues                           │
-│                                            • [[WANDA: cue]]              │
-│  Related poses                             Benefits                      │
-│  ┌─────┐ ┌─────┐ ┌─────┐ ┌─────┐           [[WANDA: benefits]]           │
-│  │thumb│ │thumb│ │thumb│ │thumb│           Modifications                  │
-│  └─────┘ └─────┘ └─────┘ └─────┘           [[WANDA: modifications]]       │
-│                                            ┌────────────────────────────┐ │
-│  ⓘ Read safety notes ›                     │ ⚠ Cautions                 │ │
-│                                            │ [[WANDA: cautions]]        │ │
-│                                            └────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Yoga Pose Trainer     Home   Poses   Study   Progress               [⚙]          │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ [←] Back to poses                                                                │
+│ ┌──────────────────────────────┐  Pose name (english_name)        [⋯]            │
+│ │                              │  Sanskrit name (sanskrit_name)                  │
+│ │                              │  [Standing] [1 · Foundational]                  │
+│ │        [ 3D FIGURE ]         │  [Learned · next in 6 days] [Study]             │
+│ │                              │  Cues                                           │
+│ │                              │    • [[WANDA: cues]]                            │
+│ │  ───●────|──────|──────────  │  Common mistakes                                │
+│ │  [❚❚] [◀][▶] Keyframe 2 of 4 │    • [[WANDA: common_mistakes]]                 │
+│ │  Speed (.25×)(.5×)(●1×)      │  Modifications                                  │
+│ │                    [↺ Reset] │    • [[WANDA: modifications]]                   │
+│ └──────────────────────────────┘  ┌───────────────────────────────┐              │
+│ △ [[WANDA: caution_flags]]        │ △ Contraindications           │              │
+│                                   │ [[WANDA: contraindications]]  │              │
+│ ⓘ Read safety notes ›             └───────────────────────────────┘              │
+│                                   Easier:  [thumb] [[WANDA: easier]]             │
+│                                   Harder:  [thumb] [[WANDA: harder]]             │
+│                                   Keyframes                                      │
+│                                     1. [[WANDA: keyframes]] (2 s)                │
+│                                   Caution flags                                  │
+│                                     [[WANDA: caution_flags]]                     │
+└──────────────────────────────────────────────────────────────────────────────────┘
 ```
 Desktop: viewer column ≈ 7/12, sticky (stays in view while content scrolls); content column ≈ 5/12.
 
-**States:** viewer loading = poster still + small "Loading 3D…" label bottom-left. WebGL unavailable or model load failure = poster still stays, controls hidden except nothing, caption "3D view unavailable. Showing a still image." Reduced motion = still-frame mode (§10.4). Unknown pose id = "We couldn't find that pose." + "Back to poses". Content slot empty (Wanda hasn't filled it) = section hidden entirely (not an empty heading).
+**States:** viewer loading = poster still + small "Loading 3D…" label bottom-left. **No safety-approved clip** = §5.8. WebGL unavailable or model load failure = poster still stays, all viewer controls hidden, caption "3D view unavailable. Showing a still image." Reduced motion = still-frame mode (§10.4). Unknown pose id = "We couldn't find that pose." + "Back to poses". Content slot empty (Wanda hasn't filled it) = section hidden entirely (not an empty heading).
 
 ---
 
@@ -422,12 +439,13 @@ Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile
 **Purpose:** fast recall practice. One card at a time, front → flip → rate.
 
 **Session chrome (both sides):**
-- Top bar: **✕ End session** (left), **session progress bar** (center, with text "5 / 18" to its right), optional deck label.
+- Top bar: **✕ End session** (left), **session progress bar** (center, with text "5 / 18" to its right), **Undo** button (right). The Undo button is disabled (not hidden) until the first rating and whenever no undo is available.
+- After a rating, a toast also appears: "Rated Good." with an **Undo** button. On mobile it sits below the top bar, above the next card; on desktop it sits at the bottom right. It must not cover Show answer or the grade buttons.
 - Card area centered.
 - Bottom: action area (front: "Show answer"; back: four grade buttons). On mobile this is pinned above the safe-area inset.
 
 **Front**
-- Visual: the pose shown as the **3D figure holding the pose** (static hold frame, slowly orbitable; auto-rotate off) — or, if reduced motion / WebGL unavailable / low-power fallback, the **still image**. On the front the viewer allows orbit but **tapping the figure flips the card**; a drag of > 8px is treated as orbit, not a tap.
+- Visual: the pose shown as the **3D figure holding the pose** (plays the subtle **hold** breathing loop, slowly orbitable; auto-rotate off; starts directly in the held pose without replaying the entrance) — or, if reduced motion / WebGL unavailable / low-power fallback, the **still image**. On the front the viewer allows orbit but **tapping the figure flips the card**; a drag of > 8px is treated as orbit, not a tap.
 - Prompt under the visual: **"What's this pose?"**
 - Small helper: "Tap to reveal" (hidden after first session).
 - Action: full-width button **"Show answer"** (Space).
@@ -435,8 +453,10 @@ Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile
 **Back**
 - Smaller visual (≈ 40% of front height on mobile) so text fits; on desktop the visual stays left and the answer sits right.
 - **English name** (`h2`, display font), **Sanskrit name** + transliteration.
-- **Key info slot:** `[[WANDA: flashcardKeyInfo]]` — up to 3 short bullets (≤ 80 chars each).
-- Chips: level, category.
+- **Key cues:** first 3 items of `[[WANDA: cues]]`, preserving Wanda's wording.
+- Chips: `category`, `difficulty`.
+- Caution badges: `caution_flags` (hide if none).
+- Safety link: **"Read safety notes ›"**.
 - Link: **"See full pose ›"** opens `/poses/:poseId` in the same tab; returning resumes the same card on its back.
 - **Grade buttons**, 4 across (2 × 2 on very narrow < 340px):
 
@@ -449,12 +469,27 @@ Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile
 
 Sublabels are computed by the scheduler preview (§15.4) and formatted as "<10 min", "1 d", "6 d", "2 wk", "3 mo".
 
+**Undo (v1, required)**
+- **Availability:** after every rating, including the rating that completes the session. Works on the next card's front or back, in single-pose mode, and on the session summary.
+- **Affordances:**
+  1. **Toast** immediately after rating: "Rated {grade}." + **Undo** button. Visible for 5 seconds; pause the timer while hovered or focused. It does not take focus. A new rating replaces the existing toast.
+  2. **Persistent Undo button** in the study top bar (Lucide `undo-2` + "Undo"), and on the session summary. It stays enabled until the next rating or until the user leaves the session, so the user can still undo after the toast disappears. Before the first rating it is disabled.
+- **Shortcuts:** **Z** or **Ctrl+Z** (Windows/Linux) / **Cmd+Z** (macOS). Both affordances and both shortcuts perform the same action.
+- **One level deep:** only the most recent rating can be undone. After undoing, disable Undo; a second Z does nothing. Rating another card overwrites the stored snapshot.
+- **What is restored:** the previous card, already flipped to its **back**, ready to rate again; the card's full SRS state before the rating (if it was new, it returns to new); the session queue (remove any re-queued copy created by Again and restore the interrupted next card behind it); session progress and grade counts; `dailyStats` (reviews and new-pose count) and the streak derived from them.
+- **Persistence:** keep one in-memory snapshot. Write the restoration to storage atomically: restore the card, restore `dailyStats`, and delete the undone `reviewLog` entry. If storage fails, restore in memory and show the save-error toast.
+- **Cleared when:** the user ends or leaves the session, reloads the page, imports progress, or resets progress. Opening "See full pose" and returning to the same session preserves it.
+- **Accessibility:** button label "Undo last rating"; after undo, focus the restored answer heading and announce "Rating undone. {English name}. Rate your recall." Ignore key auto-repeat.
+- No redo in v1.
+
 **Flip animation:** 3D Y-axis card flip, 300 ms, ease-out. Reduced motion: crossfade 150 ms, no rotation.
 
-**Mobile: front**
+**Mobile: front** (shown after a previous rating, with the undo toast)
 ```
 ┌───────────────────────────────┐
-│ [✕]  ▓▓▓▓▓▓▓░░░░░░░░  5 / 18  │
+│ [✕] ▓▓▓▓▓░░░░ 5/18  [↶ Undo]  │
+│ Rated Good.          [Undo]   │
+│                               │
 │                               │
 │ ╭───────────────────────────╮ │
 │ │                           │ │
@@ -478,15 +513,16 @@ Sublabels are computed by the scheduler preview (§15.4) and formatted as "<10 m
 **Mobile: back**
 ```
 ┌───────────────────────────────┐
-│ [✕]  ▓▓▓▓▓▓▓░░░░░░░░  5 / 18  │
+│ [✕] ▓▓▓▓▓░░░░ 5/18  [↶ Undo]  │
+│ Rated Good.          [Undo]   │
 │ ╭───────────────────────────╮ │
 │ │   [ 3D FIGURE / STILL ]   │ │
 │ ├───────────────────────────┤ │
 │ │ Pose name                 │ │
 │ │ Sanskrit name · translit. │ │
-│ │ [Beginner] [Standing]     │ │
-│ │ • [[WANDA: key info]]     │ │
-│ │ • [[WANDA: key info]]     │ │
+│ │ [Standing] [1 · Found.]   │ │
+│ │ • [[WANDA: cues]]         │ │
+│ │ • [[WANDA: cues]]         │ │
 │ │ See full pose ›           │ │
 │ ╰───────────────────────────╯ │
 │ ┌──────┐┌──────┐┌──────┐┌────┐│
@@ -500,7 +536,9 @@ Sublabels are computed by the scheduler preview (§15.4) and formatted as "<10 m
 **Desktop: front**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ [✕ End session]        ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░  5 / 18                    │
+│ [✕ End session]     ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░  5 / 18     [↶ Undo]         │
+│                    Rated Good.   [↶ Undo  (Z)]                           │
+│                                                                          │
 │                                                                          │
 │                  ╭──────────────────────────────╮                        │
 │                  │                              │                        │
@@ -519,14 +557,16 @@ Sublabels are computed by the scheduler preview (§15.4) and formatted as "<10 m
 **Desktop: back**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ [✕ End session]        ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░  5 / 18                    │
+│ [✕ End session]     ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░  5 / 18     [↶ Undo]         │
+│                    Rated Good.   [↶ Undo  (Z)]                           │
+│                                                                          │
 │                                                                          │
 │        ╭──────────────────────────────────────────────────╮              │
 │        │                        │ Pose name               │              │
 │        │                        │ Sanskrit name · translit│              │
-│        │  [ 3D FIGURE IN POSE ] │ [Beginner] [Standing]   │              │
-│        │                        │ • [[WANDA: key info]]   │              │
-│        │                        │ • [[WANDA: key info]]   │              │
+│        │  [ 3D FIGURE IN POSE ] │ [Standing] [1 · Found.] │              │
+│        │                        │ • [[WANDA: cues]]       │              │
+│        │                        │ • [[WANDA: cues]]       │              │
 │        │                        │ See full pose ›         │              │
 │        ╰──────────────────────────────────────────────────╯              │
 │        ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐               │
@@ -554,6 +594,7 @@ Desktop card max width 760px (back) / 480px (front). Grade buttons min width 120
 │  tomorrow                     │
 │                               │
 │ [      See progress        ]  │
+│     ↶ Undo last rating        │
 │        Done                   │
 └───────────────────────────────┘
 ```
@@ -561,9 +602,9 @@ Desktop card max width 760px (back) / 480px (front). Grade buttons min width 120
 **States:**
 - Loading: skeleton card.
 - **Nothing due:** "You're all caught up." Sub: "Next review: {relative time}." Buttons: "Learn new poses" (if any unlearned and daily limit not reached), "Browse poses". If the daily new limit is reached: "You've learned today's new poses. Nice work." + "Browse poses".
+- **No safety-approved clip:** §5.8. The card is still studied and rated normally.
 - **Single-pose mode** (`?pose=`): one card; after rating → "Back to pose".
 - Storage write failure: non-blocking toast "Couldn't save that answer on this device." Session continues in memory.
-- Undo: after rating, a small "Undo" toast for 5 s (key **Z**) restores the previous card state (nice-to-have).
 
 ---
 
@@ -617,7 +658,7 @@ Wireframes: [mobile](wireframe-progress-mobile.png) · [desktop](wireframe-progr
 **Desktop**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Yoga Pose Trainer      Home   Poses   Study   Progress   Flows        [⚙] │
+│ Yoga Pose Trainer      Home   Poses   Study   Progress                [⚙] │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Progress                                          Export / import ›      │
 │ ╭────────────────────────╮ ┌────────┐┌────────┐┌────────┐┌────────┐      │
@@ -643,13 +684,15 @@ Wireframes: [mobile](wireframe-progress-mobile.png) · [desktop](wireframe-progr
 
 ---
 
-### 5.6 Flow Player (`/flows/:flowId`) — nice-to-have
+### 5.6 Flow Player (`/flows/:flowId`) — product v1.1 (not in v1)
 
-**Flow list (`/flows`):** cards with flow name, duration, pose count, level. `[[WANDA: flow names, descriptions, sequencing]]`.
+Retained for product v1.1. Do not build or expose these screens in v1.
+
+**Flow list (`/flows`):** cards with flow name, duration, pose count, difficulty. `[[WANDA: flow names, descriptions, sequencing]]`.
 
 **Player blocks:**
 - Top: ✕ Exit, flow name, "Pose 3 of 8".
-- Viewer: 3D figure (plays transition clip into the pose, then holds with subtle breathing idle optional) or still.
+- Viewer: 3D figure (plays the approved **enter** clip, then loops the **hold** clip with continuous breathing; plays **exit** before moving on) or still.
 - **Countdown ring** around a large time readout ("0:24"), or a linear timer bar under the viewer on small screens.
 - Current pose name + `[[WANDA: short cue for flow]]` (optional one line).
 - Next-up preview chip: thumbnail + name.
@@ -657,7 +700,7 @@ Wireframes: [mobile](wireframe-progress-mobile.png) · [desktop](wireframe-progr
 - Phases: **Transition** (e.g. 5 s, label "Moving into…") → **Hold** (pose duration) → next. Optional **Get ready** 3-2-1 before the first pose.
 - Audio: optional soft chime at transitions, off by default (respects silent use).
 
-**Mobile**
+**Mobile — product v1.1**
 ```
 ┌───────────────────────────────┐
 │ [✕]  Flow name     Pose 3 / 8 │
@@ -678,7 +721,7 @@ Wireframes: [mobile](wireframe-progress-mobile.png) · [desktop](wireframe-progr
 └───────────────────────────────┘
 ```
 
-**Desktop**
+**Desktop — product v1.1**
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ [✕ Exit]   Flow name                                        Pose 3 / 8   │
@@ -735,6 +778,84 @@ Desktop: same sections in a single centered column, max-width 640px.
 
 ---
 
+### 5.8 No safety-approved clip (v1 launch state)
+
+Only Wanda's finished poses, up to 36, ship as flash cards at launch. A published pose is **playable in 3D** only when `media.animationStatus === "approved"` (Wanda approved the pose's clip set against the animation safety checklist in `poses.md` §6) **and** `media.animationUrl` and both the **enter** and **hold** clips exist. If the status is `none`, `draft`, or `pending-review`, or the clip data is missing, show the **no-clip state**. Do not load or render unapproved clips in production.
+
+This is a normal content state, not an error: no retry button, no warning color, no loading label.
+
+| | **No clip yet** | **Reduced motion** | **3D error** |
+|---|---|---|---|
+| Cause | No safety-approved clip exists | User prefers reduced motion (system or Settings) and an approved clip exists | Approved clip exists but WebGL or loading failed |
+| Pose detail visual | One still image of the held pose (`media.posterUrl`) | Still images, starting with the held pose | One still image (`media.posterUrl`) |
+| Pose detail controls | **Hidden**: no play/pause, scrubber, speed, reset, orbit, zoom, or keyframe navigation | **Previous / next keyframe** buttons and step label remain; switching frames changes the still instantly | Hidden |
+| Note below the image | "Animation coming later. Showing a still image." | "Reduced motion: showing still frames." | "3D view unavailable. Showing a still image." |
+| Flash card front and back | Same still on both sides; note shown on both | Still image; no "coming later" note | Still image + error caption |
+| Keyframes list on detail | Plain text list; not interactive | Each item shows its corresponding still | Plain text list |
+| Motion setting | Cannot be overridden by "Always animate" | Plays 3D if the user chooses "Always animate" | — |
+
+**Shared layout**
+- Keep the same frame size, radius, and `surface-sunken` background as the 3D viewer so the layout doesn't shift. Image uses `object-fit: contain` and is centered.
+- Place the note **below the image, outside the frame**, in Caption style (12/16), `ink-muted`.
+- Caution badge strip remains visible on detail; on flash cards, caution badges remain on the back.
+- **Pose detail:** title, content, and **"Study this pose"** work as usual.
+- **Flash cards:** tapping the still image on the front still flips the card. Show answer, grading, and scheduling are unchanged. The front must not reveal the pose name in the image, alt text, or note.
+- **Accessibility:** `<img>` alt text comes from `media.altText`; detail fallback: "Still image of {english_name}." Flash-card front always uses: "Still image of a yoga pose." Flash-card back uses the same alt text as detail. The note is normal readable text.
+- **Precedence:** no clip yet → reduced motion → user disabled 3D on flash cards → 3D error → 3D. If a pose has no clip and the user prefers reduced motion, show the no-clip state and note only.
+- When an approved clip is published in a later build, the same pose card keeps its SRS progress and starts using 3D automatically.
+- **Flow player (if shipped):** a flow step with no approved clip shows the same still image and note; the timer continues.
+
+**Pose detail: no clip yet**
+```
+┌─────────────────────────────────────────┐
+│ [←] Pose name                     [⋯]   │
+│ +-------------------------------------+ │
+│ |                                     | │
+│ |       [ STILL IMAGE: held pose ]    | │
+│ |                                     | │
+│ |   (no timeline or viewer controls)  | │
+│ +-------------------------------------+ │
+│ Animation coming later.                 │
+│ Showing a still image.                  │
+│ △ [[WANDA: caution_flags]]              │
+│ Pose name                               │
+│ ...                                     │
+│ [        Study this pose            ]   │
+└─────────────────────────────────────────┘
+```
+
+**Flash card front: no clip yet** (the back uses the same still and note, with no controls)
+```
+┌─────────────────────────────────────────┐
+│ [✕] ▓▓▓▓▓░░░░ 5/18  [↶ Undo]            │
+│ +-------------------------------------+ │
+│ |                                     | │
+│ |       [ STILL IMAGE: held pose ]    | │
+│ |                                     | │
+│ |   (no viewer controls)              | │
+│ +-------------------------------------+ │
+│ Animation coming later.                 │
+│ Showing a still image.                  │
+│ --------------------------------------- │
+│          What's this pose?              │
+│ [            Show answer            ]   │
+└─────────────────────────────────────────┘
+```
+
+**Pose detail: reduced motion, for comparison**
+```
+┌─────────────────────────────────────────┐
+│ +-------------------------------------+ │
+│ |   [ STILL IMAGE: keyframe 2 ]       | │
+│ |                                     | │
+│ |  [◀]  Keyframe 2 of 4          [▶]  | │
+│ +-------------------------------------+ │
+│ Reduced motion: showing still frames.   │
+└─────────────────────────────────────────┘
+```
+
+---
+
 ## 6. Global states: loading, empty, error
 
 | State | Pattern | Copy (see §11) |
@@ -746,6 +867,8 @@ Desktop: same sections in a single centered column, max-width 640px.
 | **Empty: no progress yet** | Same pattern. | "Your progress will show up here." |
 | **Empty: search** | Inline in grid area. | "No poses match '{query}'." |
 | **Error: content failed to load** | Full-area message + "Try again". | "We couldn't load the poses." |
+| **No clip yet** | Still image + subtle note below; all viewer controls hidden. Details in §5.8. | "Animation coming later. Showing a still image." |
+| **Reduced motion (3D)** | Still frames with previous/next keyframe buttons on detail. Details in §10.4. | "Reduced motion: showing still frames." |
 | **Error: 3D failed / WebGL unavailable** | Fall back to still image inside the viewer frame; caption below. Rest of page works. | "3D view unavailable. Showing a still image." |
 | **Error: storage unavailable** | Dismissible banner at top. | "Your progress can't be saved in this browser mode. You can still study." |
 | **Error: import invalid** | Inline under import control. | "That file isn't a progress backup from this app." |
@@ -767,16 +890,18 @@ Skeletons use `surface-sunken` with radius matching the real element. All state 
 | `SearchField` | library | with clear button | empty, filled, focus |
 | `TodayCard` | home | due, caught-up, first-run welcome | loading skeleton |
 | `StatTile` | home, progress | — | loading, zero value |
-| `PoseTile` | library, home, related | grid, horizontal | loading skeleton, image error (placeholder figure icon), hover |
+| `PoseTile` | library, home, easier/harder variations | grid, horizontal | loading skeleton, image error (placeholder figure icon), hover |
 | `MasteryBadge` | tiles, detail, progress | new, learning, learned, mastered, suspended | — |
 | `MasteryBar` | progress | — | 0–100 |
-| `PoseViewer` | detail, study front/back, flow | interactive (detail), display (study), timed (flow) | loading, ready, playing, paused, still-fallback, error |
+| `PoseViewer` | detail, study front/back, flow | interactive (detail), display (study), timed (flow) | loading, ready, playing, paused, no-clip, reduced-motion, error |
 | `ViewerControls` | detail | — | play/pause, disabled at ends for step buttons |
 | `TimelineScrubber` | detail | with step ticks | default, dragging, focus |
 | `SpeedControl` | detail | segmented 0.25× / 0.5× / 1× | selected |
 | `StepList` | detail | — | collapsed/expanded (mobile) |
-| `ContentSection` | detail | steps, cues, benefits, modifications, cautions | collapsed/expanded; hidden if empty |
-| `CautionCard` | detail | — | — |
+| `ContentSection` | detail | cues, common mistakes, modifications, contraindications, easier, harder, keyframes, caution flags | collapsed/expanded; hidden if empty |
+| `CautionCard` | detail | contraindications, caution flags | — |
+| `CautionBadge` | detail, study back, flow | one per `caution_flags` value | — |
+| `UndoControl` | study, summary | top-bar button, toast button | disabled, enabled |
 | `FlashCard` | study | front, back | entering, flipping, flipped, exiting |
 | `GradeButton` | study | again, hard, good, easy | default, hover, focus, pressed |
 | `SessionProgress` | study | — | 0–100% |
@@ -786,7 +911,7 @@ Skeletons use `surface-sunken` with radius matching the real element. All state 
 | `MasteryList` / `MasteryRow` | progress | — | empty, filtered empty |
 | `FlowTimer` | flow | ring, bar | running, paused, transition |
 | `Dialog` | settings reset, end session, import | confirm, choice | open/closed; focus trapped |
-| `Toast` | study undo, save errors | info, error | visible 5 s |
+| `Toast` | save errors | info, error | visible 5 s |
 | `Banner` | storage warning | warning | dismissible |
 | `EmptyState` | many | — | — |
 | `Skeleton` | many | block, tile, text line | — |
@@ -817,7 +942,7 @@ Rules:
 
 ## 9. Keyboard shortcuts
 
-Shortcuts are ignored when focus is in a text input, and never override browser/OS shortcuts (ignore when Ctrl/Cmd/Alt is held).
+Shortcuts are ignored when focus is in a text input, textarea, select, or contenteditable element. Ignore shortcuts held with Ctrl/Cmd/Alt, **except** Ctrl/Cmd+Z for Undo during a study session.
 
 | Context | Key | Action |
 |---|---|---|
@@ -827,7 +952,8 @@ Shortcuts are ignored when focus is in a text input, and never override browser/
 | Study, back | **2** | Hard |
 | Study, back | **3** | Good |
 | Study, back | **4** | Easy |
-| Study, back | **Z** | Undo last rating (if undo ships) |
+| Study, front / back / summary | **Z**, **Ctrl+Z**, **Cmd+Z** | Undo the last rating (one level only) |
+| Viewer, no-clip state | viewer keys | No action; viewer controls are not rendered |
 | Study | **Esc** | End session (confirm if ≥ 1 card shown) |
 | Study | **P** | Open "See full pose" |
 | Viewer (focused) | **← / →** | Orbit left / right 15° |
@@ -868,7 +994,8 @@ Target: **WCAG 2.2 AA**.
 
 ### 10.4 Motion & reduced motion
 - Honor `prefers-reduced-motion: reduce`, plus the in-app override in Settings (§5.7).
-- **Reduced-motion fallback for 3D:** replace animation with **still images of the pose**. On Pose detail, show the final pose still with step buttons ◀ ▶ that swap between **static key frames** (one per step, from `media.keyframes[].stillUrl`), with the step label announced. Orbit is disabled in still mode (or allowed only on user drag if a real-time 3D still render is used; default: disabled, still images only). No auto-play anywhere.
+- If the pose has no safety-approved clip, use the no-clip state (§5.8) instead.
+- **Reduced-motion fallback for 3D:** replace animation with **still images of the pose** (caption: "Reduced motion: showing still frames."). On Pose detail, show the final pose still with step buttons ◀ ▶ that swap between **static key frames** (one per step, from `media.keyframes[].stillUrl`), with the step label announced. Orbit is disabled in still mode (or allowed only on user drag if a real-time 3D still render is used; default: disabled, still images only). No auto-play anywhere.
 - Flash card front uses the still image. Flip becomes a 150 ms crossfade.
 - Flow player uses stills with crossfades; timers still run (timers are not motion) but the countdown ring updates once per second without animation.
 - Skeleton shimmer, parallax, and auto-rotate are disabled.
@@ -917,6 +1044,10 @@ Target: **WCAG 2.2 AA**.
 | study.endConfirm.confirm / cancel | End session / Keep studying |
 | study.seePose | See full pose |
 | study.undo | Undo |
+| study.undoToast | Rated {grade}. |
+| detail.noClip | Animation coming later. Showing a still image. |
+| detail.reducedMotion | Reduced motion: showing still frames. |
+| difficulty.1 / 2 / 3 | 1 · Foundational / 2 · Beginner / 3 · Gentle progression |
 | detail.studyPose | Study this pose |
 | detail.addToReview | Add to review |
 | detail.suspend | Suspend from reviews |
@@ -925,7 +1056,7 @@ Target: **WCAG 2.2 AA**.
 | detail.resetView | Reset view |
 | detail.speed | Speed |
 | detail.rotateHint | Drag to rotate · Pinch to zoom |
-| sections | Keyframes · Cues · Common mistakes · Modifications · Cautions · Easier · Harder |
+| sections | Cues · Common mistakes · Modifications · Contraindications · Easier variations · Harder variations · Keyframes · Caution flags |
 | progress.export | Export progress |
 | progress.import | Import progress |
 | settings.reset | Reset all progress |
@@ -982,7 +1113,7 @@ Target: **WCAG 2.2 AA**.
 - Today card (none due): **You're all caught up for today.** · button **Learn new poses** or **Browse poses**
 - Stats labels: **Learned** · **Mastered** · **Due**
 - Row title: **Recently viewed** (or **Start here** for the curated set)
-- Flows teaser: **Try a 10-minute flow** · sub: Move through a gentle sequence at your own pace. `[[WANDA: confirm flow descriptions]]`
+- Flows teaser (**product v1.1 only**): **Try a 10-minute flow** · sub: Move through a gentle sequence at your own pace. `[[WANDA: confirm flow descriptions]]`
 
 **How it works (optional 3-item strip on first run, desktop only)**
 1. **See the pose.** Watch a 3D guide move into each pose, and rotate it to look closer.
@@ -1016,6 +1147,8 @@ Style board: [style-board.png](style-board.png) (palette, type samples, componen
 
 ### 12.1 Color tokens (light theme, default)
 
+Noah confirmed there are no existing brand colors; this palette stands.
+
 | Token | Hex | Use | Contrast notes |
 |---|---|---|---|
 | `bg` | `#F7F4EE` | App background (warm paper) | ink on bg 13.5:1 |
@@ -1046,7 +1179,34 @@ Style board: [style-board.png](style-board.png) (palette, type samples, componen
 
 Mastery dots: New `#7A827C` (hollow ring), Learning `#8A5A2B`, Learned `#3D6B8A`, Mastered `#2F6B57` (filled + check). Always paired with a text label where space allows; in tiles, expose the label to screen readers.
 
-**Dark theme (nice-to-have, later):** bg `#1C2421`, surface `#242E2A`, ink `#DDE5DF` (12.35:1 on bg), muted `#A9B5AE` (7.48:1), primary `#7FBFA6` (ink `#1C2421` on it 7.48:1). Not required for v1.
+**Dark theme — optional in v1, only if cheap.** Implement by overriding the same CSS custom properties inside `@media (prefers-color-scheme: dark)` and setting `color-scheme: light dark`. Follow the system setting live; no manual toggle. Use `on-primary` for text and icons on primary, grade, and filled destructive buttons (white in the light theme, `#1C2421` in dark). In dark mode, keep the 3D scene and pre-rendered stills on their existing light studio background so the figure and stills remain consistent. Replace light shadows with 1px `border` on dark cards. Mastery dots in dark mode use `border-strong` (new), `grade-hard` (learning), `grade-easy` (learned), and `primary` (mastered), always with text labels. If the theme is too costly for v1, ship light only.
+
+| Token | Dark hex | Contrast (AA-checked) |
+|---|---|---|
+| `bg` | `#1C2421` | ink on bg: 12.35:1; ink-muted on bg: 7.48:1 |
+| `surface` | `#242E2A` | ink on surface: 10.90:1; ink-muted on surface: 6.61:1 |
+| `surface-sunken` | `#151C19` | ink on surface-sunken: 13.49:1; ink-muted on surface-sunken: 8.17:1 |
+| `ink` | `#DDE5DF` | ink on surface: 10.90:1 |
+| `ink-muted` | `#A9B5AE` | ink-muted on surface: 6.61:1 |
+| `border` | `#3A4741` | Decorative divider |
+| `border-strong` | `#8A968E` | border-strong on surface: 4.56:1; border-strong on bg: 5.16:1 |
+| `primary` | `#7FBFA6` | primary on bg: 7.48:1; primary on surface: 6.61:1 |
+| `primary-hover` | `#9AD0BA` | on-primary on primary-hover: 9.15:1 |
+| `on-primary` | `#1C2421` | on-primary on primary: 7.48:1 |
+| `primary-soft` | `#2D4038` | primary on primary-soft: 5.21:1; ink on primary-soft: 8.59:1 |
+| `grade-again` | `#F0A99C` | on-primary on grade-again: 8.20:1 |
+| `grade-hard` | `#E3C28A` | on-primary on grade-hard: 9.33:1 |
+| `grade-good` | `#7FBFA6` | on-primary on grade-good: 7.48:1 |
+| `grade-easy` | `#9CC5E0` | on-primary on grade-easy: 8.67:1 |
+| `caution-bg` | `#3D3220` | caution-ink on caution-bg: 8.85:1 |
+| `caution-ink` | `#F2D5A5` | caution-ink on caution-bg: 8.85:1 |
+| `danger` | `#F0A99C` | danger on surface: 7.24:1; on-primary on danger: 8.20:1 |
+| `focus` | `#9CC8FF` | focus on bg: 9.16:1; focus on surface: 8.08:1 |
+| `heat-0` | `#2D3833` | Sequential heatmap step; values also available as text |
+| `heat-1` | `#35594B` | Sequential heatmap step; values also available as text |
+| `heat-2` | `#477D66` | Sequential heatmap step; values also available as text |
+| `heat-3` | `#5FA287` | Sequential heatmap step; values also available as text |
+| `heat-4` | `#9AD0BA` | Sequential heatmap step; values also available as text |
 
 ### 12.2 Typography
 Free Google Fonts, self-hosted with `@fontsource-variable/fraunces` and `@fontsource-variable/nunito-sans` (both SIL Open Font License).
@@ -1129,7 +1289,7 @@ Quiet studio. The figure is the only subject; nothing competes with it.
 ### 13.3 Character art direction
 
 Concept: [character-concept.png](character-concept.png) (free SVG illustration, direction reference only).
-**One neutral, approachable, stylized figure** used for every pose.
+**One neutral, approachable, stylized figure** used for every pose: the **Quaternius CC0 mannequin**, recolored to our greige body and sage outfit. No Mixamo assets.
 
 - **Proportions:** realistic-but-simplified adult human, neutral/androgynous body shape, about 7.5 heads tall. Not muscular, not thin-idealized; a friendly "average" build.
 - **Face:** minimal. No realistic facial features: no eyes, nose detail, or mouth; at most a very subtle brow/nose plane so the head's facing direction is readable. Alternatively a smooth featureless head. Bald or simple sculpted hair cap, no hairstyle detail.
@@ -1141,79 +1301,95 @@ Concept: [character-concept.png](character-concept.png) (free SVG illustration, 
 ### 13.4 Technical budget & rig
 | Item | Requirement |
 |---|---|
-| Format | glTF 2.0 binary (.glb), Meshopt (`EXT_meshopt_compression`) or Draco geometry compression; textures ≤ 1024² (prefer none: flat material colors). |
+| Format | glTF 2.0 binary (.glb). **Compress with Meshopt (`EXT_meshopt_compression`) using `gltfpack`**, e.g. `gltfpack -cc -i input.glb -o output.glb`. Load with three.js `GLTFLoader` + `MeshoptDecoder`. Check that compression and any simplification preserve the skin, bone names, and animation tracks. Textures ≤ 1024² (prefer none: flat material colors). |
 | Poly budget | **≤ 25k triangles** for the character (target 12–20k). Whole scene ≤ 30k. |
 | File size | Character GLB ≤ 1.5 MB compressed; each pose animation clip ≤ 300 KB (or all clips in one GLB ≤ 3 MB total). |
 | Draw calls | ≤ 10 per frame. |
-| Rig | **Humanoid skeleton compatible with Mixamo naming/retargeting**: Hips (root), Spine, Spine1, Spine2, Neck, Head, Left/Right Shoulder, Arm, ForeArm, Hand, UpLeg, Leg, Foot, ToeBase; fingers optional. Keep bone names stable (Mixamo prefix `mixamorig:` acceptable). ≤ 65 bones. Max 4 bone influences per vertex. |
+| Rig | **The Quaternius character's existing humanoid rig.** Keep its original bone names stable; do not rename them to another convention. Required joints: hips/pelvis, spine, chest, neck, head, and left/right shoulders, upper arms, forearms, hands, upper legs, lower legs, feet, toes. Fingers optional. Max 4 bone influences per vertex. |
 | Root motion | In-place or authored root motion allowed, but the figure must stay centered in frame; camera target may follow hips if the pose travels. |
 | Animation | Skeletal clips (no morph targets needed). 30 fps sampling is enough. |
 | Performance target | 60 fps on a mid-range phone (e.g. 2021-era Android), ≥ 30 fps minimum. Pause rendering when tab hidden; use `frameloop="demand"` when paused and not orbiting. |
 
 ### 13.5 Animation clips & naming
-Each pose has clips named with the pattern:
+**Production pipeline (decided):**
+1. **A placeholder mannequin ships first.** Use it for early builds and pipeline testing. Production only plays safety-approved clips; poses without one show the no-clip state (§5.8).
+2. **Real clips are hand-keyed in Blender by a headless `bpy` script**, driven by Wanda's `keyframes` and their durations/hold times (`poses.md` §3). Use smooth ease-in and ease-out, and match the connecting frames between entrance, hold, and exit.
+3. **Rokoko/DeepMotion capture** is used only if a specific pose needs it.
+4. Export GLB from Blender, then compress with `gltfpack`. Every clip, including mirrored and modification versions, needs Wanda's safety approval before `animationStatus` becomes `approved`.
+
+**Playback approach (decided): entrance, then breathing hold.** Each pose plays its **enter** clip once to move into the pose, then seamlessly switches to a looping **hold** clip with subtle, continuous breathing.
 
 ```
-pose__<poseId>__enter     # transition from the start position into the pose
-pose__<poseId>__hold      # optional subtle hold/breathing loop, 2–6 s, seamless
-pose__<poseId>__exit      # optional transition out (used by flows)
-transition__<fromPoseId>__<toPoseId>   # optional flow-specific transition; fallback = exit + enter
-idle__standing            # neutral start position / idle
+pose__<poseId>__enter     # plays once: starting position → held pose; clamp on the last frame
+pose__<poseId>__hold      # seamless loop: subtle continuous inhale/exhale breathing in the held pose
+pose__<poseId>__exit      # optional in v1; held pose → starting/neutral position; used by product v1.1 flows
+pose__<poseId>__enter__left   # separate mirrored clips for one-sided poses;
+pose__<poseId>__hold__left    # also __exit__left if an exit clip exists
+transition__<fromPoseId>__<toPoseId>   # product v1.1 only: optional direct flow transition
+idle__standing            # neutral starting position / idle
 ```
 
 - `poseId` is the kebab-case id from content (e.g. `pose__warrior-ii__enter`).
-- Step keyframes are **markers in time** on the `enter` clip, defined in content (`media.keyframes`), not separate clips. Step buttons seek to those times.
-- Left/right variants of one-sided poses are separate pose ids (`…-left`, `…-right`) or use a `mirror` flag (mirroring a clip at runtime is acceptable if the rig is symmetric).
+- **Building the clips:** split Wanda's `keyframes` by phase. Start and entry frames go into **enter**; the held-pose frame defines **hold**, whose duration follows Wanda's hold time; exit frames go into **exit**. Use smooth ease-in and ease-out.
+- **Matching seams:** the last frame of **enter** exactly matches the first and last frames of **hold**. **exit**, if present, starts on that same pose and returns to the starting position. Do not loop back from the end of the entrance by snapping.
+- **Pose detail:** auto-play **enter** once, then repeat **hold** until the user pauses or leaves. This viewer loop is a visual demonstration; Wanda's written hold guidance still applies to practice. Never show breath-retention cues.
+- **Pause / speed / timeline:** pause and speed apply to both clips. The timeline shows **enter** followed by one **hold** cycle, with keyframe ticks; during the looping hold the playhead repeats within the hold segment. Restarting from the beginning plays **enter** again.
+- **Flash cards:** show the held pose with the **hold** loop on both sides, without replaying the entrance.
+- **Reduced motion:** do not play either clip; show still frames (§10.4).
+- **Approval:** approve **enter**, **hold**, and any exit or mirrored clips as one set. If **enter** or **hold** is missing or unapproved, show the no-clip state (§5.8).
+- **Keyframes:** each keyframe stores `clip` and `time`, where `time` is seconds from the start of that clip. Step buttons seek to those times.
 
 ### 13.6 Free character sources & license notes
 Verify licenses at download time and record the source + license in Settings → Credits.
 
 | Option | Fit | License notes |
 |---|---|---|
-| **Mixamo "Y Bot" or "X Bot"** (Adobe) — **recommended starting point** | Ready-made, neutral, mannequin-like, featureless-ish faces; standard Mixamo humanoid rig, so Mixamo animations and the Mixamo auto-rigger conventions apply directly. Recolor materials to the palette above. | Free with an Adobe account. Mixamo's FAQ states characters and animations are free, with no licensing or royalty fees, for commercial or non-commercial projects. **Restriction:** don't redistribute the raw character/animation files as standalone assets (e.g. asset packs); embedding them in the app is fine. Not for training ML models. Requires sign-in to download. Source: Adobe Mixamo FAQ, https://community.adobe.com/questions-696/mixamo-faq-licensing-royalties-ownership-eula-and-tos-589400 |
-| **Quaternius Universal Base Characters** | Stylized, game-ready humanoid base models with a humanoid rig designed for retargeting. Would need material/face simplification to match the mannequin look. | **CC0** (public domain), no attribution required. Source: https://quaternius.itch.io/universal-base-characters. Rig naming differs from Mixamo, so Mixamo clips need retargeting (e.g. in Blender). |
-| **Custom simple stylized mannequin** modeled in Blender | Best control over the "clean, approachable" look. | Owned by Noah/project. Rig it with the Mixamo auto-rigger (same license terms as above) or Blender's Rigify and retarget. Most effort. |
-| ~~Ready Player Me~~ | — | **Not recommended:** Ready Player Me was acquired by Netflix (Dec 2025) and its services were discontinued on Jan 31, 2026. |
+| **Quaternius CC0 mannequin** — **decided** | Use the Quaternius mannequin and its rig. Recolor to a greige body `#D8CBBF` and sage outfit `#5E7F73`. Remove or simplify any facial detail, hair, or loose clothing so it matches §13.3. | **CC0** (public domain): free for commercial and non-commercial use, no attribution required, no account sign-in. Source: Quaternius, https://quaternius.com. Related pack: https://quaternius.itch.io/universal-base-characters. |
+| **Custom simple stylized mannequin** in Blender — development placeholder | Simple placeholder mannequin for the first builds of the viewer and study screens. | Owned by the project. Rig or build it in Blender without Mixamo. |
+| ~~Mixamo~~ | **Not used.** | Requires Adobe sign-in to download. |
+| ~~Ready Player Me~~ | **Not used.** | Services discontinued Jan 31, 2026. |
 
-**Recommendation:** start with **Mixamo Y Bot**, recolored (greige body, sage outfit), because it already looks like a neutral mannequin and is rig-compatible with Mixamo-style animation. Keep the character behind a single `character.glb` so it can be swapped later.
-
-**Animation source:** yoga pose transitions are unlikely to exist as ready Mixamo clips; assume clips are **custom-authored or keyframed** (Blender) on the chosen rig, by whoever Jarvis assigns. Animation authorship is outside design scope.
+Keep the character in a single `character.glb` so the placeholder can be swapped for the final Quaternius character.
 
 ### 13.7 Still images
-Each pose needs stills for thumbnails, posters, and reduced-motion frames: `thumbnailUrl` (square, 512²), `posterUrl` (final pose, 1024²), and one still per keyframe. Generate them by rendering the same 3D scene offline (same camera, lighting) to WebP, so stills and 3D match exactly. Store under `/public/poses/<poseId>/`.
+Each published pose needs stills for thumbnails and posters: `thumbnailUrl` (square, 512²) and `posterUrl` (held pose, 1024²). Poses with approved clips also need one still per keyframe for reduced motion. Render them with the same camera and lighting to WebP, so stills and 3D match. Store under `/public/poses/<poseId>/`. **Every published pose ships with a poster and thumbnail at launch**, including poses without a clip; render those from Wanda's held-pose keyframe and have Wanda review the still.
 
 ---
 
 ## 14. Pose content data schema
 
-Content lives in `/content/poses.json` (array of `Pose`) and `/content/flows.json`. Fields marked **W** are filled by Wanda. Fields marked **A** are filled by the animation/3D owner. Fields marked **E** are engineering/design.
+Content lives in `/content/poses.json` (array of up to 36 `Pose` objects; only `contentStatus: "finished"` poses are published) and, in product v1.1, `/content/flows.json`. **The content source is [`poses.md`](../../content/poses.md), and `poses.json` keeps Wanda's field names exactly.** Fields marked **W** come from Wanda. Fields marked **A** are filled by the animation/3D pipeline. Fields marked **E** are engineering/design.
 
 ```ts
 // content/types.ts
 
-export type Level = "beginner" | "intermediate";
+/** 1 = foundational; 2 = beginner with more balance, strength, or mobility;
+ *  3 = optional harder variation that remains gentle and safe. */
+export type Difficulty = 1 | 2 | 3;
 
 export type PoseCategory =
-  | "standing" | "seated" | "balance" | "forward-fold" | "backbend"
-  | "twist" | "inversion" | "restorative" | "core" | "kneeling" | "supine" | "prone";
+  | "standing" | "balance" | "seated" | "kneeling" | "prone" | "supine"
+  | "twist" | "hip-opener" | "backbend" | "forward-fold" | "rest";
 
-export interface ContentBlock {
-  /** Short plain text. Markdown not supported in v1. */
-  text: string;
-}
-
-export interface Modification {
-  title: string;          // W e.g. prop or variation name
-  text: string;           // W
-}
+/** Values and badge wording: poses.md §2, "Caution flag vocabulary". */
+export type CautionFlag =
+  | "head-below-heart" | "arms-overhead" | "mild-inversion"
+  | "prone-pregnancy" | "supine-pregnancy" | "pregnancy-modify"
+  | "knee-load" | "wrist-load" | "shoulder-load" | "hip-load"
+  | "backbend" | "twist" | "balance";
 
 export interface Keyframe {
-  /** Seconds from the start of the "enter" clip. */
-  time: number;           // A
-  /** Short label shown in the step indicator. */
-  label: string;          // W
-  /** Static image for this step (reduced-motion mode). */
-  stillUrl: string;       // A
+  /** Duration in seconds: movement into this keyframe plus time spent there. */
+  durationSec: number;          // W
+  /** Wanda's full keyframe text, including breath labels. */
+  description: string;          // W
+  /** Short UI label derived from the phase: Start, Entry, Pose, Exit. */
+  label: string;                // W/E
+  /** Seconds from the start of the phase clip, derived from durations. */
+  clip: "enter" | "hold" | "exit"; // A/E
+  time: number;                 // A/E
+  /** Still image for reduced-motion mode. */
+  stillUrl?: string;            // A
 }
 
 export interface CameraPreset {
@@ -1221,58 +1397,55 @@ export interface CameraPreset {
   azimuthDeg: number;
   /** Degrees above horizontal. Default 12. */
   elevationDeg: number;
-  /** Optional distance in meters; otherwise auto-fit. */
   distance?: number;
-  /** Optional target offset [x, y, z] in meters. */
   target?: [number, number, number];
 }
 
 export interface PoseMedia {
-  /** GLB containing this pose's clips (may be a shared file). */
-  animationUrl: string;          // A
-  clips: {
-    enter: string;               // A e.g. "pose__warrior-ii__enter"
-    hold?: string;               // A
-    exit?: string;               // A
+  /** Only "approved" may play. All other values show the no-clip state (§5.8). */
+  animationStatus: "none" | "draft" | "pending-review" | "approved"; // A + W approval
+  /** Meshopt-compressed GLB containing this pose's clips. */
+  animationUrl?: string;        // A
+  clips?: {
+    enter: string;              // A e.g. "pose__warrior-ii__enter"
+    hold: string;               // A e.g. "pose__warrior-ii__hold"
+    exit?: string;              // A
+    enterLeft?: string;         // A mirrored left side
+    holdLeft?: string;          // A
+    exitLeft?: string;          // A
   };
-  keyframes: Keyframe[];         // A (times) + W (labels)
-  thumbnailUrl: string;          // A
-  posterUrl: string;             // A
-  camera?: CameraPreset;         // A
+  thumbnailUrl: string;         // A required for every published pose
+  posterUrl: string;            // A required for every published pose; held pose
+  camera?: CameraPreset;        // A
   /** Screen-reader description of the pose as shown. */
-  altText?: string;              // W
-  mirrorOf?: string;             // A optional poseId this is a mirror of
+  altText?: string;             // W
 }
 
 export interface Pose {
-  id: string;                    // E kebab-case, stable, e.g. "warrior-ii"
-  order: number;                 // E display/teaching order
-  name: string;                  // W English name
-  sanskritName: string;          // W transliteration with diacritics
-  sanskritSimple?: string;       // W ASCII transliteration for search
-  aliases?: string[];            // W alternate names for search
-  level: Level;                  // W
-  categories: PoseCategory[];    // W
-  featured?: boolean;            // E/W show in Home starter set
-  summary: string;               // W one line, ≤ 120 chars
-  steps: string[];               // W ordered
-  cues: string[];                // W
-  benefits: string[];            // W
-  modifications: Modification[]; // W
-  cautions: string[];            // W
-  /** Up to 3 short bullets (≤ 80 chars each) for the flash-card back. */
-  flashcardKeyInfo: string[];    // W
-  /** Optional one-line cue used by the flow player. */
-  flowCue?: string;              // W
-  relatedPoseIds: string[];      // W
-  media: PoseMedia;              // A
-  contentStatus: "placeholder" | "draft" | "reviewed"; // W
+  id: string;                            // W kebab-case, stable, e.g. "mountain-pose"
+  english_name: string;                  // W
+  sanskrit_name: string;                 // W IAST diacritics
+  sanskrit_ascii: string;                // W plain ASCII, used for search
+  category: [PoseCategory] | [PoseCategory, PoseCategory]; // W primary, optional secondary
+  difficulty: Difficulty;                // W
+  cues: string[];                        // W 3–5
+  common_mistakes: string[];             // W 2–4
+  modifications: string[];               // W 1–2
+  contraindications: string[];           // W
+  easier: string[];                      // W 1–3 pose ids
+  harder: string[];                      // W 1–3 pose ids
+  keyframes: Keyframe[];                 // W 3–5: entry, held pose, exit
+  caution_flags: CautionFlag[];          // W "none" in poses.md becomes []
+  contentStatus: "draft" | "finished";   // W only finished poses are published
+  order: number;                         // E default: order in poses.md
+  featured?: boolean;                    // E/W optional starter set
+  media: PoseMedia;                      // A
 }
 
 export interface FlowStep {
   poseId: string;                // W
   side?: "left" | "right";       // W
-  transitionSec: number;         // W default 5
+  transitionSec: number;         // W
   holdSec: number;               // W
 }
 
@@ -1280,52 +1453,32 @@ export interface Flow {
   id: string;                    // E
   name: string;                  // W
   description: string;           // W
-  level: Level;                  // W
+  difficulty: Difficulty;        // W
   steps: FlowStep[];             // W
-  contentStatus: "placeholder" | "draft" | "reviewed"; // W
 }
 ```
 
-**Placeholder content for development:** engineering may generate placeholder poses where every W text field is the literal string `[[WANDA: <field>]]`, and `contentStatus: "placeholder"`. Pose names used as placeholders must be replaced or approved by Wanda. The UI hides any section whose field is empty or still a placeholder in production builds.
+**Flash-card back:** show the first 3 `cues`. Flow player cue: show the first cue. There is no separate summary or benefits field.
 
-**Validation:** build-time check (e.g. `zod`) for required fields, id uniqueness, `relatedPoseIds` pointing to existing ids, `flashcardKeyInfo.length ≤ 3`, keyframe times ascending.
+**Validation:** build-time check (e.g. `zod`) for required fields, between 1 and 36 published finished poses, id uniqueness, field counts above, allowed categories and caution flags, and keyframe times ascending within each clip. Exclude draft poses from routes, library, search, counts, and study queues. Omit `easier` / `harder` links to unpublished poses. If `media.animationStatus` is `"approved"` but the clip is missing, fail the build or treat the pose as no-clip; never play an unapproved clip.
+
+### 14.1 Content rules from `poses.md`
+- Flows: Wanda defines a safe beginner-flow list, sequencing rules, and allowed transitions (`poses.md` §4–5); the flow player must follow those rules.
+- Every movement and pose hold has continuous-breathing labels, so the keyframe label area must fit a breath label such as "(inhale)".
+- Flash-card animation previews, if used, are shortened versions; extending holds must not override short-hold cautions.
 
 ---
-
-### 14.1 Alignment with Wanda's content spec (`poses.md`)
-
-Wanda's `poses.md` (36 poses, marked complete v1) defines the content fields. Where the schema above differs, **Wanda's field names win**. Build `poses.json` from `poses.md` using this mapping:
-
-| Wanda field (`poses.md`) | Design schema field above | UI placement |
-|---|---|---|
-| `id` | `id` | route `/poses/:poseId` |
-| `english_name` | `name` | titles, card back, tiles |
-| `sanskrit_name` | `sanskritName` | detail, card back, tiles |
-| `sanskrit_ascii` | `sanskritSimple` | search |
-| `category` (primary + optional secondary; adds `hip-opener`, `rest`; no `core`, `inversion`, `restorative`) | `categories` | chips, library filters |
-| `difficulty` 1 / 2 / 3 | `level` | badge + filter: 1 "Foundational", 2 "Beginner", 3 "Gentle progression" (labels for Wanda to confirm) |
-| `cues` | `cues` | detail |
-| `common_mistakes` | — (add) | detail section "Common mistakes" |
-| `modifications` | `modifications` | detail |
-| `contraindications` | `cautions` | detail caution card |
-| `caution_flags` | — (add) | badges on detail, library tile, flash-card back |
-| `easier` / `harder` | `relatedPoseIds` | detail "Easier" / "Try next" rows |
-| `keyframes` (3–5 numbered, each with a duration and description incl. breath labels) | `media.keyframes` + steps | step controls, still frames, detail list |
-
-Not in Wanda's schema, so design treats them as optional: `summary` (fallback: first cue), `steps` (use `keyframes`), `benefits` (omit section unless Wanda adds it), `flashcardKeyInfo` (fallback: first 2 `cues`). Flows: Wanda defines a safe beginner-flow list, sequencing rules, and allowed transitions (`poses.md` §4–5); the flow player must follow those rules, and flow generation logic belongs to engineering + Wanda.
-
-Animation notes from Wanda that affect the viewer: clips **loop** (final keyframe matches the first), include entry, hold, and exit; flash-card previews are shortened; mirrored versions exist for the left side of one-sided poses; every movement and hold carries continuous-breathing labels, so the step label area must fit a breath label such as "(inhale)".
 
 ## 15. SRS & progress data model
 
 ### 15.1 Storage
-- **IndexedDB** database `yoga-pose-trainer`, version 1:
+- **IndexedDB via `idb`** database `yoga-pose-trainer`, version 1:
   - store `cards`, key `poseId`
   - store `reviewLog`, key auto-increment `id`, index `reviewedAt`, index `poseId`
   - store `dailyStats`, key `date` (`YYYY-MM-DD`, local time)
   - store `meta`, key `key` (schema version, onboardedAt, streak cache)
 - **localStorage** key `ypt.settings` for settings (small, synchronous).
-- If IndexedDB is unavailable, fall back to localStorage for all stores; if both fail, run in memory and show the storage banner.
+- If IndexedDB is unavailable or fails to open, fall back to localStorage for all stores (key `ypt.fallback`). On a later launch where IndexedDB works and localStorage holds fallback data, migrate that data into IndexedDB and remove the fallback key after a successful write. If both fail, run in memory and show the storage banner.
 
 ### 15.2 Types
 ```ts
@@ -1390,7 +1543,7 @@ export interface ProgressExport {
 }
 ```
 
-### 15.3 Scheduler (SM-2 variant, Anki-like)
+### 15.3 Scheduler (SM-2 variant, Anki-like) — decided for v1
 Constants:
 - Learning steps: **1 min, 10 min**. Relearning steps: **10 min**.
 - Graduating interval (Good on last learning step): **1 day**. Easy from new/learning: **4 days**.
@@ -1420,7 +1573,7 @@ Before showing the back, compute the four possible outcomes without saving, and 
 | Mastery % (bar) | `min(100, round(intervalDays / 21 × 100))` for review cards; learning = 10; new = 0. |
 
 ### 15.6 Streaks
-- A day counts as practiced if `dailyStats.reviews ≥ 1` (any rating) or a flow was completed (if flows ship; open question).
+- A day counts as practiced if `dailyStats.reviews ≥ 1` (any rating) or, from product v1.1, a flow was completed (open question for Wanda).
 - **Current streak:** consecutive practiced days ending today, or ending yesterday if today has no practice yet (so the streak isn't shown as broken during the day).
 - **Longest streak:** max run in `dailyStats`.
 - Computed in the user's local time zone at render time.
@@ -1437,7 +1590,12 @@ Before showing the back, compute the four possible outcomes without saving, and 
 ### Global
 - [ ] Works on latest Chrome, Safari, Firefox, Edge; iOS Safari and Android Chrome.
 - [ ] No login or account UI anywhere; no network calls except static assets.
-- [ ] Progress persists across reloads and browser restarts on the same browser.
+- [ ] Progress persists across reloads and browser restarts on the same browser, using `idb`, and also when IndexedDB is unavailable (localStorage fallback).
+- [ ] Every finished pose from `poses.md` (up to 36) is available as a flash card at launch; unfinished poses are not published.
+- [ ] v1 navigation and Home show no Flows entries; Flow player is reserved for product v1.1.
+- [ ] If the optional dark theme is included, it follows `prefers-color-scheme` and uses the dark tokens in §12.1.
+- [ ] 3D assets are Meshopt-compressed with `gltfpack` and use the Quaternius CC0 mannequin (or the development placeholder); no Mixamo assets.
+- [ ] No service worker or PWA manifest is installed in v1.
 - [ ] Lighthouse accessibility ≥ 95 on Home, Library, Detail, Study.
 - [ ] All text/background pairs meet WCAG AA (§12.1).
 - [ ] Every interactive element reachable and operable by keyboard with visible focus.
@@ -1452,19 +1610,23 @@ Before showing the back, compute the four possible outcomes without saving, and 
 - [ ] Short safety note links to the full disclaimer.
 
 ### Library
-- [ ] Search matches English, Sanskrit (with or without diacritics), and aliases.
+- [ ] Search matches `english_name`, `sanskrit_name` (with or without diacritics), and `sanskrit_ascii`.
+- [ ] Difficulty filter and badges use 1 · Foundational, 2 · Beginner, 3 · Gentle progression.
 - [ ] Filters are reflected in the URL and restored on back navigation.
 - [ ] Grid shows 2/3/4/5 columns at the specified breakpoints.
 - [ ] No-results state shows the query and a "Clear filters" action.
 
 ### Pose detail
 - [ ] Viewer shows poster still while loading, then the 3D figure.
-- [ ] Plays the enter transition once, then holds; play/pause works.
+- [ ] Plays **enter** once, then seamlessly loops **hold** with continuous breathing; pause and speed work in both clips.
 - [ ] Orbit by drag/touch, zoom by pinch/wheel within clamps; reset view restores the pose's default camera.
 - [ ] Step ◀ ▶ jump to keyframes; label shows "Step n of m".
 - [ ] Speed 0.25× / 0.5× / 1× applies to playback.
-- [ ] Content sections render Wanda's fields in order: caution badges, Keyframes/Steps, Cues, Common mistakes, Modifications, Contraindications (caution card), Easier, Harder; empty sections are hidden.
-- [ ] Cautions render in the caution card style.
+- [ ] Title block shows `english_name`, `sanskrit_name`, `category`, `difficulty`.
+- [ ] Content sections render Wanda's fields in order: Cues, Common mistakes, Modifications, Contraindications, Easier variations, Harder variations, Keyframes, Caution flags; empty sections are hidden.
+- [ ] Caution badges appear directly below the viewer in every viewer state.
+- [ ] Contraindications render in the caution card style and are always expanded.
+- [ ] A pose without a safety-approved clip shows the poster still and "Animation coming later. Showing a still image."; all viewer controls are hidden and no unapproved clip loads.
 - [ ] "Study this pose" opens `/study?pose=:id`.
 - [ ] Reduced motion: still frames with step navigation, no auto-play.
 - [ ] WebGL failure: still image + "3D view unavailable" caption; rest of page works.
@@ -1473,9 +1635,12 @@ Before showing the back, compute the four possible outcomes without saving, and 
 ### Study session
 - [ ] Front shows the pose visual and "What's this pose?"; no names visible.
 - [ ] Tap card, "Show answer", Space, or Enter flips to the back.
-- [ ] Back shows English name, Sanskrit name, up to 3 key-info bullets, chips, "See full pose".
+- [ ] Back shows English name, Sanskrit name, up to 3 cues, category and difficulty chips, caution badges, "See full pose".
+- [ ] Cards for poses without a safety-approved clip show a still image and the same subtle note on front and back, and can be flipped and rated normally.
 - [ ] Four grade buttons show the next interval preview; keys 1–4 grade.
 - [ ] Ratings update the card per §15.3 and append a review log entry.
+- [ ] After rating, the toast and the top-bar Undo button restore the last rating; Z and Ctrl/Cmd+Z do the same.
+- [ ] Undo restores card SRS state, queue, progress, daily stats, and review log; it works only once until the next rating, including after the final card.
 - [ ] Again cards reappear later in the same session.
 - [ ] Progress bar and "n / total" update correctly.
 - [ ] Session ends with the summary; streak updates.
@@ -1491,7 +1656,7 @@ Before showing the back, compute the four possible outcomes without saving, and 
 - [ ] Per-pose mastery list sortable and filterable; row opens pose detail.
 - [ ] Empty state before any review.
 
-### Flow player (if shipped)
+### Flow player (product v1.1)
 - [ ] Plays steps in order with transition and hold timers; countdown visible.
 - [ ] Pause/resume, previous, next, exit work by touch and keyboard.
 - [ ] Completion screen shown at the end.
@@ -1509,37 +1674,21 @@ Before showing the back, compute the four possible outcomes without saving, and 
 
 ## 17. Open questions
 
-**For Noah**
-1. Product name: "Yoga Pose Trainer" is a working title. Keep it, or do you have a name/brand?
-2. Any brand colors or existing visual identity to align with (e.g. Ark Builder Labs)?
-3. Hosting preference among free static hosts (Cloudflare Pages, GitHub Pages, Vercel)?
-4. Should flows be in v1 or deferred to v1.1?
-5. Is a dark theme wanted for v1, or later?
-6. Target launch scope: how many poses at launch?
-
-**For Jarvis**
-1. Confirm IndexedDB via `idb`/Dexie vs. localStorage-only for simplicity.
-2. Who authors the pose animation clips, and in what tool? Are transitions custom-keyed?
-3. OK to use Mixamo Y Bot (requires Adobe sign-in to download; no redistribution of raw files)?
-4. Offline support (service worker) in v1 or later?
-5. Should the scheduler be SM-2 as specified, or FSRS from the start (e.g. `ts-fsrs`)?
-6. Undo last rating: include in v1?
-7. Performance budget: confirm lazy-loading strategy and GLB compression choice (Meshopt vs Draco).
-
 **For Wanda**
-1. `poses.md` §1 disclaimer is now the source of truth; confirm the short-note wording ("Practice within your limits. Read safety notes ›") and the "I understand" acknowledgement.
-2. Confirm the field mapping in §14.1, and whether to add `summary`, `benefits`, or `flashcardKeyInfo`, or use the fallbacks.
-3. Difficulty labels for 1 / 2 / 3 ("Foundational", "Beginner", "Gentle progression"): OK?
-4. Which poses are in the starter set / "featured"?
-5. Should flows count toward streaks?
-6. Alt text for each pose's 3D view.
-7. Any props (blocks, straps) that must be shown in 3D?
+1. Confirm the short-note wording ("Practice within your limits. Read safety notes ›") and the one-time "I understand" acknowledgement of the `poses.md` §1 disclaimer.
+2. Difficulty labels for 1 / 2 / 3 ("1 · Foundational", "2 · Beginner", "3 · Gentle progression"): OK?
+3. Should Home use a curated starter/featured set, or the first six poses in `poses.md` order?
+4. Should flows (product v1.1) count toward streaks?
+5. Alt text for each pose's 3D view and still images.
+6. Short badge labels for each caution flag, for the compact strip below the viewer and on flash cards.
+7. Which poses and clips will have safety-approved animations at launch, and which still images need approval for poses without clips?
+8. Any props (blocks, straps, chairs, walls) that must be shown in 3D?
 
 ---
 
 ## 18. Asset index
 
-Design images are in this folder (`docs/design/`). Wanda's content is in [`content/poses.md`](../../content/poses.md).
+Design images are in this folder (`docs/design/`). Wanda's content is in [content/poses.md](../../content/poses.md).
 
 | File | Description |
 |---|---|
@@ -1555,3 +1704,4 @@ Design images are in this folder (`docs/design/`). Wanda's content is in [`conte
 | `wireframe-progress-desktop.svg/.png` | Progress, desktop |
 | `style-board.png` | Palette, type, components, hi-fi flash card mock |
 | `character-concept.svg/.png` | 3D character concept (free SVG illustration) |
+

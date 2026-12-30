@@ -51,9 +51,9 @@
  <circle cx="996" cy="514" r="6" fill="#2F6B57"/><text x="1014" y="520">Warm paper → pale sage backdrop</text>
  <text x="984" y="580" font-family="Fraunces, serif" font-size="24" font-weight="600">Technical</text>
  <text x="984" y="616">≤ 25k triangles · GLB ≤ 1.5 MB</text>
- <text x="984" y="646">Mixamo-compatible humanoid rig</text>
- <text x="984" y="676">Start: Mixamo Y Bot, recolored</text>
- <text x="984" y="706">Clips: pose__&lt;id&gt;__enter / __hold</text>
+ <text x="984" y="646">Quaternius humanoid rig</text>
+ <text x="984" y="676">Source: Quaternius CC0, recolored</text>
+ <text x="984" y="706">Clips: pose__&lt;id&gt;__enter → __hold</text>
  <text x="984" y="736">Reduced motion: rendered stills</text>
  <g transform="translate(984,770)">
   <rect x="0" y="0" width="44" height="44" rx="10" fill="#D8CBBF"/><rect x="56" y="0" width="44" height="44" rx="10" fill="#5E7F73"/>

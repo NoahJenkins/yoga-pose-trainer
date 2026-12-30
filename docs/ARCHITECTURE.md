@@ -1,6 +1,6 @@
 # Architecture
 
-Status: scaffold. Emma's UX spec is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: scaffold. Emma's UX spec (v1.1) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 character source, storage, and playback details.
@@ -11,7 +11,7 @@ character source, storage, and playback details.
 - Teach the beginner poses Wanda has finished, up to 36, with flash cards, spaced repetition, and an interactive 3D animation per pose.
 - As close to passive as possible: no server, no accounts, no database, no secrets.
 - Free tiers only. No PWA, service worker, or offline mode in v1.
-- Optional dark theme: add it only if cheap, with CSS variables and `@media (prefers-color-scheme: dark)`, following the system setting and Emma's dark colors in §12.1. Skip it if it adds more than trivial work.
+- Optional dark theme: add it only if cheap, with CSS variables and `@media (prefers-color-scheme: dark)`, following the system setting with the dark-theme tokens in §12.1. Skip it if it adds more than trivial work.
 - Every pose Wanda has finished, up to 36, ships as a card at launch. Guided flows are deferred to v1.1; hide flow routes, navigation, and teaser cards in v1.
 - Wanda's disclaimer is shown once, with an "I understand" button, before the first practice. Acknowledgement is stored as `disclaimerAcceptedAt` in `meta`. The disclaimer remains reachable from every pose page, flash card, and animation screen.
 - Educational content only, not medical advice. Wanda's safety rules apply to every pose page and animation.
@@ -89,7 +89,7 @@ Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/pos
 
 Follow the rest of Emma's mapping in §14.1: summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted unless Wanda adds them.
 
-Add `media.safetyReview` (`pending` or `approved`), `media.reviewedBy`, and optional modification and mirrored
+Add `media.animationStatus` (`none`, `draft`, `pending-review`, or `approved`, per §5.8), `media.reviewedBy`, and optional modification and mirrored
 clips. Allow media to be absent or placeholder until assets exist. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 
@@ -148,14 +148,14 @@ except for the character and animation sources, which are decided here.
 7. **Review:** share a preview link or render front, side, and three-quarter views of the entry, held pose,
    modification, and exit, plus a recording or several consecutive frames to check transitions.
    Wanda checks every default, mirrored, and modified clip against section 6 of
-   [content/poses.md](../content/poses.md). Only clips with `safetyReview: "approved"` are loaded or shown to learners;
-   every other pose shows a still image or a labeled placeholder. Do not publish unapproved clips as learner-facing assets.
+   [content/poses.md](../content/poses.md). Only clips with `animationStatus: "approved"` are loaded or shown to learners;
+   every other pose shows the still-image state in §5.8 of Emma's spec; the placeholder mannequin is for early builds and pipeline testing. Do not publish unapproved clips as learner-facing assets.
    Changes to an approved animation need another review.
 8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
    load one pose clip at a time; show the poster while loading. Self-host the Meshopt decoder.
 9. **Playback:** on pose detail, play the entrance once, then hold the pose with a subtle, continuous breathing loop,
    per Emma. The user can pause, replay, step, scrub, change speed (0.25×, 0.5×, 1×), and reset the view.
-   Flash-card fronts show the static held pose. Orbit has no panning; the camera stays above the floor
+   Flash cards show the held pose with the breathing hold loop on both sides, without replaying the entrance. Orbit has no panning; the camera stays above the floor
    (polar angle 30°–100°); zoom is 0.6×–1.8×; auto-rotate is off by default. If WebGL fails, show the still image
    and keep the rest of the page working.
 
