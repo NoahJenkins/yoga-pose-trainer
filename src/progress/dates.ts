@@ -14,6 +14,12 @@ export function addDays(date: string, days: number): string {
   return localDate(new Date(year, month - 1, day + days));
 }
 
+/** The Monday of the week of a local date. */
+export function mondayOf(date: string): string {
+  const [year, month, day] = date.split("-").map(Number) as [number, number, number];
+  return addDays(date, -((new Date(year, month - 1, day).getDay() + 6) % 7));
+}
+
 const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
 
 /** "now", "in 10 minutes", "tomorrow", "in 6 days" */

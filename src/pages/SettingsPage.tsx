@@ -10,7 +10,8 @@ import {
 } from "../progress/schema";
 import { poseCount } from "../progress/Streak";
 import { saveSettings, useSettings } from "../settings";
-import { loadProgress, updateProgress } from "../storage";
+import { clearRecentPoses } from "../recent";
+import { loadProgress, updateProgress, useProgress, useReadFailed } from "../storage";
 import { forgetSession } from "../study/session";
 
 const ABOUT = [
@@ -141,6 +142,9 @@ function YourData() {
   const [error, setError] = useState("");
   const [backup, setBackup] = useState<ProgressExport | null>(null);
   const [asking, setAsking] = useState(false);
+  // Opens the database, to know whether it can be read. A backup without the saved progress would mislead.
+  useProgress();
+  const readFailed = useReadFailed();
 
   async function download() {
     const now = new Date();
@@ -184,12 +188,13 @@ function YourData() {
     setAsking(false);
     if (choice !== "reset") return;
     forgetSession();
+    clearRecentPoses();
     setMessage((await updateProgress(reset)) ? "Your progress was reset." : NOT_SAVED);
   }
 
   return (
     <div className="card your-data">
-      <button type="button" className="button button-secondary" onClick={() => void download()}>
+      <button type="button" className="button button-secondary" disabled={readFailed} onClick={() => void download()}>
         Export progress
       </button>
       <button type="button" className="button button-secondary" onClick={() => file.current?.click()}>

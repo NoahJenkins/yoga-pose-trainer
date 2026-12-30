@@ -1,10 +1,289 @@
+import { Check, Flame, Sprout } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import type { Pose } from "../content/schema";
 import { Page } from "../Page";
+import { ProgressSkeleton, usePoseContent } from "../poses/content";
+import { FilterChip } from "../poses/FilterChip";
+import { PoseImage } from "../poses/PoseImage";
+import { localDate } from "../progress/dates";
+import { MASTERY_LABELS, MasteryBadge, nextDue } from "../progress/Mastery";
+import { calendar, countPracticed, masteryRows, SORTS, type Day, type Sort } from "../progress/overview";
+import { countPoses, hasProgress, masteryPercent, streaks, type Mastery } from "../progress/progress";
+import type { ProgressData } from "../progress/schema";
+import { poseCount, Stats } from "../progress/Streak";
+import { retryRead, useProgress, useReadFailed } from "../storage";
 
-// A simple stand-in until the progress screen is built.
+const WEEKS = 26;
+const PHONE_WEEKS = 12;
+const SORT_LABELS: Record<Sort, string> = { due: "Due first", name: "Name", mastery: "Mastery" };
+const STATES: Mastery[] = ["learning", "learned", "mastered", "new"];
+
 export function ProgressPage() {
+  const progress = useProgress();
+  const readFailed = useReadFailed();
+  if (!progress) return <ProgressSkeleton />;
   return (
-    <Page heading="Progress">
-      <p className="card">Your progress will show up here.</p>
+    <Page heading="Progress" className="progress">
+      {readFailed ? (
+        <div role="alert" className="card empty">
+          <p>We couldn't read your saved progress.</p>
+          <button type="button" className="button" onClick={() => void retryRead()}>
+            Try again
+          </button>
+        </div>
+      ) : (
+        <>
+          {hasProgress(progress) ? <Overview progress={progress} /> : <Empty />}
+          <Link to="/settings" className="data-link">
+            Export or import progress ›
+          </Link>
+        </>
+      )}
     </Page>
+  );
+}
+
+function Empty() {
+  return (
+    <div className="card empty">
+      <span className="empty-picture">
+        <Sprout size={48} strokeWidth={1.5} aria-hidden />
+      </span>
+      <p className="strong">Your progress will show up here.</p>
+      <Link to="/study" className="button">
+        Start your first session
+      </Link>
+    </div>
+  );
+}
+
+function Overview({ progress }: { progress: ProgressData }) {
+  const { poses } = usePoseContent();
+  const now = new Date();
+  const counts = countPoses(progress, poses.map(({ id }) => id), now);
+  const weeks = calendar(progress.dailyStats, WEEKS, now);
+  return (
+    <>
+      <div className="overview">
+        <StreakCard {...streaks(progress.dailyStats, now)} week={weeks.at(-1)!} today={localDate(now)} />
+        <Stats
+          stats={[
+            { label: "Due", value: counts.due },
+            { label: "New", value: counts.new },
+            { label: "Learned", value: counts.learned },
+            { label: "Mastered", value: counts.mastered },
+          ]}
+        />
+      </div>
+      <Heatmap weeks={weeks} />
+      <PoseMastery progress={progress} poses={poses} now={now} />
+    </>
+  );
+}
+
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(`${date}T00:00`).toLocaleDateString("en-US", options);
+
+function StreakCard({ current, longest, week, today }: { current: number; longest: number; week: Day[]; today: string }) {
+  return (
+    <section className="card streak-card">
+      <div className="streak-top">
+        <h2>
+          <Flame size={28} strokeWidth={1.75} aria-hidden />
+          {current > 0 ? (
+            <span>
+              <span className="streak-days">{current}</span> day streak
+            </span>
+          ) : (
+            "Start a streak today"
+          )}
+        </h2>
+        <p className="muted">
+          Longest: {longest} {longest === 1 ? "day" : "days"}
+        </p>
+      </div>
+      <ul className="week" aria-label="This week">
+        {week.map(({ date, practiced, isFuture }) => (
+          <li key={date} aria-current={date === today ? "date" : undefined}>
+            <span aria-hidden>{format(date, { weekday: "narrow" })}</span>
+            <i className={practiced ? "practiced" : isFuture ? "future" : ""} aria-hidden>
+              {practiced && <Check size={16} strokeWidth={3} />}
+            </i>
+            <span className="visually-hidden">
+              {format(date, { weekday: "long" })}:{" "}
+              {practiced ? "practiced" : isFuture ? "still to come" : "no practice recorded"}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="note">
+        Any practice counts as a day, including a short session, modified or rest poses, or a flow. Each day counts once,
+        no matter how long you practice. Stopping because of pain never takes away your progress.
+      </p>
+    </section>
+  );
+}
+
+const reviewCount = (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`;
+const dayCount = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+
+function dayLabel({ date, practiced, reviews }: Day) {
+  const day = format(date, { weekday: "short", month: "short", day: "numeric" });
+  return `${day}: ${practiced ? `practiced${reviews ? `, ${reviewCount(reviews)}` : ""}` : "no practice recorded"}`;
+}
+
+/** 26 weeks. A phone shows the last 12 and scrolls to the others. */
+function Heatmap({ weeks }: { weeks: Day[][] }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    scroller.current!.scrollLeft = scroller.current!.scrollWidth;
+  }, []);
+  // A label where a month starts, when there is room for it before the next one and the edge.
+  const months = weeks.map(([monday]) => monday!.date.slice(0, 7));
+  const hasLabel = (i: number) =>
+    months[i] !== months[i - 1] && i < weeks.length - 1 && (i > 0 || months[i + 2] === months[i]);
+  const recent = countPracticed(weeks.slice(-PHONE_WEEKS));
+
+  return (
+    <section>
+      <h2>Practice days</h2>
+      <figure className="card heatmap">
+        <figcaption>
+          Practiced on {dayCount(recent)} in the last {PHONE_WEEKS} weeks, and on {dayCount(countPracticed(weeks))} in the
+          last {WEEKS}.
+        </figcaption>
+        <div className="heat">
+          <div className="heat-weekdays" aria-hidden>
+            {weeks[0]!.map(({ date }) => (
+              <span key={date}>{format(date, { weekday: "narrow" })}</span>
+            ))}
+          </div>
+          {/* Focusable, so that the arrow keys scroll it. */}
+          <div ref={scroller} className="heat-scroller" role="group" aria-label={`The last ${WEEKS} weeks`} tabIndex={0}>
+            <div className="heat-grid" aria-hidden>
+              {weeks.map((week, i) => (
+                <div key={week[0]!.date} className="heat-week">
+                  <span className="heat-month">{hasLabel(i) && format(week[0]!.date, { month: "short" })}</span>
+                  {week.map((day) => (
+                    <i key={day.date} {...(!day.isFuture && { className: `heat-${day.level}`, title: dayLabel(day) })} />
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div className="visually-hidden">
+              <table>
+                <caption>Practiced days by week</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Week of</th>
+                    <th scope="col">Practiced</th>
+                    <th scope="col">Reviews</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {weeks.map((week) => (
+                    <tr key={week[0]!.date}>
+                      <th scope="row">{format(week[0]!.date, { month: "long", day: "numeric" })}</th>
+                      <td>
+                        {week
+                          .filter(({ practiced }) => practiced)
+                          .map(({ date }) => format(date, { weekday: "long" }))
+                          .join(", ") || "No practice recorded"}
+                      </td>
+                      <td>{week.reduce((sum, { reviews }) => sum + reviews, 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div className="heat-legend">
+          <span>
+            <i className="heat-0" /> No practice recorded
+          </span>
+          <span>
+            <i className="heat-1" />
+            <i className="heat-2" />
+            <i className="heat-3" />
+            <i className="heat-4" /> Practiced, stronger color with more reviews
+          </span>
+        </div>
+      </figure>
+    </section>
+  );
+}
+
+function PoseMastery({ progress, poses, now }: { progress: ProgressData; poses: Pose[]; now: Date }) {
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  // The choices live in the URL, so that they are still there after opening a pose and going back.
+  const sort = SORTS.find((name) => name === params.get("sort")) ?? "due";
+  const state = STATES.find((name) => name === params.get("state"));
+  const rows = masteryRows(poses, progress, { sort, state }, now);
+
+  function update(change: { sort?: Sort; state?: Mastery }) {
+    const next = { sort, state, ...change };
+    setParams(
+      { ...(next.sort !== "due" && { sort: next.sort }), ...(next.state && { state: next.state }) },
+      { replace: true, preventScrollReset: true },
+    );
+  }
+
+  return (
+    <section className="pose-mastery">
+      <div className="mastery-top">
+        <h2>Pose mastery</h2>
+        <label>
+          Sort by
+          <select value={sort} onChange={(event) => update({ sort: event.target.value as Sort })}>
+            {SORTS.map((name) => (
+              <option key={name} value={name}>
+                {SORT_LABELS[name]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div role="group" aria-label="State" className="chip-row">
+        <FilterChip label="All" selected={!state} onClick={() => update({ state: undefined })} />
+        {STATES.map((name) => (
+          <FilterChip
+            key={name}
+            label={MASTERY_LABELS[name]}
+            selected={name === state}
+            onClick={() => update({ state: name === state ? undefined : name })}
+          />
+        ))}
+      </div>
+      <p role="status" className="strong">
+        {rows.length > 0 ? poseCount(rows.length) : `No poses are ${MASTERY_LABELS[state!].toLowerCase()} right now.`}
+      </p>
+      <ul className="mastery-list">
+        {rows.map(({ pose, card }) => (
+          <li key={pose.id}>
+            <Link
+              to={`/poses/${pose.id}`}
+              state={{ from: `/progress${location.search}`, depth: 1 }}
+              className="pose-tile mastery-row"
+            >
+              <PoseImage pose={pose} kind="thumbnail" />
+              <span className="mastery-name">
+                <span className="strong">{pose.name}</span>
+                <MasteryBadge card={card} />
+              </span>
+              <span className="mastery-bar">
+                <i aria-hidden>
+                  <b style={{ width: `${masteryPercent(card)}%` }} />
+                </i>
+                {masteryPercent(card)}%
+              </span>
+              <span className="mastery-due">{nextDue(card, now)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

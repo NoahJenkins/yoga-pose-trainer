@@ -9,7 +9,7 @@ import { PosesPage } from "./pages/PosesPage";
 import { SafetyPage } from "./pages/SafetyPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { StudyPage } from "./pages/StudyPage";
-import { detailRoute, libraryRoute } from "./poses/content";
+import { detailRoute, libraryRoute, progressRoute } from "./poses/content";
 import { SafetyGate } from "./Safety";
 
 const router = createBrowserRouter([
@@ -25,7 +25,7 @@ const router = createBrowserRouter([
           { path: "/study", Component: StudyPage, ...detailRoute },
         ],
       },
-      { path: "/progress", Component: ProgressPage },
+      { path: "/progress", Component: ProgressPage, ...progressRoute },
       { path: "/settings", Component: SettingsPage },
       { path: "/safety", Component: SafetyPage },
       { path: "/licenses", Component: LicensesPage },

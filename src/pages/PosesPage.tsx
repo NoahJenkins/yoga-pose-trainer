@@ -4,14 +4,20 @@ import { Link, useLocation, useNavigationType, useSearchParams } from "react-rou
 import { CATEGORIES } from "../content/schema";
 import { Page } from "../Page";
 import { usePoseContent } from "../poses/content";
+import { FilterChip } from "../poses/FilterChip";
 import { categoryLabel, DIFFICULTY_LABELS, DIFFICULTY_NOTE } from "../poses/labels";
 import { PoseImage } from "../poses/PoseImage";
 import { filterPoses } from "../poses/search";
+import { MasteryBadge } from "../progress/Mastery";
+import { cardFor } from "../progress/progress";
+import { useProgress } from "../storage";
 
 const DIFFICULTIES = [1, 2, 3] as const;
 
 export function PosesPage() {
   const { poses } = usePoseContent();
+  const progress = useProgress();
+  const now = new Date();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -103,6 +109,7 @@ export function PosesPage() {
                     {pose.sanskritName}
                   </span>
                   <span className="chip">{DIFFICULTY_LABELS[pose.difficulty]}</span>
+                  <MasteryBadge card={progress && cardFor(progress, pose.id, now)} />
                 </span>
               </Link>
             </li>
@@ -117,13 +124,5 @@ export function PosesPage() {
         </div>
       )}
     </Page>
-  );
-}
-
-function FilterChip({ label, selected, onClick }: { label: string; selected: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className="chip chip-filter" aria-pressed={selected} onClick={onClick}>
-      {label}
-    </button>
   );
 }

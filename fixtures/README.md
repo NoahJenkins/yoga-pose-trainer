@@ -1,4 +1,11 @@
-# Test clips
+# Test data
+
+## Progress
+
+`npm run sample-progress` writes half a year of made-up progress to `sample-progress.json` (git ignores it). To look at Home
+and Progress with it, run `npm run dev`, then in Settings choose **Import progress** and **Replace my progress**.
+
+## Test clips
 
 One pose for development and tests, on both bodies: a correct form, a mirrored one, one with every prop, and two wrong
 forms. **These clips are not yoga and Wanda has not reviewed them.** They are the glute bridge of TalktoFit (see

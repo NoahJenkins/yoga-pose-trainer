@@ -220,7 +220,7 @@ main {
   margin-top: var(--space-4);
 }
 
-.home > :is(p, .card, .stats) {
+.home > :is(p, .card) {
   width: 100%;
   max-width: 640px;
 }
@@ -1204,7 +1204,7 @@ div + .viewer-controls {
 }
 
 /* One row that scrolls sideways. The padding leaves room for focus rings and shadows. */
-.starter ol {
+.starter :is(ol, ul) {
   display: flex;
   gap: var(--space-3);
   margin-inline: calc(-1 * var(--gutter));
@@ -1230,6 +1230,460 @@ div + .viewer-controls {
 .starter .strong {
   padding: var(--space-3);
   border-top: 1px solid var(--border);
+}
+
+.dashboard,
+.dashboard-main {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .dashboard {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+
+  /* Next to the Today card. The starter set still scrolls, because it is longer than the few recent poses. */
+  .dashboard .starter {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+  }
+
+  .dashboard .starter ol {
+    margin-inline: calc(-1 * var(--space-5));
+    padding-inline: var(--space-5);
+    scroll-padding-inline: var(--space-5);
+  }
+
+  .dashboard .starter ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .dashboard .starter .pose-tile {
+    height: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .dashboard .starter .strong {
+    font: 700 0.875rem/1.25rem var(--font-body);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Mastery */
+
+.mastery-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--text-small);
+}
+
+/* The shape differs too, not only the color. */
+.mastery-dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--level);
+  border-radius: 50%;
+}
+
+.mastery-new {
+  --level: var(--border-strong);
+}
+
+.mastery-learning {
+  --level: var(--grade-hard);
+  background: linear-gradient(to right, var(--level) 50%, transparent 50%);
+}
+
+.mastery-learned {
+  --level: var(--grade-easy);
+  background: var(--level);
+}
+
+.mastery-mastered {
+  --level: var(--primary);
+  background: var(--level);
+  color: var(--on-primary);
+}
+
+.mastery-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+  font: var(--text-small);
+}
+
+/* Progress */
+
+.progress,
+.overview,
+.streak-card,
+.pose-mastery {
+  gap: var(--space-5);
+}
+
+.overview,
+.streak-card,
+.pose-mastery {
+  display: grid;
+  min-width: 0;
+}
+
+.overview {
+  gap: var(--space-3);
+}
+
+.overview .stats {
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+}
+
+.overview .stats .card {
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-4) var(--space-1);
+}
+
+.streak-card {
+  gap: var(--space-4);
+}
+
+.streak-card p {
+  margin: 0;
+}
+
+.streak-top,
+.streak-top h2,
+.mastery-top,
+.mastery-top label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.streak-top,
+.mastery-top {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.streak-top svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.streak-days {
+  font: var(--text-stat);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0;
+  list-style: none;
+}
+
+.week li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  color: var(--ink-muted);
+  font: var(--text-small);
+}
+
+.week li[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.week i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.week .practiced {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.week .future {
+  border-style: dashed;
+  border-color: var(--border);
+}
+
+.week li[aria-current] i {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.heatmap {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+
+.heat {
+  --weeks: 12;
+  --heat-gap: 4px;
+  --heat-labels: 20px;
+  --heat-cell: calc((100cqw - var(--heat-labels)) / var(--weeks) - var(--heat-gap));
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+}
+
+.heat-weekdays,
+.heat-week {
+  display: grid;
+  flex: none;
+  grid-template-rows: 1rem repeat(7, var(--heat-cell));
+  gap: var(--heat-gap);
+}
+
+.heat-weekdays {
+  width: var(--heat-labels);
+  color: var(--ink-muted);
+  font: var(--text-caption);
+}
+
+.heat-weekdays span {
+  align-self: center;
+}
+
+/* Next to the names of the months. */
+.heat-weekdays::before {
+  content: "";
+}
+
+/* The focus ring is inside, because the scroller would cut it off. */
+.heat-scroller {
+  position: relative;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.heat-scroller:focus-visible {
+  outline-offset: -2px;
+}
+
+.heat-grid {
+  display: flex;
+  gap: var(--heat-gap);
+  width: max-content;
+}
+
+.heat-week {
+  width: var(--heat-cell);
+}
+
+.heat-week i,
+.heat-legend i {
+  border-radius: 4px;
+}
+
+.heat-month {
+  color: var(--ink-muted);
+  font: var(--text-caption);
+  white-space: nowrap;
+}
+
+.heat-0 {
+  background: var(--heat-0);
+}
+
+.heat-1 {
+  background: var(--heat-1);
+}
+
+.heat-2 {
+  background: var(--heat-2);
+}
+
+.heat-3 {
+  background: var(--heat-3);
+}
+
+.heat-4 {
+  background: var(--heat-4);
+}
+
+.heat-legend,
+.heat-legend span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.heat-legend {
+  gap: var(--space-2) var(--space-5);
+  color: var(--ink-muted);
+  font: var(--text-small);
+}
+
+.heat-legend span {
+  gap: var(--space-1);
+}
+
+.heat-legend i {
+  width: 14px;
+  height: 14px;
+}
+
+.pose-mastery {
+  gap: var(--space-3);
+}
+
+.mastery-top label {
+  font: var(--text-small);
+}
+
+.mastery-top select {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: var(--text-label);
+}
+
+.mastery-list {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.pose-tile.mastery-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+}
+
+.mastery-row img {
+  grid-row: span 2;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+}
+
+.mastery-name {
+  display: grid;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.mastery-due {
+  grid-row: 1;
+  grid-column: 3;
+  max-width: 7rem;
+  color: var(--ink-muted);
+  font: var(--text-small);
+  text-align: right;
+}
+
+.mastery-bar {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: 1fr 2.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-muted);
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.mastery-bar i {
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.mastery-bar b {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.data-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font: var(--text-label);
+}
+
+.empty-picture {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Room for all of it. */
+@media (min-width: 640px) {
+  .heat {
+    --weeks: 26;
+  }
+}
+
+@media (min-width: 768px) {
+  .pose-tile.mastery-row {
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 20rem) 9rem;
+    gap: var(--space-4);
+  }
+
+  .mastery-row > :is(img, span) {
+    grid-row: 1;
+  }
+
+  .mastery-bar {
+    grid-column: 3;
+  }
+
+  .mastery-due {
+    grid-column: 4;
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .overview {
+    grid-template-columns: 5fr 7fr;
+    gap: var(--space-5);
+  }
+
+  .overview .stats .card {
+    justify-content: center;
+  }
 }
 
 /* Settings */

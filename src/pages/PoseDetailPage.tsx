@@ -1,5 +1,5 @@
 import { ArrowLeft, TriangleAlert } from "lucide-react";
-import { useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { Pose, SafetyContent } from "../content/schema";
 import { Page } from "../Page";
@@ -7,14 +7,16 @@ import { CautionBadges } from "../poses/CautionBadges";
 import { usePoseContent } from "../poses/content";
 import { categoryLabel, CAUTION_BADGES, DIFFICULTY_LABELS, DIFFICULTY_NOTE } from "../poses/labels";
 import { PoseImage } from "../poses/PoseImage";
-import { isSuspended, setSuspended } from "../progress/progress";
+import { MasteryBadge, nextDue } from "../progress/Mastery";
+import { cardFor, isNew, isSuspended, setSuspended } from "../progress/progress";
+import { addRecentPose } from "../recent";
 import { SafetyNote } from "../Safety";
 import { logPosePractice, updateProgress, useProgress } from "../storage";
 import { useScreen } from "../useScreen";
 import { PoseViewer } from "../viewer/PoseViewer";
 import { useViewer } from "../viewer/useViewer";
 
-/** Where someone came from: the library with its filters or a study session, and how many steps back it is. */
+/** Where someone came from: the library with its filters, the progress page, or a study session, and how many steps back it is. */
 interface CameFrom {
   from: string;
   depth: number;
@@ -42,6 +44,7 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
   const heading = useRef<HTMLHeadingElement>(null);
   useScreen(pose.name, heading);
   const viewer = useViewer(pose);
+  useEffect(() => addRecentPose(pose.id), [pose.id]);
   const linked = (ids: string[]) => ids.flatMap((id) => poses.find((other) => other.id === id) ?? []);
 
   return (
@@ -179,6 +182,8 @@ function Step({ seconds, text }: { seconds: number; text: string }) {
   );
 }
 
+const BACK_LABELS = { "/study": "Back to study", "/progress": "Back to progress" };
+
 function BackLink() {
   const origin = useLocation().state as CameFrom | null;
   const navigate = useNavigate();
@@ -191,7 +196,7 @@ function BackLink() {
   return (
     <Link to={origin?.from ?? "/poses"} className="back" onClick={goBack}>
       <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
-      {origin?.from.startsWith("/study") ? "Back to study" : "Back to poses"}
+      {Object.entries(BACK_LABELS).find(([path]) => origin?.from.startsWith(path))?.[1] ?? "Back to poses"}
     </Link>
   );
 }
@@ -201,6 +206,8 @@ function Practice({ poseId }: { poseId: string }) {
   const [saving, setSaving] = useState(false);
   const progress = useProgress();
   const suspended = progress && isSuspended(progress, poseId);
+  const now = new Date();
+  const card = progress && cardFor(progress, poseId, now);
   async function save(change: () => Promise<boolean>, done: string) {
     setSaving(true);
     setMessage((await change()) ? done : "Couldn't save that on this device.");
@@ -214,6 +221,10 @@ function Practice({ poseId }: { poseId: string }) {
     );
   return (
     <div className="card practice">
+      <p className="mastery-strip">
+        <MasteryBadge card={card} />
+        {card && !isNew(card) && <span className="muted">· {nextDue(card, now, "next review ")}</span>}
+      </p>
       <div className="actions">
         <Link to={`/study?pose=${poseId}`} className="button">
           Study this pose

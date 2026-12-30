@@ -4,15 +4,16 @@ import { loadPoses, loadSafety } from "../content/load";
 import type { Pose } from "../content/schema";
 import { Page } from "../Page";
 import { PoseImage } from "../poses/PoseImage";
-import { isDue, mastery, streaks } from "../progress/progress";
+import { countPoses, hasProgress, streaks } from "../progress/progress";
 import type { ProgressData } from "../progress/schema";
-import { poseCount, Streak } from "../progress/Streak";
+import { poseCount, Stats, Streak } from "../progress/Streak";
+import { recentPoses } from "../recent";
 import { useSettings } from "../settings";
 import { useProgress } from "../storage";
 import { newLeftToday, newPoses } from "../study/session";
 
 interface Content {
-  poseIds: string[];
+  poses: Pose[];
   starter: Pose[];
 }
 
@@ -23,7 +24,7 @@ function useContent(): Content | null {
     Promise.all([loadPoses(), loadSafety()]).then(
       ([poses, { starterDeck }]) =>
         setContent({
-          poseIds: poses.map(({ id }) => id),
+          poses,
           starter: starterDeck.flatMap((id) => poses.find((pose) => pose.id === id) ?? []),
         }),
       () => {},
@@ -35,33 +36,77 @@ function useContent(): Content | null {
 export function HomePage() {
   const progress = useProgress();
   const content = useContent();
-  if (!progress) return null;
-  const isFirstVisit = !progress.meta.onboardedAt && progress.reviewLog.length === 0;
+  if (!progress) return <HomeSkeleton />;
+  // Practice that was logged on a pose page counts too.
+  const isFirstVisit = !progress.meta.onboardedAt && !hasProgress(progress);
+  if (isFirstVisit) {
+    return (
+      <Page heading="Learn yoga poses, one card at a time." title="Yoga Pose Trainer" className="home">
+        <Welcome />
+        {content && <Starter poses={content.starter} />}
+      </Page>
+    );
+  }
   return (
-    <Page
-      heading={isFirstVisit ? "Learn yoga poses, one card at a time." : "Welcome back"}
-      title="Yoga Pose Trainer"
-      className="home"
-    >
-      {isFirstVisit ? <Welcome /> : <Today progress={progress} content={content} />}
-      {content && content.starter.length > 0 && (
-        <section className="starter">
-          <h2>Start here</h2>
-          <ol tabIndex={0} aria-label="Starter poses, in learning order">
-            {content.starter.map((pose, i) => (
-              <li key={pose.id}>
-                <Link to={`/poses/${pose.id}`} className="pose-tile">
-                  <PoseImage pose={pose} kind="thumbnail" />
-                  <span className="strong">
-                    {i + 1}. {pose.name}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+    <Page heading="Welcome back" title="Yoga Pose Trainer" className="home">
+      <div className="dashboard">
+        <Today progress={progress} content={content} />
+        {content && <Featured content={content} />}
+      </div>
     </Page>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="page skeleton" aria-hidden>
+      <div className="skeleton-line" />
+      <div className="skeleton-tile" />
+      <div className="skeleton-line" />
+    </div>
+  );
+}
+
+/** The poses that someone opened last, or else the starter set. */
+function Featured({ content: { poses, starter } }: { content: Content }) {
+  const recent = recentPoses().flatMap((id) => poses.find((pose) => pose.id === id) ?? []);
+  if (recent.length === 0) return <Starter poses={starter} />;
+  return (
+    <section className="starter">
+      <h2>Recently viewed</h2>
+      <ul tabIndex={0} aria-label="Recently viewed poses">
+        {recent.map((pose) => (
+          <li key={pose.id}>
+            <PoseTile pose={pose} name={pose.name} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Starter({ poses }: { poses: Pose[] }) {
+  if (poses.length === 0) return null;
+  return (
+    <section className="starter">
+      <h2>Start here</h2>
+      <ol tabIndex={0} aria-label="Starter poses, in learning order">
+        {poses.map((pose, i) => (
+          <li key={pose.id}>
+            <PoseTile pose={pose} name={`${i + 1}. ${pose.name}`} />
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function PoseTile({ pose, name }: { pose: Pose; name: string }) {
+  return (
+    <Link to={`/poses/${pose.id}`} className="pose-tile">
+      <PoseImage pose={pose} kind="thumbnail" />
+      <span className="strong">{name}</span>
+    </Link>
   );
 }
 
@@ -88,14 +133,13 @@ function Today({ progress, content }: { progress: ProgressData; content: Content
   const settings = useSettings();
   const now = new Date();
   // A backup can hold cards of poses that this site does not have.
-  const cards = progress.cards.filter(({ poseId }) => !content || content.poseIds.includes(poseId));
-  const due = cards.filter((card) => isDue(card, now)).length;
+  const poseIds = content?.poses.map(({ id }) => id) ?? progress.cards.map(({ poseId }) => poseId);
+  const { due, learned, mastered } = countPoses(progress, poseIds, now);
   const canLearn =
     newLeftToday(progress, settings, now) > 0 &&
-    (!content || newPoses(progress, { poseIds: content.poseIds, starter: [] }).length > 0);
-  const countOf = (level: "learned" | "mastered") => cards.filter((card) => mastery(card) === level).length;
+    (!content || newPoses(progress, { poseIds, starter: [] }).length > 0);
   return (
-    <>
+    <div className="dashboard-main">
       <div className="card today">
         <h2>{due > 0 ? `${poseCount(due)} due today` : "You're all caught up for today."}</h2>
         <Streak days={streaks(progress.dailyStats, now).current} />
@@ -116,20 +160,13 @@ function Today({ progress, content }: { progress: ProgressData; content: Content
           </Link>
         </div>
       </div>
-      <dl className="stats">
-        {(
-          [
-            ["Learned", countOf("learned")],
-            ["Mastered", countOf("mastered")],
-            ["Due", due],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="card">
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </>
+      <Stats
+        stats={[
+          { label: "Learned", value: learned },
+          { label: "Mastered", value: mastered },
+          { label: "Due", value: due },
+        ]}
+      />
+    </div>
   );
 }

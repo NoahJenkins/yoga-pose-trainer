@@ -25,6 +25,7 @@
   "include": [
     "src",
     "e2e",
+    "fixtures/progress.ts",
     "vite.config.ts"
   ]
 }

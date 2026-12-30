@@ -24,6 +24,9 @@
   --danger: #9c4a3c;
   --focus: #1f5fa8;
   --heat-0: #ede9e1;
+  --heat-1: #a9cdbc;
+  --heat-2: #7cad98;
+  --heat-3: #538c76;
   --heat-4: #2f6b57;
 
   /* The viewer and still images stay light in both themes. */
@@ -97,6 +100,9 @@
     --danger: #f0a99c;
     --focus: #9cc8ff;
     --heat-0: #2d3833;
+    --heat-1: #45695b;
+    --heat-2: #5f8b7a;
+    --heat-3: #7cad99;
     --heat-4: #9ad0ba;
 
     /* Dark surfaces use a 1px border instead of a shadow. */

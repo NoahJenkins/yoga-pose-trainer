@@ -121,7 +121,7 @@ export const reset = ({ meta }: ProgressData): ProgressData => {
   return { ...EMPTY, meta: { ...(disclaimerVersion !== undefined && { disclaimerVersion, disclaimerAcceptedAt }) } };
 };
 
-const wasPracticed = (day: DailyStats) => Boolean(day.practiced) || day.reviews > 0;
+export const wasPracticed = (day: DailyStats) => Boolean(day.practiced) || day.reviews > 0;
 
 /** Counts the days again from the logs. The logs cannot tell every practiced day or completed session, so `known` can. */
 function countDays({ reviewLog, practiceLog }: Pick<ProgressData, "reviewLog" | "practiceLog">, known: DailyStats[]) {
@@ -213,6 +213,25 @@ export function mastery(card: SrsCard): Mastery {
   if (card.state !== "review" || card.intervalDays < 7) return "learning";
   return card.intervalDays < 21 ? "learned" : "mastered";
 }
+
+/** The mastery bar, 0 to 100. docs/design/ux.md §15.5 */
+export function masteryPercent(card: SrsCard): number {
+  if (card.state === "new") return 0;
+  return card.state === "review" ? Math.min(100, Math.round((card.intervalDays / 21) * 100)) : 10;
+}
+
+/** How many of these poses are in each state. Due is a separate count, because a due pose also has a state. */
+export function countPoses(data: ProgressData, poseIds: string[], now: Date): Record<Mastery | "due", number> {
+  const counts = { new: 0, learning: 0, learned: 0, mastered: 0, due: 0 };
+  for (const card of poseIds.map((id) => cardFor(data, id, now))) {
+    counts[mastery(card)]++;
+    if (isDue(card, now)) counts.due++;
+  }
+  return counts;
+}
+
+/** Whether there is anything to show: practice on some day, or a pose that was reviewed. */
+export const hasProgress = (data: ProgressData) => data.dailyStats.some(wasPracticed) || data.cards.some((card) => !isNew(card));
 
 export const isDue = (card: SrsCard, now: Date) => !card.suspended && !isNew(card) && Date.parse(card.dueAt) <= now.getTime();
 

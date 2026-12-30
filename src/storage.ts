@@ -83,6 +83,10 @@ async function indexedDatabase(): Promise<Store> {
   }
 
   try {
+    await update().catch((error: unknown) => {
+      readFailed = true;
+      throw error;
+    });
     const fallback = readFallback();
     if (fallback) {
       // IndexedDB did not work on an earlier visit. Merging twice changes nothing, so a crash in between is harmless.
@@ -91,8 +95,6 @@ async function indexedDatabase(): Promise<Store> {
         return { ...merged, meta: { ...merged.meta, ...fallback.meta } };
       });
       localStorage.removeItem(FALLBACK_KEY);
-    } else {
-      await update();
     }
   } catch (error) {
     db.close();
@@ -131,6 +133,7 @@ function localStorageWorks() {
 }
 
 async function open(): Promise<Store> {
+  readFailed = false;
   try {
     return await indexedDatabase();
   } catch {
@@ -142,6 +145,8 @@ async function open(): Promise<Store> {
 let opened: Promise<Store> | undefined;
 /** Whether nothing outlasts this visit. */
 let onlyMemory = false;
+/** Whether there is a database that could not be read, so there can be more progress than what shows. */
+let readFailed = false;
 /** What the store held last. */
 let stored = EMPTY;
 /** Changes that are not saved yet. */
@@ -202,6 +207,14 @@ export function useProgress(): ProgressData | undefined {
 
 /** Whether progress lasts only for this visit, as in some private windows. */
 export const useOnlyMemory = () => useSyncExternalStore(subscribe, () => onlyMemory);
+
+export const useReadFailed = () => useSyncExternalStore(subscribe, () => readFailed);
+
+/** Opens the database again, after it could not be read. */
+export function retryRead() {
+  opened = undefined;
+  return updateProgress();
+}
 
 export const readMeta = async (): Promise<Meta> => (await loadProgress()).meta;
 export const writeMeta = (values: Meta) => updateProgress((data) => ({ ...data, meta: { ...data.meta, ...values } }));

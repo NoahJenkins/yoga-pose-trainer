@@ -7,9 +7,9 @@ no accounts in v1.
 
 ## Status
 
-The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, and
-settings with backups are built. Every pose shows a placeholder picture until Wanda has approved its pictures and animation; until
-then a flash card also shows Wanda's description of the pose as text. The progress page is a placeholder.
+The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, the
+progress page, and settings with backups are built. Every pose shows a placeholder picture until Wanda has approved its pictures and animation; until
+then a flash card also shows Wanda's description of the pose as text.
 The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
@@ -35,6 +35,9 @@ Run `./check`. It includes Playwright browser tests at desktop and phone sizes. 
 
 To see the site while you work, run `npm run dev`. No pose has an approved animation yet, so to see the 3D viewer run
 `npm run fixture` and open `/poses/bridge-pose` or `/study?pose=bridge-pose`, which then have [test clips](fixtures/README.md).
+
+To see Home and Progress with data, run `npm run sample-progress` and import the file in Settings. See
+[fixtures/README.md](fixtures/README.md).
 
 ## Animation review
 
