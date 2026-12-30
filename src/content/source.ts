@@ -1,7 +1,7 @@
 import { z } from "zod";
 import {
   EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
-  findExcluded, poseSchema, publishedPosesSchema, safetySchema, variantReviewSchema,
+  findExcluded, poseSchema, publishedPosesSchema, reviewPosesSchema, safetySchema, variantReviewSchema,
   type Pose, type SafetyContent, type VariantReview,
 } from "./schema.ts";
 
@@ -305,8 +305,12 @@ function publishBody<Body extends Pose["media"]["female"]>(media: Body): Body {
   };
 }
 
-/** Reads, checks, and publishes all content. Throws when anything is wrong. */
-export function buildContent(markdown: string, mediaFile: unknown): { poses: Pose[]; safety: SafetyContent } {
+/** Reads, checks, and publishes all content. Throws when anything is wrong. `review` keeps the unapproved clips. */
+export function buildContent(
+  markdown: string,
+  mediaFile: unknown,
+  { review = false } = {},
+): { poses: Pose[]; safety: SafetyContent } {
   const media = parse("content/media.json", mediaFileSchema, mediaFile);
   const safety = parseSafety(markdown);
 
@@ -358,10 +362,11 @@ export function buildContent(markdown: string, mediaFile: unknown): { poses: Pos
 
   const published = new Set(finished.map(({ id }) => id));
   const onlyPublished = (ids: string[]) => ids.filter((id) => published.has(id));
+  const clipOf = <Clip extends VariantReview>(record: Clip) => (review ? record : publishClip(record));
   return {
     poses: parse(
       "The published pose content",
-      publishedPosesSchema,
+      review ? reviewPosesSchema : publishedPosesSchema,
       finished.map((pose) => ({
         ...pose,
         easier: onlyPublished(pose.easier),
@@ -369,10 +374,10 @@ export function buildContent(markdown: string, mediaFile: unknown): { poses: Pos
         relatedPoseIds: onlyPublished(pose.relatedPoseIds),
         mistakeVariants: pose.mistakeVariants.map((variant) => ({
           ...variant,
-          male: publishClip(variant.male),
-          female: publishClip(variant.female),
+          male: clipOf(variant.male),
+          female: clipOf(variant.female),
         })),
-        media: { ...publishBody(pose.media), female: publishBody(pose.media.female) },
+        media: review ? pose.media : { ...publishBody(pose.media), female: publishBody(pose.media.female) },
       })),
     ),
     safety: parse("The published safety content", safetySchema, {
@@ -394,10 +399,10 @@ export function buildContent(markdown: string, mediaFile: unknown): { poses: Pos
 
 /**
  * Checks the files in public/ against the published content: every approved clip is the file Wanda reviewed, every
- * picture exists, and no other clip ships. `files` has the path from public/ and SHA-256 of each file.
+ * picture exists, and no other clip or picture ships. `files` has the path from public/ and SHA-256 of each file.
  */
 export function checkAssets(poses: Pose[], files: Map<string, string>): void {
-  const approved = new Set<string>();
+  const approved = new Set<string>([PLACEHOLDER_STILL]);
   const problems: string[] = [];
   for (const pose of poses) {
     const stills = [pose.media, pose.media.female].flatMap((media) => [
@@ -405,7 +410,11 @@ export function checkAssets(poses: Pose[], files: Map<string, string>): void {
       ...(media.modifications ?? []).map(({ stillUrl }) => stillUrl),
     ]);
     stills.push(...pose.mistakeVariants.flatMap(({ male, female }) => [male.stillUrl, female.stillUrl]));
-    for (const url of stills) if (url && !files.has(url)) problems.push(`${pose.id}: ${url} is missing`);
+    for (const url of stills) {
+      if (!url) continue;
+      approved.add(url);
+      if (!files.has(url)) problems.push(`${pose.id}: ${url} is missing`);
+    }
     for (const { record } of clipRecords(pose)) {
       if (!record.animationUrl) continue;
       approved.add(record.animationUrl);
@@ -415,7 +424,7 @@ export function checkAssets(poses: Pose[], files: Map<string, string>): void {
     }
   }
   for (const url of files.keys()) {
-    if (url.startsWith("/data/clips/") && !approved.has(url)) problems.push(`${url} is not an approved clip`);
+    if (!approved.has(url)) problems.push(`${url} is not an approved clip or a picture that is in use`);
   }
   if (problems.length) throw new Error(`The files in public/ do not match the content:\n${problems.join("\n")}`);
 }

@@ -34,5 +34,7 @@ const router = createBrowserRouter([
 ]);
 
 export function App() {
-  return <RouterProvider router={router} />;
+  // The 3D view updates its controls many times a second. A transition would wait for a pause in that, so a slow phone
+  // would stay on the page for seconds.
+  return <RouterProvider router={router} useTransitions={false} />;
 }

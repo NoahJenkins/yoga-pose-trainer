@@ -7,6 +7,6 @@
 - Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing the stack, hosting, pose data, or 3D assets.
 - Pose content comes from [content/poses.md](content/poses.md) (Wanda's main source; `content/beginner-poses.md` is superseded). Do not change safety wording without Wanda's review. The build turns it and `content/media.json` into `/content/poses.json` and `/content/safety.json`.
 - Follow [docs/design/ux.md](docs/design/ux.md) for UX and visual design.
-- Every 3D pose animation needs Wanda's safety sign-off before it ships.
+- Every 3D pose animation needs Wanda's safety sign-off before it ships. Keep clips without it in [review/](review/README.md), never in `public/`.
 
 The plan is in the [README](README.md). Keep it up to date.

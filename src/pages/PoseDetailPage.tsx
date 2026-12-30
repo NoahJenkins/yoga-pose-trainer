@@ -9,6 +9,8 @@ import { PoseImage } from "../poses/PoseImage";
 import { SafetyNote } from "../Safety";
 import { logPosePractice } from "../storage";
 import { useScreen } from "../useScreen";
+import { PoseViewer } from "../viewer/PoseViewer";
+import { useViewer } from "../viewer/useViewer";
 
 /** How someone got here from the library: its address with the filters, and how many steps back it is. */
 interface FromLibrary {
@@ -37,7 +39,7 @@ export function PoseDetailPage() {
 function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety: SafetyContent }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useScreen(pose.name, heading);
-  const { working, stretched } = pose.targetMuscles;
+  const viewer = useViewer(pose);
   const linked = (ids: string[]) => ids.flatMap((id) => poses.find((other) => other.id === id) ?? []);
 
   return (
@@ -45,17 +47,7 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
       <BackToLibrary />
       <div className="pose-columns">
         <div className="pose-visual">
-          {/* The 3D viewer goes here for a body with an approved clip. Until then: docs/design/ux.md §5.8. */}
-          <div className="viewer">
-            <PoseImage pose={pose} kind="poster" />
-            {(working.length > 0 || stretched.length > 0) && (
-              <dl>
-                <Muscles label="Working muscles" muscles={working} />
-                <Muscles label="Stretched muscles" muscles={stretched} />
-              </dl>
-            )}
-          </div>
-          <p className="caption">Animation coming later. Showing a still image.</p>
+          <PoseViewer pose={pose} viewer={viewer} />
           <SafetyNote />
           {pose.cautionFlags.length > 0 && (
             <ul className="caution-badges" aria-label="Cautions">
@@ -102,16 +94,43 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
                   {pose.mistakeVariants
                     .filter(({ mistakeIndex }) => mistakeIndex === i)
                     .map(({ id, correction }) => (
-                      <p key={id} className="muted">
-                        Correction: {correction}
-                      </p>
+                      <div key={id}>
+                        <p className="muted">Correction: {correction}</p>
+                        {viewer.clips.mistakes.some((variant) => variant.id === id) && (
+                          <button type="button" className="link link-button" onClick={() => viewer.chooseMistake(id)}>
+                            Show wrong form
+                          </button>
+                        )}
+                      </div>
                     ))}
                 </li>
               ))}
             </ul>
           </Section>
           <Section title="Modifications">
-            <TextList items={pose.modifications.map(({ text }) => text)} />
+            <ul>
+              {pose.modifications.map(({ text }, i) => {
+                const clip = viewer.clips.modifications.find(({ modificationIndex }) => modificationIndex === i);
+                return (
+                  <li key={text}>
+                    {text}
+                    {clip && (
+                      <div>
+                        <button
+                          type="button"
+                          className="link link-button"
+                          onClick={() => viewer.chooseClip(viewer.clip === i ? "default" : i)}
+                        >
+                          {viewer.clip === i
+                            ? "Back to default pose"
+                            : `View ${clip.props?.length ? `with ${clip.props.join(", ")}` : "modification"}`}
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           </Section>
           <section className="card caution-card">
             <h2>
@@ -126,7 +145,13 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
             <ol>
               {pose.steps.map((step, i) => (
                 <li key={step}>
-                  <span className="strong">{seconds(pose.media.keyframes[i]!.durationSec)}</span> · {step}
+                  {viewer.mode === "3d" || viewer.mode === "stills" ? (
+                    <button type="button" className="link step" onClick={() => viewer.showStep(i)}>
+                      <Step seconds={pose.media.keyframes[i]!.durationSec} text={step} />
+                    </button>
+                  ) : (
+                    <Step seconds={pose.media.keyframes[i]!.durationSec} text={step} />
+                  )}
                 </li>
               ))}
             </ol>
@@ -153,7 +178,13 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
   );
 }
 
-const seconds = (count: number) => (count === 1 ? "1 second" : `${count} seconds`);
+function Step({ seconds, text }: { seconds: number; text: string }) {
+  return (
+    <>
+      <span className="strong">{seconds === 1 ? "1 second" : `${seconds} seconds`}</span> · {text}
+    </>
+  );
+}
 
 function BackToLibrary() {
   const from = useLocation().state as FromLibrary | null;
@@ -199,16 +230,6 @@ function Practice({ poseId }: { poseId: string }) {
           {message}
         </p>
       </div>
-    </div>
-  );
-}
-
-function Muscles({ label, muscles }: { label: string; muscles: { name: string }[] }) {
-  if (muscles.length === 0) return null;
-  return (
-    <div>
-      <dt>{label}</dt>
-      <dd>{muscles.map(({ name }) => name).join(", ")}</dd>
     </div>
   );
 }

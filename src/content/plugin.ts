@@ -1,49 +1,84 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import type { Plugin } from "vite";
-import { buildContent, checkAssets } from "./source.ts";
+import { checkClips } from "./clips.ts";
+import { buildContent, checkAssets, type MediaFile } from "./source.ts";
 
-function hashFiles(publicDir: string): Map<string, string> {
+const TYPES: Record<string, string> = { ".webp": "image/webp", ".json": "application/json" };
+
+/** The files of some folders, by public address. */
+function listFiles(base: string, folders: string[]): Map<string, string> {
   const files = new Map<string, string>();
-  for (const folder of ["poses", "data/clips"]) {
-    if (!existsSync(join(publicDir, folder))) continue;
-    for (const entry of readdirSync(join(publicDir, folder), { recursive: true, withFileTypes: true })) {
-      if (!entry.isFile()) continue;
+  for (const folder of folders) {
+    if (!existsSync(join(base, folder))) continue;
+    for (const entry of readdirSync(join(base, folder), { recursive: true, withFileTypes: true })) {
       const path = join(entry.parentPath, entry.name);
-      files.set(
-        path.slice(publicDir.length).replaceAll("\\", "/"),
-        createHash("sha256").update(readFileSync(path)).digest("hex"),
-      );
+      if (entry.isFile()) files.set(path.slice(base.length).replaceAll("\\", "/"), path);
     }
   }
   return files;
 }
 
-/** Builds /content/poses.json and /content/safety.json from content/. Invalid content fails the build. */
+/**
+ * Builds /content/poses.json and /content/safety.json from content/. Invalid content fails the build.
+ *
+ * Only two modes know about clips that Wanda has not approved, and neither is the site that learners get:
+ * - `review` also publishes drafts, whose files are in review/ instead of public/;
+ * - `fixture`, for development, uses the test clips in fixtures/.
+ */
 export function contentPlugin(): Plugin {
   let root = "";
   let publicDir = "";
+  let mode = "";
+  /** The folder with files that must not ship. */
+  const extra = () =>
+    mode === "review" || mode === "fixture"
+      ? listFiles(join(root, mode === "review" ? "review" : "fixtures"), ["data", "poses"])
+      : new Map<string, string>();
   const build = (): Record<string, string> => {
-    const read = (name: string) => readFileSync(join(root, "content", name), "utf8");
-    const { poses, safety } = buildContent(read("poses.md"), JSON.parse(read("media.json")));
-    checkAssets(poses, hashFiles(publicDir));
+    const read = (name: string) => readFileSync(join(root, name), "utf8");
+    let media: MediaFile = JSON.parse(read("content/media.json"));
+    if (mode === "fixture") media = withFixtures(media, JSON.parse(read("fixtures/media.json")));
+    const { poses, safety } = buildContent(read("content/poses.md"), media, { review: mode === "review" });
+
+    const files = new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
+    const open = (url: string) => {
+      const path = files.get(url);
+      if (!path) return undefined;
+      const bytes = readFileSync(path);
+      return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
+    };
+    const reviewed = [...files.keys()].filter((url) => /^\/(poses|data\/clips)\//.test(url));
+    // A review preview may hold drafts that no record names yet, or that changed since the last review.
+    if (mode !== "review") checkAssets(poses, new Map(reviewed.map((url) => [url, open(url)!.hash])));
+    checkClips(poses, open, { fixtures: mode === "fixture" });
     return { "content/poses.json": JSON.stringify(poses), "content/safety.json": JSON.stringify(safety) };
   };
   return {
     name: "yoga-content",
     configResolved(config) {
-      ({ root, publicDir } = config);
+      ({ root, publicDir, mode } = config);
+      if (mode === "fixture" && config.command === "build") throw new Error("The test clips are never built");
     },
     generateBundle() {
       for (const [fileName, source] of Object.entries(build())) this.emitFile({ type: "asset", fileName, source });
+      for (const [url, path] of extra()) {
+        this.emitFile({ type: "asset", fileName: url.slice(1), source: readFileSync(path) });
+      }
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const path = request.url?.split("?")[0]?.slice(1) ?? "";
-        if (path !== "content/poses.json" && path !== "content/safety.json") return next();
+        const path = request.url?.split("?")[0] ?? "";
+        const file = extra().get(path);
+        if (file) {
+          response.setHeader("Content-Type", TYPES[extname(file)] ?? "application/octet-stream");
+          response.end(readFileSync(file));
+          return;
+        }
+        if (path !== "/content/poses.json" && path !== "/content/safety.json") return next();
         try {
-          const json = build()[path];
+          const json = build()[path.slice(1)];
           response.setHeader("Content-Type", "application/json");
           response.end(json);
         } catch (error) {
@@ -52,4 +87,13 @@ export function contentPlugin(): Plugin {
       });
     },
   };
+}
+
+/** The content's media, with the clips of the test pose. */
+export function withFixtures(media: MediaFile, fixtures: Pick<MediaFile, "poses"> & { mistakeVariants: object }): MediaFile {
+  const mistakeVariants = { ...media.mistakeVariants };
+  for (const [id, bodies] of Object.entries(fixtures.mistakeVariants)) {
+    mistakeVariants[id] = { ...mistakeVariants[id]!, ...bodies };
+  }
+  return { mistakeVariants, poses: { ...media.poses, ...fixtures.poses } };
 }

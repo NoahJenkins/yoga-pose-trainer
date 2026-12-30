@@ -3,7 +3,7 @@ import posesMd from "../content/poses.md?raw";
 import uxMd from "../docs/design/ux.md?raw";
 import vercel from "../vercel.json";
 import { DISCLAIMER } from "./disclaimer";
-import talktofit from "./licenses/talktofit.txt?raw";
+import talktofit from "./vendor/talktofit/LICENSE?raw";
 
 it("shows Wanda's disclaimer word for word", () => {
   const section = posesMd.split("## 1. Safety disclaimer")[1]!.split("Show this disclaimer")[0]!;
@@ -24,4 +24,6 @@ it("makes Vercel serve the app for direct links, but not for missing assets", ()
   expect("/poses/tree-pose").toMatch(source);
   expect("/study").toMatch(source);
   expect("/assets/old.js").not.toMatch(source);
+  expect("/data/clips/no-such-clip-male.bin").not.toMatch(source);
+  expect("/content/flows.json").not.toMatch(source);
 });

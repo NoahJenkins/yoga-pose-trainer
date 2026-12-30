@@ -1,5 +1,8 @@
 import type { z } from "zod";
-import { publishedPosesSchema, safetySchema, type Pose, type SafetyContent } from "./schema";
+import { publishedPosesSchema, reviewPosesSchema, safetySchema, type Pose, type SafetyContent } from "./schema";
+
+/** A preview of unapproved clips for Wanda (`npm run review`), or of the test clips (`npm run fixture`). */
+export const PREVIEW = import.meta.env.MODE === "review" || import.meta.env.MODE === "fixture";
 
 /** Loads a content file once. A failed load is forgotten, so calling again retries. */
 function once<Schema extends z.ZodType>(url: string, schema: Schema) {
@@ -17,7 +20,10 @@ function once<Schema extends z.ZodType>(url: string, schema: Schema) {
 }
 
 /** Every published pose, in Wanda's order. */
-export const loadPoses: () => Promise<Pose[]> = once("/content/poses.json", publishedPosesSchema);
+export const loadPoses: () => Promise<Pose[]> = once(
+  "/content/poses.json",
+  PREVIEW ? reviewPosesSchema : publishedPosesSchema,
+);
 
 /** The disclaimer, safety rules, caution badge texts, and flow rules. */
 export const loadSafety: () => Promise<SafetyContent> = once("/content/safety.json", safetySchema);

@@ -280,6 +280,9 @@ describe("media", () => {
     expect(() => checkAssets(built, files([[url, "c"]]))).toThrow(/changed after its review/);
     expect(() => checkAssets(built, files([[url, hash], ["/data/clips/draft-male.bin", "d"]]))).toThrow(/not an approved/);
     expect(() => checkAssets(built, new Map([[url, hash]]))).toThrow(/placeholder.svg is missing/);
+    // Such as the still of a wrong form that is not approved.
+    const leftover = files([[url, hash], ["/poses/tree-pose/male/hip-pushed-sideways.webp", "e"]]);
+    expect(() => checkAssets(built, leftover)).toThrow(/hip-pushed-sideways.webp is not/);
   });
 });
 

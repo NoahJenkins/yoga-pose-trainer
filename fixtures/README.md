@@ -1,0 +1,11 @@
+# Test clips
+
+One pose for development and tests, on both bodies: a correct form, a mirrored one, one with every prop, and two wrong
+forms. **These clips are not yoga and Wanda has not reviewed them.** They are the glute bridge of TalktoFit (see
+[src/vendor/talktofit](../src/vendor/talktofit/README.md)), so the site must never ship them: they are outside `public/`,
+their headers say `fixture`, and the build refuses them.
+
+- `npm run fixture` starts the site with them, at `/poses/bridge-pose`.
+- `e2e/viewer.spec.ts` gives them to the browser on top of the production build.
+- `node fixtures/build.mjs <TalktoFit checkout>` makes them again, and `npm run review:render -- --fixture --stills`
+  their pictures.

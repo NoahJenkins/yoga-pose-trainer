@@ -4,9 +4,9 @@ import idb from "../../node_modules/idb/LICENSE?raw";
 import lucide from "../../node_modules/lucide-react/LICENSE?raw";
 import reactRouter from "../../node_modules/react-router/LICENSE.md?raw";
 import react from "../../node_modules/react/LICENSE?raw";
-import talktofit from "../licenses/talktofit.txt?raw";
-import three from "../licenses/three.txt?raw";
+import three from "../../node_modules/three/LICENSE?raw";
 import { Page } from "../Page";
+import talktofit from "../vendor/talktofit/LICENSE?raw";
 
 // Notices of installed packages come from the packages themselves, so they always match the shipped version.
 const OTHERS = [

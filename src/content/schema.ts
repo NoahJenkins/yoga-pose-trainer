@@ -23,6 +23,8 @@ export const REGIONS = [
   "back", "torso", "elbows", "knees", "hips", "shoulders", "neck", "feet", "wrists", "chest", "arms",
 ] as const;
 
+export const PROPS = ["mat", "block", "strap", "bolster", "chair", "wall"] as const;
+
 /** These stay in the library, but no generated flow may use them. */
 export const NEVER_IN_FLOWS: readonly string[] = ["legs-up-the-wall", "garland-pose"];
 
@@ -115,7 +117,7 @@ function requireWhenApproved(fields: string[]) {
 const approvedFile = ["animationUrl", "reviewedBy", "contentHash"];
 const approvedClip = [...approvedFile, "clips"];
 
-const clip = { ...approval, clips: segments.optional() };
+const clip = { ...approval, clips: segments.optional(), props: z.array(z.enum(PROPS)).optional() };
 
 export const bodyMediaSchema = z
   .strictObject({
@@ -127,7 +129,6 @@ export const bodyMediaSchema = z
     stillsReviewedBy: text.optional(),
     /** One per keyframe, for reduced motion. */
     keyframeStillUrls: z.array(still).optional(),
-    props: z.array(z.enum(["mat", "block", "strap", "bolster", "chair", "wall"])).optional(),
     /** The left side of a one-sided pose. */
     mirrored: z.strictObject(clip).superRefine(requireWhenApproved(approvedClip)).optional(),
     modifications: z
@@ -290,6 +291,8 @@ export const poseSchema = z
 export type Pose = z.infer<typeof poseSchema>;
 export type BodyMedia = z.infer<typeof bodyMediaSchema>;
 export type VariantReview = z.infer<typeof variantReviewSchema>;
+/** A default, mirrored, or modified clip. */
+export type ClipRecord = Pick<BodyMedia, "animationStatus" | "animationUrl" | "clips" | "contentHash" | "props">;
 
 /** Every clip record of a pose: default, mirrored, modified, and wrong form, for both bodies. */
 export function clipRecords(pose: Pick<Pose, "media" | "mistakeVariants">) {
@@ -307,8 +310,8 @@ export function clipRecords(pose: Pick<Pose, "media" | "mistakeVariants">) {
   return records;
 }
 
-/** `/content/poses.json`: finished poses only, links that all resolve, and no trace of an unapproved clip. */
-export const publishedPosesSchema = z
+/** What a review preview shows: finished poses only, links that all resolve, and also clips that are not approved. */
+export const reviewPosesSchema = z
   .array(poseSchema)
   .min(1)
   .max(36)
@@ -326,13 +329,19 @@ export const publishedPosesSchema = z
           }
         }
       }
-      for (const { path, record } of clipRecords(pose)) {
-        if (record.animationStatus !== "approved" && record.animationUrl) {
-          context.addIssue({ code: "custom", path: [i, ...path], message: "an unapproved clip must not be published" });
-        }
-      }
     });
   });
+
+/** `/content/poses.json`: like a review preview, but with no trace of an unapproved clip. */
+export const publishedPosesSchema = reviewPosesSchema.superRefine((poses, context) => {
+  poses.forEach((pose, i) => {
+    for (const { path, record } of clipRecords(pose)) {
+      if (record.animationStatus !== "approved" && record.animationUrl) {
+        context.addIssue({ code: "custom", path: [i, ...path], message: "an unapproved clip must not be published" });
+      }
+    }
+  });
+});
 
 /** `/content/safety.json`: Wanda's site-wide text and flow rules. */
 export const safetySchema = z

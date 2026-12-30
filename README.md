@@ -7,8 +7,8 @@ no accounts in v1.
 
 ## Status
 
-The app shell, the pose and safety content, the pose library, and the pose detail pages are built. Every pose shows a
-placeholder picture until its pictures and animation are ready. Study, progress, and settings are placeholders.
+The app shell, the pose and safety content, the pose library, and the pose detail pages with their 3D viewer are built. Every pose
+shows a placeholder picture until Wanda has approved its pictures and animation. Study, progress, and settings are placeholders.
 The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
@@ -29,4 +29,10 @@ Emma's UX and visual design spec is in [docs/design/ux.md](docs/design/ux.md).
 Run `./check`. It includes Playwright browser tests at desktop and phone sizes. To run only those:
 `npm run build && npx playwright install --only-shell chromium && npm run test:e2e`.
 
-To see the site while you work, run `npm run dev`.
+To see the site while you work, run `npm run dev`. No pose has an approved animation yet, so to see the 3D viewer run
+`npm run fixture` and open `/poses/bridge-pose`, which then has [test clips](fixtures/README.md).
+
+## Animation review
+
+Clips that Wanda has not approved stay in [review/](review/README.md), and the site leaves them out. `npm run review`
+shows the site with them, and `npm run review:render` draws the pictures for the review.

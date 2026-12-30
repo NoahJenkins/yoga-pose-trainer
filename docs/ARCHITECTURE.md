@@ -1,6 +1,6 @@
 # Architecture
 
-Status: app shell, pose library, and pose detail built; the other screens are placeholders. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell, pose library, pose detail, and 3D viewer built; no pose has an approved clip yet, and the other screens are placeholders. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -114,7 +114,9 @@ Each default, mirrored, modified, and wrong-form clip has its own `animationStat
 `approved`, per §5.8), `reviewedBy`, and `contentHash` (SHA-256 of the reviewed TTF1 file) for each body. The top level of `media` is
 the male body and `media.female` the female body; a mistake variant has `male` and `female`. The published JSON keeps
 only the status of a clip that is not approved. The build fails if an approved clip is incomplete, missing, or changed
-since its review, or if `public/data/clips/` holds any other file. Until a pose has pictures, its poster and
+since its review, or if `public/data/clips/` or `public/poses/` holds any other file. It also opens every published
+clip (`src/content/clips.ts`): the file may hold only the one form that its record names, with the same segments,
+muscles, and props. A clip record has `props`, the props to name under the canvas. Until a pose has pictures, its poster and
 thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 
@@ -166,10 +168,11 @@ This decision takes precedence over conflicting viewer details in section 13 of 
 2. **Motion format:** one binary TTF1 clip per pose and body at
    `public/data/clips/<poseId>-male.bin` and `public/data/clips/<poseId>-female.bin`, with rigs and skins under
    `public/data/rigs/` and `public/data/skins/`. The file starts with `TTF1`, a uint32 offset, a JSON header, and
-   arrays of joint matrices. The `good` path holds correct form and other paths hold mistake variants.
-   `public/data/catalog.json` lists each clip's muscles and mistakes. Copy upstream `docs/FORMAT.md` into the
-   vendored documentation. Mirrored and modified versions use separate ids such as `<poseId>__left` and
-   `<poseId>__modified`.
+   arrays of joint matrices. Each file holds one form: a correct form has only the path `good`. A wrong form is its own file,
+   `<poseId>__wrong__<label>-<body>.bin`, with only the path `wrong`, on the same rig and with as many frames.
+   [FORMAT.md](../src/vendor/talktofit/FORMAT.md) describes the format and our additions to its header: segments,
+   breath, the muscle and views of each group, and props. There is no `catalog.json`; `content/media.json` names the
+   clips. Mirrored and modified versions use separate ids such as `<poseId>__left` and `<poseId>__modified`.
 3. **Generation:** vendor the needed parts of upstream `motions/` (Python 3.10+, numpy; optional numba) under
    `tools/talktofit/`. A yoga script generates both bodies' clips from structured joint angles and hand and foot
    targets mapped to Wanda's text keyframes, breathing labels, and hold times. Wanda's keyframes are written as
@@ -194,11 +197,10 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    - Wrong-form view highlights only the relevant area and always shows **Don't do this — wrong form** with the
      correction, so its red is never mistaken for a target muscle.
    Do not present highlights as measurements or health claims.
-   The player receives the shares in the same order through `load(id, sex, shares)`; `select(n)` highlights the
-   nth muscle (starting at 1), and `select(0)` shows all. Record which clip muscle index belongs to each view.
-   A muscle may be in both lists, for example when one side works and the other stretches. Upstream `build.py`
-   assigns each triangle to only one muscle group, and the player paints all muscles with one color, so extend
-   the builder and renderer as needed to support both masks and the second pattern.
+   The clip header names the muscle of each triangle group and the views that show it, and the player's
+   `highlight({ working, stretched })` colors them: working solid, stretched hatched.
+   A muscle may be in both lists, for example when one side works and the other stretches: give one group both views,
+   or make a group for each side. Upstream `build.py` assigns each triangle to only one group, so extend the builder.
 5. **Mistakes:** keep Wanda's original `commonMistakes`. Generate wrong forms from her `wrong_form_variants`:
    56 mild variants across 35 poses. Each has a `label`, `source_mistake`, `animation`, and `correction`.
    Store them as `mistakeVariants`, up to three per pose, with a stable `id`, `mistakeIndex` (index into
@@ -223,23 +225,25 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
    mistake variant with the reviewed content hash. Only approved clips load for learners; every other pose shows
    the still-image state in §5.8 of Emma's spec. Because a TTF1 file bundles all forms, publish only files that
-   contain approved forms: strip or rebuild unapproved variants out of the public file, or store mistake variants
-   separately. Keep review-only drafts outside `public/` and out of the production build. Changes to an approved
+   contain approved forms: every form has its own file. Drafts stay in [review/](../review/README.md), outside `public/`
+   and the production build. `npm run review` and `npm run review:build` show the site with them, and
+   `npm run review:render` draws the review sheets. The test clips in [fixtures/](../fixtures/README.md) never ship. Changes to an approved
    animation, its muscles, or its mistake warning need another review.
-8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
+8. **Runtime:** `src/viewer/PoseViewer.tsx` is the viewer for every page. Its prop `start="hold"` starts in the breathing
+   hold, for flash cards. `src/viewer/stage.ts` is the only file that imports the player and Three.js, and is itself
+   loaded with `import()`, only for a pose with an approved clip;
    load one pose clip and only the selected body's rig and skin; show the poster while loading. Self-host all data.
 9. **Appearance and controls:** white background, TalktoFit's hemisphere light and three directional lights, and its
-   soft contact shadow. The viewer stays white in the optional dark theme. Muscles follow Wanda's highlight rules
+   soft contact shadow. The camera keeps TalktoFit's narrow lens (6°) instead of the 30° of Emma's spec. The viewer stays white in the optional dark theme. Muscles follow Wanda's highlight rules
    in item 4; hovering or focusing a muscle tag highlights that muscle, and clicking or tapping pins it.
-   **Male / Female** toggle switches bodies while keeping the pose and playback state where possible.
+   **Male / Female** toggle switches bodies and starts the entrance of the pose again.
    Drag to orbit, no panning, camera stays above the floor (polar angle 30°–100°), zoom 0.6×–1.8×.
    Disable TalktoFit's default auto-rotation unless the user turns it on.
    Playback bar: play/pause, scrubber, frame counter (current / total), and speed selector (1×, 0.5×).
    Keep replay, keyframe stepping, and reset view. **Correct form / Wrong form** toggle with a pill for each
    approved mistake, using `compare({ id, region })`; `compare(null)` returns to the normal view.
 10. **Playback:** on pose detail, play the entrance once, then hold the pose with a subtle, continuous breathing loop.
-    TalktoFit's player loops the entire clip, so patch its clock to jump from the end of the hold back to the start
-    of the hold. Flash cards show the held pose with the breathing hold loop on both sides, without replaying the
+    TalktoFit's player loops the entire clip, so the vendored copy goes from the end of the hold back to its start. Flash cards show the held pose with the breathing hold loop on both sides, without replaying the
     entrance. The front of a flash card must not reveal the pose name through a warning or labels.
     If WebGL fails, show the still image and keep the rest of the page working.
 
@@ -284,6 +288,9 @@ skin textures are 662 KB (female) and 741 KB (male). A male palm-bend rig has ab
 | Poster image | <= 100 KB |
 | Initial JS (no 3D) | <= 200 KB gzip |
 | 3D chunk (three + TalktoFit player) | <= 250 KB gzip, loaded lazily |
+
+Measured: initial JS 149 KB gzip, 3D chunk 149 KB gzip, rig plus skin 1.97 MB (male) and 1.95 MB (female) before
+compression. Clips of #59 are still to be measured.
 
 Longer yoga entrances plus mistakes can make clips larger than upstream exercise loops. Prefer merging duplicate
 hold samples and compressing through static hosting. Check the first-frame target on a mid-range phone.
