@@ -74,8 +74,20 @@ Navigation: bottom tab bar below 768px (Home, Poses, Study, Progress), hidden du
 
 ### Pose content (`/content/poses.json`)
 
-Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/poses.json` is an array of
-`Pose`, and `/content/flows.json` holds flows. Map Wanda's fields to it:
+The Vite plugin in `src/content/plugin.ts` builds `/content/poses.json` and `/content/safety.json` from two source files.
+The JSON is not committed, so Wanda's text has one home:
+
+- `content/poses.md`: Wanda's text. `src/content/source.ts` reads it strictly: a line it does not recognize fails the build.
+- `content/media.json`: the highlight region of each mistake variant, and the clips, pictures, and approvals of each
+  body, by pose id (`poses`) and variant id (`mistakeVariants`). A variant id is `<poseId>__<label in kebab-case>`, so
+  a reworded label needs a new entry and a new review.
+
+`src/content/schema.ts` has the zod schema and types, and screens read the content with `loadPoses()` and
+`loadSafety()` from `src/content/load.ts`. To hold back an unfinished pose, add `- **status**: draft` below its `id` in
+`content/poses.md`: the pose and all links to it are left out.
+
+`/content/poses.json` is an array of `Pose`, following section 14 of [docs/design/ux.md](design/ux.md), except that it uses the
+app field names below instead of Wanda's. `/content/flows.json` will hold flows. Wanda's fields map to it like this:
 
 | Wanda (`content/poses.md`) | App field |
 | --- | --- |
@@ -83,28 +95,32 @@ Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/pos
 | `english_name`, `sanskrit_name`, `sanskrit_ascii` | `name`, `sanskritName`, `sanskritSimple` |
 | `category` | `categories`, keeping Wanda's allowed values (add `hip-opener`; do not enable `inversion` for v1) |
 | `difficulty` | Preserve `difficulty` (1–3); show 1 as Foundational, 2 as Beginner, and 3 as Gentle progression, per Emma's §14.1 |
-| `keyframes` | `steps` as text derived from the keyframe descriptions, and `media.keyframes` with start times |
+| `keyframes` | `steps` with the full keyframe texts, and `media.keyframes` with the label, duration, clip, and start time in that clip |
 | `cues`, `common_mistakes` | `cues`, and preserve `commonMistakes` |
-| `modifications` | `modifications`: `{ title, text }` |
-| `contraindications`, `caution_flags` | `cautions`, and preserve `cautionFlags` for badges |
+| `modifications` | `modifications`: `{ title, text }`. Wanda gives no titles, so they are "Modification 1" and "Modification 2" |
+| `contraindications`, `caution_flags` | `cautions` with the contraindications, and `cautionFlags` for badges |
 | `easier`, `harder` | Preserve both, and combine them into `relatedPoseIds` |
 | `muscles_working`, `muscles_stretched` | `targetMuscles.working` and `targetMuscles.stretched`, separate lists |
 | `wrong_form_variants` | `mistakeVariants`, keeping `label`, `source_mistake`, `animation`, and `correction` |
 | `text_only_mistakes` | `textOnlyMistakes` |
 | `summary`, `benefits`, `flashcard_key_info`, `alt_text` | `summary`, `benefits`, `flashcardKeyInfo`, and `altText`, using Wanda's text |
 
-Follow the rest of Emma's mapping in §14.1. Wanda now supplies summary, benefits, flash-card key info, and alt text; use her text first. If a field is missing, summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted. The study screen still hides the pose name on the front of the flash card, so Wanda's front names are not displayed there.
+Follow the rest of Emma's mapping in §14.1. Every finished pose must have all of Wanda's fields. `availableInFlows` says whether generated flows may use the pose. The study screen still hides the pose name on the front of the flash card, so Wanda's front names are not displayed there.
 
 Add `targetMuscles` and `mistakeVariants` as described under [3D asset pipeline](#3d-asset-pipeline).
 Each media clip records its body (`male` or `female`), TTF1 file, and entrance, hold, and optional exit frame ranges.
 
-Add `media.animationStatus` (`none`, `draft`, `pending-review`, or `approved`, per §5.8), `media.reviewedBy`, and optional modification and mirrored
-clips. Allow media to be absent or placeholder until assets exist. Do not invent health claims for fields Wanda
+Each default, mirrored, modified, and wrong-form clip has its own `animationStatus` (`none`, `draft`, `pending-review`, or
+`approved`, per §5.8), `reviewedBy`, and `contentHash` (SHA-256 of the reviewed TTF1 file) for each body. The top level of `media` is
+the male body and `media.female` the female body; a mistake variant has `male` and `female`. The published JSON keeps
+only the status of a clip that is not approved. The build fails if an approved clip is incomplete, missing, or changed
+since its review, or if `public/data/clips/` holds any other file. Until a pose has pictures, its poster and
+thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 
 Site-wide text (Wanda's disclaimer, safety rules, excluded poses, flow allowlist, sequencing rules, and allowed
-transitions) lives in `/content/safety.json` or equivalent validated files.
-The zod schema validates all content in a Vitest test and before `vite build`, so bad content fails `./check`.
+transitions) and the badge text of each caution flag live in `/content/safety.json`.
+The zod schema validates all content in a Vitest test and during `vite build`, so bad content fails `./check`.
 
 Seed content: every pose Wanda has finished, up to 36, in [content/poses.md](../content/poses.md), the main source. If some poses are not included, hide links to them.
 The earlier [content/beginner-poses.md](../content/beginner-poses.md) is superseded and kept for reference.
