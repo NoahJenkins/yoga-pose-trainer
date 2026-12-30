@@ -1,0 +1,421 @@
+import { z } from "zod";
+import {
+  EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
+  findExcluded, poseSchema, publishedPosesSchema, safetySchema, variantReviewSchema,
+  type Pose, type SafetyContent, type VariantReview,
+} from "./schema.ts";
+
+/**
+ * Turns Wanda's content/poses.md and our content/media.json into the published content. It runs at build time and in
+ * tests, never in the browser. Anything it does not recognize is an error, so that no safety text is lost silently.
+ */
+
+/** Add 1 whenever the disclaimer in content/poses.md changes, so that everyone sees the new text. */
+const DISCLAIMER_VERSION = 1;
+/** Emma's spec §11.5. */
+const SHORT_NOTE =
+  "Educational use only, not medical advice. Never force a pose. Stop if you feel pain or dizziness.";
+
+const POSE_FIELDS = [
+  "id", "english_name", "sanskrit_name", "sanskrit_ascii", "category", "difficulty", "cues", "common_mistakes",
+  "modifications", "contraindications", "easier", "harder", "keyframes", "caution_flags", "muscles_working",
+  "muscles_stretched", "wrong_form_variants", "text_only_mistakes", "summary", "benefits", "flashcard_key_info",
+  "alt_text",
+];
+
+/** content/media.json: what the animation pipeline and its reviews add to Wanda's text. */
+const mediaFileSchema = z.strictObject({
+  mistakeVariants: z.record(
+    z.string(),
+    z.strictObject({
+      region: z.enum(REGIONS),
+      male: variantReviewSchema.optional(),
+      female: variantReviewSchema.optional(),
+    }),
+  ),
+  poses: z.record(
+    z.string(),
+    z.strictObject({ male: bodyMediaSchema.optional(), female: bodyMediaSchema.optional() }),
+  ),
+});
+export type MediaFile = z.input<typeof mediaFileSchema>;
+
+function parse<Schema extends z.ZodType>(what: string, schema: Schema, value: unknown): z.infer<Schema> {
+  const result = schema.safeParse(value);
+  if (!result.success) throw new Error(`${what} is not valid:\n${z.prettifyError(result.error)}`);
+  return result.data;
+}
+
+function fail(message: string): never {
+  throw new Error(`content/poses.md: ${message}`);
+}
+
+/** The text between two headings; the end is the next heading of the same or a higher level. */
+function section(markdown: string, heading: string): string {
+  const lines = markdown.split("\n");
+  const start = lines.findIndex((line) => line.startsWith(heading));
+  if (start < 0) fail(`no heading "${heading}"`);
+  const level = heading.indexOf(" ");
+  const length = lines.slice(start + 1).findIndex((line) => new RegExp(`^#{1,${level}} `).test(line));
+  return lines.slice(start + 1, length < 0 ? undefined : start + 1 + length).join("\n");
+}
+
+/** `a`, `b` → ["a", "b"] */
+function idList(value: string): string[] {
+  if (!/^`[^`]+`(, `[^`]+`)*$/.test(value)) fail(`expected a list of ids in backticks, found "${value}"`);
+  return value.split(", ").map((id) => id.slice(1, -1));
+}
+
+const quotedIds = (value: string) => [...value.matchAll(/`([^`]+)`/g)].map((match) => match[1]!);
+
+function tableRows(markdown: string): [string, string][] {
+  return markdown
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .slice(2)
+    .map((line) => {
+      const cells = line.split("|").map((cell) => cell.trim());
+      if (cells.length !== 4) fail(`expected two table columns in "${line}"`);
+      return [cells[1]!, cells[2]!];
+    });
+}
+
+/** "- **Title:** text" and "1. **Title.** text" */
+function titledList(markdown: string) {
+  return markdown
+    .split("\n")
+    .filter((line) => /^(- |\d+\. )/.test(line))
+    .map((line) => {
+      const match = /^(?:- |\d+\. )\*\*(.+?)[:.]\*\* (.+)$/.exec(line);
+      if (!match) fail(`expected a bold title in "${line}"`);
+      return { title: match[1]!, text: match[2]! };
+    });
+}
+
+/** One bullet or numbered line under a field, with the lines indented below it. */
+interface Item {
+  text: string;
+  details: string[];
+}
+interface Field {
+  value: string;
+  items: Item[];
+}
+
+function parseFields(name: string, block: string): Map<string, Field> {
+  const fields = new Map<string, Field>();
+  let field: Field | undefined;
+  for (const line of block.split("\n")) {
+    if (!line.trim()) continue;
+    const start = /^- \*\*(\w+)\*\*:(.*)$/.exec(line);
+    const item = /^ {2}(?:- |(\d+)\. )(.+)$/.exec(line);
+    const detail = /^ {4}(\S.*)$/.exec(line);
+    if (start) {
+      if (fields.has(start[1]!)) fail(`${name} has two ${start[1]} fields`);
+      field = { value: start[2]!.trim(), items: [] };
+      fields.set(start[1]!, field);
+    } else if (item && field) {
+      if (item[1] && Number(item[1]) !== field.items.length + 1) fail(`${name}: wrong number in "${line}"`);
+      field.items.push({ text: item[2]!, details: [] });
+    } else if (detail && field?.items.length) {
+      field.items.at(-1)!.details.push(detail[1]!);
+    } else {
+      fail(`${name}: cannot read the line "${line}"`);
+    }
+  }
+  return fields;
+}
+
+const slug = (label: string) =>
+  label.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Start and entry frames make the entrance; "Pose" is the hold. Cat–Cow's moving frames are its hold. */
+const CLIP_OF_LABEL = {
+  Start: "enter", Entry: "enter", Pose: "hold", Cow: "hold", Cat: "hold", Neutral: "hold", Exit: "exit",
+} as const;
+
+function keyframesOf(name: string, items: Item[]) {
+  const elapsed = { enter: 0, hold: 0, exit: 0 };
+  return items.map(({ text }) => {
+    const match = /^(\d+(?:\.\d+)?) s — ((\w+)(?: \([^)]*\))?: .+)$/.exec(text);
+    const label = match?.[3] as keyof typeof CLIP_OF_LABEL;
+    const clip = CLIP_OF_LABEL[label];
+    if (!match || !clip) fail(`${name}: cannot read the keyframe "${text}"`);
+    const durationSec = Number(match[1]);
+    const time = elapsed[clip];
+    elapsed[clip] += durationSec;
+    return { step: match[2]!, keyframe: { label, durationSec, clip, time } };
+  });
+}
+
+function parsePose(name: string, fields: Map<string, Field>, order: number, media: z.infer<typeof mediaFileSchema>) {
+  for (const key of fields.keys()) if (!POSE_FIELDS.includes(key)) fail(`${name} has an unknown field ${key}`);
+  const get = (key: string) => fields.get(key) ?? fail(`${name} has no ${key}`);
+  const inline = (key: string) => {
+    const { value, items } = get(key);
+    if (!value || items.length) fail(`${name}: ${key} must be one line of text`);
+    return value;
+  };
+  const items = (key: string) => {
+    const { value, items } = get(key);
+    if (value || !items.length) fail(`${name}: ${key} must be a list`);
+    return items;
+  };
+  const list = (key: string) =>
+    items(key).map((item) => (item.details.length ? fail(`${name}: ${key} has nested lines`) : item.text));
+  const isNone = (key: string) => /^none\b/.test(get(key).value) && Boolean(inline(key));
+  const muscles = (key: string, none: string[]) => {
+    const value = inline(key);
+    return none.includes(value) ? [] : value.split(", ").map((muscle) => ({ name: muscle, share: 1 }));
+  };
+
+  const id = idList(inline("id"))[0]!;
+  if (inline("english_name") !== name) fail(`the heading "${name}" is not the pose's english_name`);
+  const commonMistakes = list("common_mistakes");
+
+  const mistakeVariants = (isNone("wrong_form_variants") ? [] : items("wrong_form_variants")).map((item) => {
+    const values = new Map(
+      [item.text, ...item.details].map((line): [string, string] => {
+        const at = line.indexOf(": ");
+        return [line.slice(0, at), line.slice(at + 2)];
+      }),
+    );
+    const keys = ["label", "source_mistake", "animation", "correction"];
+    if (item.details.length !== 3 || !keys.every((key) => values.has(key))) {
+      fail(`${name}: a wrong-form variant needs ${keys.join(", ")}`);
+    }
+    const label = values.get("label")!;
+    const mistakeIndex = commonMistakes.indexOf(values.get("source_mistake")!);
+    if (mistakeIndex < 0) fail(`${name}: the source_mistake of "${label}" is not one of its common_mistakes`);
+    const variantId = `${id}__${slug(label)}`;
+    const reviewed = media.mistakeVariants[variantId];
+    if (!reviewed) throw new Error(`content/media.json has no highlight region for the mistake variant ${variantId}`);
+    return {
+      id: variantId,
+      mistakeIndex,
+      label,
+      animation: values.get("animation"),
+      correction: values.get("correction"),
+      region: reviewed.region,
+      male: reviewed.male ?? { animationStatus: "none" },
+      female: reviewed.female ?? { animationStatus: "none" },
+    };
+  });
+
+  const [front, back, ...rest] = items("flashcard_key_info");
+  if (!front?.text.startsWith("front: ") || back?.text !== "back:" || rest.length) {
+    fail(`${name}: flashcard_key_info needs front and back`);
+  }
+
+  const keyframes = keyframesOf(name, items("keyframes"));
+  const easier = idList(inline("easier"));
+  const harder = idList(inline("harder"));
+  const altText = inline("alt_text");
+  const noMedia = { animationStatus: "none", posterUrl: PLACEHOLDER_STILL, thumbnailUrl: PLACEHOLDER_STILL };
+
+  return {
+    id,
+    order,
+    name,
+    sanskritName: inline("sanskrit_name"),
+    sanskritSimple: inline("sanskrit_ascii"),
+    categories: inline("category").split(", "),
+    difficulty: Number(inline("difficulty")),
+    summary: inline("summary"),
+    benefits: list("benefits"),
+    steps: keyframes.map(({ step }) => step),
+    cues: list("cues"),
+    commonMistakes,
+    mistakeVariants,
+    textOnlyMistakes: isNone("text_only_mistakes") ? [] : list("text_only_mistakes"),
+    modifications: list("modifications").map((text, i) => ({ title: `Modification ${i + 1}`, text })),
+    cautions: list("contraindications"),
+    cautionFlags: isNone("caution_flags") ? [] : idList(inline("caution_flags")),
+    easier,
+    harder,
+    relatedPoseIds: [...new Set([...easier, ...harder])],
+    targetMuscles: {
+      working: muscles("muscles_working", ["none (rest)"]),
+      stretched: muscles("muscles_stretched", ["none (rest)", "none (no primary stretch)"]),
+    },
+    flashcardKeyInfo: {
+      front: front.text.slice("front: ".length),
+      back: back.details.map((line) => line.replace(/^- /, "")),
+    },
+    altText,
+    media: {
+      ...(media.poses[id]?.male ?? noMedia),
+      altText,
+      playback: keyframes.some(({ keyframe }) => keyframe.label === "Pose") ? "hold" : "alternate",
+      keyframes: keyframes.map(({ keyframe }) => keyframe),
+      female: media.poses[id]?.female ?? noMedia,
+    },
+  };
+}
+
+function parseSafety(markdown: string): SafetyContent {
+  const rules = section(markdown, "## 2. ");
+  const flows = section(markdown, "## 4. ");
+  const paragraph = (start: string) =>
+    flows.split("\n").find((line) => line.startsWith(start)) ?? fail(`no line starts with "${start}"`);
+  const sequencing = section(markdown, "## 5. ");
+  const transitions: Record<string, string[]> = {};
+  for (const [from, to] of tableRows(section(markdown, "### Allowed transitions"))) {
+    const id = idList(from)[0]!;
+    if (transitions[id]) fail(`two rows of allowed transitions for ${id}`);
+    transitions[id] = to === "— (end)" ? [] : idList(to);
+  }
+  return parse("The safety content", safetySchema, {
+    disclaimerVersion: DISCLAIMER_VERSION,
+    disclaimer: section(markdown, "## 1. ")
+      .split("\n")
+      .filter((line) => line.startsWith("> "))
+      .map((line) => line.slice(2)),
+    shortNote: SHORT_NOTE,
+    rules: titledList(rules.split("\n### ")[0]!),
+    cautionFlags: Object.fromEntries(tableRows(section(markdown, "### Caution flag vocabulary"))),
+    excludedPoses: EXCLUDED_POSE_NAMES,
+    excludedPractices: EXCLUDED_PRACTICE_NAMES,
+    starterDeck: section(markdown, "### Recommended starter set")
+      .split("\n")
+      .filter((line) => /^\d+\. /.test(line))
+      .flatMap(quotedIds),
+    flows: {
+      allowedPoseIds: idList(paragraph("`").replace(/\.$/, "")),
+      excludedPoseIds: quotedIds(paragraph("Exclude from auto-generated flows:")),
+      sequencingRules: titledList(sequencing.split("\n### ")[0]!),
+      allowedTransitions: transitions,
+    },
+  });
+}
+
+/** Leaves out the file, frames, and pictures of a clip that Wanda has not approved. */
+function publishClip<Clip extends VariantReview>(record: Clip): Clip {
+  if (record.animationStatus === "approved") return record;
+  const published: Record<string, unknown> = { ...record };
+  for (const key of ["animationUrl", "clips", "contentHash", "reviewedBy", "stillUrl"]) delete published[key];
+  return published as Clip;
+}
+
+function publishBody<Body extends Pose["media"]["female"]>(media: Body): Body {
+  return {
+    ...publishClip(media),
+    ...(media.mirrored && { mirrored: publishClip(media.mirrored) }),
+    ...(media.modifications && { modifications: media.modifications.map(publishClip) }),
+  };
+}
+
+/** Reads, checks, and publishes all content. Throws when anything is wrong. */
+export function buildContent(markdown: string, mediaFile: unknown): { poses: Pose[]; safety: SafetyContent } {
+  const media = parse("content/media.json", mediaFileSchema, mediaFile);
+  const safety = parseSafety(markdown);
+
+  const [intro, ...blocks] = section(markdown, "## 3. ").split(/^### /m);
+  const count = Number(/Pose count: (\d+)/.exec(intro!)?.[1]);
+  if (blocks.length !== count) fail(`found ${blocks.length} poses, but the pose count says ${count}`);
+
+  const allIds: string[] = [];
+  const finished: Pose[] = [];
+  blocks.forEach((block, i) => {
+    const end = block.indexOf("\n");
+    const name = block.slice(0, end).trim();
+    const fields = parseFields(name, block.slice(end));
+    const id = idList(fields.get("id")?.value ?? fail(`${name} has no id`))[0]!;
+    const excluded = findExcluded(id) ?? findExcluded(name);
+    if (excluded) fail(`${name} is an excluded pose (${excluded})`);
+    if (allIds.includes(id)) fail(`two poses have the id ${id}`);
+    allIds.push(id);
+
+    // An unfinished pose may lack fields. Its id is known, so other poses may already link to it.
+    const status = fields.get("status")?.value;
+    fields.delete("status");
+    if (status === "draft") return;
+    if (status !== undefined) fail(`${name}: status can only be draft; leave it out when the pose is finished`);
+
+    const pose = parsePose(name, fields, i + 1, media);
+    const availableInFlows = safety.flows.allowedPoseIds.includes(id);
+    finished.push(parse(`${name} in content/poses.md`, poseSchema, { ...pose, availableInFlows }));
+  });
+
+  // Every id anywhere in the source must exist there, also those of poses that are not published.
+  const known = (where: string, ids: string[]) => {
+    for (const id of ids) if (!allIds.includes(id)) throw new Error(`${where}: there is no pose ${id}`);
+  };
+  for (const pose of finished) known(`content/poses.md, ${pose.name}`, pose.relatedPoseIds);
+  const { allowedPoseIds, excludedPoseIds, allowedTransitions } = safety.flows;
+  known("content/poses.md, starter set", safety.starterDeck);
+  known("content/poses.md, flow list", [...allowedPoseIds, ...excludedPoseIds]);
+  known("content/media.json", Object.keys(media.poses));
+  for (const id of allIds) {
+    if (!allowedPoseIds.includes(id) && !excludedPoseIds.includes(id)) fail(`§4 does not say if flows may use ${id}`);
+  }
+  for (const id of Object.keys(media.mistakeVariants)) {
+    const pose = finished.find((pose) => id.startsWith(`${pose.id}__`));
+    if (pose ? !pose.mistakeVariants.some((variant) => variant.id === id) : !allIds.includes(id.split("__")[0]!)) {
+      throw new Error(`content/media.json: there is no mistake variant ${id}`);
+    }
+  }
+
+  const published = new Set(finished.map(({ id }) => id));
+  const onlyPublished = (ids: string[]) => ids.filter((id) => published.has(id));
+  return {
+    poses: parse(
+      "The published pose content",
+      publishedPosesSchema,
+      finished.map((pose) => ({
+        ...pose,
+        easier: onlyPublished(pose.easier),
+        harder: onlyPublished(pose.harder),
+        relatedPoseIds: onlyPublished(pose.relatedPoseIds),
+        mistakeVariants: pose.mistakeVariants.map((variant) => ({
+          ...variant,
+          male: publishClip(variant.male),
+          female: publishClip(variant.female),
+        })),
+        media: { ...publishBody(pose.media), female: publishBody(pose.media.female) },
+      })),
+    ),
+    safety: parse("The published safety content", safetySchema, {
+      ...safety,
+      starterDeck: onlyPublished(safety.starterDeck),
+      flows: {
+        ...safety.flows,
+        allowedPoseIds: onlyPublished(allowedPoseIds),
+        excludedPoseIds: onlyPublished(excludedPoseIds),
+        allowedTransitions: Object.fromEntries(
+          Object.entries(allowedTransitions)
+            .filter(([from]) => published.has(from))
+            .map(([from, to]) => [from, onlyPublished(to)]),
+        ),
+      },
+    }),
+  };
+}
+
+/**
+ * Checks the files in public/ against the published content: every approved clip is the file Wanda reviewed, every
+ * picture exists, and no other clip ships. `files` has the path from public/ and SHA-256 of each file.
+ */
+export function checkAssets(poses: Pose[], files: Map<string, string>): void {
+  const approved = new Set<string>();
+  const problems: string[] = [];
+  for (const pose of poses) {
+    const stills = [pose.media, pose.media.female].flatMap((media) => [
+      media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? []),
+      ...(media.modifications ?? []).map(({ stillUrl }) => stillUrl),
+    ]);
+    stills.push(...pose.mistakeVariants.flatMap(({ male, female }) => [male.stillUrl, female.stillUrl]));
+    for (const url of stills) if (url && !files.has(url)) problems.push(`${pose.id}: ${url} is missing`);
+    for (const { record } of clipRecords(pose)) {
+      if (!record.animationUrl) continue;
+      approved.add(record.animationUrl);
+      const hash = files.get(record.animationUrl);
+      if (!hash) problems.push(`${pose.id}: ${record.animationUrl} is missing`);
+      else if (hash !== record.contentHash) problems.push(`${pose.id}: ${record.animationUrl} changed after its review`);
+    }
+  }
+  for (const url of files.keys()) {
+    if (url.startsWith("/data/clips/") && !approved.has(url)) problems.push(`${url} is not an approved clip`);
+  }
+  if (problems.length) throw new Error(`The files in public/ do not match the content:\n${problems.join("\n")}`);
+}

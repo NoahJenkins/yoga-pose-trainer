@@ -7,15 +7,16 @@ no accounts in v1.
 
 ## Status
 
-The app shell is built: routes, navigation, design tokens with a system-following dark theme, Wanda's safety
-disclaimer, and the licenses page. Pose library, pose detail, study, progress, and settings are placeholders.
+The app shell, the pose and safety content, the pose library, and the pose detail pages are built. Every pose shows a
+placeholder picture until its pictures and animation are ready. Study, progress, and settings are placeholders.
 The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
 ## How it is built
 
 A static React + Vite + TypeScript site with the vendored TalktoFit player and Three.js for the 3D viewer, hosted on Vercel.
-Pose content is typed data in this repository, checked by a zod schema. See
+Pose content is typed data in this repository: the build reads `content/poses.md` and `content/media.json`, checks them
+with a zod schema, and serves `/content/poses.json` and `/content/safety.json`. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Wanda's content for 36 beginner poses, site-wide safety rules, flow rules, and the animation review checklist are in
