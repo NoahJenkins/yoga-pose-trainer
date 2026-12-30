@@ -46,6 +46,32 @@ Show this disclaimer before the first practice and keep it accessible from every
 
 Flags cover both the default animation and any alternatives displayed by that pose card. Where a flag applies only to an optional variation, the pose text identifies that option. The transition generator treats every pose tagged head-below-heart as head-below-heart, even when a user selects a higher modification, to keep generation conservative.
 
+## Animation floor-contact notes
+
+Check both male and female bodies throughout entry, hold, and exit, including correct-form, wrong-form, and modified clips. Supporting body parts should meet the mat or prop surface without floating, sinking into it, or intersecting another body part. Where a prop supports the body, contact the prop rather than passing through it to the floor. Use the body's actual base position when a pose has two categories.
+
+| Category / base position | Body parts that must touch the floor or mat |
+| --- | --- |
+| Standing and standing forward folds | Both feet: heels and balls of the feet, with the soles as flat as the pose allows. Hands also contact the floor in downward-facing dog; in other folds, hands contact blocks or a chair when used. |
+| Balance | The whole supporting foot stays on the floor. The raised foot contacts the standing leg; in the kickstand modification, the raised foot's toes also touch the floor. |
+| Kneeling | Both knees and usually the shins, plus palms in tabletop and Cat–Cow. Child's Pose: shins and knees, with forehead on a block. Puppy Pose: knees, shins, and forearms. Thread the Needle: knees, shins, the threaded arm, and supported shoulder. Low Lunge: the front foot and padded back knee and shin. |
+| Prone and prone backbends | Pelvis, legs, and tops of the feet at the start. Cobra: hands also touch the floor, and pelvis stays down. Sphinx: forearms and palms. Locust: legs lift slightly during the hold. |
+| Seated and hip-openers | Sitting bones on the floor, or on a folded blanket or cushion; legs and feet rest on the floor or supporting props as described. Reclined hip-openers use the supine contacts. Supported Garland Pose uses both feet and a chair. |
+| Twists | Seated twist: sitting bones and crossed legs. Supine twist: back, shoulders, head, and arms, with knees on a bolster. Thread the Needle uses kneeling contacts. |
+| Supine | Back of the head, upper back, and pelvis or sacrum, plus arms and supporting feet or legs as described. In Bridge Pose, the pelvis lifts; upper back, shoulders, head, arms, and feet remain supported. |
+| Rest | Child's Pose uses kneeling contacts. Reclined resting poses use supine contacts or side-lying contacts. Legs Up the Wall: back, pelvis, head, and arms rest on the floor, while the legs rest against the wall. |
+| Backbends | Prone backbends use prone contacts; Bridge Pose uses supine contacts. |
+
+**Missing toe joint:** The model cannot bend individual toes or separate the toes from the rest of the foot. Use the whole foot's ankle rotation to approximate foot positions, keeping the lowest part of the foot on the surface. Do not rotate the foot so far that it passes through the floor.
+
+- **Downward-facing dog:** Tucking the toes normally happens before lifting into the pose. Rotate the whole foot gradually at the ankle as the knees lift, then place the balls of the rigid feet on the floor with the heels raised. Keep the entry slow. If the change looks like a pop, start the dog from a supported wall or chair version with flat feet. Add a text note: "Tuck your toes under before lifting your hips."
+- **Low lunge:** The default clip keeps the top of the back foot on the mat, which is acceptable. Alternatively, raise the back heel slightly with the ball of the back foot touching the mat to suggest tucked toes. Do not force the rigid toes through the floor. Keep the front foot flat.
+- **Tabletop, Cat–Cow, Child's Pose, Puppy Pose, and Thread the Needle:** Keep the tops of the feet on the mat by default. A slightly simplified flat foot position is acceptable if the ankles and knees look natural.
+- **Chair Pose and Garland Pose:** Keep feet flat. For the Chair Pose wrong-form variant that shifts weight toward the toes, lift the heels only slightly; if the rigid foot cannot show this clearly, keep that mistake as text.
+- **Tree Pose:** In the kickstand modification, let the side or front of the rigid foot touch the floor lightly rather than bending toes.
+- **Staff Pose and seated forward folds:** Gentle ankle flexion of the whole foot is enough; the toes do not need to move separately.
+- **Warrior poses, Triangle, and Extended Side Angle:** Keep both feet flat and pivot the whole foot at the ankle during entry; lift the foot briefly when changing its direction to avoid sliding.
+
 ## 3. Pose schema
 
 Each pose has its own level-3 heading and the same fields:
@@ -66,6 +92,21 @@ Each pose has its own level-3 heading and the same fields:
 | harder | 1–3 existing pose ids for an optional progression. These are related suggestions, not necessarily automatic flow transitions. |
 | keyframes | 3–5 numbered frames: entry, held pose, and exit. |
 | caution_flags | Tags from the vocabulary above, or none. |
+| muscles_working | Main muscles actively contracting or stabilizing in the default held pose; for Cat–Cow, across the movement. Use only the 22 muscle groups listed below. |
+| muscles_stretched | Main muscles lengthened in the default pose, using the same 22 groups. |
+| wrong_form_variants | 1–3 mild animated demonstrations of existing common mistakes, each with label, source_mistake, animation, and correction. |
+| text_only_mistakes | Existing common mistakes to explain in text only. |
+| summary | One-sentence description of the pose. |
+| benefits | 2–3 conservative movement or learning benefits; not medical claims. |
+| flashcard_key_info | Front: English and Sanskrit names. Back: 1–2 key cues and the main caution. |
+| alt_text | 1–2 neutral sentences describing the held pose for screen readers. |
+
+**Muscle highlights:** Distinguish working muscles from stretched muscles. By default, glow working muscles red and label them "Working muscles". Show stretched muscles only when the learner selects "Stretched muscles" or focuses a corresponding tag. If both are visible together, distinguish them with a different pattern or outline and a text legend, not color alone. Resting poses use "none (rest)" for working muscles and should not glow as working. "none (no primary stretch)" means the pose does not mainly stretch a particular muscle group. A muscle may appear in both lists when one side works and the other stretches, or when the movement alternates. The same pose on the opposite side uses a mirrored highlight.
+- Allowed muscle groups: Glutes, Core, Quads, Hamstrings, Front Delts, Upper Back, Triceps, Traps, Biceps, Calves, Forearms, Lower Back, Chest, Lats, Adductors, Rear Delts, Side Delts, Hip Flexors, Obliques, Abductors, Tibialis, Neck.
+
+**Wrong-form animations:** Default to correct form and apply each wrong-form variant separately. Transition slowly from the correct held pose, usually over 2–3 seconds, and keep breathing continuous. Highlight only the relevant area in wrong-form view, and always display "Don't do this — wrong form" with the correction so that a red highlight is not mistaken for a target muscle. Thumbnails and flash cards show correct form only. Content in this file describes proposed animations; it is not sign-off on generated clips.
+
+**Playback:** The keyframes retain their original entry, hold, and exit. The TalktoFit viewer plays the entrance once, then continues the held pose with continuous breathing. Play the exit only as a separate, slow exit when leaving the pose; do not jump from the hold to another clip.
 
 Animation conventions:
 - Joint angles are approximate interior angles: 180° is fully straight; 90° is a right angle. Torso inclination is described relative to the floor unless stated otherwise.
@@ -116,6 +157,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 6 s — Pose (continuous breathing): hold the stacked alignment with arms hanging naturally, palms forward; knees remain softly bent.
   4. 2 s — Exit (exhale): relax the slight upward lift and return exactly to the starting standing position.
 - **caution_flags**: none
+- **muscles_working**: Core, Quads, Calves
+- **muscles_stretched**: none (no primary stretch)
+- **wrong_form_variants**:
+  - label: Ribs pushed forward
+    source_mistake: Arching the lower back and pushing the ribs forward.
+    animation: Tilt the pelvis slightly forward and bring the chest and lower ribs about 2–3 cm forward; keep the feet planted.
+    correction: Bring your ribs back over your pelvis and stand tall without arching.
+  - label: Shoulders raised
+    source_mistake: Shrugging the shoulders.
+    animation: Raise both shoulders about 3 cm toward the ears while keeping the arms relaxed at the sides.
+    correction: Let your shoulders settle down away from your ears.
+
+- **text_only_mistakes**:
+  - Locking the knees.
+- **summary**: An upright standing pose that provides a starting point and a reset between standing poses.
+- **benefits**:
+  - Practices balanced, upright posture.
+  - Provides a steady position between other standing poses.
+
+- **flashcard_key_info**:
+  - front: Mountain Pose — Tāḍāsana (Tadasana)
+  - back:
+    - Cue: Spread your weight evenly across both feet.
+    - Cue: Keep knees soft and stack ears, shoulders, hips, and ankles.
+    - Caution: Use a wall or chair if you feel unsteady.
+
+- **alt_text**: A figure stands upright with feet hip-width apart, arms relaxed at the sides, and gaze forward.
+
 
 ### Child's Pose
 
@@ -151,6 +220,27 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): remain supported, back gently rounded, neck in line with the spine; gaze toward the mat.
   5. 5 s — Exit: press gently through the hands, return to hands-and-knees, then bring the torso upright and return to the starting kneeling position.
 - **caution_flags**: `head-below-heart`, `knee-load`, `pregnancy-modify`
+- **muscles_working**: none (rest)
+- **muscles_stretched**: Lower Back, Lats, Glutes
+- **wrong_form_variants**: none (no mistake is suitable for animation; keep all as text)
+- **text_only_mistakes**:
+  - Forcing the hips down onto the heels.
+  - Putting weight on the top of the head or neck.
+  - Pushing through knee pain.
+- **summary**: A supported kneeling rest pose with the hips moved back toward the heels.
+- **benefits**:
+  - Gently stretches the back.
+  - Offers a resting position after gentle backbends.
+
+- **flashcard_key_info**:
+  - front: Child's Pose — Bālāsana (Balasana)
+  - back:
+    - Cue: Let your knees spread comfortably, hip-width or wider.
+    - Cue: Rest your forehead on a block and relax your shoulders.
+    - Caution: Pad or skip if your knees hurt; rise slowly.
+
+- **alt_text**: A figure kneels with hips moved back toward the heels, arms reaching forward, and forehead resting on a yoga block.
+
 
 ### Cat–Cow
 
@@ -184,6 +274,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 4 s — Cat (exhale): pass smoothly through neutral, tuck pelvis, and round the whole back upward; chin tucks slightly; gaze toward the knees.
   4. 2 s — Neutral (inhale): return through a smooth movement to the initial flat-back position.
 - **caution_flags**: `wrist-load`, `knee-load`, `pregnancy-modify`
+- **muscles_working**: Core, Lower Back, Front Delts, Upper Back
+- **muscles_stretched**: Lower Back, Core, Hip Flexors
+- **wrong_form_variants**:
+  - label: Mostly the neck moves
+    source_mistake: Moving only the neck.
+    animation: During Cow, keep the pelvis and most of the back near neutral and lift the head only about 10°; do not extend the neck beyond this.
+    correction: Start the movement at your pelvis and let your head follow your spine.
+  - label: Sagging between shoulders
+    source_mistake: Locking the elbows or collapsing into the shoulders.
+    animation: Show in neutral tabletop or Cow: lower the chest about 2–3 cm between the shoulder blades while keeping elbows soft and hands and knees planted.
+    correction: Press gently through your palms to support your chest with soft elbows.
+
+- **text_only_mistakes**:
+  - Overarching the lower back.
+- **summary**: A slow hands-and-knees movement alternating gentle spinal rounding and extension.
+- **benefits**:
+  - Warms up the spine through a comfortable range.
+  - Practices coordinating movement with breathing.
+
+- **flashcard_key_info**:
+  - front: Cat–Cow — Mārjāryāsana–Bitilāsana (Marjaryasana-Bitilasana)
+  - back:
+    - Cue: Inhale into a gentle Cow: tilt the tailbone up slightly and lift the chest.
+    - Cue: Exhale into a gentle Cat: tuck the pelvis and round the back.
+    - Caution: Keep the neck movement small; use a chair if your wrists or knees hurt.
+
+- **alt_text**: A figure on hands and knees alternates between a gently rounded back and a mildly arched back, with wrists under shoulders and knees under hips.
+
 
 ### Downward-Facing Dog
 
@@ -218,6 +336,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): maintain the bent-knee inverted V with heels off the floor and no strain.
   5. 5 s — Exit (exhale): bend knees further and lower them gently to the mat, return shoulders over wrists, and untuck toes into the starting position.
 - **caution_flags**: `head-below-heart`, `wrist-load`, `shoulder-load`, `pregnancy-modify`
+- **muscles_working**: Front Delts, Triceps, Upper Back, Forearms, Core, Quads
+- **muscles_stretched**: Hamstrings, Calves, Lower Back, Lats
+- **wrong_form_variants**:
+  - label: Legs too straight, back rounded
+    source_mistake: Straightening the legs and rounding the back.
+    animation: Straighten the knees from about 140° to about 165°, keeping them soft, and add a slight round to the upper and middle back of about 5–10°.
+    correction: Bend your knees more and lengthen your back.
+  - label: Weight shifted toward hands
+    source_mistake: Dumping too much weight into the wrists.
+    animation: Shift the shoulders about 4–5 cm forward beyond the wrists, keeping hands and feet planted and elbows soft.
+    correction: Move your hips back and share your weight between your hands and feet.
+
+- **text_only_mistakes**:
+  - Dropping quickly to the floor or rushing out of the pose.
+- **summary**: A bent-knee pose with the hands and feet on the floor and the hips lifted into an inverted V.
+- **benefits**:
+  - Stretches the backs of the legs and the back.
+  - Uses the shoulders, arms, and trunk to support body weight.
+
+- **flashcard_key_info**:
+  - front: Downward-Facing Dog — Adho Mukha Śvānāsana (Adho Mukha Svanasana)
+  - back:
+    - Cue: Keep your knees generously bent and your back long.
+    - Cue: Press through spread fingers with soft elbows.
+    - Caution: Head below heart: keep this short, or use a wall if you have heart, blood-pressure, or eye concerns.
+
+- **alt_text**: A figure forms an inverted V with hands and feet on the floor, hips raised, knees bent, and head hanging in line with the arms.
+
 
 ### Cobra Pose (Low)
 
@@ -251,6 +397,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 6 s — Pose (continuous breathing): maintain a low, even curve spread through the back; neck continues the line of the spine, gaze to the mat about 30–60 cm ahead.
   4. 4 s — Exit (exhale): lower the chest and then the forehead slowly onto the mat, returning to the start.
 - **caution_flags**: `prone-pregnancy`, `backbend`
+- **muscles_working**: Lower Back, Upper Back, Rear Delts, Triceps
+- **muscles_stretched**: Chest, Core
+- **wrong_form_variants**:
+  - label: Elbows too far straightened
+    source_mistake: Pushing into straight arms.
+    animation: Raise the chest only about 3–5 cm above the normal low Cobra height and straighten the elbows by about 20–30°, leaving them clearly bent.
+    correction: Keep your elbows bent and lift your chest only a few inches.
+
+- **text_only_mistakes**:
+  - Throwing the head back.
+  - Pinching or compressing the lower back.
+- **summary**: A very low backbend performed while lying on the stomach.
+- **benefits**:
+  - Practices gentle backward movement of the spine.
+  - Works the muscles that extend the upper back.
+
+- **flashcard_key_info**:
+  - front: Cobra Pose (Low) — Bhujaṅgāsana (Bhujangasana)
+  - back:
+    - Cue: Place your hands beside your lower ribs, elbows close to your body.
+    - Cue: Lift your chest only a few inches, keeping your hips on the mat.
+    - Caution: Avoid during pregnancy; keep the lift low.
+
+- **alt_text**: A figure lies face down and lifts the chest slightly, with bent elbows close to the body and hips remaining on the floor.
+
 
 ### Warrior I
 
@@ -286,6 +457,37 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with hands on hips and gaze forward; optional overhead-arm version keeps palms facing each other and ribs down.
   5. 4 s — Exit (exhale): straighten the right knee slightly, lift the left foot, and step forward slowly to the starting Mountain Pose.
 - **caution_flags**: `arms-overhead`, `knee-load`, `pregnancy-modify`
+- **muscles_working**: Quads, Glutes, Abductors, Core
+- **muscles_stretched**: Hip Flexors, Calves
+- **wrong_form_variants**:
+  - label: Front knee forward
+    source_mistake: Letting the front knee collapse inward or travel far past the toes.
+    animation: Move the front knee and shin about 3–4 cm forward so the knee is just over or slightly past the toes; keep the heel down and knee tracking over the middle toes. Do not combine this with inward knee collapse.
+    correction: Shift your hips back slightly so your front knee stacks over your ankle.
+  - label: Hips turned farther forward
+    source_mistake: Forcing the hips fully square.
+    animation: Rotate the pelvis about 10° more toward the front foot while both feet remain planted and the back foot stays at its normal angle.
+    correction: Turn your hips only as far forward as feels comfortable.
+  - label: Ribs flaring
+    source_mistake: Arching the back when raising the arms.
+    animation: In an optional version with the arms raised about 45° forward and upward, tip the pelvis forward so the ribs move about 2–3 cm forward; do not increase the lower-back arch further.
+    correction: Lower your ribs and keep your hands on your hips if needed.
+
+- **text_only_mistakes**: none
+- **summary**: A standing lunge with the torso facing forward and the hands resting on the hips.
+- **benefits**:
+  - Strengthens the legs.
+  - Gently stretches the front of the back hip.
+
+- **flashcard_key_info**:
+  - front: Warrior I — Vīrabhadrāsana I (Virabhadrasana I)
+  - back:
+    - Cue: Angle the back foot about 45° and keep feet on separate tracks.
+    - Cue: Bend the front knee over the front ankle.
+    - Caution: Keep hands on your hips if raising your arms is unsuitable for your heart or blood pressure.
+
+- **alt_text**: A figure stands with the right knee bent over the right ankle and the left leg extended behind, torso upright and hands on hips.
+
 
 ### Warrior II
 
@@ -320,6 +522,37 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold torso vertical over pelvis, weight on both feet, gaze gently over the right hand.
   5. 4 s — Exit (exhale): lower arms, straighten the right knee partially, and step feet back together to the starting position.
 - **caution_flags**: `knee-load`, `shoulder-load`
+- **muscles_working**: Quads, Glutes, Adductors, Abductors, Core, Side Delts
+- **muscles_stretched**: Adductors, Hip Flexors
+- **wrong_form_variants**:
+  - label: Front knee slightly inward
+    source_mistake: Letting the front knee fall inward.
+    animation: Move the front knee about 2–3 cm inward from the line of the middle toes; keep the existing shallow bend and the foot flat.
+    correction: Track your front knee toward your middle toes.
+  - label: Torso leaning forward
+    source_mistake: Leaning the torso over the front thigh.
+    animation: Tilt the torso about 10° toward the front thigh, keeping the front knee aligned.
+    correction: Stack your torso above your pelvis.
+  - label: Shoulders shrugged
+    source_mistake: Shrugging or locking the elbows.
+    animation: Raise both shoulders about 3 cm while keeping the arms at shoulder height and elbows soft.
+    correction: Relax your shoulders down and keep your elbows soft.
+
+- **text_only_mistakes**: none
+- **summary**: A wide standing pose with the chest open to the side and the arms extended.
+- **benefits**:
+  - Strengthens the thighs and hips.
+  - Practices holding a stable, upright stance.
+
+- **flashcard_key_info**:
+  - front: Warrior II — Vīrabhadrāsana II (Virabhadrasana II)
+  - back:
+    - Cue: Bend your front knee over your ankle, tracking toward the middle toes.
+    - Cue: Open your hips and chest toward the long side of the mat.
+    - Caution: Keep your front knee aligned over your ankle and shorten the hold if you tire.
+
+- **alt_text**: A figure stands in a wide stance with the right knee bent, torso upright and open to the side, and both arms extended sideways.
+
 
 ### Extended Triangle Pose
 
@@ -354,6 +587,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with a long spine; left hand remains on the hip, chest opens partly upward; gaze forward to the side of the mat. Optional version extends the left arm vertically.
   5. 5 s — Exit: press through both feet, reach forward, and return the torso slowly to upright; return hands to hips in the starting stance.
 - **caution_flags**: `arms-overhead`
+- **muscles_working**: Quads, Glutes, Abductors, Obliques, Core
+- **muscles_stretched**: Hamstrings, Adductors, Obliques
+- **wrong_form_variants**:
+  - label: Chest leaning down
+    source_mistake: Rounding the spine and collapsing toward the floor.
+    animation: Rotate the chest about 10–15° toward the floor and slightly round the upper back, while the lower hand stays on the high block.
+    correction: Lengthen both sides of your waist and use a higher support if needed.
+
+- **text_only_mistakes**:
+  - Locking the front knee.
+  - Holding the breath while balancing.
+- **summary**: A supported standing pose in which the torso tilts sideways over one long leg.
+- **benefits**:
+  - Stretches the side of the body and the backs or insides of the legs.
+  - Practices stability through the legs and trunk.
+
+- **flashcard_key_info**:
+  - front: Extended Triangle Pose — Utthita Trikoṇāsana (Utthita Trikonasana)
+  - back:
+    - Cue: Keep both legs long with soft knees.
+    - Cue: Reach forward over the front leg, then tilt from the hip.
+    - Caution: Use a high support and rise slowly if you have heart, blood-pressure, or balance concerns.
+
+- **alt_text**: A figure in a wide stance tilts sideways to the right, resting the right hand on a high yoga block with the left hand on the hip.
+
 
 ### Standing Forward Fold
 
@@ -389,6 +647,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold without bouncing; neck relaxes in line with spine, gaze toward the legs.
   5. 6 s — Exit: place hands on thighs, hinge back to a flat-back halfway position (inhale), then continue slowly to the starting upright position.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
+- **muscles_working**: Quads, Hamstrings, Lower Back
+- **muscles_stretched**: Hamstrings, Calves, Lower Back
+- **wrong_form_variants**:
+  - label: Legs straightened
+    source_mistake: Forcing straight legs to reach the floor.
+    animation: Straighten the knees from about 140–150° to about 165–170° without locking, and round the upper back slightly; keep hands on the same blocks or adjust the torso only slightly.
+    correction: Bend your knees and hinge from your hips.
+
+- **text_only_mistakes**:
+  - Bouncing to deepen the stretch.
+  - Standing up quickly.
+- **summary**: A bent-knee standing fold that starts by hinging at the hips.
+- **benefits**:
+  - Gently stretches the backs of the legs.
+  - Practices bending from the hips with support.
+
+- **flashcard_key_info**:
+  - front: Standing Forward Fold — Uttānāsana (Uttanasana)
+  - back:
+    - Cue: Push your hips back and hinge forward with a long back.
+    - Cue: Rest your hands on blocks or your shins.
+    - Caution: Head below heart: keep this short and rise slowly.
+
+- **alt_text**: A figure stands with bent knees and folds forward from the hips, resting both hands on yoga blocks.
+
 
 ### Bridge Pose (Low)
 
@@ -423,6 +706,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 6 s — Pose (continuous breathing): hold low bridge; weight on feet, upper back, and shoulders, with no added pressure on the neck; head stays centered.
   4. 4 s — Exit (exhale): lower the spine gradually from upper back to sacrum until the starting position is restored.
 - **caution_flags**: `supine-pregnancy`, `backbend`, `mild-inversion`
+- **muscles_working**: Glutes, Hamstrings, Core, Lower Back
+- **muscles_stretched**: Hip Flexors, Core
+- **wrong_form_variants**:
+  - label: Head turned slightly
+    source_mistake: Turning the head while the hips are lifted.
+    animation: While the hips remain in the low bridge, rotate the head about 15° to one side; keep the back of the head supported.
+    correction: Face the ceiling and keep your head still whenever your hips are lifted.
+  - label: Knees slightly apart
+    source_mistake: Pushing the knees outward or letting them fall inward.
+    animation: Move both knees about 3–4 cm outward from above the ankles, keeping feet flat and hips at the same low height.
+    correction: Keep your knees in line with your hips and above your ankles.
+
+- **text_only_mistakes**:
+  - Overarching and feeling pressure in the neck.
+- **summary**: A low backbend in which the hips lift while lying on the back.
+- **benefits**:
+  - Strengthens the glutes and backs of the thighs.
+  - Practices gentle extension of the hips and spine.
+
+- **flashcard_key_info**:
+  - front: Bridge Pose (Low) — Setu Bandha Sarvāṅgāsana (Setu Bandha Sarvangasana)
+  - back:
+    - Cue: Keep your arms beside you and press evenly through your feet.
+    - Cue: Lift your hips only a moderate height.
+    - Caution: Keep your head facing the ceiling while your hips are lifted.
+
+- **alt_text**: A figure lies on its back with knees bent and feet flat, lifting the hips slightly while the arms rest beside the body.
+
 
 ### Easy Pose
 
@@ -456,6 +767,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 12 s — Pose (continuous breathing): maintain comfortable upright sitting with natural chest and abdominal breathing; gaze forward.
   4. 3 s — Exit (exhale): soften slightly back to the initial seated position without changing the legs.
 - **caution_flags**: `knee-load`
+- **muscles_working**: Core, Upper Back
+- **muscles_stretched**: Adductors, Glutes
+- **wrong_form_variants**:
+  - label: Slightly slumped
+    source_mistake: Slumping and collapsing the chest.
+    animation: Tilt the pelvis backward and round the upper back about 10–15°, bringing the head slightly forward.
+    correction: Sit on a higher cushion and lengthen through your spine.
+
+- **text_only_mistakes**:
+  - Forcing the knees toward the floor.
+  - Staying with the same leg in front every time.
+- **summary**: A comfortable cross-legged sitting position on a raised cushion.
+- **benefits**:
+  - Practices comfortable upright sitting.
+  - Provides a stable position for noticing natural breathing.
+
+- **flashcard_key_info**:
+  - front: Easy Pose — Sukhāsana (Sukhasana)
+  - back:
+    - Cue: Let your hips sit slightly higher than your knees.
+    - Cue: Lengthen your spine without stiffening.
+    - Caution: Raise your seat or use a chair if your knees or hips are uncomfortable.
+
+- **alt_text**: A figure sits upright and cross-legged on a folded blanket, with hands resting on the thighs.
+
 
 ### Corpse Pose
 
@@ -489,6 +825,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 12 s — Pose (natural continuous breathing): legs rest hip-width apart, feet fall slightly outward; arms about 20–30° from the torso, palms up; entire back supported by the mat.
   4. 5 s — Exit: bend both knees and slide feet back toward the hips; return to the starting supine position. After the final loop, roll to the side and push up slowly.
 - **caution_flags**: `supine-pregnancy`
+- **muscles_working**: none (rest)
+- **muscles_stretched**: none (rest)
+- **wrong_form_variants**:
+  - label: Tense shoulders
+    source_mistake: Holding unnecessary tension in the shoulders or face.
+    animation: Raise both shoulders about 2–3 cm toward the ears while the character remains lying on the back.
+    correction: Let your shoulders and face relax into the mat.
+
+- **text_only_mistakes**:
+  - Sitting straight up quickly at the end.
+  - Trying to control or deepen the breath.
+- **summary**: A final resting pose lying on the back or, if preferred, on the side.
+- **benefits**:
+  - Provides time to rest at the end of practice.
+  - Allows natural, relaxed breathing.
+
+- **flashcard_key_info**:
+  - front: Corpse Pose — Śavāsana (Savasana)
+  - back:
+    - Cue: Rest your arms slightly away from your body, palms up.
+    - Cue: Relax your jaw, shoulders, and whole body.
+    - Caution: Rest on your side during pregnancy, and roll to your side before getting up.
+
+- **alt_text**: A figure lies relaxed on its back with legs extended and arms slightly away from the body, palms facing upward.
+
 
 ### Tree Pose
 
@@ -524,6 +885,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with pelvis level, torso upright, hands at chest, gaze fixed forward.
   5. 4 s — Exit: lower the right toes to the floor and return the right foot beside the left, matching the start.
 - **caution_flags**: `arms-overhead`, `balance`, `pregnancy-modify`
+- **muscles_working**: Glutes, Abductors, Quads, Calves, Core, Tibialis
+- **muscles_stretched**: Adductors, Glutes
+- **wrong_form_variants**:
+  - label: Hip pushed sideways
+    source_mistake: Pushing one hip out to the side.
+    animation: Shift the pelvis of the raised-leg side about 3–4 cm sideways while keeping the standing foot planted.
+    correction: Keep your hips level and your weight centered over the standing foot.
+
+- **text_only_mistakes**:
+  - Pressing the raised foot directly against the knee.
+  - Locking the standing knee.
+- **summary**: A single-leg standing balance with the other foot resting against the inner leg.
+- **benefits**:
+  - Practices balance and steadiness.
+  - Uses the supporting foot, leg, and hip muscles for stability.
+
+- **flashcard_key_info**:
+  - front: Tree Pose — Vṛkṣāsana (Vrksasana)
+  - back:
+    - Cue: Place the other foot on your ankle, calf, or inner thigh, never on the knee.
+    - Cue: Fix your gaze on a steady point.
+    - Caution: Never press your foot against your knee; use a wall for balance.
+
+- **alt_text**: A figure balances on the left leg with the right foot resting on the left inner calf and both palms together at the chest.
+
 
 ### Tabletop Pose
 
@@ -556,6 +942,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 8 s — Pose (continuous breathing): thighs vertical, knees about 90°, elbows about 175°; weight shared between hands, knees, and shins; gaze down to the mat.
   4. 4 s — Exit (inhale): shift slightly backward, lift the hands sequentially, and raise the torso slowly to the starting upright kneeling position.
 - **caution_flags**: `wrist-load`, `knee-load`
+- **muscles_working**: Core, Front Delts, Upper Back, Forearms, Triceps
+- **muscles_stretched**: none (no primary stretch)
+- **wrong_form_variants**:
+  - label: Hands too far forward
+    source_mistake: Placing the hands too far forward.
+    animation: Place both hands about 6–8 cm forward of the shoulders, keeping knees under hips.
+    correction: Bring your wrists directly under your shoulders.
+  - label: Back slightly sagging
+    source_mistake: Sagging or rounding the back.
+    animation: Lower the belly about 3–4 cm while keeping hands and knees planted and the neck neutral.
+    correction: Gently engage your abdomen to bring your back to a flat, neutral line.
+
+- **text_only_mistakes**:
+  - Locking the elbows.
+- **summary**: A neutral hands-and-knees position used to warm up and move between floor poses.
+- **benefits**:
+  - Practices supporting the trunk on hands and knees.
+  - Provides a stable transition between kneeling poses.
+
+- **flashcard_key_info**:
+  - front: Tabletop Pose — Bharmānāsana (Bharmanasana)
+  - back:
+    - Cue: Place your knees directly under your hips.
+    - Cue: Keep your back flat and your neck in line with your spine.
+    - Caution: Pad your knees or use a seated alternative if your wrists hurt.
+
+- **alt_text**: A figure is on hands and knees with a flat back, wrists directly under the shoulders and knees directly under the hips.
+
 
 ### Sphinx Pose
 
@@ -589,6 +1003,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 8 s — Pose (continuous breathing): pelvis and legs remain on mat; weight on forearms, pelvis, and legs; neck continues the spine, gaze about 60 cm ahead.
   4. 4 s — Exit (exhale): lower the chest and forehead slowly to the starting prone position.
 - **caution_flags**: `prone-pregnancy`, `backbend`
+- **muscles_working**: Lower Back, Upper Back, Forearms
+- **muscles_stretched**: Core, Chest
+- **wrong_form_variants**:
+  - label: Shoulders shrugged
+    source_mistake: Shrugging the shoulders.
+    animation: Raise both shoulders about 3 cm toward the ears, keeping the forearms planted and chest at its normal height.
+    correction: Press lightly through your forearms and ease your shoulders down.
+
+- **text_only_mistakes**:
+  - Pushing the chest up so high that the lower back pinches.
+  - Tilting the head far back.
+- **summary**: A low backbend lying on the stomach and supporting the upper body on the forearms.
+- **benefits**:
+  - Practices gentle spinal extension.
+  - Supports the upper body with less direct pressure on the wrists than Cobra may involve.
+
+- **flashcard_key_info**:
+  - front: Sphinx Pose — Sālamba Bhujaṅgāsana (Salamba Bhujangasana)
+  - back:
+    - Cue: Keep your elbows under or slightly in front of your shoulders.
+    - Cue: Lift your chest gently while keeping hips and legs down.
+    - Caution: Avoid during pregnancy and keep the backbend low.
+
+- **alt_text**: A figure lies face down with the chest slightly raised, supported by the forearms, while the pelvis and legs remain on the floor.
+
 
 ### Low Lunge (Knee Down)
 
@@ -624,6 +1063,37 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with pelvis neutral, weight shared between right foot and padded left knee; gaze forward. Arms overhead are optional.
   5. 5 s — Exit (exhale): return hands to mat, step right foot back, and resume the starting tabletop position.
 - **caution_flags**: `knee-load`, `hip-load`, `arms-overhead`, `pregnancy-modify`
+- **muscles_working**: Quads, Glutes, Core, Abductors
+- **muscles_stretched**: Hip Flexors, Quads
+- **wrong_form_variants**:
+  - label: Front knee too far forward
+    source_mistake: Letting the front knee travel past the toes or collapse inward.
+    animation: Shift the front knee about 3–4 cm forward so it is just over or slightly past the toes; keep the heel down and the knee tracking over the toes.
+    correction: Move your hips back slightly to stack your front knee over your ankle.
+  - label: Lower back slightly arched
+    source_mistake: Arching the lower back.
+    animation: Tilt the pelvis forward slightly so the lower ribs move forward about 2–3 cm; keep the hands on the hips.
+    correction: Keep your pelvis neutral and your ribs over your hips.
+  - label: No knee padding
+    source_mistake: Putting unpadded pressure on the back knee.
+    animation: Fade out or remove the blanket under the back knee without changing the body position.
+    correction: Place a folded blanket under your back knee.
+
+- **text_only_mistakes**: none
+- **summary**: A half-kneeling lunge with the back knee resting on a padded floor.
+- **benefits**:
+  - Gently stretches the front of the back hip.
+  - Works the front leg to maintain a stable stance.
+
+- **flashcard_key_info**:
+  - front: Low Lunge (Knee Down) — Añjaneyāsana (Anjaneyasana)
+  - back:
+    - Cue: Pad the back knee and keep it on the mat.
+    - Cue: Stack the front knee over the front ankle.
+    - Caution: Pad your back knee and keep your front knee over your ankle.
+
+- **alt_text**: A figure kneels on the padded left knee with the right foot forward, right knee bent above the right ankle, torso upright, and hands on hips.
+
 
 ### Half Forward Fold
 
@@ -659,6 +1129,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold a long, flat back; head continues the spine, gaze toward the mat ahead of the feet; weight across both feet.
   5. 5 s — Exit (inhale): return hands to thighs, bring hips forward gradually, and rise through the 45° position to the starting stance.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
+- **muscles_working**: Hamstrings, Glutes, Lower Back, Quads, Core
+- **muscles_stretched**: Hamstrings
+- **wrong_form_variants**:
+  - label: Upper back rounded
+    source_mistake: Rounding the upper back to reach lower.
+    animation: Keep the hands on the blocks and round the upper back about 10–15°, allowing the head to follow the spine.
+    correction: Hinge from your hips and use a higher support to keep your back long.
+
+- **text_only_mistakes**:
+  - Locking the knees.
+  - Craning the neck to look forward.
+- **summary**: A partial standing forward bend with a long back and hands on a support.
+- **benefits**:
+  - Practices the hip hinge.
+  - Gently stretches the hamstrings.
+
+- **flashcard_key_info**:
+  - front: Half Forward Fold — Ardha Uttānāsana (Ardha Uttanasana)
+  - back:
+    - Cue: Lengthen your spine as your torso tilts forward.
+    - Cue: Rest your hands on your thighs, blocks, or a chair.
+    - Caution: Rise slowly; use a chair to stay higher if you have heart or blood-pressure concerns.
+
+- **alt_text**: A figure stands with slightly bent knees and tilts forward from the hips, keeping a long back and placing both hands on high yoga blocks.
+
 
 ### Chair Pose
 
@@ -692,6 +1187,37 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 6 s — Pose (continuous breathing): hold with entire feet grounded, knees behind or approximately above toes, knees tracking forward; gaze forward. Optional version raises arms overhead.
   4. 4 s — Exit (inhale): press through both feet and straighten gradually to the starting Mountain Pose.
 - **caution_flags**: `knee-load`, `arms-overhead`
+- **muscles_working**: Quads, Glutes, Core, Calves
+- **muscles_stretched**: none (no primary stretch)
+- **wrong_form_variants**:
+  - label: Knees slightly inward
+    source_mistake: Letting the knees collapse inward.
+    animation: Move both knees about 2–3 cm inward while keeping the same height and both feet flat.
+    correction: Track your knees in the same direction as your toes.
+  - label: Weight toward toes
+    source_mistake: Shifting onto the toes.
+    animation: Shift the knees and torso forward slightly and lift both heels about 1–2 cm; if the rigid feet cannot show this cleanly, present this mistake as text only.
+    correction: Send your hips back and keep your whole feet on the floor.
+  - label: Ribs flaring
+    source_mistake: Overarching the lower back.
+    animation: Tip the pelvis slightly forward and bring the ribs about 2–3 cm forward without changing squat depth.
+    correction: Keep your spine long and your ribs stacked over your pelvis.
+
+- **text_only_mistakes**: none
+- **summary**: A shallow squat in which the hips move back as though sitting onto a chair.
+- **benefits**:
+  - Strengthens the thighs and glutes.
+  - Practices a controlled sit-to-stand movement.
+
+- **flashcard_key_info**:
+  - front: Chair Pose — Utkaṭāsana (Utkatasana)
+  - back:
+    - Cue: Send your hips back as if sitting onto a chair.
+    - Cue: Keep your knees tracking in line with your toes.
+    - Caution: Keep the hold short and avoid straining.
+
+- **alt_text**: A figure stands with knees bent and hips sent back toward a chair, torso leaning slightly forward and palms together at the chest.
+
 
 ### Extended Side Angle Pose
 
@@ -726,6 +1252,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with long spine, left hand on left hip, neck neutral, gaze toward the side wall. Optional version reaches the left arm overhead alongside the ear.
   5. 4 s — Exit (inhale): press into the feet, return torso upright, straighten right leg slightly, and place both hands on hips in the starting stance.
 - **caution_flags**: `knee-load`, `arms-overhead`
+- **muscles_working**: Quads, Glutes, Adductors, Abductors, Obliques, Core
+- **muscles_stretched**: Adductors, Obliques, Lats
+- **wrong_form_variants**:
+  - label: Chest turning downward
+    source_mistake: Collapsing the chest toward the floor.
+    animation: Rotate the chest about 10–15° toward the floor while keeping the lower forearm on the front thigh.
+    correction: Lengthen your spine and keep your chest open to the side.
+
+- **text_only_mistakes**:
+  - Letting the front knee fall inward.
+  - Straightening into a locked back knee.
+- **summary**: A wide standing pose with one knee bent and the torso lengthened sideways over that leg.
+- **benefits**:
+  - Strengthens the legs.
+  - Stretches the side of the trunk.
+
+- **flashcard_key_info**:
+  - front: Extended Side Angle Pose — Utthita Pārśvakoṇāsana (Utthita Parsvakonasana)
+  - back:
+    - Cue: Bend your front knee over your front ankle.
+    - Cue: Reach forward and rest your lower forearm on your front thigh or a block.
+    - Caution: Keep your torso high and your front knee aligned with your toes.
+
+- **alt_text**: A figure stands in a wide stance with the right knee bent, right forearm resting on the right thigh, and left hand on the left hip.
+
 
 ### Wide-Legged Forward Fold
 
@@ -761,6 +1312,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with weight evenly on both feet, elbows soft, neck in line with spine, gaze down.
   5. 5 s — Exit (inhale): return hands to hips, lift torso through the halfway position using the bent legs, and return to the starting upright stance.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
+- **muscles_working**: Hamstrings, Glutes, Adductors, Lower Back, Quads
+- **muscles_stretched**: Hamstrings, Adductors
+- **wrong_form_variants**:
+  - label: Stance a little too wide
+    source_mistake: Taking such a wide stance that balance suffers.
+    animation: Show the starting upright frame and widen the stance by about 15–20 cm; if showing the fold, keep both hands on the blocks and both feet flat.
+    correction: Narrow your stance to a width where you feel steady.
+
+- **text_only_mistakes**:
+  - Dropping quickly into the fold.
+  - Forcing the head toward the floor.
+- **summary**: A forward hip hinge performed with the feet set wider than the hips.
+- **benefits**:
+  - Stretches the inner and back thighs.
+  - Practices hinging from the hips on a wide base.
+
+- **flashcard_key_info**:
+  - front: Wide-Legged Forward Fold — Prasārita Pādottānāsana (Prasarita Padottanasana)
+  - back:
+    - Cue: Keep your knees soft and hands on your hips.
+    - Cue: Hinge forward from your hips with a long back.
+    - Caution: Head below heart: keep this short and rise slowly.
+
+- **alt_text**: A figure stands with feet wide apart and hinges forward, resting both hands on yoga blocks between the feet.
+
 
 ### Staff Pose
 
@@ -793,6 +1369,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 8 s — Pose (continuous breathing): maintain upright pelvis and spine, relaxed shoulders, and soft knees; most weight remains on sitting bones.
   4. 3 s — Exit (exhale): return hands to thighs and relax feet to the starting position.
 - **caution_flags**: none
+- **muscles_working**: Core, Lower Back, Quads, Tibialis
+- **muscles_stretched**: Hamstrings
+- **wrong_form_variants**:
+  - label: Lower back rounded
+    source_mistake: Rounding the lower back.
+    animation: Tilt the pelvis backward about 10–15° and round the lower back slightly while remaining seated on the blanket.
+    correction: Sit higher on a folded blanket and bend your knees if needed.
+  - label: Shoulders shrugged
+    source_mistake: Shrugging the shoulders.
+    animation: Raise both shoulders about 3 cm toward the ears while keeping the spine upright.
+    correction: Relax your shoulders away from your ears.
+
+- **text_only_mistakes**:
+  - Forcing the knees flat against the floor.
+- **summary**: An upright seated position with both legs extended forward.
+- **benefits**:
+  - Practices upright seated posture.
+  - Prepares for gentle seated forward folds.
+
+- **flashcard_key_info**:
+  - front: Staff Pose — Daṇḍāsana (Dandasana)
+  - back:
+    - Cue: Flex your feet gently or let them relax.
+    - Cue: Keep a slight softness in your knees.
+    - Caution: Sit on a higher support and bend your knees if your back rounds.
+
+- **alt_text**: A figure sits upright on a folded blanket with both legs extended forward and hands on the floor beside the hips.
+
 
 ### Seated Forward Fold
 
@@ -828,6 +1432,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold a shallow fold with a long back; neck follows the spine, gaze toward the feet. A deeper optional fold would bring the head below the heart; do not show it by default.
   5. 4 s — Exit (inhale): return slowly through the hips to the starting upright position.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
+- **muscles_working**: Hip Flexors, Core
+- **muscles_stretched**: Hamstrings, Calves, Lower Back
+- **wrong_form_variants**:
+  - label: Pulling on the strap
+    source_mistake: Pulling yourself forward by the strap.
+    animation: Shorten the visible slack in the strap and draw the elbows back about 10–15°; do not increase the fold beyond an additional 5°.
+    correction: Hold the strap loosely and move forward only as far as comfortable.
+  - label: Back rounded forward
+    source_mistake: Rounding the back to reach the feet.
+    animation: Round the upper and middle back about 10–15° while keeping the hips in the same position.
+    correction: Lengthen your spine and bend forward from your hips.
+
+- **text_only_mistakes**:
+  - Forcing the knees straight.
+- **summary**: A shallow forward bend from a seated position, using a loose strap around the feet.
+- **benefits**:
+  - Gently stretches the hamstrings.
+  - Practices hinging forward while seated.
+
+- **flashcard_key_info**:
+  - front: Seated Forward Fold — Paścimottānāsana (Pascimottanasana)
+  - back:
+    - Cue: Lengthen your spine before moving forward.
+    - Cue: Hinge at your hips and lead with your chest.
+    - Caution: Never pull yourself forward with the strap; bend your knees if needed.
+
+- **alt_text**: A figure sits with legs extended and knees slightly bent, leaning forward slightly while holding a loose strap looped around the feet.
+
 
 ### Bound Angle Pose
 
@@ -861,6 +1493,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 8 s — Pose (continuous breathing): knees open outward and rest on blocks; torso upright, hands rest lightly on shins; weight on sitting bones, gaze forward.
   4. 4 s — Exit (inhale): bring knees slightly together, release feet, and extend the legs back to the starting position.
 - **caution_flags**: `hip-load`, `knee-load`
+- **muscles_working**: Core, Lower Back
+- **muscles_stretched**: Adductors, Glutes
+- **wrong_form_variants**:
+  - label: Feet pulled closer
+    source_mistake: Pulling the feet too close to the groin.
+    animation: Move the joined feet about 5–7 cm closer to the pelvis, keeping the outer thighs supported on blocks.
+    correction: Move your feet away from your body until your knees and hips feel comfortable.
+  - label: Chest collapsed
+    source_mistake: Collapsing the chest.
+    animation: Round the upper back about 10–15° and let the shoulders come slightly forward.
+    correction: Sit on a higher cushion and lengthen your spine.
+
+- **text_only_mistakes**:
+  - Pressing the knees down toward the floor.
+- **summary**: A seated hip stretch with the soles of the feet together and the knees supported.
+- **benefits**:
+  - Gently stretches the inner thighs.
+  - Practices comfortable outward movement at the hips.
+
+- **flashcard_key_info**:
+  - front: Bound Angle Pose — Baddha Koṇāsana (Baddha Konasana)
+  - back:
+    - Cue: Bring the soles of your feet together.
+    - Cue: Keep your feet a comfortable distance from your pelvis.
+    - Caution: Never push your knees down toward the floor.
+
+- **alt_text**: A figure sits upright with the soles of the feet together and bent knees resting outward on yoga blocks.
+
 
 ### Easy Seated Spinal Twist
 
@@ -896,6 +1556,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold the gentle rotation with both sitting bones grounded and spine tall; gaze follows the direction of the chest.
   5. 4 s — Exit: rotate smoothly back through center to the starting position.
 - **caution_flags**: `twist`, `pregnancy-modify`, `knee-load`
+- **muscles_working**: Obliques, Core, Lower Back
+- **muscles_stretched**: Obliques, Glutes, Upper Back
+- **wrong_form_variants**:
+  - label: Rounding before turning
+    source_mistake: Rounding forward before turning.
+    animation: Before the turn, round the upper back and lean forward about 10–15°, then rotate only about 15–20°.
+    correction: Sit tall first, then turn gently.
+  - label: Head turning farther
+    source_mistake: Turning mostly from the neck.
+    animation: Keep the torso at its normal rotation and turn the head an additional 15° in the same direction.
+    correction: Turn your head only as far as your chest turns.
+
+- **text_only_mistakes**:
+  - Pulling deeper into the twist with the arms.
+- **summary**: A small seated rotation performed in a comfortable cross-legged position.
+- **benefits**:
+  - Practices gentle rotation through the trunk.
+  - Encourages an upright seated posture during rotation.
+
+- **flashcard_key_info**:
+  - front: Easy Seated Spinal Twist — Parivṛtta Sukhāsana (Parivrtta Sukhasana)
+  - back:
+    - Cue: Inhale and lengthen your spine.
+    - Cue: Exhale and turn gently a small amount to one side.
+    - Caution: Keep the twist small, especially during pregnancy.
+
+- **alt_text**: A figure sits cross-legged and turns slightly to the right, with the left hand on the right knee and the right hand beside the hip.
+
 
 ### Head-to-Knee Pose
 
@@ -931,6 +1619,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with a long spine, left knee supported by a block, weight mainly on sitting bones; neck neutral, gaze along the right leg.
   5. 5 s — Exit (inhale): raise the torso slowly to upright, then extend the left leg back to the starting position.
 - **caution_flags**: `head-below-heart`, `hip-load`, `knee-load`, `pregnancy-modify`
+- **muscles_working**: Core, Hip Flexors
+- **muscles_stretched**: Hamstrings, Adductors
+- **wrong_form_variants**:
+  - label: Back rounded
+    source_mistake: Rounding heavily through the back.
+    animation: Keep the same hip position and round the upper and middle back about 10–15°.
+    correction: Sit higher, lengthen your spine, and hinge forward from your hips.
+
+- **text_only_mistakes**:
+  - Pulling the bent knee toward the floor.
+  - Forcing the extended knee straight.
+- **summary**: A seated forward bend toward one extended leg, with the other knee bent outward.
+- **benefits**:
+  - Gently stretches the hamstring of the extended leg.
+  - Gently stretches the inner thigh of the bent leg.
+
+- **flashcard_key_info**:
+  - front: Head-to-Knee Pose — Jānu Śīrṣāsana (Janu Sirsasana)
+  - back:
+    - Cue: Bend the other knee outward and place that foot against the inner thigh.
+    - Cue: Turn your chest toward the extended leg.
+    - Caution: Support the bent knee and do not try to bring your head to your knee.
+
+- **alt_text**: A figure sits with the right leg extended and the left knee bent outward, leaning slightly toward the right leg.
+
 
 ### Supine Spinal Twist
 
@@ -965,6 +1678,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with knees supported; weight across back, head, arms, and bolster; gaze toward ceiling.
   5. 4 s — Exit (inhale): return knees to center, lower feet to the mat, and bring arms beside torso to restore the start.
 - **caution_flags**: `twist`, `supine-pregnancy`
+- **muscles_working**: Obliques, Core
+- **muscles_stretched**: Obliques, Lower Back, Glutes
+- **wrong_form_variants**:
+  - label: Opposite shoulder lifting
+    source_mistake: Lifting the opposite shoulder off the mat.
+    animation: Lift the left shoulder about 2–3 cm off the mat while the knees stay supported on the bolster to the right.
+    correction: Bring your knees back toward center until both shoulders rest comfortably.
+
+- **text_only_mistakes**:
+  - Dropping the knees all the way down by force.
+  - Turning the head farther than is comfortable.
+- **summary**: A gentle twist lying on the back, with both bent knees resting to one side.
+- **benefits**:
+  - Gently stretches the trunk and outer hips.
+  - Practices rotation with the body supported by the floor.
+
+- **flashcard_key_info**:
+  - front: Supine Spinal Twist — Supta Matsyendrāsana (Supta Matsyendrasana)
+  - back:
+    - Cue: Open your arms out to the sides as comfortable.
+    - Cue: Lower both knees a short distance to one side.
+    - Caution: Support your knees and keep both shoulders on the floor.
+
+- **alt_text**: A figure lies on its back with arms open to the sides and both bent knees resting together on a bolster to the right.
+
 
 ### Happy Baby Pose
 
@@ -999,6 +1737,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with soles facing partly upward; back of head, shoulders, and sacrum remain supported; gaze toward ceiling.
   5. 4 s — Exit: release shins, bring knees together toward center, lower feet to mat, and return arms to the starting position.
 - **caution_flags**: `hip-load`, `supine-pregnancy`
+- **muscles_working**: Forearms, Biceps, Hip Flexors, Abductors
+- **muscles_stretched**: Adductors, Glutes, Lower Back
+- **wrong_form_variants**:
+  - label: Head lifted
+    source_mistake: Lifting the head or shoulders.
+    animation: Raise the head and upper shoulders only about 3–5 cm from the mat, keeping the legs in their normal position.
+    correction: Rest your head and shoulders on the mat.
+  - label: Knees moved toward chest
+    source_mistake: Letting the knees drift too close to the armpits under strain.
+    animation: Move the knees about 4–5 cm toward the armpits without increasing hip opening.
+    correction: Keep your knees comfortably above your ankles.
+
+- **text_only_mistakes**:
+  - Pulling too hard on the legs.
+- **summary**: A supine pose holding the legs with the knees bent and opened wider than the torso.
+- **benefits**:
+  - Gently stretches the inner thighs and hips.
+  - Provides a supported position for moving the hips.
+
+- **flashcard_key_info**:
+  - front: Happy Baby Pose — Ānanda Bālāsana (Ananda Balasana)
+  - back:
+    - Cue: Open your knees wider than your torso.
+    - Cue: Hold the backs of your thighs, your shins, or a strap.
+    - Caution: Keep your head and shoulders down; skip if your hips feel strained.
+
+- **alt_text**: A figure lies on its back holding both shins, with bent knees opened wider than the torso and feet raised.
+
 
 ### Reclined Bound Angle Pose
 
@@ -1032,6 +1798,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 12 s — Pose (continuous breathing): back and head fully supported, outer thighs on pillows, arms relaxed about 20° from torso; no active pulling.
   4. 4 s — Exit (inhale): bring the knees gently back together and place feet flat on the mat, returning to the start.
 - **caution_flags**: `supine-pregnancy`, `hip-load`
+- **muscles_working**: none (rest)
+- **muscles_stretched**: Adductors, Glutes
+- **wrong_form_variants**:
+  - label: Unsupported legs
+    source_mistake: Leaving the knees unsupported when the hips feel strained.
+    animation: Move the pillows out from under the outer thighs and let the knees lower only about 3–5 cm; do not drop them to the floor.
+    correction: Support your outer thighs with pillows or blocks.
+  - label: Heels too close
+    source_mistake: Pulling the heels too close to the body.
+    animation: Move the joined feet about 5–7 cm closer to the pelvis, keeping the thighs supported.
+    correction: Move your feet farther away from your pelvis.
+
+- **text_only_mistakes**:
+  - Lying flat when that position is uncomfortable.
+- **summary**: A resting supine position with the soles together and the outer thighs supported.
+- **benefits**:
+  - Gently stretches the inner thighs.
+  - Offers a supported resting position.
+
+- **flashcard_key_info**:
+  - front: Reclined Bound Angle Pose — Supta Baddha Koṇāsana (Supta Baddha Konasana)
+  - back:
+    - Cue: Bend your knees and bring the soles of your feet together.
+    - Cue: Let your outer thighs rest on pillows or blocks.
+    - Caution: During pregnancy, limit time lying on your back and use an incline or another position as advised.
+
+- **alt_text**: A figure lies on its back with the soles of the feet together and bent knees resting outward on pillows.
+
 
 ### Knees-to-Chest Pose
 
@@ -1066,6 +1860,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold gently behind thighs; head, shoulders, and back remain on mat, gaze toward ceiling.
   5. 4 s — Exit (inhale): lower the left foot and then the right foot to the mat, release hands, and return to the start.
 - **caution_flags**: `supine-pregnancy`
+- **muscles_working**: Hip Flexors, Biceps, Forearms, Core
+- **muscles_stretched**: Lower Back, Glutes
+- **wrong_form_variants**:
+  - label: Hands on knees
+    source_mistake: Pulling hard on the knees themselves.
+    animation: Move both hands from behind the thighs onto the knees without pulling the legs any closer.
+    correction: Hold behind your thighs instead of pulling on your knees.
+  - label: Head lifted
+    source_mistake: Lifting the head to look at the knees.
+    animation: Raise the head about 3–5 cm toward the knees while keeping the legs unchanged.
+    correction: Rest your head on the mat and relax your neck.
+
+- **text_only_mistakes**:
+  - Dropping the feet down abruptly.
+- **summary**: A supine pose drawing both knees gently toward the torso.
+- **benefits**:
+  - Gently stretches the lower back and hips.
+  - Provides a neutral resting position after Bridge Pose.
+
+- **flashcard_key_info**:
+  - front: Knees-to-Chest Pose — Apānāsana (Apanasana)
+  - back:
+    - Cue: Bring one knee, then the other, toward your chest.
+    - Cue: Hold behind your thighs or on your shins.
+    - Caution: Hold behind your thighs and avoid pulling hard.
+
+- **alt_text**: A figure lies on its back holding behind both thighs, with bent knees drawn gently toward the torso.
+
 
 ### Legs Up the Wall
 
@@ -1101,6 +1923,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 12 s — Pose (continuous breathing): back and head rest on mat; legs extend upward along wall with knees about 170–175°, hips about 90°; arms beside body, palms up; gaze toward ceiling.
   5. 6 s — Exit: bend knees, roll slowly onto the left side, and press up through the forearm and hand to return to the starting seated position.
 - **caution_flags**: `mild-inversion`, `supine-pregnancy`
+- **muscles_working**: none (rest)
+- **muscles_stretched**: Hamstrings, Calves
+- **wrong_form_variants**:
+  - label: Hips moved toward wall
+    source_mistake: Forcing the hips directly against the wall.
+    animation: Show the held pose with the hips about 5–8 cm closer to the wall than in the correct version, increasing hip flexion only slightly; keep legs and wall contact consistent.
+    correction: Move your hips away from the wall until your legs feel comfortable.
+
+- **text_only_mistakes**:
+  - Swinging the legs up abruptly.
+  - Standing up quickly afterward.
+- **summary**: A passive resting pose lying on the back with the legs supported by a wall; it is a mild inversion.
+- **benefits**:
+  - Offers a supported position for resting the legs.
+  - May gently stretch the backs of the legs.
+
+- **flashcard_key_info**:
+  - front: Legs Up the Wall — Viparīta Karaṇī (Viparita Karani)
+  - back:
+    - Cue: Roll onto your back while bringing your legs up against the wall.
+    - Cue: Keep your hips a comfortable distance from the wall.
+    - Caution: Mild inversion: skip unless your doctor approves if you have a heart condition, blood-pressure condition, or glaucoma.
+
+- **alt_text**: A figure lies on its back with hips a short distance from a wall, legs extended upward against the wall, and arms resting beside the body.
+
 
 ### Thread the Needle
 
@@ -1136,6 +1983,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold gentle upper-back rotation; left arm rests softly along the left side or remains supporting; gaze to the left without forcing the neck.
   5. 5 s — Exit (inhale): place left hand under left shoulder, withdraw the right arm, place right palm under right shoulder, and return to tabletop.
 - **caution_flags**: `twist`, `head-below-heart`, `wrist-load`, `knee-load`, `shoulder-load`, `pregnancy-modify`
+- **muscles_working**: Core, Obliques, Front Delts
+- **muscles_stretched**: Upper Back, Rear Delts, Side Delts
+- **wrong_form_variants**:
+  - label: Head support removed
+    source_mistake: Dropping the head directly onto the floor.
+    animation: Remove the cushion only if the head still has partial support from the threaded arm; lower the shoulder and head no more than about 3–5 cm. Use a compressed, thinner cushion if removing it would drop the head farther.
+    correction: Rest the side of your head and shoulder on a cushion.
+
+- **text_only_mistakes**:
+  - Forcing the shoulder down.
+  - Twisting the neck beyond a comfortable range.
+- **summary**: A gentle kneeling twist in which one arm slides underneath the other.
+- **benefits**:
+  - Practices gentle rotation of the upper back.
+  - Stretches the upper back and shoulder.
+
+- **flashcard_key_info**:
+  - front: Thread the Needle — Pārśva Bālāsana (Parsva Balasana)
+  - back:
+    - Cue: Slide one arm underneath the other, palm facing up.
+    - Cue: Rest the side of your shoulder and head on a cushion.
+    - Caution: Support your head and keep the twist gentle.
+
+- **alt_text**: A figure kneels with hips above knees, sliding the right arm underneath the left side while the right shoulder and side of the head rest on a cushion.
+
 
 ### Puppy Pose
 
@@ -1171,6 +2043,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with spine long and only a slight extension; weight on shins, knees, and forearms; neck neutral, gaze down.
   5. 5 s — Exit (inhale): press through hands back to tabletop, walking hands backward gradually to restore the start.
 - **caution_flags**: `head-below-heart`, `shoulder-load`, `knee-load`, `wrist-load`, `pregnancy-modify`
+- **muscles_working**: Core, Front Delts, Upper Back, Glutes
+- **muscles_stretched**: Lats, Front Delts, Chest
+- **wrong_form_variants**:
+  - label: Lower back slightly sagging
+    source_mistake: Letting the lower back sag deeply.
+    animation: Lower the abdomen about 2–3 cm while keeping hips above knees and forehead on the block.
+    correction: Walk your hands back slightly and keep your back long.
+
+- **text_only_mistakes**:
+  - Pushing the shoulders into a painful range.
+  - Dropping all body weight onto the forehead.
+- **summary**: A kneeling pose that extends the arms forward and lowers the chest while keeping the hips above the knees.
+- **benefits**:
+  - Gently stretches the shoulders and sides of the back.
+  - Practices extending the arms while keeping the hips supported.
+
+- **flashcard_key_info**:
+  - front: Puppy Pose — Anāhatāsana (Anahatasana)
+  - back:
+    - Cue: Walk your hands forward a short distance.
+    - Cue: Keep your hips stacked above your knees.
+    - Caution: Head below heart: keep this short and rise slowly.
+
+- **alt_text**: A figure kneels with hips above the knees, arms and forearms extended forward, and forehead resting on a yoga block.
+
 
 ### Low Locust Pose
 
@@ -1206,6 +2103,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 5 s — Pose (continuous breathing): hold the low lift; weight mainly through abdomen and pelvis; neck in line with spine, gaze toward mat ahead.
   5. 3 s — Exit (exhale): lower thighs, chest, arms, and forehead gently to the starting position.
 - **caution_flags**: `prone-pregnancy`, `backbend`
+- **muscles_working**: Lower Back, Glutes, Hamstrings, Upper Back, Rear Delts
+- **muscles_stretched**: Chest, Hip Flexors
+- **wrong_form_variants**:
+  - label: Slightly higher lift
+    source_mistake: Lifting so high that the lower back compresses.
+    animation: Raise the chest about 3 cm higher than the normal low lift, keeping the neck in line with the spine and the pelvis on the mat.
+    correction: Keep the lift small and spread the movement evenly through your back.
+
+- **text_only_mistakes**:
+  - Cranking the head upward.
+  - Holding the breath while lifting.
+- **summary**: A small lift of the chest, arms, and thighs performed while lying face down.
+- **benefits**:
+  - Works the muscles of the back and glutes.
+  - Practices a low, controlled backbend.
+
+- **flashcard_key_info**:
+  - front: Low Locust Pose — Śalabhāsana (Salabhasana)
+  - back:
+    - Cue: Keep your legs extended and hips on the mat.
+    - Cue: Lift your chest only a few inches.
+    - Caution: Avoid during pregnancy; do not lift high or hold your breath.
+
+- **alt_text**: A figure lies face down with the chest, arms beside the body, and thighs lifted only slightly off the floor.
+
 
 ### Supported Garland Pose
 
@@ -1241,6 +2163,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   3. 6 s — Pose (continuous breathing): hips at or slightly above knee height, knees about 90–100°, heels supported; weight shared between feet and chair; torso inclined about 20–30° forward, chest comfortable, gaze forward.
   4. 5 s — Exit (inhale): press through both feet and rise slowly, bringing the torso upright into the starting stance.
 - **caution_flags**: `knee-load`, `hip-load`, `balance`, `pregnancy-modify`
+- **muscles_working**: Quads, Glutes, Abductors, Core
+- **muscles_stretched**: Adductors, Calves
+- **wrong_form_variants**:
+  - label: Knees slightly inward
+    source_mistake: Letting the knees collapse inward.
+    animation: While remaining supported by the chair, move both knees about 2–3 cm inward, keeping feet flat.
+    correction: Keep your knees pointing in the same direction as your toes.
+
+- **text_only_mistakes**:
+  - Forcing the hips down into a deep squat.
+  - Losing balance by shifting backward.
+- **summary**: A supported, shallow squat using a chair or high block.
+- **benefits**:
+  - Practices squatting with support.
+  - Gently opens the hips within a comfortable range.
+
+- **flashcard_key_info**:
+  - front: Supported Garland Pose — Mālāsana (Malasana)
+  - back:
+    - Cue: Stand with feet wider than your hips and toes turned outward.
+    - Cue: Sit your hips down and back between your feet.
+    - Caution: Optional progression: use support and avoid forcing a deep squat.
+
+- **alt_text**: A figure sits lightly in a wide squat on a chair, with feet turned slightly outward and palms together at the chest.
+
 
 ### Reclined Hand-to-Big-Toe Pose with Strap
 
@@ -1275,6 +2222,31 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold the strap with relaxed arms and shoulders; head and back supported, gaze toward ceiling.
   5. 5 s — Exit: bend right knee, remove strap, lower right foot to mat, and return hands to the starting position.
 - **caution_flags**: `supine-pregnancy`, `hip-load`
+- **muscles_working**: Hip Flexors, Quads, Forearms, Core
+- **muscles_stretched**: Hamstrings, Calves
+- **wrong_form_variants**:
+  - label: Head lifted
+    source_mistake: Lifting the head or opposite hip.
+    animation: Raise the head about 3–5 cm from the mat while keeping the raised leg at the same angle.
+    correction: Rest your head on the mat and keep both hips level.
+
+- **text_only_mistakes**:
+  - Pulling the leg aggressively with the strap.
+  - Locking the raised knee.
+- **summary**: A supine hamstring stretch that raises one leg with a strap around the foot.
+- **benefits**:
+  - Gently stretches the hamstring.
+  - Practices lifting one leg while keeping the pelvis steady.
+
+- **flashcard_key_info**:
+  - front: Reclined Hand-to-Big-Toe Pose with Strap — Supta Pādāṅguṣṭhāsana (Supta Padangusthasana)
+  - back:
+    - Cue: Loop a strap around the sole of one foot.
+    - Cue: Raise that leg gradually, keeping the knee soft.
+    - Caution: Keep the raised knee soft and do not pull hard on the strap.
+
+- **alt_text**: A figure lies on its back with the left foot on the floor and the right leg raised, holding a strap looped around the right foot.
+
 
 ### Reclined Figure-Four Pose
 
@@ -1309,6 +2281,34 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   4. 8 s — Pose (continuous breathing): hold with head, shoulders, and back supported; weight on back and left foot; gaze toward ceiling. Optional harder version raises the left foot while hands support behind the left thigh.
   5. 4 s — Exit (inhale): uncross right ankle, return right foot beside left foot, and restore the starting position.
 - **caution_flags**: `hip-load`, `knee-load`, `supine-pregnancy`
+- **muscles_working**: Abductors, Hip Flexors, Tibialis
+- **muscles_stretched**: Glutes, Abductors
+- **wrong_form_variants**:
+  - label: Hand pressing on knee
+    source_mistake: Pressing on the crossed knee.
+    animation: Place the right hand lightly on the inside of the crossed knee and move that knee outward only about 2–3 cm.
+    correction: Let the crossed knee open on its own without pressing on it.
+  - label: Head lifted
+    source_mistake: Lifting the head or shoulders.
+    animation: Raise the head about 3–5 cm while keeping the legs unchanged.
+    correction: Relax your head and shoulders onto the mat.
+
+- **text_only_mistakes**:
+  - Resting the ankle directly on the kneecap.
+- **summary**: A supine hip stretch with one ankle resting across the opposite thigh.
+- **benefits**:
+  - Gently stretches the outer hip and glutes.
+  - Offers a floor-supported alternative to kneeling pigeon poses.
+
+- **flashcard_key_info**:
+  - front: Reclined Figure-Four Pose — Sūcīrandhrāsana (Sucirandhrasana)
+  - back:
+    - Cue: Rest one ankle across the opposite thigh, just above the knee.
+    - Cue: Keep the crossed foot gently flexed.
+    - Caution: Uncross if you feel pressure in your knee.
+
+- **alt_text**: A figure lies on its back with the left foot on the floor and the right ankle resting across the left thigh just above the knee.
+
 
 ## 4. Safe beginner-flow pose list
 
@@ -1319,6 +2319,35 @@ Auto-generated beginner flows may use only these ids, with their default beginne
 Exclude from auto-generated flows: `legs-up-the-wall` (mild inversion), `garland-pose` (difficulty 3 optional progression). These remain available as individual learning cards with their cautions.
 
 If the user is pregnant or reports a relevant medical condition, remove or replace flagged poses rather than assuming clearance. If a user's medical status is unknown, do not infer medical clearance.
+
+### Recommended starter set
+
+Introduce these 10 poses in the order below. All are difficulty 1 and allowed in beginner flows. None of their default poses places the head below the heart. This is a learning order, not a flow: a generated flow must still follow the allowed-transitions table and sequencing rules. The home screen can introduce the first 5 initially and the remaining 5 afterward.
+
+1. `mountain-pose`
+2. `tabletop`
+3. `cat-cow`
+4. `tree-pose`
+5. `warrior-ii`
+6. `easy-pose`
+7. `bound-angle`
+8. `knees-to-chest`
+9. `supine-twist`
+10. `savasana`
+
+### Props for 3D views
+
+Model simple yoga props in v1. A block and a strap are the minimum because several default poses and modifications depend on visible support. Prefer also modeling a cushion or bolster, a stable chair, and a wall; folded blankets and cushions can reuse one simple bolster shape. Always keep the written modification alongside the visual. Props must themselves remain stable and must not intersect the body.
+
+| Prop | Poses using it in the default animation or a beginner modification |
+| --- | --- |
+| Block | `childs-pose`, `triangle-pose`, `standing-forward-fold`, `half-forward-fold`, `wide-legged-forward-fold`, `bridge-pose`, `easy-pose`, `low-lunge`, `extended-side-angle`, `staff-pose`, `bound-angle`, `head-to-knee`, `puppy-pose`, `garland-pose` |
+| Strap | `seated-forward-fold`, `head-to-knee`, `happy-baby`, `knees-to-chest`, `reclined-hand-to-big-toe`, `reclined-figure-four` |
+| Bolster, cushion, pillow, or folded blanket | `childs-pose`, `cat-cow`, `easy-pose`, `savasana`, `tabletop`, `sphinx-pose`, `low-lunge`, `staff-pose`, `seated-forward-fold`, `bound-angle`, `seated-spinal-twist`, `head-to-knee`, `supine-twist`, `reclined-bound-angle`, `thread-the-needle`, `puppy-pose`, `garland-pose` |
+| Chair | `mountain-pose`, `cat-cow`, `downward-facing-dog`, `warrior-i`, `warrior-ii`, `triangle-pose`, `tree-pose`, `standing-forward-fold`, `easy-pose`, `low-lunge`, `half-forward-fold`, `chair-pose`, `wide-legged-forward-fold`, `bound-angle`, `seated-spinal-twist`, `garland-pose` |
+| Wall | `mountain-pose`, `downward-facing-dog`, `warrior-i`, `tree-pose`, `chair-pose`, `extended-side-angle`, `legs-up-the-wall` |
+
+If a modification cannot yet be modeled, keep showing its full text. Do not animate a body resting on an invisible prop; show the prop or use another supported version.
 
 ## 5. Sequencing rules
 
@@ -1399,3 +2428,6 @@ Review every default clip and every modification before publishing.
 - [ ] **Excluded content:** No full inversions, full wheel, breath retention, forceful breathing, jumping transitions, or hot-yoga instruction.
 - [ ] **Loop seam:** The last frame exactly matches the first in position, orientation, gaze, and props. Check several consecutive loops for pops, sliding feet, sudden acceleration, or an unsafe jerk.
 - [ ] **Both sides:** Mirrored clips preserve alignment and prop placement.
+- [ ] **Muscle highlights:** Working and stretched muscles match this file, glow on the intended side, and are clearly labeled on both bodies.
+- [ ] **Wrong-form variants:** Each variant is mild and changes only the specified alignment. It displays "Don't do this — wrong form" in persistent text, together with the correction. Every variant is separately signed off on both the male and female bodies, as is every correct-form clip.
+- [ ] **Floor contact and sinking:** On both bodies and throughout the whole clip, required body parts touch the floor or props; no body part sinks into the floor, props, or the body itself. Rigid feet do not penetrate the floor.

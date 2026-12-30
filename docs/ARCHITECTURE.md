@@ -87,8 +87,12 @@ Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/pos
 | `modifications` | `modifications`: `{ title, text }` |
 | `contraindications`, `caution_flags` | `cautions`, and preserve `cautionFlags` for badges |
 | `easier`, `harder` | Preserve both, and combine them into `relatedPoseIds` |
+| `muscles_working`, `muscles_stretched` | `targetMuscles.working` and `targetMuscles.stretched`, separate lists |
+| `wrong_form_variants` | `mistakeVariants`, keeping `label`, `source_mistake`, `animation`, and `correction` |
+| `text_only_mistakes` | `textOnlyMistakes` |
+| `summary`, `benefits`, `flashcard_key_info`, `alt_text` | `summary`, `benefits`, `flashcardKeyInfo`, and `altText`, using Wanda's text |
 
-Follow the rest of Emma's mapping in §14.1: summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted unless Wanda adds them.
+Follow the rest of Emma's mapping in §14.1. Wanda now supplies summary, benefits, flash-card key info, and alt text; use her text first. If a field is missing, summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted. The study screen still hides the pose name on the front of the flash card, so Wanda's front names are not displayed there.
 
 Add `targetMuscles` and `mistakeVariants` as described under [3D asset pipeline](#3d-asset-pipeline).
 Each media clip records its body (`male` or `female`), TTF1 file, and entrance, hold, and optional exit frame ranges.
@@ -155,30 +159,44 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    prose, so each one needs an authored TalktoFit key pose; do not pretend the text alone defines joint angles.
    Change upstream `build.py`, which duplicates the first pose at the end of every clip, so the entrance is solved
    once and flows seamlessly into a separate breathing loop. Store entrance, hold, and optional exit frame ranges in
-   the clip header (for example `segments`) and in `media`. Use one breath cycle for the hold and match the
+   the clip header (for example `segments`) and in `media`. Convert Wanda's approximate interior joint angles (180° is fully straight) into TalktoFit's joint parameters.
+   Play the exit only as a separate, slow exit when leaving the pose.
+   Use one breath cycle for the hold and match the
    breathing labels to it. Upstream `build.py` imports every exercise set, some of which read gym equipment at
    import time, so the yoga builder must load only the yoga definitions. No video or motion capture.
-4. **Muscles:** store `targetMuscles` as a list of `{ name, share }`, where `name` is one of the 22 TalktoFit groups
-   and `share` is greater than 0 and at most 1, with the primary muscle at 1.
+4. **Muscles:** store `targetMuscles` as two separate lists, `working` and `stretched`, taken from Wanda's
+   `muscles_working` and `muscles_stretched` for all 36 poses. Each entry is `{ name, share }`, where `name` is one
+   of the 22 TalktoFit groups and `share` is greater than 0 and at most 1.
    The 22 groups are: Glutes, Core, Quads, Hamstrings, Front Delts, Upper Back, Triceps, Traps, Biceps, Calves,
    Forearms, Lower Back, Chest, Lats, Adductors, Rear Delts, Side Delts, Hip Flexors, Obliques, Abductors, Tibialis, Neck.
-   Wanda's current file has no target-muscle field. Allow an empty list until Wanda supplies or approves each pose's
-   muscles; any proposed mapping stays hidden from learners until she approves it. An approved animated clip needs
-   Wanda's approval of its muscle mapping. Do not present highlights as measurements or health claims.
+   Wanda gives no shares, so use 1 for each listed muscle. Convert `none (rest)` and `none (no primary stretch)`
+   to empty lists; rest poses show no working-muscle glow. Mirror highlights with mirrored poses.
+   - Default view: working muscles glow red under the label **Working muscles**.
+   - Stretched muscles appear in a separate **Stretched muscles** view, or when the learner focuses a stretched-muscle tag.
+   - If working and stretched muscles ever show together, use a different pattern for stretched muscles and show a text legend.
+   - Wrong-form view highlights only the relevant area and always shows **Don't do this — wrong form** with the
+     correction, so its red is never mistaken for a target muscle.
+   Do not present highlights as measurements or health claims.
    The player receives the shares in the same order through `load(id, sex, shares)`; `select(n)` highlights the
-   nth muscle (starting at 1), and `select(0)` shows all.
-5. **Mistakes:** keep Wanda's original `commonMistakes`. Add `mistakeVariants`, up to three per pose, each with
-   `id`, `mistakeIndex` (index into `commonMistakes`), a short `label`, `region`, and its own review status.
-   Supported regions are back, torso, elbows, knees, hips, shoulders, neck, feet, wrists, chest, and arms.
-   Animate 1–3 mistakes where a visible, mild demonstration makes sense; otherwise keep the mistake as text.
-   Write explicit variants from Wanda's mistakes and change only the relevant angles. Do not use upstream
-   `mistakes.of()`, which generates generic gym mistakes from exercise names.
-   A mistake clip defaults to hidden behind the **Wrong form** toggle. It always shows a persistent notice
-   "Don't do this — wrong form", with the mistake and the correct cue, and highlights the stressed joint red.
-   Use only a small deviation from correct form; never exaggerate a dangerous range. Leave mistakes that cannot be
-   shown mildly as text only.
-6. **Props and stills:** include simple mats, blocks, cushions, bolsters, walls, or chairs where Wanda's content
-   needs them to show a safe modification. Use TalktoFit's simple parts or generated equipment; gym machines are
+   nth muscle (starting at 1), and `select(0)` shows all. Record which clip muscle index belongs to each view.
+   A muscle may be in both lists, for example when one side works and the other stretches. Upstream `build.py`
+   assigns each triangle to only one muscle group, and the player paints all muscles with one color, so extend
+   the builder and renderer as needed to support both masks and the second pattern.
+5. **Mistakes:** keep Wanda's original `commonMistakes`. Generate wrong forms from her `wrong_form_variants`:
+   56 mild variants across 35 poses. Each has a `label`, `source_mistake`, `animation`, and `correction`.
+   Store them as `mistakeVariants`, up to three per pose, with a stable `id`, `mistakeIndex` (index into
+   `commonMistakes` matching `source_mistake`), `label`, `animation`, `correction`, a highlight `region`, and its
+   own review status. Supported regions are back, torso, elbows, knees, hips, shoulders, neck, feet, wrists,
+   chest, and arms. Choose the region that matches Wanda's description.
+   Keep `text_only_mistakes` as text only. Allow an empty variant list: Child's Pose has no animated wrong form,
+   so hide its Wrong form control.
+   Do not use upstream `mistakes.of()`, which generates generic gym mistakes from exercise names.
+   Default to correct form and apply one mistake at a time. Transition slowly from the correct held pose, usually
+   over 2–3 seconds, with continuous breathing; upstream switches in 0.6 seconds, so change that timing.
+   Show only the mild change Wanda describes; never exaggerate a dangerous range.
+6. **Props and stills:** include the props listed under "Props for 3D views" in
+   [content/poses.md](../content/poses.md). Blocks and straps are the minimum; add mats, cushions, bolsters,
+   walls, or chairs where needed. Never show a body resting on an invisible prop. Use TalktoFit's simple parts or generated equipment; gym machines are
    not needed. Render stills with the same TalktoFit viewer (upstream `see.py` needs Chrome on a Mac, so use the
    project's Playwright browser) as WebP under `public/poses/<poseId>/`: 512² thumbnail, 1024² poster, and one
    still per keyframe. Public stills, thumbnails, and flash cards use approved correct form only.
@@ -194,8 +212,8 @@ This decision takes precedence over conflicting viewer details in section 13 of 
 8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
    load one pose clip and only the selected body's rig and skin; show the poster while loading. Self-host all data.
 9. **Appearance and controls:** white background, TalktoFit's hemisphere light and three directional lights, and its
-   soft contact shadow. The viewer stays white in the optional dark theme. Target muscles glow red; hovering or
-   focusing a muscle tag highlights that muscle, and clicking or tapping pins it.
+   soft contact shadow. The viewer stays white in the optional dark theme. Muscles follow Wanda's highlight rules
+   in item 4; hovering or focusing a muscle tag highlights that muscle, and clicking or tapping pins it.
    **Male / Female** toggle switches bodies while keeping the pose and playback state where possible.
    Drag to orbit, no panning, camera stays above the floor (polar angle 30°–100°), zoom 0.6×–1.8×.
    Disable TalktoFit's default auto-rotation unless the user turns it on.
@@ -217,13 +235,18 @@ This decision takes precedence over conflicting viewer details in section 13 of 
   press-ups, side lying, seated 90/90 hips, cat-camel on hands and knees, pike push-ups (similar to an inverted V),
   and single-leg balance. There is no ready-made set of yoga poses.
 - The body can sink into the floor or itself by a few centimetres. Contact is not a physics simulation, and contact
-  shadows are fixed spots computed across sampled frames. Check every clip on both bodies with the upstream floor,
-  sliding, and reach checks plus Wanda's visual review.
+  shadows are fixed spots computed across sampled frames. Follow "Animation floor-contact notes" in
+  [content/poses.md](../content/poses.md), which lists the required contact points for each category and how to
+  approximate feet without a toe joint. Check every clip on both bodies through entry, hold, and exit, for correct,
+  wrong, modified, and mirrored forms, using the upstream floor, sliding, and reach checks plus Wanda's visual review
+  against the updated section 6 checklist. Supporting parts must touch the floor or prop without floating or sinking
+  into the floor, props, or the body. Fix failures before publishing; a documented warning alone is not approval.
 - Each clip uses one root mode, one leg mode and arm mode per side, and one rig. The `mix` arm mode blends between
   free and planted hands. Moving from standing to sitting or lying needs custom authoring or several solved segments;
   start each entrance in the position Wanda specifies for that pose.
 - Center-of-mass balancing corrects the body over the feet. It does not solve combined hand-and-foot support.
 - Feet have no toe joint, and hands have limited finger control, so toe tucking and spread fingers are approximate.
+  Rotate the whole foot at the ankle, keep its lowest part on the surface, and add Wanda's text cue for tucking toes.
   Deep crossed-leg, bound-angle, and other hip-opening poses need extra checks for self-intersection.
 - The rigs are designed mainly for gym exercises; much of the upstream code concerns weights and machines, which
   the yoga build can leave out.
