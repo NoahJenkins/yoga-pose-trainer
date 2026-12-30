@@ -2,12 +2,16 @@
 
 Status: scaffold. Emma's UX spec is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
+The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
+character source, storage, and playback details.
 
 ## Goals and limits
 
-- Teach 36 beginner poses with flash cards, spaced repetition, and a looping 3D animation per pose.
+- Teach 36 beginner poses with flash cards, spaced repetition, and an interactive 3D animation per pose.
 - As close to passive as possible: no server, no accounts, no database, no secrets.
-- Free tiers only.
+- Free tiers only. Light theme only: no dark theme, PWA, service worker, or offline mode in v1.
+- All 36 poses ship as cards at launch. Flows are a stretch feature.
+- Wanda's disclaimer is shown once, with an "I understand" button, before the first practice. Acknowledgement is stored as `disclaimerAcceptedAt` in `meta`. The disclaimer remains reachable from every pose page, flash card, and animation screen.
 - Educational content only, not medical advice. Wanda's safety rules apply to every pose page and animation.
 
 ## Stack
@@ -18,7 +22,7 @@ Emma's spec wins for UX, visual design, and product behavior; Wanda's content wi
 | 3D | Three.js through `@react-three/fiber` and `@react-three/drei` | Declarative scene, lazy loading, orbit controls |
 | Routing | React Router client-side routes for `/`, `/poses`, `/poses/:poseId`, etc. | Emma's sitemap; add a Vercel rewrite to `/index.html` |
 | Content | Static JSON (served at `/content/poses.json`, later `/content/flows.json`), validated by `zod` at build time | Reviewed text lives in the repo; schema catches mistakes in CI |
-| Progress | `IndexedDB` (native API or a small library such as `idb`) for SRS cards and review log; `localStorage` for small settings | No accounts in v1; export/import as JSON |
+| Progress | `IndexedDB` through `idb` (not Dexie) for SRS cards and review log, falling back to `localStorage`; settings in `localStorage` | No accounts in v1; export/import as JSON |
 | SRS | SM-2 variant behind a small scheduler interface, so FSRS can replace it later | Again / Hard / Good / Easy ratings |
 | Style | Plain CSS with design tokens from Emma's spec; self-hosted Fraunces and Nunito Sans; Lucide icons | Light theme only in v1; no analytics |
 | Tests | Vitest for logic, Playwright for pages and the viewer | Matches the factory's preferred website tests |
@@ -58,7 +62,7 @@ Single-page routes need a rewrite of unknown paths to `/index.html` (`vercel.jso
 - `/settings` study settings, motion preference, export/import, reset, disclaimer, credits
 - `/flows` and `/flows/:flowId` (stretch) short flows from learned poses
 - Unknown routes and pose ids show a not-found page
-- Wanda's safety disclaimer is shown before the first practice and is accessible from every pose page, card, and animation
+- Wanda's safety disclaimer is shown once before the first practice and is dismissed with "I understand"; it remains accessible from every pose page, card, and animation
 
 Navigation: bottom tab bar below 768px (Home, Poses, Study, Progress), hidden during study and flows; top header from 768px.
 
@@ -74,12 +78,14 @@ Use the schema in section 14 of [docs/design/ux.md](design/ux.md): `/content/pos
 | `id` | `id`, stable kebab-case; source order gives `order` |
 | `english_name`, `sanskrit_name`, `sanskrit_ascii` | `name`, `sanskritName`, `sanskritSimple` |
 | `category` | `categories`, keeping Wanda's allowed values (add `hip-opener`; do not enable `inversion` for v1) |
-| `difficulty` | Preserve `difficulty` (1–3); map to `level` `beginner` for 1–2, and keep 3 as an optional variation |
+| `difficulty` | Preserve `difficulty` (1–3); show 1 as Foundational, 2 as Beginner, and 3 as Gentle progression, per Emma's §14.1 |
 | `keyframes` | `steps` as text derived from the keyframe descriptions, and `media.keyframes` with start times |
 | `cues`, `common_mistakes` | `cues`, and preserve `commonMistakes` |
 | `modifications` | `modifications`: `{ title, text }` |
 | `contraindications`, `caution_flags` | `cautions`, and preserve `cautionFlags` for badges |
 | `easier`, `harder` | Preserve both, and combine them into `relatedPoseIds` |
+
+Follow the rest of Emma's mapping in §14.1: summary falls back to the first cue, flash-card key info to the first two cues, and benefits are omitted unless Wanda adds them.
 
 Add `media.safetyReview` (`pending` or `approved`), `media.reviewedBy`, and optional modification and mirrored
 clips. Allow media to be absent or placeholder until assets exist. Do not invent health claims for fields Wanda
@@ -100,11 +106,13 @@ but are excluded from auto-generated flows.
 
 Follow section 15 of [docs/design/ux.md](design/ux.md).
 
-- IndexedDB database `yoga-pose-trainer`, version 1, with stores `cards`, `reviewLog`, `dailyStats`, and `meta`.
+- IndexedDB database `yoga-pose-trainer`, version 1, accessed through `idb` (not Dexie), with stores `cards`, `reviewLog`, `dailyStats`, and `meta`. Store `disclaimerAcceptedAt` in `meta`. If the fallback has saved data, migrate it back to IndexedDB when IndexedDB becomes available.
 - Settings in localStorage under `ypt.settings`. If IndexedDB is unavailable, fall back to localStorage;
   if both fail, run in memory and show a notice.
 - SM-2 variant with learning steps of 1 and 10 minutes and relearning of 10 minutes, using Again / Hard / Good / Easy.
-  The scheduler sits behind a small interface so FSRS can replace it later.
+  The scheduler sits behind a small interface. Each rating button shows the next interval that rating would schedule.
+- Keyboard in study: Space flips the card; 1–4 rate it as Again, Hard, Good, and Easy.
+- Undo restores only the last rating, including its review log and daily stats; it cannot undo earlier ratings.
 - Mastery: new (never reviewed), learning (learning or relearning, or review interval under 7 days),
   learned (7 to under 21 days), mastered (21 days or more).
 - Queue: due learning cards, then due reviews, then new poses up to the daily limit (default 5). Cap at 40 cards per session.
@@ -115,20 +123,19 @@ Flows use only learned or mastered poses and do not change SRS scheduling.
 
 ## 3D asset pipeline
 
-Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, camera, and character look.
+Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, camera, and character look,
+except for the character and animation sources, which are decided here.
 
-1. **Character:** one rigged humanoid, Mixamo Y Bot as the starting point, recolored to a neutral greige body and
-   sage outfit. Same skeleton for every clip: Mixamo-compatible names, at most 65 bones and 4 bone influences per vertex.
-2. **Motion sources:**
-   - Mixamo animations where a matching yoga motion exists;
-   - Rokoko Vision or DeepMotion to turn a reference video of the pose into motion;
-   - Blender to hand-key or clean up poses, fix joints, and add the beginner modification. Most yoga clips are
-     expected to be hand-keyed in Blender.
-3. **Blender cleanup:** retarget to the shared skeleton and follow Wanda's keyframes. Show the beginner version by
-   default. Use smooth ease-in and ease-out and slow entry and exit. The final frame matches the first exactly.
-4. **Export:** glTF 2.0 binary (`.glb`), preferably with Meshopt (`gltf-transform optimize --compress meshopt`);
-   Draco is also supported. Resample at 30 fps and prune unused animation data. Keep one shared character file and
-   one animation-only GLB per pose.
+1. **Character:** one rigged humanoid, the Quaternius CC0 humanoid mannequin (Universal Base Characters),
+   recolored to Emma's greige (`#D8CBBF`, matte), with at most 25k triangles. Do not use Mixamo or any other
+   asset that requires a sign-in. Keep one stable skeleton for every clip, at most 65 bones and 4 bone influences per vertex.
+2. **Order:** ship a labeled placeholder mannequin with the viewer first. Real clips replace it per pose after review.
+3. **Animation sources:** real clips are created in Blender by a headless `bpy` script, with keyframes authored
+   from Wanda's keyframes, breathing labels, and hold times. Use Rokoko Vision or DeepMotion only if a pose truly
+   needs motion capture.
+4. **Blender output:** show the beginner version by default. Use smooth ease-in and ease-out and slow entry and exit.
+   Transitions between entrance, breathing hold, and exit must be seamless. Export glTF 2.0 binary (`.glb`) at 30 fps
+   and compress with `gltfpack` using Meshopt. Keep one shared character file and one animation-only GLB per pose.
 5. **Names:** `public/models/character.glb`, `public/models/poses/<poseId>.glb`. Clips inside:
    `pose__<poseId>__enter`, `pose__<poseId>__hold`, `pose__<poseId>__exit`, with `__modified` or left/right
    variants where needed; `transition__<fromPoseId>__<toPoseId>`; `idle__standing`.
@@ -137,17 +144,21 @@ Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, 
    and one still per keyframe.
 6. **Props:** include simple mats, blocks, cushions, bolsters, walls, or chairs where Wanda's content needs them to show a safe modification.
 7. **Review:** share a preview link or render front, side, and three-quarter views of the entry, held pose,
-   modification, and exit, plus a recording or several consecutive frames to check the loop.
+   modification, and exit, plus a recording or several consecutive frames to check transitions.
    Wanda checks every default, mirrored, and modified clip against section 6 of
-   [content/poses.md](../content/poses.md). Only `safetyReview: "approved"` clips are shown to learners;
-   others show a labeled placeholder. Changes to an approved animation need another review.
+   [content/poses.md](../content/poses.md). Only clips with `safetyReview: "approved"` are loaded or shown to learners;
+   every other pose shows a still image or a labeled placeholder. Do not publish unapproved clips as learner-facing assets.
+   Changes to an approved animation need another review.
 8. **Runtime:** load the viewer and Three.js lazily (dynamic `import()`) only on pages with a viewer;
-   load one pose clip at a time; show the poster while loading. Self-host any decoder.
-9. **Playback:** on pose detail, play the entrance once, then use the looping gentle hold when one exists or hold the pose;
-   the user can replay the full sequence. The user can pause, step, scrub,
-   change speed (0.25×, 0.5×, 1×), and reset the view. Flash-card fronts show the static held pose.
-   Orbit has no panning; the camera stays above the floor (polar angle 30°–100°); zoom is 0.6×–1.8×;
-   auto-rotate is off by default. If WebGL fails, show the still image and keep the rest of the page working.
+   load one pose clip at a time; show the poster while loading. Self-host the Meshopt decoder.
+9. **Playback:** on pose detail, play the entrance once, then hold the pose with a subtle, continuous breathing loop,
+   per Emma. The user can pause, replay, step, scrub, change speed (0.25×, 0.5×, 1×), and reset the view.
+   Flash-card fronts show the static held pose. Orbit has no panning; the camera stays above the floor
+   (polar angle 30°–100°); zoom is 0.6×–1.8×; auto-rotate is off by default. If WebGL fails, show the still image
+   and keep the rest of the page working.
+
+   Open item: Noah originally asked for a looping animation per pose and might still want the full animation
+   to loop instead.
 
 ### Size budgets
 
@@ -163,12 +174,9 @@ Follow section 13 of [docs/design/ux.md](design/ux.md) for the scene, lighting, 
 
 ### Licensing notes
 
-- Mixamo: free with an Adobe account; characters and animations can be used in projects, but raw
-  assets must not be redistributed as standalone files or used to train ML models. Downloading needs an Adobe sign-in.
-- Quaternius Universal Base Characters (CC0) is a fallback if Mixamo assets cannot be obtained; it needs retargeting.
-- Rokoko Vision and DeepMotion free tiers: check each tool's current terms for commercial use and
-  ownership of output before monetizing.
-- Reference videos used for motion capture must be Noah's own recordings or clearly licensed.
+- Quaternius Universal Base Characters: CC0, no sign-in needed. Verify the license when downloading.
+- Rokoko Vision and DeepMotion: use only if a pose truly needs motion capture. Check current free-tier terms
+  for commercial use and ownership of output. Reference videos must be Noah's own recordings or clearly licensed.
 - Record license and source for every model, clip, font, and image in `docs/ASSETS.md`, and show credits in Settings.
 
 ## Performance

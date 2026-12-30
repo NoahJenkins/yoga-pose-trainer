@@ -1,7 +1,7 @@
 # yoga-pose-trainer
 
 A website that teaches beginner yoga. Each pose is a flash card with its Sanskrit and English names,
-beginner modifications, when to avoid the pose, and an interactive, looping 3D animation of one rigged
+beginner modifications, when to avoid the pose, and an interactive 3D animation of one rigged
 character. Missed cards come back sooner through spaced repetition. Progress stays in the browser, with
 no accounts in v1.
 

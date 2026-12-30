@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EFE7"/><stop offset="1" stop-color="#E6EFE9"/></linearGradient>
+ <radialGradient id="sh"><stop offset="0" stop-color="#3A3A34" stop-opacity=".28"/><stop offset="1" stop-color="#3A3A34" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1400" height="900" fill="#F7F4EE"/>
+<text x="56" y="70" font-family="Fraunces, serif" font-size="38" font-weight="600" fill="#1F2A26">3D character concept · neutral stylized mannequin</text>
+<text x="56" y="100" font-family="Nunito Sans, sans-serif" font-size="16" fill="#5B6660">Drawn as a free SVG illustration (no image generation). Direction reference only; poses shown are generic placeholders, not instructional.</text>
+<rect x="56" y="130" width="860" height="720" rx="28" fill="url(#bg)"/>
+<!-- floor -->
+<ellipse cx="470" cy="720" rx="330" ry="46" fill="#E9E4DA"/>
+<ellipse cx="470" cy="712" rx="250" ry="26" fill="#D9CDBB"/>
+<ellipse cx="470" cy="706" rx="230" ry="22" fill="url(#sh)"/>
+<!-- figure: generic standing, arms out -->
+<g stroke-linecap="round" stroke-linejoin="round">
+ <!-- legs -->
+ <path d="M440 470 L360 560 L352 700" stroke="#D8CBBF" stroke-width="40" fill="none"/>
+ <path d="M500 470 L580 560 L588 700" stroke="#D8CBBF" stroke-width="40" fill="none"/>
+ <path d="M352 700 L330 706" stroke="#D8CBBF" stroke-width="22"/>
+ <path d="M588 700 L610 706" stroke="#D8CBBF" stroke-width="22"/>
+ <!-- shorts -->
+ <path d="M408 440 L532 440 L546 520 L486 520 L470 486 L454 520 L394 520 Z" fill="#4F6E63"/>
+ <!-- torso -->
+ <path d="M470 250 L470 450" stroke="#D8CBBF" stroke-width="96"/>
+ <!-- top -->
+ <path d="M420 262 Q470 240 520 262 L528 420 Q470 436 412 420 Z" fill="#5E7F73"/>
+ <path d="M414 404 Q470 418 526 404" stroke="#C97B5A" stroke-width="5" fill="none"/>
+ <!-- arms -->
+ <path d="M414 280 L300 292 L214 300" stroke="#D8CBBF" stroke-width="30" fill="none"/>
+ <path d="M526 280 L640 292 L726 300" stroke="#D8CBBF" stroke-width="30" fill="none"/>
+ <circle cx="206" cy="300" r="15" fill="#D8CBBF"/>
+ <circle cx="734" cy="300" r="15" fill="#D8CBBF"/>
+ <!-- neck + head -->
+ <path d="M470 236 L470 214" stroke="#D8CBBF" stroke-width="34"/>
+ <ellipse cx="470" cy="176" rx="44" ry="54" fill="#D8CBBF"/>
+ <path d="M470 196 L470 204" stroke="#C9BAAE" stroke-width="4" opacity=".6"/>
+</g>
+<text x="470" y="810" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="18" fill="#5B6660">Front 3/4 view · FOV 35° · soft key (front-left), hemisphere fill, cool rim · contact shadow</text>
+<!-- callouts -->
+<g font-family="Nunito Sans, sans-serif" font-size="17" fill="#1F2A26">
+ <rect x="956" y="130" width="388" height="720" rx="24" fill="#FFFFFF"/>
+ <text x="984" y="176" font-family="Fraunces, serif" font-size="24" font-weight="600">Art direction</text>
+ <circle cx="996" cy="214" r="6" fill="#2F6B57"/><text x="1014" y="220">Gender-neutral, approachable build</text>
+ <circle cx="996" cy="254" r="6" fill="#2F6B57"/><text x="1014" y="260">Featureless head: facing direction</text>
+ <text x="1014" y="284">readable, no realistic face</text>
+ <circle cx="996" cy="324" r="6" fill="#2F6B57"/><text x="1014" y="330">Matte greige body #D8CBBF</text>
+ <circle cx="996" cy="364" r="6" fill="#2F6B57"/><text x="1014" y="370">Fitted muted-sage outfit #5E7F73</text>
+ <text x="1014" y="394">keeps shoulders, hips, knees visible</text>
+ <circle cx="996" cy="434" r="6" fill="#2F6B57"/><text x="1014" y="440">Optional clay trim #C97B5A</text>
+ <circle cx="996" cy="474" r="6" fill="#2F6B57"/><text x="1014" y="480">Soft contact shadow, mat optional</text>
+ <circle cx="996" cy="514" r="6" fill="#2F6B57"/><text x="1014" y="520">Warm paper → pale sage backdrop</text>
+ <text x="984" y="580" font-family="Fraunces, serif" font-size="24" font-weight="600">Technical</text>
+ <text x="984" y="616">≤ 25k triangles · GLB ≤ 1.5 MB</text>
+ <text x="984" y="646">Mixamo-compatible humanoid rig</text>
+ <text x="984" y="676">Start: Mixamo Y Bot, recolored</text>
+ <text x="984" y="706">Clips: pose__&lt;id&gt;__enter / __hold</text>
+ <text x="984" y="736">Reduced motion: rendered stills</text>
+ <g transform="translate(984,770)">
+  <rect x="0" y="0" width="44" height="44" rx="10" fill="#D8CBBF"/><rect x="56" y="0" width="44" height="44" rx="10" fill="#5E7F73"/>
+  <rect x="112" y="0" width="44" height="44" rx="10" fill="#C97B5A"/><rect x="168" y="0" width="44" height="44" rx="10" fill="#E9E4DA" stroke="#DCD6CB"/>
+  <rect x="224" y="0" width="44" height="44" rx="10" fill="#D9CDBB"/>
+ </g>
+</g>
+</svg>

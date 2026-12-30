@@ -120,7 +120,7 @@ graph TD
 No multi-step wizard. Onboarding is a single dismissible welcome card on Home plus an inline safety note.
 
 1. Visitor lands on `/`. App checks IndexedDB for a progress record. None found → **first-run state**.
-2. Home shows the welcome card: headline, one-sentence explanation, primary button **"Start with 5 poses"**, secondary link **"Browse poses"**, and the short safety note with a link to the full disclaimer.
+2. **Safety acknowledgement (per Wanda's content spec):** before the first practice, show Wanda's full disclaimer (`poses.md` §1) in a dialog or full-screen sheet with one button, **"I understand"**. Store `disclaimerAcceptedAt` in `meta`. It is shown once, and the disclaimer stays reachable from every pose card, pose detail, and animation screen via the short safety note. Home shows the welcome card: headline, one-sentence explanation, primary button **"Start with 5 poses"**, secondary link **"Browse poses"**, and the short safety note with a link to the full disclaimer.
 3. Tapping "Start with 5 poses" creates the progress record (with `onboardedAt`), marks the welcome card dismissed, and opens `/study?deck=new` with up to 5 new poses (the daily new-pose default).
 4. First card of the first-ever session shows a one-time coach-mark strip: *"Try to name the pose, then tap the card to reveal. Space flips, 1–4 rate."* Dismissed by the first flip; never shown again.
 5. After the session, the summary screen offers **"See your progress"** and **"Back home"**.
@@ -311,6 +311,8 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
 
 ### 5.3 Pose Detail (`/poses/:poseId`)
 
+Wireframes: [mobile](wireframe-pose-detail-mobile.png) · [desktop](wireframe-pose-detail-desktop.png)
+
 **Purpose:** learn one pose in depth: see it from any angle, watch the transition in, read Wanda's guidance.
 
 **Blocks:**
@@ -322,13 +324,15 @@ Conventions: sizes in CSS px. "Mobile" = 375 × 812 reference viewport; "Desktop
    - Orbit: drag/one-finger rotate; pinch or wheel zoom (clamped); no pan. Polar angle clamped 30°–100° from vertical so the camera never goes under the floor. Auto-rotate: off by default; toggle in viewer menu.
 3. Title block: English name (`h1` on desktop may move here; only one `h1` per page), Sanskrit name + transliteration, level badge, category chips, one-line summary `[[WANDA: summary]]`.
 4. Mastery strip: state label + next due ("Learned · next review in 6 days") and button **"Study this pose"**.
-5. Content sections, in order, each a collapsible `<section>` on mobile (first two open by default), all open on desktop:
-   - **Steps**: ordered list `[[WANDA: steps]]`
-   - **Cues**: `[[WANDA: cues]]`
-   - **Benefits**: `[[WANDA: benefits]]`
-   - **Modifications**: `[[WANDA: modifications]]`
-   - **Cautions**: `[[WANDA: cautions]]` — visually distinct card with warning icon and the caution color tokens (§12), placed after modifications. Always rendered if non-empty; never collapsed on desktop.
-6. **Related poses**: horizontal list of PoseTiles `[[WANDA/content: relatedPoseIds]]`.
+5. Content sections, in order, each a collapsible `<section>` on mobile (Cues and Steps open by default), all open on desktop. Field names follow Wanda's content spec (`poses.md` §3); see §14 for the mapping:
+   - **Caution badges** row directly under the title block: one badge per `caution_flags` entry, using Wanda's flag vocabulary and badge wording. Icon + short label; never color alone.
+   - **Steps / keyframes**: `keyframes` (3–5 numbered frames: entry, held pose, exit) shown as an ordered list with durations; tapping a frame seeks the viewer.
+   - **Cues**: `cues`
+   - **Common mistakes**: `common_mistakes`
+   - **Modifications**: `modifications`
+   - **Cautions**: `contraindications` — visually distinct card with warning icon and the caution color tokens (§12). Always rendered if non-empty; never collapsed on desktop.
+   - **Easier / harder**: `easier` and `harder` pose links (replace a generic "related poses" list).
+6. **Related poses**: covered by the Easier / harder links above; render as horizontal PoseTiles.
 7. Short safety note + link to full disclaimer.
 
 **Step ↔ content link:** tapping a step in the Steps list seeks the viewer to that step's keyframe and pauses (nice-to-have).
@@ -412,6 +416,8 @@ Desktop: viewer column ≈ 7/12, sticky (stays in view while content scrolls); c
 ---
 
 ### 5.4 Flash-card Study Session (`/study`)
+
+Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile](wireframe-flashcard-back-mobile.png) · [front desktop](wireframe-flashcard-front-desktop.png) · [back desktop](wireframe-flashcard-back-desktop.png)
 
 **Purpose:** fast recall practice. One card at a time, front → flip → rate.
 
@@ -562,6 +568,8 @@ Desktop card max width 760px (back) / 480px (front). Grade buttons min width 120
 ---
 
 ### 5.5 Progress (`/progress`)
+
+Wireframes: [mobile](wireframe-progress-mobile.png) · [desktop](wireframe-progress-desktop.png)
 
 **Blocks:**
 1. Title "Progress".
@@ -917,7 +925,7 @@ Target: **WCAG 2.2 AA**.
 | detail.resetView | Reset view |
 | detail.speed | Speed |
 | detail.rotateHint | Drag to rotate · Pinch to zoom |
-| sections | Steps · Cues · Benefits · Modifications · Cautions · Related poses |
+| sections | Keyframes · Cues · Common mistakes · Modifications · Cautions · Easier · Harder |
 | progress.export | Export progress |
 | progress.import | Import progress |
 | settings.reset | Reset all progress |
@@ -984,25 +992,25 @@ Target: **WCAG 2.2 AA**.
 ### 11.4 Onboarding coach-mark (first card)
 "Try to name the pose, then tap the card to reveal. On a keyboard: Space flips, 1–4 rate."
 
-### 11.5 Safety disclaimer — **DRAFT FOR WANDA TO REVIEW**
-> ⚠️ **For Wanda (health/content owner) to review and approve before launch.** General, non-medical wording only. Emma has not written any pose-specific cautions.
+### 11.5 Safety disclaimer — **Wanda owns this text**
 
-**Short note (Home, Pose detail footer):**
+Wanda has since written the safety disclaimer and site-wide safety rules in [`poses.md`](../../content/poses.md) §1–2. **Use Wanda's text verbatim from `poses.md` §1 as the source of truth.** Wanda's spec says to show it before the first practice and keep it accessible from every pose card and animation; the design follows that (§4.1, §5.3, §5.7).
+
+My earlier draft is kept below only as a fallback if Wanda's text changes; it is superseded by `poses.md`.
+
+> ⚠️ Earlier draft by Emma, superseded by `poses.md` §1.
+
+**Short note (Home, Pose detail footer, flash-card back overflow):**
 Practice within your limits. Read safety notes ›
 
-**Full disclaimer (Settings → About, and linked from every short note):**
-**Safety notes**
-This website is for general educational purposes only and is not medical advice. Yoga may not be suitable for everyone. If you have a medical condition, an injury, are pregnant, or have any concerns about exercise, please consult a doctor or qualified healthcare professional before you begin.
-
-Move slowly and stay within a comfortable range. Stop right away if you feel pain, dizziness, shortness of breath, or discomfort, and seek medical advice if symptoms continue. Never force a pose.
-
-You practice at your own risk.
-
-`[[WANDA: approve, edit, or replace this disclaimer; add any general guidance Wanda considers necessary]]`
+**Earlier draft of full disclaimer:**
+This website is for general educational purposes only and is not medical advice. Yoga may not be suitable for everyone. If you have a medical condition, an injury, are pregnant, or have any concerns about exercise, please consult a doctor or qualified healthcare professional before you begin. Move slowly and stay within a comfortable range. Stop right away if you feel pain, dizziness, shortness of breath, or discomfort. Never force a pose. You practice at your own risk.
 
 ---
 
 ## 12. Visual style system
+
+Style board: [style-board.png](style-board.png) (palette, type samples, components, hi-fi flash-card mock).
 
 **Mood:** calm, warm, natural, uncluttered. Warm paper background, deep ink text, a single sage-green accent, soft clay as a warm secondary. Rounded shapes, very soft shadows.
 
@@ -1119,6 +1127,8 @@ Quiet studio. The figure is the only subject; nothing competes with it.
 - Study card front uses the same camera as detail, but orbit is allowed only horizontally-ish; keep defaults.
 
 ### 13.3 Character art direction
+
+Concept: [character-concept.png](character-concept.png) (free SVG illustration, direction reference only).
 **One neutral, approachable, stylized figure** used for every pose.
 
 - **Proportions:** realistic-but-simplified adult human, neutral/androgynous body shape, about 7.5 heads tall. Not muscular, not thin-idealized; a friendly "average" build.
@@ -1282,6 +1292,30 @@ export interface Flow {
 
 ---
 
+### 14.1 Alignment with Wanda's content spec (`poses.md`)
+
+Wanda's `poses.md` (36 poses, marked complete v1) defines the content fields. Where the schema above differs, **Wanda's field names win**. Build `poses.json` from `poses.md` using this mapping:
+
+| Wanda field (`poses.md`) | Design schema field above | UI placement |
+|---|---|---|
+| `id` | `id` | route `/poses/:poseId` |
+| `english_name` | `name` | titles, card back, tiles |
+| `sanskrit_name` | `sanskritName` | detail, card back, tiles |
+| `sanskrit_ascii` | `sanskritSimple` | search |
+| `category` (primary + optional secondary; adds `hip-opener`, `rest`; no `core`, `inversion`, `restorative`) | `categories` | chips, library filters |
+| `difficulty` 1 / 2 / 3 | `level` | badge + filter: 1 "Foundational", 2 "Beginner", 3 "Gentle progression" (labels for Wanda to confirm) |
+| `cues` | `cues` | detail |
+| `common_mistakes` | — (add) | detail section "Common mistakes" |
+| `modifications` | `modifications` | detail |
+| `contraindications` | `cautions` | detail caution card |
+| `caution_flags` | — (add) | badges on detail, library tile, flash-card back |
+| `easier` / `harder` | `relatedPoseIds` | detail "Easier" / "Try next" rows |
+| `keyframes` (3–5 numbered, each with a duration and description incl. breath labels) | `media.keyframes` + steps | step controls, still frames, detail list |
+
+Not in Wanda's schema, so design treats them as optional: `summary` (fallback: first cue), `steps` (use `keyframes`), `benefits` (omit section unless Wanda adds it), `flashcardKeyInfo` (fallback: first 2 `cues`). Flows: Wanda defines a safe beginner-flow list, sequencing rules, and allowed transitions (`poses.md` §4–5); the flow player must follow those rules, and flow generation logic belongs to engineering + Wanda.
+
+Animation notes from Wanda that affect the viewer: clips **loop** (final keyframe matches the first), include entry, hold, and exit; flash-card previews are shortened; mirrored versions exist for the left side of one-sided poses; every movement and hold carries continuous-breathing labels, so the step label area must fit a breath label such as "(inhale)".
+
 ## 15. SRS & progress data model
 
 ### 15.1 Storage
@@ -1429,7 +1463,7 @@ Before showing the back, compute the four possible outcomes without saving, and 
 - [ ] Orbit by drag/touch, zoom by pinch/wheel within clamps; reset view restores the pose's default camera.
 - [ ] Step ◀ ▶ jump to keyframes; label shows "Step n of m".
 - [ ] Speed 0.25× / 0.5× / 1× applies to playback.
-- [ ] Content sections render Wanda's fields in order: Steps, Cues, Benefits, Modifications, Cautions, Related poses; empty sections are hidden.
+- [ ] Content sections render Wanda's fields in order: caution badges, Keyframes/Steps, Cues, Common mistakes, Modifications, Contraindications (caution card), Easier, Harder; empty sections are hidden.
 - [ ] Cautions render in the caution card style.
 - [ ] "Study this pose" opens `/study?pose=:id`.
 - [ ] Reduced motion: still frames with step navigation, no auto-play.
@@ -1493,9 +1527,9 @@ Before showing the back, compute the four possible outcomes without saving, and 
 7. Performance budget: confirm lazy-loading strategy and GLB compression choice (Meshopt vs Draco).
 
 **For Wanda**
-1. Review and approve or replace the safety disclaimer (§11.5) and the short safety note.
-2. Confirm the content schema (§14) covers everything needed, including `flashcardKeyInfo` and `flowCue`.
-3. Category list and level definitions (beginner / intermediate): OK?
+1. `poses.md` §1 disclaimer is now the source of truth; confirm the short-note wording ("Practice within your limits. Read safety notes ›") and the "I understand" acknowledgement.
+2. Confirm the field mapping in §14.1, and whether to add `summary`, `benefits`, or `flashcardKeyInfo`, or use the fallbacks.
+3. Difficulty labels for 1 / 2 / 3 ("Foundational", "Beginner", "Gentle progression"): OK?
 4. Which poses are in the starter set / "featured"?
 5. Should flows count toward streaks?
 6. Alt text for each pose's 3D view.
@@ -1505,9 +1539,12 @@ Before showing the back, compute the four possible outcomes without saving, and 
 
 ## 18. Asset index
 
+Design images are in this folder (`docs/design/`). Wanda's content is in [`content/poses.md`](../../content/poses.md).
+
 | File | Description |
 |---|---|
 | `ux.md` | This spec (ASCII wireframes inline in §5). |
+| `../../content/poses.md` | Wanda's content and safety spec (not authored by design). |
 | `wireframe-flashcard-front-mobile.svg/.png` | Flash card front, mobile |
 | `wireframe-flashcard-back-mobile.svg/.png` | Flash card back, mobile |
 | `wireframe-flashcard-front-desktop.svg/.png` | Flash card front, desktop |
@@ -1517,6 +1554,4 @@ Before showing the back, compute the four possible outcomes without saving, and 
 | `wireframe-progress-mobile.svg/.png` | Progress, mobile |
 | `wireframe-progress-desktop.svg/.png` | Progress, desktop |
 | `style-board.png` | Palette, type, components, hi-fi flash card mock |
-| `character-concept.png` | 3D character concept (free SVG illustration, if produced) |
-
-*(Asset list reflects planned extras; see the delivery report for which were produced.)*
+| `character-concept.svg/.png` | 3D character concept (free SVG illustration) |
