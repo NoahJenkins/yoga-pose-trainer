@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, Outlet } from "react-router";
+import { Dialog } from "./Dialog";
 import { DISCLAIMER, DISCLAIMER_VERSION } from "./disclaimer";
 import { readMeta, writeMeta } from "./storage";
 import { useScreen } from "./useScreen";
@@ -30,24 +31,16 @@ export function SafetyNote({ inSession = false }: { inSession?: boolean }) {
 }
 
 function SafetyDialog({ onClose }: { onClose: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
   return (
-    <dialog ref={dialog} aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId}>Safety notes</h2>
+    <Dialog title="Safety notes" onClose={onClose}>
       <Disclaimer />
       <div className="actions">
-        <button type="button" className="button" onClick={() => dialog.current?.close()}>
-          Close
-        </button>
+        <button className="button">Close</button>
         <Link to="/safety" className="button button-ghost">
           Open the safety page
         </Link>
       </div>
-    </dialog>
+    </Dialog>
   );
 }
 

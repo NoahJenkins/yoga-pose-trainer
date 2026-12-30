@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import type { Pose, SafetyContent } from "../src/content/schema";
+import { readStore } from "./storage";
 
 const tiles = (page: Page) => page.locator(".pose-grid").getByRole("link");
 const search = (page: Page) => page.getByRole("searchbox", { name: "Search poses" });
@@ -9,32 +10,17 @@ const heading = (page: Page, name: string) => page.getByRole("heading", { level:
 async function openPose(page: Page, id: string) {
   await page.goto(`/poses/${id}`);
   await page.getByRole("button", { name: "I understand — continue" }).click();
+  // The dialog goes when the acknowledgement is saved.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
 /** Opens every collapsed section of the phone layout. */
 async function openSections(page: Page) {
+  await expect(page.locator(".pose-text")).toBeVisible();
   for (const section of await page.locator("details").all()) {
     if ((await section.getAttribute("open")) === null) await section.locator("summary").click();
   }
   await expect(page.locator("details:not([open])")).toHaveCount(0);
-}
-
-async function readStore(page: Page, name: string) {
-  return page.evaluate(
-    (store) =>
-      new Promise<Record<string, unknown>[]>((resolve, reject) => {
-        const open = indexedDB.open("yoga-pose-trainer");
-        open.onerror = () => reject(open.error);
-        open.onsuccess = () => {
-          const all = open.result.transaction(store).objectStore(store).getAll();
-          all.onsuccess = () => {
-            open.result.close();
-            resolve(all.result);
-          };
-        };
-      }),
-    name,
-  );
 }
 
 test("the library lists every published pose with its names and level", async ({ page, request }) => {
@@ -300,7 +286,11 @@ test("it says so when practice cannot be saved", async ({ page }) => {
   });
   await openPose(page, "tree-pose");
   await page.getByRole("button", { name: "Log practice" }).click();
-  await expect(page.getByText("Your progress can't be saved in this browser mode. You can still study.")).toBeVisible();
+  await expect(page.getByText("Couldn't save that on this device.")).toBeVisible();
+  const banner = page.getByText("Your progress can't be saved in this browser mode. You can still study.");
+  await expect(banner).toBeVisible();
+  await page.getByRole("button", { name: "Dismiss" }).click();
+  await expect(banner).toHaveCount(0);
   await expect(page.getByText("Practice saved.", { exact: true })).toHaveCount(0);
 });
 

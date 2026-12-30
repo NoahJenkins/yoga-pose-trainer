@@ -220,7 +220,8 @@ main {
   margin-top: var(--space-4);
 }
 
-.home {
+.home > :is(p, .card, .stats) {
+  width: 100%;
   max-width: 640px;
 }
 
@@ -624,6 +625,11 @@ dt {
 
 .practice .button {
   flex: 1;
+}
+
+/* On its own row. */
+.practice .button-ghost {
+  flex-basis: 100%;
 }
 
 .button-secondary,
@@ -1143,5 +1149,578 @@ div + .viewer-controls {
 @media (min-width: 1024px) {
   .stage {
     aspect-ratio: 4 / 3;
+  }
+}
+
+/* Home */
+
+.home,
+.welcome,
+.today {
+  gap: var(--space-5);
+}
+
+.welcome,
+.today {
+  display: grid;
+}
+
+.home .actions {
+  margin-top: 0;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.stats .card {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: var(--space-4);
+}
+
+.stats dt {
+  color: var(--ink-muted);
+  font: var(--text-small);
+}
+
+.stats dd {
+  font: var(--text-stat);
+}
+
+.starter {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* One row that scrolls sideways. The padding leaves room for focus rings and shadows. */
+.starter ol {
+  display: flex;
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-1) var(--gutter) var(--space-3);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  list-style: none;
+}
+
+.starter li {
+  flex: 0 0 140px;
+}
+
+.starter .pose-tile {
+  flex-direction: column;
+}
+
+.starter img {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.starter .strong {
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+/* Settings */
+
+.setting,
+.setting > .stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setting {
+  gap: var(--space-4);
+  min-height: 52px;
+}
+
+.settings .card:has(> .setting) {
+  padding-block: var(--space-2);
+}
+
+.settings .setting:has(.stepper) {
+  padding-block: var(--space-2);
+}
+
+.settings .card > .setting + .setting,
+.settings .card > * + fieldset,
+.settings .card > fieldset + .setting {
+  border-top: 1px solid var(--border);
+}
+
+.stepper output {
+  min-width: 2rem;
+  font: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.stepper .icon-button {
+  border: 1px solid var(--border-strong);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.stepper .icon-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.settings fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) 0;
+  border: 0;
+}
+
+.settings legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+.settings fieldset label {
+  display: flex;
+  clear: left;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.settings input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.your-data,
+.import-preview {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.your-data p {
+  margin: 0;
+}
+
+.your-data [role="status"]:empty {
+  display: none;
+}
+
+.import-preview {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.error {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.button-danger,
+.button-danger:hover {
+  background: var(--danger);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+}
+
+.banner .icon-button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Study */
+
+.button:has(svg) {
+  grid-auto-flow: column;
+  place-content: center;
+  gap: var(--space-2);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+kbd {
+  padding: 0 var(--space-2);
+  border: 1px solid;
+  border-radius: 6px;
+  font: var(--text-caption);
+}
+
+kbd::before {
+  content: attr(data-key);
+}
+
+@media (hover: none) {
+  kbd {
+    display: none;
+  }
+}
+
+.study {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.study-active .safety-note {
+  margin: 0;
+}
+
+.session-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.session-bar .button {
+  padding-inline: var(--space-3);
+}
+
+.session-progress {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.session-progress [role="progressbar"] {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.session-progress i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 52px;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  box-shadow: var(--shadow-2);
+  color: var(--bg);
+}
+
+.toast button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--text-label);
+  cursor: pointer;
+}
+
+.toast button:focus-visible {
+  outline-color: var(--bg);
+}
+
+.coach-mark {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+}
+
+.flash-card {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-2) var(--space-4);
+}
+
+.flash-card > * {
+  min-width: 0;
+}
+
+.flash-card p,
+.flash-card p + p {
+  margin: 0;
+}
+
+.flash-card-back {
+  max-width: none;
+  animation: flip 300ms ease-out;
+}
+
+.flash-card-back.reduced {
+  animation: crossfade 150ms;
+}
+
+@keyframes flip {
+  from {
+    transform: perspective(1200px) rotateY(-90deg);
+  }
+}
+
+@keyframes crossfade {
+  from {
+    opacity: 0;
+  }
+}
+
+.card-visual {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.card-visual .caption {
+  padding-inline: var(--space-3);
+  text-align: center;
+}
+
+.card-visual .viewer {
+  border-radius: 14px;
+}
+
+.card-visual :is(img, .stage) {
+  min-height: 0;
+  max-height: 38vh;
+  aspect-ratio: 1;
+}
+
+.flash-card-back .card-visual :is(img, .stage) {
+  max-height: 18vh;
+}
+
+.card-tap {
+  cursor: pointer;
+}
+
+.picture-text {
+  padding: 0 var(--space-4) var(--space-4);
+  text-align: center;
+}
+
+.question {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.answer {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-inline: var(--space-3);
+}
+
+.answer .sanskrit {
+  display: block;
+  font: italic 1.125rem/1.5rem var(--font-body);
+}
+
+.key-info,
+.answer ul:not(.caution-badges) {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.answer ul:not(.caution-badges) {
+  margin-top: var(--space-2);
+  padding-left: var(--space-5);
+}
+
+.caution-line,
+.answer .caution-card {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--caution-bg);
+  color: var(--caution-ink);
+}
+
+.caution-line,
+.caution-card h3 {
+  display: flex;
+  gap: var(--space-2);
+  font-weight: 700;
+}
+
+.caution-line svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.see-pose {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  font: var(--text-label);
+}
+
+/* Stays in reach while a long card scrolls. */
+.session-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: grid;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: var(--space-2) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.session-actions > .button {
+  grid-auto-flow: column;
+  place-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.grades {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.grade {
+  position: relative;
+  display: grid;
+  place-content: center;
+  min-height: 64px;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--on-primary);
+  font: var(--text-label);
+  text-align: center;
+  cursor: pointer;
+}
+
+.grade:hover {
+  filter: brightness(0.92);
+}
+
+.grade:focus-visible {
+  border-radius: var(--radius-md);
+}
+
+.grade small {
+  font: 600 0.8125rem/1.125rem var(--font-body);
+}
+
+.grade kbd {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.grade-again {
+  background: var(--grade-again);
+}
+
+.grade-hard {
+  background: var(--grade-hard);
+}
+
+.grade-good {
+  background: var(--grade-good);
+}
+
+.grade-easy {
+  background: var(--grade-easy);
+}
+
+.summary .strong:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 339.98px) {
+  .grades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The tab bar would invite mis-taps during a session. */
+@media (max-width: 767.98px) {
+  html:has(.study-active) {
+    --tab-bar-height: 0px;
+  }
+
+  html:has(.study-active) .tab-bar {
+    display: none;
+  }
+
+  main:has(.study-active) {
+    padding-top: var(--space-3);
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .study-active .safety-note {
+    max-width: none;
+  }
+
+  .flash-card-back {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .flash-card-back .card-visual :is(img, .stage) {
+    max-height: 40vh;
+  }
+}
+
+@media (min-width: 1280px) {
+  .toast {
+    position: fixed;
+    z-index: 2;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    min-width: 220px;
+    max-width: 240px;
   }
 }

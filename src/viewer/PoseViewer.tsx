@@ -23,12 +23,10 @@ const NOTES: Record<ViewerMode, string | null> = {
 interface PoseViewerProps {
   pose: Pose;
   viewer: Viewer;
-  /** Flash cards start in the breathing hold. */
-  start?: "enter" | "hold";
 }
 
 /** A pose in 3D, or its still pictures. docs/design/ux.md §5.3 and §5.8 describe every state. */
-export function PoseViewer({ pose, viewer, start = "enter" }: PoseViewerProps) {
+export function PoseViewer({ pose, viewer }: PoseViewerProps) {
   const { mode, body, media, mistake, clip } = viewer;
   const [view, setView] = useState<View>("working");
   const [pinned, setPinned] = useState<Muscle | null>(null);
@@ -53,16 +51,11 @@ export function PoseViewer({ pose, viewer, start = "enter" }: PoseViewerProps) {
       <section className="viewer" aria-label="Pose viewer" ref={viewer.panel}>
         {viewer.canSwitchBody && (
           <div className="viewer-row viewer-top">
-            <Segments
-              label="Body"
-              options={[["male", "Male"], ["female", "Female"]]}
-              value={body}
-              onChange={viewer.chooseBody}
-            />
+            <BodyToggle viewer={viewer} />
           </div>
         )}
         {mode === "3d" ? (
-          <Player pose={pose} viewer={viewer} start={start} view={view} muscle={muscle} legend={legend} />
+          <Player pose={pose} viewer={viewer} view={view} muscle={muscle} legend={legend} />
         ) : mode === "stills" ? (
           <Stills pose={pose} viewer={viewer} legend={legend} />
         ) : (
@@ -113,6 +106,61 @@ export function PoseViewer({ pose, viewer, start = "enter" }: PoseViewerProps) {
       )}
       {note && <p className="caption">{note}</p>}
     </>
+  );
+}
+
+const BodyToggle = ({ viewer }: { viewer: Viewer }) => (
+  <Segments
+    label="Body"
+    options={[["male", "Male"], ["female", "Female"]]}
+    value={viewer.body}
+    onChange={viewer.chooseBody}
+  />
+);
+
+/**
+ * The picture on a flash card: the correct form in its breathing hold, or a still, without controls. It never names the
+ * pose. docs/design/ux.md §5.4 and §5.8
+ */
+export function CardViewer({ pose, viewer, show3d, onTap }: PoseViewerProps & { show3d: boolean; onTap?: () => void }) {
+  const { body, media } = viewer;
+  const mode = show3d || viewer.mode === "none" || viewer.mode === "stills" ? viewer.mode : "off";
+  const legendId = useId();
+  const down = useRef<{ x: number; y: number } | null>(null);
+  return (
+    <div className="card-visual">
+      <div className="viewer">
+        {viewer.canSwitchBody && (
+          <div className="viewer-row viewer-top">
+            <BodyToggle viewer={viewer} />
+          </div>
+        )}
+        {/* A shortcut for pointers. The "Show answer" button does the same for everyone. */}
+        <div
+          className={onTap && "card-tap"}
+          onPointerDown={({ clientX: x, clientY: y }) => (down.current = { x, y })}
+          onClick={({ clientX, clientY }) => {
+            const { x, y } = down.current ?? { x: clientX, y: clientY };
+            // A longer drag turned the 3D view.
+            if (Math.hypot(clientX - x, clientY - y) <= 8) onTap?.();
+          }}
+        >
+          {mode === "3d" ? (
+            <Player
+              display
+              pose={pose}
+              viewer={viewer}
+              view="working"
+              muscle={null}
+              legend={<Legend pose={pose} view="working" muscle={null} id={legendId} />}
+            />
+          ) : (
+            <PoseImage key={body} pose={pose} kind="poster" media={media} describe />
+          )}
+        </div>
+      </div>
+      {(mode === "none" || mode === "error") && <p className="caption">{NOTES[mode]}</p>}
+    </div>
   );
 }
 
@@ -351,14 +399,16 @@ function Stills({ pose, viewer, legend }: { pose: Pose; viewer: Viewer; legend: 
 interface PlayerProps {
   pose: Pose;
   viewer: Viewer;
-  start: "enter" | "hold";
+  /** On a flash card: only the breathing hold, without controls. */
+  display?: boolean;
   view: View;
   muscle: Muscle | null;
   legend: ReactNode;
 }
 
 /** The 3D view and its playback controls. Three.js loads only when this shows. */
-function Player({ pose, viewer, start, view, muscle, legend }: PlayerProps) {
+function Player({ pose, viewer, display = false, view, muscle, legend }: PlayerProps) {
+  const start = display ? "hold" : "enter";
   const { body, media, mistake, clip, fail } = viewer;
   const { chooseMistake } = viewer;
   const record = viewer.record!;
@@ -491,6 +541,23 @@ function Player({ pose, viewer, start, view, muscle, legend }: PlayerProps) {
     action();
   }
 
+  const picture = <div role="img" aria-label={altText(pose, mistake)} ref={host} className="stage-canvas" />;
+  const poster = !ready && <PoseImage key={body} pose={pose} kind="poster" media={media} alt="" />;
+  const loading = <p className="viewer-pill">{slow ? "Taking a while. You can keep reading." : "Loading 3D…"}</p>;
+  if (display) {
+    return (
+      <>
+        <div className="stage">
+          {picture}
+          {poster}
+          <div className="stage-top">{legend}</div>
+          {!ready && <div className="stage-bottom">{loading}</div>}
+        </div>
+        <Props props={record.props} />
+      </>
+    );
+  }
+
   return (
     <div onKeyDown={onKeyDown}>
       <div className="stage">
@@ -500,16 +567,12 @@ function Player({ pose, viewer, start, view, muscle, legend }: PlayerProps) {
           role="group"
           aria-label="3D view. Arrow keys turn it, plus and minus zoom, K plays or pauses, R resets the view."
         >
-          <div role="img" aria-label={altText(pose, mistake)} ref={host} className="stage-canvas" />
+          {picture}
         </div>
-        {!ready && <PoseImage key={body} pose={pose} kind="poster" media={media} alt="" />}
+        {poster}
         <Overlay stage={ready ? stage : null} mistakes={pose.mistakeVariants} mistake={mistake} legend={legend} />
         <div className="stage-bottom">
-          {ready ? (
-            <Breath stage={stage} />
-          ) : (
-            <p className="viewer-pill">{slow ? "Taking a while. You can keep reading." : "Loading 3D…"}</p>
-          )}
+          {ready ? <Breath stage={stage} /> : loading}
           {ready && (
             <button type="button" className="viewer-pill" onClick={() => stage.player.resetView()}>
               <RotateCcw size={16} aria-hidden />

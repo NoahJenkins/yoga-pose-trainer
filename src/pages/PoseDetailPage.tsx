@@ -3,18 +3,20 @@ import { useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import type { Pose, SafetyContent } from "../content/schema";
 import { Page } from "../Page";
+import { CautionBadges } from "../poses/CautionBadges";
 import { usePoseContent } from "../poses/content";
 import { categoryLabel, CAUTION_BADGES, DIFFICULTY_LABELS, DIFFICULTY_NOTE } from "../poses/labels";
 import { PoseImage } from "../poses/PoseImage";
+import { isSuspended, setSuspended } from "../progress/progress";
 import { SafetyNote } from "../Safety";
-import { logPosePractice } from "../storage";
+import { logPosePractice, updateProgress, useProgress } from "../storage";
 import { useScreen } from "../useScreen";
 import { PoseViewer } from "../viewer/PoseViewer";
 import { useViewer } from "../viewer/useViewer";
 
-/** How someone got here from the library: its address with the filters, and how many steps back it is. */
-interface FromLibrary {
-  library: string;
+/** Where someone came from: the library with its filters or a study session, and how many steps back it is. */
+interface CameFrom {
+  from: string;
   depth: number;
 }
 
@@ -44,21 +46,12 @@ function PoseDetail({ pose, poses, safety }: { pose: Pose; poses: Pose[]; safety
 
   return (
     <div className="page">
-      <BackToLibrary />
+      <BackLink />
       <div className="pose-columns">
         <div className="pose-visual">
           <PoseViewer pose={pose} viewer={viewer} />
           <SafetyNote />
-          {pose.cautionFlags.length > 0 && (
-            <ul className="caution-badges" aria-label="Cautions">
-              {pose.cautionFlags.map((flag) => (
-                <li key={flag}>
-                  <TriangleAlert size={16} strokeWidth={1.75} aria-hidden />
-                  {CAUTION_BADGES[flag]}
-                </li>
-              ))}
-            </ul>
-          )}
+          <CautionBadges pose={pose} />
         </div>
 
         <div className="pose-text">
@@ -186,19 +179,19 @@ function Step({ seconds, text }: { seconds: number; text: string }) {
   );
 }
 
-function BackToLibrary() {
-  const from = useLocation().state as FromLibrary | null;
+function BackLink() {
+  const origin = useLocation().state as CameFrom | null;
   const navigate = useNavigate();
   function goBack(event: MouseEvent) {
-    if (!from || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!origin || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Going back in the history, unlike a new visit, also restores the scroll position.
     event.preventDefault();
-    void navigate(-from.depth);
+    void navigate(-origin.depth);
   }
   return (
-    <Link to={from?.library ?? "/poses"} className="back" onClick={goBack}>
+    <Link to={origin?.from ?? "/poses"} className="back" onClick={goBack}>
       <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
-      Back to poses
+      {origin?.from.startsWith("/study") ? "Back to study" : "Back to poses"}
     </Link>
   );
 }
@@ -206,12 +199,19 @@ function BackToLibrary() {
 function Practice({ poseId }: { poseId: string }) {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
-  async function log() {
+  const progress = useProgress();
+  const suspended = progress && isSuspended(progress, poseId);
+  async function save(change: () => Promise<boolean>, done: string) {
     setSaving(true);
-    const saved = await logPosePractice();
-    setMessage(saved ? "Practice saved." : "Your progress can't be saved in this browser mode. You can still study.");
+    setMessage((await change()) ? done : "Couldn't save that on this device.");
     setSaving(false);
   }
+  const log = () => save(logPosePractice, "Practice saved.");
+  const toggle = () =>
+    save(
+      () => updateProgress((data) => setSuspended(data, poseId, !suspended, new Date())),
+      suspended ? "Reviews of this pose are on again." : "This pose stays out of your reviews until you resume it.",
+    );
   return (
     <div className="card practice">
       <div className="actions">
@@ -220,6 +220,14 @@ function Practice({ poseId }: { poseId: string }) {
         </Link>
         <button type="button" className="button button-secondary" aria-disabled={saving} onClick={() => !saving && void log()}>
           Log practice
+        </button>
+        <button
+          type="button"
+          className="button button-ghost"
+          aria-disabled={saving || !progress}
+          onClick={() => !saving && progress && void toggle()}
+        >
+          {suspended ? "Resume reviews" : "Suspend from reviews"}
         </button>
       </div>
       <div>
@@ -272,7 +280,7 @@ function Section({ title, startOpen, children }: { title: string; startOpen?: bo
 }
 
 function RelatedPoses({ title, caption, poses }: { title: string; caption?: string; poses: Pose[] }) {
-  const from = useLocation().state as FromLibrary | null;
+  const origin = useLocation().state as CameFrom | null;
   if (poses.length === 0) return null;
   return (
     <section>
@@ -283,7 +291,7 @@ function RelatedPoses({ title, caption, poses }: { title: string; caption?: stri
       <ul className="related">
         {poses.map((pose) => (
           <li key={pose.id}>
-            <Link to={`/poses/${pose.id}`} state={from && { ...from, depth: from.depth + 1 }} className="pose-tile">
+            <Link to={`/poses/${pose.id}`} state={origin && { ...origin, depth: origin.depth + 1 }} className="pose-tile">
               <PoseImage pose={pose} kind="thumbnail" />
               <span className="strong">{pose.name}</span>
             </Link>

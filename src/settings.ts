@@ -1,10 +1,5 @@
 import { useSyncExternalStore } from "react";
-
-/** docs/design/ux.md §15.2. The other settings come with the settings screen. */
-export interface Settings {
-  motion: "system" | "reduce" | "animate";
-  body: "male" | "female";
-}
+import { settingsSchema, type Settings } from "./progress/schema";
 
 const KEY = "ypt.settings";
 const listeners = new Set<() => void>();
@@ -19,16 +14,7 @@ function stored(): object {
   }
 }
 
-function read(): Settings {
-  if (!settings) {
-    const { motion, body } = stored() as Partial<Settings>;
-    settings = {
-      motion: motion === "reduce" || motion === "animate" ? motion : "system",
-      body: body === "female" ? "female" : "male",
-    };
-  }
-  return settings;
-}
+const read = (): Settings => (settings ??= settingsSchema.parse({ ...stored() }));
 
 export function saveSettings(change: Partial<Settings>) {
   settings = { ...read(), ...change };

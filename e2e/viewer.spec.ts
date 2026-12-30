@@ -27,7 +27,7 @@ const legend = (page: Page) => viewer(page).locator(".legend");
 const frame = async (page: Page) => Number(await timeline(page).inputValue());
 
 /** Opens the test pose and returns the data files that it asked for. */
-async function open(page: Page, change: (media: MediaFile) => void = () => {}) {
+async function open(page: Page, change: (media: MediaFile) => void = () => {}, path = "/poses/bridge-pose") {
   const requests: string[] = [];
   const changed = structuredClone(media);
   change(changed);
@@ -41,7 +41,7 @@ async function open(page: Page, change: (media: MediaFile) => void = () => {}) {
     const path = `fixtures${new URL(route.request().url()).pathname}`;
     return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 });
   });
-  await page.goto("/poses/bridge-pose");
+  await page.goto(path);
   await button(page, "I understand — continue").click();
   return requests;
 }
@@ -608,3 +608,44 @@ for (const colorScheme of ["light", "dark"] as const) {
     await check();
   });
 }
+
+test("a flash card shows the breathing hold on both sides, without controls or the name", async ({ page }) => {
+  await open(page, undefined, "/study?pose=bridge-pose");
+  const card = page.locator(".flash-card");
+  const canvas = card.locator("canvas");
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
+  await expect(canvas).toBeVisible();
+  await expect(card).not.toContainText("Bridge");
+  await expect(card).toContainText("Working muscles");
+  await expect(card.getByText("Animation coming later")).toHaveCount(0);
+  await expect(card.getByRole("slider")).toHaveCount(0);
+  await expect(card.getByRole("button")).toHaveText(["Male", "Female"]);
+
+  // Turning the figure or choosing a body does not turn the card.
+  const box = (await canvas.boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y, { steps: 3 });
+  await page.mouse.up();
+  await button(page, "Female").click();
+  await expect(button(page, "Female")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "What's this pose?" })).toBeVisible();
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
+
+  await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+  await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();
+  await expect(canvas).toBeVisible();
+});
+
+test("a flash card without 3D shows the still, and loads no clip", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ypt.settings", JSON.stringify({ show3dOnCards: false })));
+  const requests = await open(page, undefined, "/study?pose=bridge-pose");
+  const still = page.locator(".flash-card img");
+  await expect(still).toHaveAttribute("src", /poster\.webp$/);
+  await expect(still).toHaveAttribute("alt", /^A figure lies on its back/);
+  await still.click();
+  await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  expect(requests).toEqual([]);
+});

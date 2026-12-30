@@ -1,6 +1,6 @@
 # Architecture
 
-Status: app shell, pose library, pose detail, and 3D viewer built; no pose has an approved clip yet, and the other screens are placeholders. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, and settings built; no pose has an approved clip yet, and the progress page is a placeholder. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.

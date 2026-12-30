@@ -1,42 +1,29 @@
-import { openDB, type IDBPDatabase } from "idb";
+import { openDB } from "idb";
+import { useEffect, useSyncExternalStore } from "react";
+import { localDate } from "./progress/dates";
+import { addPractice, mergeProgress } from "./progress/progress";
+import { EMPTY, type Meta, type ProgressData } from "./progress/schema";
 
-export interface Meta {
-  disclaimerVersion?: number;
-  disclaimerAcceptedAt?: string;
-}
+/**
+ * Keeps someone's progress in IndexedDB, or else in localStorage, or else in memory. docs/design/ux.md §15.1
+ *
+ * A change is a function from all progress to all progress. Each store applies it to what it holds now, in one
+ * transaction, so several tabs can work at the same time. A change that could not be saved waits in memory, and the next
+ * one saves it too.
+ */
+type Change = (data: ProgressData) => ProgressData;
 
-/** docs/design/ux.md §15.2 */
-export interface PracticeLogEntry {
-  id: string;
-  /** Local date, YYYY-MM-DD. */
-  date: string;
-  kind: "study" | "pose" | "flow";
-  reviewLogId?: number;
-  endedForSafety?: boolean;
-}
-
-export interface DailyStats {
-  date: string;
-  reviews: number;
-  newIntroduced: number;
-  sessionsCompleted: number;
-  practiced?: boolean;
-}
-
-/** What is saved in localStorage while IndexedDB does not work. */
-interface Fallback {
-  meta?: Meta;
-  practiceLog?: PracticeLogEntry[];
+interface Store {
+  /** Applies a change and saves the result, all of it or nothing. Without a change, it only reads. */
+  update(change?: Change): Promise<ProgressData>;
 }
 
 const FALLBACK_KEY = "ypt.fallback";
+const KEYS = { cards: "poseId", reviewLog: "id", practiceLog: "id", dailyStats: "date" } as const;
+const LISTS = Object.keys(KEYS) as (keyof typeof KEYS)[];
 
-let memory: Meta = {};
-let database: Promise<IDBPDatabase> | undefined;
-
-function openDatabase() {
-  // All stores of docs/design/ux.md §15.1, so that the study feature needs no migration.
-  database ??= openDB("yoga-pose-trainer", 1, {
+async function indexedDatabase(): Promise<Store> {
+  const db = await openDB("yoga-pose-trainer", 1, {
     upgrade(db) {
       db.createObjectStore("cards", { keyPath: "poseId" });
       const reviewLog = db.createObjectStore("reviewLog", { keyPath: "id", autoIncrement: true });
@@ -46,83 +33,181 @@ function openDatabase() {
       db.createObjectStore("practiceLog", { keyPath: "id" });
       db.createObjectStore("meta", { keyPath: "key" });
     },
+    // The browser closed the database, so open it again for the next change.
+    terminated() {
+      opened = undefined;
+    },
   });
-  return database;
-}
 
-function readFallback(): Fallback {
-  try {
-    return JSON.parse(localStorage.getItem(FALLBACK_KEY) ?? "{}") ?? {};
-  } catch {
-    return {};
+  async function update(change?: Change) {
+    const tx = db.transaction([...LISTS, "meta"], change ? "readwrite" : "readonly");
+    const work = async () => {
+      const [meta, ...lists] = await Promise.all(["meta", ...LISTS].map((name) => tx.objectStore(name).getAll()));
+      const before = {
+        ...Object.fromEntries(LISTS.map((name, i) => [name, lists[i]])),
+        meta: Object.fromEntries(meta!.map(({ key, value }) => [key, value])),
+      } as unknown as ProgressData;
+      if (!change) return before;
+      const after = change(before);
+
+      const writes: Promise<unknown>[] = [];
+      const save = (name: string, key: string, old: object[], now: object[]) => {
+        const store = tx.objectStore(name);
+        const keyOf = (entry: object) => (entry as Record<string, IDBValidKey>)[key]!;
+        const gone = new Map(old.map((entry) => [keyOf(entry), entry]));
+        for (const entry of now) {
+          if (gone.get(keyOf(entry)) !== entry) writes.push(store.put!(entry));
+          gone.delete(keyOf(entry));
+        }
+        for (const id of gone.keys()) writes.push(store.delete!(id));
+      };
+      for (const name of LISTS) save(name, KEYS[name], before[name], after[name]);
+      const rows = Object.entries(after.meta).filter(([, value]) => value !== undefined);
+      save("meta", "key", meta!, rows.map(([key, value]) => ({ key, value })));
+      await Promise.all(writes);
+      return after;
+    };
+    const [data] = await Promise.all([
+      work().catch((error: unknown) => {
+        // Nothing of a change that failed halfway may stay. It can already have ended by itself.
+        try {
+          tx.abort();
+        } catch {
+          // Nothing left to abort.
+        }
+        throw error;
+      }),
+      tx.done,
+    ]);
+    return data;
   }
-}
 
-/** Saves all of it or nothing. Saving the same entries again changes nothing. */
-async function writeToDatabase({ meta = {}, practiceLog = [] }: Fallback) {
-  const tx = (await openDatabase()).transaction(["meta", "practiceLog", "dailyStats"], "readwrite");
-  const write = async () => {
-    for (const [key, value] of Object.entries(meta)) await tx.objectStore("meta").put({ key, value });
-    for (const entry of practiceLog) {
-      await tx.objectStore("practiceLog").put(entry);
-      const day: DailyStats | undefined = await tx.objectStore("dailyStats").get(entry.date);
-      const none = { date: entry.date, reviews: 0, newIntroduced: 0, sessionsCompleted: 0 };
-      await tx.objectStore("dailyStats").put({ ...none, ...day, practiced: true });
+  try {
+    const fallback = readFallback();
+    if (fallback) {
+      // IndexedDB did not work on an earlier visit. Merging twice changes nothing, so a crash in between is harmless.
+      await update((data) => {
+        const merged = mergeProgress(data, fallback);
+        return { ...merged, meta: { ...merged.meta, ...fallback.meta } };
+      });
+      localStorage.removeItem(FALLBACK_KEY);
+    } else {
+      await update();
     }
-  };
-  await Promise.all([write(), tx.done]);
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+  return { update };
 }
 
-/** If IndexedDB did not work on an earlier visit, moves what was saved then. */
-async function moveFallback() {
-  const fallback = readFallback();
-  if (Object.keys(fallback).length === 0) return;
-  await writeToDatabase(fallback);
-  localStorage.removeItem(FALLBACK_KEY);
-}
-
-export async function readMeta(): Promise<Meta> {
-  const fallback = readFallback();
+function readFallback(): ProgressData | undefined {
   try {
-    await moveFallback();
-    const rows: { key: string; value: unknown }[] = await (await openDatabase()).getAll("meta");
-    return { ...Object.fromEntries(rows.map((row) => [row.key, row.value])), ...memory };
+    const saved: Partial<ProgressData> | null = JSON.parse(localStorage.getItem(FALLBACK_KEY) ?? "null");
+    return saved ? { ...EMPTY, ...saved } : undefined;
   } catch {
-    return { ...fallback.meta, ...memory };
+    return undefined;
   }
 }
 
-/** Saves to IndexedDB, or else to localStorage. Returns whether one of them worked. */
-async function save(values: Fallback) {
+const fallbackStore: Store = {
+  async update(change) {
+    const before = readFallback() ?? EMPTY;
+    if (!change) return before;
+    const after = change(before);
+    localStorage.setItem(FALLBACK_KEY, JSON.stringify(after));
+    return after;
+  },
+};
+
+function localStorageWorks() {
   try {
-    await writeToDatabase(values);
+    localStorage.setItem("ypt.test", "");
+    localStorage.removeItem("ypt.test");
     return true;
   } catch {
-    try {
-      const saved = readFallback();
-      const all: Fallback = {
-        ...saved,
-        meta: { ...saved.meta, ...values.meta },
-        practiceLog: [...(saved.practiceLog ?? []), ...(values.practiceLog ?? [])],
-      };
-      localStorage.setItem(FALLBACK_KEY, JSON.stringify(all));
-      return true;
-    } catch {
-      return false;
-    }
+    return false;
   }
 }
 
-/** Also keeps a copy in memory, which lasts for this visit when neither storage works. */
-export async function writeMeta(values: Meta) {
-  memory = { ...memory, ...values };
-  await save({ meta: values });
+async function open(): Promise<Store> {
+  try {
+    return await indexedDatabase();
+  } catch {
+    onlyMemory = !localStorageWorks();
+    return fallbackStore;
+  }
 }
+
+let opened: Promise<Store> | undefined;
+/** Whether nothing outlasts this visit. */
+let onlyMemory = false;
+/** What the store held last. */
+let stored = EMPTY;
+/** Changes that are not saved yet. */
+let waiting: Change[] = [];
+/** `stored` with the waiting changes, for the screens. */
+let shown: ProgressData | undefined;
+const listeners = new Set<() => void>();
+
+async function apply(change?: Change): Promise<boolean> {
+  const changes = change ? [...waiting, change] : waiting;
+  const all: Change = (data) => changes.reduce((result, change) => change(result), data);
+  let saved = true;
+  try {
+    stored = await (await (opened ??= open())).update(changes.length ? all : undefined);
+    waiting = [];
+    shown = stored;
+  } catch {
+    saved = false;
+    shown = all(stored);
+    waiting = changes;
+  }
+  listeners.forEach((listener) => listener());
+  return saved;
+}
+
+let last: Promise<unknown> = Promise.resolve();
+
+/** Changes the progress, after all earlier changes. Returns whether it was saved. The change always shows. */
+export function updateProgress(change?: Change): Promise<boolean> {
+  const result = last.then(() => apply(change));
+  last = result.catch(() => {});
+  return result;
+}
+
+/** Reads the progress again, because another tab can have changed it. */
+export async function loadProgress(): Promise<ProgressData> {
+  await updateProgress();
+  return shown!;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** All progress, or nothing while the first read runs. It is read again when someone comes back to this tab. */
+export function useProgress(): ProgressData | undefined {
+  useEffect(() => {
+    const read = () => {
+      if (document.visibilityState === "visible") void updateProgress();
+    };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, []);
+  return useSyncExternalStore(subscribe, () => shown);
+}
+
+/** Whether progress lasts only for this visit, as in some private windows. */
+export const useOnlyMemory = () => useSyncExternalStore(subscribe, () => onlyMemory);
+
+export const readMeta = async (): Promise<Meta> => (await loadProgress()).meta;
+export const writeMeta = (values: Meta) => updateProgress((data) => ({ ...data, meta: { ...data.meta, ...values } }));
 
 /** Records that someone practiced a pose today. It does not touch the review cards. Returns whether it was saved. */
 export function logPosePractice() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return save({ practiceLog: [{ id: crypto.randomUUID(), date, kind: "pose" }] });
+  const entry = { id: crypto.randomUUID(), date: localDate(new Date()), kind: "pose" } as const;
+  return updateProgress((data) => addPractice(data, entry));
 }

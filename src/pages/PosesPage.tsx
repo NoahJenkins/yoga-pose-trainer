@@ -93,7 +93,7 @@ export function PosesPage() {
             <li key={pose.id}>
               <Link
                 to={`/poses/${pose.id}`}
-                state={{ library: `/poses${location.search}`, depth: 1 }}
+                state={{ from: `/poses${location.search}`, depth: 1 }}
                 className="pose-tile"
               >
                 <PoseImage pose={pose} kind="thumbnail" />

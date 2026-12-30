@@ -1,5 +1,7 @@
-import { ChartNoAxesColumn, House, Layers, PersonStanding, Settings } from "lucide-react";
+import { ChartNoAxesColumn, House, Layers, PersonStanding, Settings, X } from "lucide-react";
+import { useState } from "react";
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from "react-router";
+import { useOnlyMemory } from "./storage";
 
 const TABS = [
   { to: "/", label: "Home", Icon: House },
@@ -32,6 +34,7 @@ export function Layout() {
         </NavLink>
       </header>
       <main id="main" tabIndex={-1}>
+        <StorageBanner />
         <Outlet />
       </main>
       <nav aria-label="Main" className="tab-bar">
@@ -44,5 +47,18 @@ export function Layout() {
       </nav>
       <ScrollRestoration />
     </>
+  );
+}
+
+function StorageBanner() {
+  const [dismissed, setDismissed] = useState(false);
+  if (!useOnlyMemory() || dismissed) return null;
+  return (
+    <div role="status" className="banner">
+      <p>Your progress can't be saved in this browser mode. You can still study.</p>
+      <button type="button" className="icon-button" aria-label="Dismiss" onClick={() => setDismissed(true)}>
+        <X size={20} strokeWidth={1.75} aria-hidden />
+      </button>
+    </div>
   );
 }

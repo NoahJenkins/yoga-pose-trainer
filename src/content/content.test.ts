@@ -30,6 +30,13 @@ describe("seed poses", () => {
     expect(poses.map(({ order }) => order)).toEqual(ids.map((_, i) => i + 1));
   });
 
+  it("never names a pose in its alt text, which the front of a flash card uses", () => {
+    const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    for (const { altText, name, sanskritName, sanskritSimple } of poses) {
+      for (const word of [name, sanskritName, sanskritSimple]) expect(plain(altText)).not.toContain(plain(word));
+    }
+  });
+
   it("preserves every line of every pose word for word", () => {
     const blocks = markdown.slice(markdown.indexOf("### Mountain Pose"), markdown.indexOf("## 4. ")).split(/^### /m).slice(1);
     blocks.forEach((block, i) => {
