@@ -956,6 +956,29 @@ describe("excluded content", () => {
     },
   );
 
+  it.each([
+    "Breathe in, then wait five seconds before breathing out.",
+    "Pause your breathing for five seconds.",
+    "Take a breath and hold it for five seconds.",
+    "Take a breath, count to five, and let it out.",
+    "Breathe in for four, hold for four, breathe out for four.",
+    "Inhale, count a little, then exhale.",
+    "Inhale, wait five seconds before you start breathing normally.",
+    "Do not breathe for five seconds.",
+  ])("rejects a cue that holds the breath: %s", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).toThrow(/teaches excluded content.*breath retention/);
+  });
+
+  it.each([
+    "Inhale, keep breathing normally for five seconds, then exhale.",
+    "Inhale, pause here and continue breathing for five seconds, then exhale.",
+    "Breathe in for four counts, then breathe out for four counts.",
+    "Hold for five breaths.",
+    "Do not hold your breath.",
+  ])("allows a cue that keeps the breath going: %s", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).not.toThrow();
+  });
+
   it("allows advice against an excluded practice", () => {
     expect(findExcluded("Step back; do not jump.")).toBeUndefined();
     expect(findExcluded("Do not lift high or hold your breath.")).toBeUndefined();

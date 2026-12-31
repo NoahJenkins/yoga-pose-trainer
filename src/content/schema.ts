@@ -42,9 +42,24 @@ const EXCLUDED_POSES: Record<string, RegExp> = {
   "full wheel": /\bwheel\b|urdhva dhanurasana|\bchakrasana|upward bow/,
 };
 
-/** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
+/**
+ * Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed.
+ * This catches known phrases only. There are always other ways to say that the breath is held, so the safety reviewer reads
+ * all changed pose text for breath holding.
+ */
 const EXCLUDED_PRACTICES: Record<string, RegExp> = {
-  "breath retention (kumbhaka)": /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+  "breath retention (kumbhaka)": new RegExp(
+    [
+      /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+      /\bpause (the|your) breath/,
+      /\bbreath,? and hold it\b/,
+      /\bbreath,? (and )?count to\b/,
+      /\b(inhale|breathe in),? (and )?count\b[^.]*\b(exhale|breathe out)/,
+      /\b(inhale|breathe in)\b[^.]*, (and |then )?hold for \w+\b(?! breaths?\b)/,
+      /\bwait\b[^.]*\bbefore (you )?(start )?(breath|exhal|inhal)/,
+      /\bdo not breathe for\b/,
+    ].map(({ source }) => source).join("|"),
+  ),
   "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/,
   "jumping transitions": /\bjump/,
   "hot yoga": /\bhot[ -]yoga|\bheated room/,
