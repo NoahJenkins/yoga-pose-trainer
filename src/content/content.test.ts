@@ -979,6 +979,14 @@ describe("excluded content", () => {
     expect(build(edited("Keep your chin level and look straight ahead.", cue))).not.toThrow();
   });
 
+  it.each([
+    "Do not wait; hold your breath before breathing out.",
+    "Do not inhale, count to five, hold your breath, then exhale.",
+    "Do not inhale, count to five, then exhale; inhale, count to five, then exhale.",
+  ])("rejects a held breath inside a longer negated phrase: %s", (cue) => {
+    expect(findExcluded(cue)).toBe("breath retention (kumbhaka)");
+  });
+
   it("allows advice against an excluded practice", () => {
     expect(findExcluded("Step back; do not jump.")).toBeUndefined();
     expect(findExcluded("Do not lift high or hold your breath.")).toBeUndefined();

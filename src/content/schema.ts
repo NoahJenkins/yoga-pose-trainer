@@ -78,8 +78,11 @@ export function findExcluded(text: string): string | undefined {
   const value = plain(text);
   for (const [name, pattern] of Object.entries(EXCLUDED_POSES)) if (pattern.test(value)) return name;
   for (const [name, pattern] of Object.entries(EXCLUDED_PRACTICES)) {
-    for (const match of value.matchAll(new RegExp(pattern, "g"))) {
+    // Look again from the next letter, not from the end of the match: a long negated match can have another practice inside it.
+    const search = new RegExp(pattern, "g");
+    for (let match = search.exec(value); match; match = search.exec(value)) {
       if (!NEGATED.test(value.slice(0, match.index))) return name;
+      search.lastIndex = match.index + 1;
     }
   }
   return undefined;
