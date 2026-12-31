@@ -471,19 +471,24 @@ export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, r
   const correctForm = [pose.altText, pose.steps, pose.media.keyframes, pose.targetMuscles];
 
   const clips = clipRecords(pose).filter(({ record }) => record.animationStatus === "approved");
-  const hashes = clips.map(({ body, path, record }) => {
+  const expectedOf = ({ body, path, record }: (typeof clips)[number]): string => {
     const covers: unknown[] = [fileHashes([...(shared.get(record) ?? []), ...(record.stillUrl ? [record.stillUrl] : [])])];
     if (path[0] === "mistakeVariants") {
       const { mistakeIndex, label, animation, correction, region } = pose.mistakeVariants[path[1] as number]!;
-      // The player shows a wrong form as a change of the correct one, with the props of that clip.
-      const base = body === "male" ? pose.media : pose.media.female;
-      covers.push(pose.commonMistakes[mistakeIndex], label, animation, correction, region, base.contentHash);
+      // The player shows a wrong form as a change of the correct one, so its approval needs the same review of that form.
+      const base = clips.find((clip) => clip.record === (body === "male" ? pose.media : pose.media.female));
+      covers.push(pose.commonMistakes[mistakeIndex], label, animation, correction, region);
+      covers.push(base && [base.record.contentHash, expectedOf(base)]);
     } else {
       const { clips, props, modificationIndex } = record as ClipRecord & { modificationIndex?: number };
       covers.push(correctForm, clips, props);
       if (modificationIndex !== undefined) covers.push(pose.modifications[modificationIndex]!.text);
     }
-    return { what: record.animationUrl!, field: "reviewHash" as const, record, expected: hash(covers), actual: record.reviewHash };
+    return hash(covers);
+  };
+  const hashes = clips.map((clip) => {
+    const { record } = clip;
+    return { what: record.animationUrl!, field: "reviewHash" as const, record, expected: expectedOf(clip), actual: record.reviewHash };
   });
 
   const pictures = ([["male", pose.media], ["female", pose.media.female]] as const).flatMap(([body, record]) => {
@@ -491,7 +496,9 @@ export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, r
     const urls = [posterUrl, thumbnailUrl, ...keyframeStillUrls];
     // The placeholder shows no pose, so it needs no review.
     if (urls.every((url) => url === PLACEHOLDER_STILL)) return [];
-    const expected = hash([correctForm, fileHashes(urls)]);
+    // The pictures show frames of the clip, and the props are named below them.
+    const clip = record.animationStatus === "approved" && [record.contentHash, record.clips, record.props];
+    const expected = hash([correctForm, fileHashes(urls), clip]);
     const what = `the ${body} pictures`;
     return [{ what, field: "stillsReviewHash" as const, record, expected, actual: record.stillsReviewHash }];
   });

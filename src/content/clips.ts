@@ -185,6 +185,9 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false } = {})
     const equipment = [...new Set([prop, stationary, ...pieces.map(([name]) => name), ...rigid])].filter((name) => name !== undefined);
     equipment.forEach(checkEquipment);
     requireThat(pieces.every(([, ...place]) => arePlaces(place)), "has a machine without a direction");
+    // `Skin` checks this only for a correct form.
+    const unknown = header.propJoints?.find((joint) => !rig.header.joints.includes(joint));
+    if (unknown !== undefined) throw new Error(`Unknown joint "${unknown}"`);
 
     // Where each frame is on the path. For a wrong form, the player takes this as the timing of the form.
     const depth = clip.floats("depth");
@@ -288,6 +291,13 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false } = {})
     const { prop, propJoints, rigid } = base.clip.header;
     if ((prop && !propJoints) || rigid?.length) {
       throw new Error("belongs to a clip with moving equipment, which the player cannot move in a wrong form");
+    }
+    // The player takes the equipment from the correct form, so a wrong form cannot bring its own.
+    for (const field of ["prop", "propJoints", "stationary", "pieces", "rigid", "parts"] as const) {
+      const own = header[field];
+      if (own?.length && !equal(own, base.clip.header[field])) {
+        throw new Error(`has other equipment than the correct form in its field ${field}`);
+      }
     }
     // The player shows the moving parts of the correct form, at the places that this file gives.
     if (base.moving) opened.checkTrack("Parts", 6 * base.moving);

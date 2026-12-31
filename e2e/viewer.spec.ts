@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { withFixtures } from "../src/content/plugin";
+import type { Pose } from "../src/content/schema";
 import { buildContent, type MediaFile } from "../src/content/source";
+import { markdown, test } from "./test";
 
 /**
  * The site under test is the production build, which has no clips. These tests add the test clips of fixtures/ on the
@@ -18,7 +20,7 @@ const KNEES = "Keep your knees in line with your hips and above your ankles.";
 
 // The browser draws WebGL without a graphics card here, which is slow, so draw no more pixels than needed.
 test.use({ deviceScaleFactor: 1 });
-test.slow();
+test.describe.configure({ timeout: 180_000 });
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const timeline = (page: Page) => page.getByRole("slider", { name: "Animation timeline" });
@@ -31,13 +33,13 @@ async function open(page: Page, change: (media: MediaFile) => void = () => {}, p
   const requests: string[] = [];
   const changed = structuredClone(media);
   change(changed);
-  const { poses } = buildContent(readFileSync("content/poses.md", "utf8"), changed);
+  const { poses } = buildContent(markdown, changed);
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
     if (pathname.startsWith("/data/")) requests.push(pathname);
   });
   await page.route("**/content/poses.json", (route) => route.fulfill({ json: poses }));
-  await page.route(/\/(data\/clips|poses\/bridge-pose)\//, (route) => {
+  await page.route(/\/(data\/clips|poses\/(bridge-pose|savasana))\//, (route) => {
     const path = `fixtures${new URL(route.request().url()).pathname}`;
     return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 });
   });
@@ -88,30 +90,36 @@ async function countDraws(page: Page) {
   };
 }
 
-test("home, the library, and poses without a clip do not load the 3D code or data", async ({ page }) => {
-  const scripts: string[] = [];
-  const data: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith(".js")) scripts.push(request.url());
-    if (request.url().includes("/data/")) data.push(request.url());
-  });
-  await page.goto("/");
-  await page.goto("/poses");
-  await expect(page.locator(".pose-grid a")).toHaveCount(36);
-  await page.goto("/poses/tree-pose");
-  await button(page, "I understand — continue").click();
-  await expect(page.getByText("Animation coming later. Showing a still image.")).toBeVisible();
-  expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
-  expect(data).toEqual([]);
+test.describe("what is published", () => {
+  test.use({ published: true });
 
-  // The same check does see the 3D code when a pose needs it.
-  await page.unrouteAll();
-  const stage = page.waitForRequest(/\/assets\/stage-.*\.js$/);
-  await page.evaluate(() => indexedDB.deleteDatabase("yoga-pose-trainer"));
-  await page.context().clearCookies();
-  await page.goto("/");
-  await open(page).catch(() => {});
-  await stage;
+  test("home, the library, and poses without a clip do not load the 3D code or data", async ({ page, request }) => {
+    const published: Pose[] = await (await request.get("/content/poses.json")).json();
+    const { id } = published.find(({ media }) => !media.animationUrl && !media.female.animationUrl)!;
+    const scripts: string[] = [];
+    const data: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith(".js")) scripts.push(request.url());
+      if (request.url().includes("/data/")) data.push(request.url());
+    });
+    await page.goto("/");
+    await page.goto("/poses");
+    await expect(page.locator(".pose-grid a")).toHaveCount(published.length);
+    await page.goto(`/poses/${id}`);
+    await button(page, "I understand — continue").click();
+    await expect(page.getByText("Animation coming later. Showing a still image.")).toBeVisible();
+    expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
+    expect(data).toEqual([]);
+
+    // The same check does see the 3D code when a pose needs it.
+    await page.unrouteAll();
+    const stage = page.waitForRequest(/\/assets\/stage-.*\.js$/);
+    await page.evaluate(() => indexedDB.deleteDatabase("yoga-pose-trainer"));
+    await page.context().clearCookies();
+    await page.goto("/");
+    await open(page).catch(() => {});
+    await stage;
+  });
 });
 
 test("shows the poster until the 3D view is ready, without moving the page", async ({ page }) => {
@@ -393,6 +401,24 @@ test("the text sections open wrong forms and modifications", async ({ page }) =>
   await expect(button(page, "Pause animation")).toBeVisible();
 });
 
+test("a rest pose plays without muscles to color, and has its stills", async ({ page }) => {
+  const requests = await open(page, undefined, "/poses/savasana");
+  await button(page, "Pause animation").click();
+  await expect(viewer(page).locator("canvas")).toBeVisible();
+  await expect(legend(page)).toHaveText("Resting pose");
+  await expect(button(page, /muscle$/)).toHaveCount(0);
+  await timeline(page).fill("150");
+  expect(await redPixels(page)).toBe(0);
+  await button(page, "Stretched muscles").click();
+  await expect(legend(page)).toHaveText("Resting pose");
+  expect(await redPixels(page)).toBe(0);
+  expect(requests).toContain("/data/clips/savasana-male.bin");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(viewer(page).getByText("Keyframe 3 of 4")).toBeVisible();
+  await expect(viewer(page).getByRole("img")).toHaveAttribute("src", "/poses/savasana/male/poster.webp");
+});
+
 test("a pose without approved mistakes has no wrong form", async ({ page }) => {
   const requests = await open(page, ({ mistakeVariants }) => {
     for (const id of ["bridge-pose__head-turned-slightly", "bridge-pose__knees-slightly-apart"]) {
@@ -426,7 +452,7 @@ async function still(page: Page) {
       const same = next.equals(last);
       last = next;
       return same;
-    }, { timeout: 20_000 })
+    }, { timeout: 60_000 })
     .toBe(true);
   return last;
 }
@@ -613,7 +639,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await open(page, undefined, "/study?pose=bridge-pose");
   const card = page.locator(".flash-card");
   const canvas = card.locator("canvas");
-  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0, { timeout: 60_000 });
   await expect(canvas).toBeVisible();
   await expect(card).not.toContainText("Bridge");
   await expect(card).toContainText("Working muscles");
@@ -631,7 +657,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await button(page, "Female").click();
   await expect(button(page, "Female")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: "What's this pose?" })).toBeVisible();
-  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0, { timeout: 60_000 });
 
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();

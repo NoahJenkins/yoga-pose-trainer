@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { Pose } from "../src/content/schema";
 import { readStore } from "./storage";
+import { test } from "./test";
 
 const heading = (page: Page, name: string | RegExp, level = 1) => page.getByRole("heading", { level, name });
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
@@ -203,36 +204,40 @@ test("ending a session asks first, and stopping for safety counts as practice", 
   await expect(button(page, "Undo last rating")).toHaveCount(0);
 });
 
-// In parts, so that they can run at the same time.
-for (const part of [0, 1, 2]) test(`every pose is a flash card, part ${part + 1}`, async ({ page, request }) => {
-  const all: Pose[] = await (await request.get("/content/poses.json")).json();
-  const poses = all.filter((_, i) => i % 3 === part);
-  await study(page, "/study");
-  for (const pose of poses) {
-    await page.goto(`/study?pose=${pose.id}`);
-    const card = page.locator(".flash-card");
-    const note = card.getByText("Animation coming later. Showing a still image.");
-    const safety = button(page, "Read safety notes ›");
-    await expect(question(page)).toBeVisible();
-    await expect(note).toBeVisible();
-    await expect(safety).toBeVisible();
-    // Nothing on the front has the name: not the text, the picture, or the tab.
-    const front = await page.locator("main").innerHTML();
-    for (const name of [pose.name, pose.sanskritName, pose.sanskritSimple]) {
-      expect(front, pose.id).not.toContain(name);
-      expect(await page.title()).not.toContain(name);
-    }
-    await expect(card).toContainText(pose.altText);
+test.describe("what is published", () => {
+  test.use({ published: true });
 
-    await button(page, "Show answer for this card").click();
-    await expect(note).toBeVisible();
-    await expect(safety).toBeVisible();
-    await expect(card.getByRole("heading", { level: 2 })).toHaveText(pose.flashcardKeyInfo.front);
-    const back = (await card.textContent())!;
-    const texts = [...pose.flashcardKeyInfo.back, ...pose.modifications.map(({ text }) => text), ...pose.cautions];
-    for (const text of texts) expect(back, pose.id).toContain(text);
-    await expect(card.getByRole("list", { name: "Cautions" }).getByRole("listitem")).toHaveCount(pose.cautionFlags.length);
-  }
+  // In parts, so that they can run at the same time.
+  for (const part of [0, 1, 2]) test(`every pose is a flash card, part ${part + 1}`, async ({ page, request }) => {
+    const all: Pose[] = await (await request.get("/content/poses.json")).json();
+    const poses = all.filter((_, i) => i % 3 === part);
+    await study(page, "/study");
+    for (const pose of poses) {
+      await page.goto(`/study?pose=${pose.id}`);
+      const card = page.locator(".flash-card");
+      const note = card.getByText("Animation coming later. Showing a still image.");
+      const safety = button(page, "Read safety notes ›");
+      await expect(question(page)).toBeVisible();
+      await expect(note).toBeVisible();
+      await expect(safety).toBeVisible();
+      // Nothing on the front has the name: not the text, the picture, or the tab.
+      const front = await page.locator("main").innerHTML();
+      for (const name of [pose.name, pose.sanskritName, pose.sanskritSimple]) {
+        expect(front, pose.id).not.toContain(name);
+        expect(await page.title()).not.toContain(name);
+      }
+      await expect(card).toContainText(pose.altText);
+
+      await button(page, "Show answer for this card").click();
+      await expect(note).toBeVisible();
+      await expect(safety).toBeVisible();
+      await expect(card.getByRole("heading", { level: 2 })).toHaveText(pose.flashcardKeyInfo.front);
+      const back = (await card.textContent())!;
+      const texts = [...pose.flashcardKeyInfo.back, ...pose.modifications.map(({ text }) => text), ...pose.cautions];
+      for (const text of texts) expect(back, pose.id).toContain(text);
+      await expect(card.getByRole("list", { name: "Cautions" }).getByRole("listitem")).toHaveCount(pose.cautionFlags.length);
+    }
+  });
 });
 
 test("the safety notes open over a card without turning it", async ({ page }) => {

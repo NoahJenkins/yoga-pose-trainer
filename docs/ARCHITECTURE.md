@@ -84,8 +84,10 @@ The JSON is not committed, so Wanda's text has one home:
 
 `src/content/schema.ts` has the zod schema and types, and screens read the content with `loadPoses()` and
 `loadSafety()` from `src/content/load.ts`. To hold back an unfinished pose, add `- **status**: draft` below its `id` in
-`content/poses.md`: the pose and all links to it are left out, and `npm test` still passes. The browser tests in `e2e/` open some
-poses by name and count all 36, so change those counts and names too.
+`content/poses.md`: the pose and all links to it are left out, and `./check` still passes. Keep the rest of its text complete, because
+many tests open a pose by name and read held-back poses too: import `test` from `e2e/test.ts` (lint asks for it), and give a
+test of what learners get `test.use({ published: true })`, with the poses and their number from `/content/poses.json`.
+`scripts/check-draft.sh`, a part of `./check`, holds back some poses in a copy of the project to prove this.
 
 `/content/poses.json` is an array of `Pose`, following section 14 of [docs/design/ux.md](design/ux.md), except that it uses the
 app field names below instead of Wanda's. `/content/flows.json` will hold flows. Wanda's fields map to it like this:
@@ -119,17 +121,23 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
 `src/content/source.ts`, which also checks:
 
 - **Clips** (`src/content/clips.ts`): TalktoFit's own `Skin` must load the file and put the body in the held pose. The file may
-  hold only the one form that its record names, with the same segments, muscles, and props, and with a track for all moving
-  equipment. Every frame must be on the path (0 to 1). A pose without muscles has one group and an empty `faces` array.
+  hold only the one form that its record names, with the same segments, muscles, and props, with a track for all moving
+  equipment, and with only joints of its rig in `propJoints`. A wrong form cannot name other equipment than its correct form.
+  Every frame must be on the path (0 to 1). A pose without muscles has one group and an empty `faces` array.
   The player cannot move a machine or a bar in a wrong form, so a clip with those can have no wrong forms.
 - **What an approval covers:** `reviewHash` covers all that Wanda saw besides the clip file: the text, muscles, frames, props, and
-  still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form. The
-  poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body. When any of it changes, the build
+  still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form: that clip
+  file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
+  also covers the approved clip that they show. When any of it changes, the build
   fails and prints the new hash. Set it only after Wanda has reviewed the change.
 - **Pictures** (`src/content/pictures.ts`): every still must be a WebP file that decodes completely (with `sharp`, only at build time), a poster
-  1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too.
+  1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too, and the
+  placeholder must be an SVG file that decodes.
+- **Pictures of approved clips** (`src/content/schema.ts`): reduced motion shows stills in place of a clip. So an approved default clip needs a
+  poster, a thumbnail, and one still for each keyframe, and an approved modification or wrong form needs its `stillUrl`. The placeholder does
+  not count there. It is only for a body without an approved clip.
 
-A clip record has `props`, the props to name under the canvas. Until a pose has pictures, its poster and
+A clip record has `props`, the props to name under the canvas. Until a pose has pictures and an approved clip, its poster and
 thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 

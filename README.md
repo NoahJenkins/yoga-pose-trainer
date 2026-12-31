@@ -35,6 +35,7 @@ Run `./check`. It includes Playwright browser tests at desktop and phone sizes. 
 
 To see the site while you work, run `npm run dev`. No pose has an approved animation yet, so to see the 3D viewer run
 `npm run fixture` and open `/poses/bridge-pose` or `/study?pose=bridge-pose`, which then have [test clips](fixtures/README.md).
+`/poses/savasana` shows a rest pose, whose animation colors no muscle.
 
 To see Home and Progress with data, run `npm run sample-progress` and import the file in Settings. See
 [fixtures/README.md](fixtures/README.md).

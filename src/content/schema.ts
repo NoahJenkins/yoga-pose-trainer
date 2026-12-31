@@ -44,6 +44,10 @@ const EXCLUDED_POSES: Record<string, RegExp> = {
 
 /** Breathing in or out, as an instruction. "Breathe in and out" has no place for a pause. */
 const BREATH = String.raw`\b(?:breath(?:e|es|ing)? (?:in|out)\b(?! and (?:in|out)\b)|(?:inhal|exhal)(?:e|es|ed|ing|ation)\b)`;
+/** The start of a breath, also as "take a deep breath" and "fill your lungs". Several breaths are no single one to hold. */
+const INHALE = String.raw`(?:${BREATH}|\b(?:tak|draw|get|suck|gulp|sip|grab|hav)(?:e|es|ing|s|p?ing)? (?:in )?(?:(?:a|an|one|another|your|the|that|this) )(?:[\w,]+ ){0,3}breath\b(?: in\b)?|\b(?:fill|empty)(?:ing)? (?:(?:your|the) )?(?:lungs|chest|belly)(?: with (?:air|breath))?)(?: \w+ly)?(?: through (?:\w+ )?(?:nose|mouth|nostrils))?`;
+/** What someone could be told not to do with "it", the breath. "Do not hold it" and "keep it steady" are good advice. */
+const KEEP_IT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:hold|keep|retain|trap|lock|suspend|contain)(?:p?ing)? (?:it|that breath|the air|that air)\b(?! (?:\w+ )?(?:mov|flow|go|com|stead|smooth|slow|even|eas|soft|calm|relax|natural|light|gentl|continu|regular|quiet|deep|long|full|comfortabl))`;
 /** "Pause without straining" and "pause for three breaths" keep the breath moving. */
 const WAIT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:(?:wait|paus|count|linger)(?:e|es|s|ing)?|hold(?:ing)?(?= (?:it|for|there|here|\d+)\b|[.,;:!]|$))\b(?! (?:\w+ )?for (?:\w+ ){1,3}breaths)`;
 /**
@@ -56,15 +60,21 @@ const BREATH_RETENTION = [
   String.raw`\b(?:hold|paus|stop|retain|suspend|restrain|lock|trap|ceas|halt)(?:p?ing|e|s)? (?:(?:the|your|a|an|each|every|this|that|any) )?(?:(?!(?:for|if|when|while|and|with|between|to|as|or|once|until|before|after) )\w+ )?(?:breath|breathing|inhale|exhale|inhalation|exhalation)\b`,
   String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your) )?(?:breath|air) in\b(?! (?:the|your|mind)\b)`,
   String.raw`\b(?:do not|don['’]t|without) breath(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|in|out)\b|$)|\b(?:full|empty) lungs\b|\blungs (?:full|empty)\b`,
+  // "do not exhale for five seconds", "keep the air in your lungs"
+  String.raw`\b(?:do not|don['’]t|without|avoid) (?:inhal|exhal)(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|yet)\b|$)`,
+  String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your|that|all) )?(?:air|breath) (?:in|inside)(?: of)? (?:(?:the|your) )?(?:lungs|chest|body)\b`,
   // "breathe in, then wait", but not "inhale and hold the strap"
-  String.raw`${BREATH}(?: \w+){0,3},?(?: and| then)* (?!count)${WAIT}`,
+  String.raw`${INHALE}(?:(?: \w+){0,3},?|[.;:!])(?: and| then| but)* (?!count)${WAIT}`,
+  // "take a breath and hold it", "breathe in deeply. Keep it there"
+  String.raw`(?:${INHALE}|\bbreath\b)(?: \w+){0,2}[.,;:!]?(?: and| then| but)* ${KEEP_IT}`,
   // "breathe in for four, hold for four, breathe out", "inhale, stay still for five seconds, exhale"
-  String.raw`${BREATH}.{0,60}(?:${WAIT}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}\b(?:seconds?|counts?)\b).{0,60}${BREATH}`,
+  String.raw`${INHALE}.{0,60}(?:${WAIT}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}\b(?:seconds?|counts?)\b).{0,60}${BREATH}`,
   // "wait five seconds before breathing out", "pause for a moment, then exhale"
-  String.raw`\b(?:wait|paus|hold|stop|linger|delay)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|let(?:ting)? (?:it|the air|the breath|your breath) (?:out|go))`,
+  String.raw`\b(?:wait|paus|hold|stop|linger|delay|count)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|let(?:ting)? (?:it|the air|the breath|your breath) (?:out|go))`,
   String.raw`\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}${BREATH}`,
   String.raw`\b(?:delay|postpone)(?:ing)? (?:(?:the|your|each|every) )?(?:next )?(?:breath|inhal|exhal)`,
   String.raw`\b(?:hold|paus)(?:e|ing)? (?:\w+ ){0,4}(?:after|at the (?:top|end|bottom) of) (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
+  String.raw`\b(?:stay|wait|rest|remain|linger|stop)(?:p?ing)? (?:\w+ ){0,3}at the (?:top|end|bottom) of (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
 ].join("|");
 
 /** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
@@ -134,12 +144,16 @@ const approval = {
   reviewHash: sha256.optional(),
 };
 
-/** An approved record must say what was approved and by whom. */
+/** The placeholder shows no pose, so it is no picture of an approved clip. */
+const isMissing = (value: unknown): boolean =>
+  !value || value === PLACEHOLDER_STILL || (Array.isArray(value) && (!value.length || value.some(isMissing)));
+
+/** An approved record must say what was approved and by whom, and have the pictures for reduced motion. */
 function requireWhenApproved(fields: string[]) {
   return (record: { animationStatus: string }, context: z.RefinementCtx) => {
     if (record.animationStatus !== "approved") return;
     for (const field of fields) {
-      if (!(record as Record<string, unknown>)[field]) {
+      if (isMissing((record as Record<string, unknown>)[field])) {
         context.addIssue({ code: "custom", path: [field], message: `an approved clip needs ${field}` });
       }
     }
@@ -147,6 +161,9 @@ function requireWhenApproved(fields: string[]) {
 }
 const approvedFile = ["animationUrl", "reviewedBy", "contentHash"];
 const approvedClip = [...approvedFile, "clips"];
+/** What reduced motion shows in place of the clip. A mirrored clip has none, because only the 3D view offers it. */
+const approvedStill = ["stillUrl"];
+const approvedStills = ["posterUrl", "thumbnailUrl", "keyframeStillUrls"];
 
 const clip = { ...approval, clips: segments.optional(), props: z.array(z.enum(PROPS)).optional() };
 
@@ -160,7 +177,7 @@ export const bodyMediaSchema = z
     stillsReviewedBy: text.optional(),
     /** SHA-256 of those pictures and what they show. The build compares it, and prints the right value. */
     stillsReviewHash: sha256.optional(),
-    /** One per keyframe, for reduced motion. */
+    /** One per keyframe, for reduced motion. An approved clip needs them. */
     keyframeStillUrls: z.array(still).optional(),
     /** The left side of a one-sided pose. */
     mirrored: z.strictObject(clip).superRefine(requireWhenApproved(approvedClip)).optional(),
@@ -168,11 +185,11 @@ export const bodyMediaSchema = z
       .array(
         z
           .strictObject({ modificationIndex: index, ...clip, stillUrl: still.optional() })
-          .superRefine(requireWhenApproved(approvedClip)),
+          .superRefine(requireWhenApproved([...approvedClip, ...approvedStill])),
       )
       .optional(),
   })
-  .superRefine(requireWhenApproved(approvedClip))
+  .superRefine(requireWhenApproved([...approvedClip, ...approvedStills]))
   .refine(
     (media) =>
       [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
@@ -184,7 +201,7 @@ export const bodyMediaSchema = z
 /** A wrong form on one body, approved separately from the correct form. */
 export const variantReviewSchema = z
   .strictObject({ ...approval, stillUrl: still.optional() })
-  .superRefine(requireWhenApproved(approvedFile));
+  .superRefine(requireWhenApproved([...approvedFile, ...approvedStill]));
 
 const muscles = z
   .array(z.strictObject({ name: z.enum(MUSCLE_GROUPS), share: z.number().gt(0).max(1) }))

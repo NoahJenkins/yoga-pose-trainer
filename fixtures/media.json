@@ -7,7 +7,7 @@
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "d23b39b733a660c9b17ea5c577959c11de0e9a1fe5511d4d3f6110505f9cf9ae",
         "stillUrl": "/poses/bridge-pose/male/head-turned-slightly.webp",
-        "reviewHash": "3b45b38cbe25a4a49bfe24f4708aa4c5a3d00957b027813e43f4b2a36d876ad6"
+        "reviewHash": "9b52fbdb029f1922c6c04ee4285cf2f768c774e9ba7f0a57f50227bacbfe990f"
       },
       "female": {
         "animationStatus": "approved",
@@ -15,7 +15,7 @@
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "65f7e7a83c7dce2dfcead91fc8673c2c53c6ec3017a2429971519e30868bda4a",
         "stillUrl": "/poses/bridge-pose/female/head-turned-slightly.webp",
-        "reviewHash": "eb1747c0d1cc4113584c15b23da607c7ad43f5e6881fdefb507999c8423d44a6"
+        "reviewHash": "8025a7a2ec988d5fff34e7d6ead02e68d4e3e9c3bb4e5d54c38956866bc97f12"
       }
     },
     "bridge-pose__knees-slightly-apart": {
@@ -25,7 +25,7 @@
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "0e5e13bc2821d5fc30ec1582b17e458d762e3b995e66306a4aea97eb3bf8a685",
         "stillUrl": "/poses/bridge-pose/male/knees-slightly-apart.webp",
-        "reviewHash": "e72fb0bc0324308c73f47b80fe2267703e578b375a1cf3773f9544315fef0f3a"
+        "reviewHash": "1a2d5b5f713bfc22a2effa69ff326ad126759567c8c4c96eab171eb613a6b4d4"
       },
       "female": {
         "animationStatus": "approved",
@@ -33,7 +33,7 @@
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "744fa97ed31fb5a41ca837cf91e1c125ef4a9ec6dc70d08b4078cd80f8a8339a",
         "stillUrl": "/poses/bridge-pose/female/knees-slightly-apart.webp",
-        "reviewHash": "dddbcfd3c486aa6a0f0616fccd406d55819837e07029a7c3a17089b637b9765f"
+        "reviewHash": "812092602a06a83e4e72e2e5aa143b4e13a8f459fdcfa7dc71f1e6a2aedafd7a"
       }
     }
   },
@@ -121,7 +121,7 @@
           }
         ],
         "reviewHash": "0629ab31a7691422b6e181293250dda174b062464ae445976b404ff7512d53b6",
-        "stillsReviewHash": "8062ea5a2edd39d0600a35d7c0f6ce324d645b52870523dc340e8b3c82786083"
+        "stillsReviewHash": "6582232e6ef05d9634c118b0a17f58f21b56fb3f214bfdc43abe41f9c5275790"
       },
       "female": {
         "animationStatus": "approved",
@@ -205,7 +205,71 @@
           }
         ],
         "reviewHash": "db6ef0d44d519af09b88217635ba9da1ab7bd0540b8eccf5e0991c0bcc46bd1c",
-        "stillsReviewHash": "376aca5548ee923c594ff6d463e11b4e34d33eae61480c926380e1c0a0b3f76d"
+        "stillsReviewHash": "3aff8ba51892bf6d6b724d657d92bca85699a66bee81a5b8ebafa566b93d7bd7"
+      }
+    },
+    "savasana": {
+      "male": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/savasana-male.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "166a9e5ea570f98d8654cdca7a550a9f1f33a154b1f7d80099b806b8a6d4378c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 89
+          },
+          "hold": {
+            "startFrame": 90,
+            "endFrame": 210
+          },
+          "exit": {
+            "startFrame": 211,
+            "endFrame": 330
+          }
+        },
+        "posterUrl": "/poses/savasana/male/poster.webp",
+        "thumbnailUrl": "/poses/savasana/male/thumbnail.webp",
+        "stillsReviewedBy": "Fixture, not reviewed",
+        "keyframeStillUrls": [
+          "/poses/savasana/male/poster.webp",
+          "/poses/savasana/male/poster.webp",
+          "/poses/savasana/male/poster.webp",
+          "/poses/savasana/male/poster.webp"
+        ],
+        "reviewHash": "f5eb4d1f84e38ed8f8f7b81b7aa458fb01a6e76861b35de337d018f8a9f01a70",
+        "stillsReviewHash": "a64ca3c8a76813352082dfcd4a99edb16d359a04a1288a7a35baf58d03f6cf4b"
+      },
+      "female": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/savasana-female.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "06febef324c45f36f951dd860a3d78f52d1cac54c4981985e8771f467f6cfbe0",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 89
+          },
+          "hold": {
+            "startFrame": 90,
+            "endFrame": 210
+          },
+          "exit": {
+            "startFrame": 211,
+            "endFrame": 330
+          }
+        },
+        "posterUrl": "/poses/savasana/female/poster.webp",
+        "thumbnailUrl": "/poses/savasana/female/thumbnail.webp",
+        "stillsReviewedBy": "Fixture, not reviewed",
+        "keyframeStillUrls": [
+          "/poses/savasana/female/poster.webp",
+          "/poses/savasana/female/poster.webp",
+          "/poses/savasana/female/poster.webp",
+          "/poses/savasana/female/poster.webp"
+        ],
+        "reviewHash": "4f92fce620b6150cb9c9d3bae22c12977c6945d1209bb51e9e8a9a9dd4035e0f",
+        "stillsReviewHash": "8cebc73f9d17548473f4f59721705dcd8e0d46ac10b3282a0344dba706a7aabb"
       }
     }
   }

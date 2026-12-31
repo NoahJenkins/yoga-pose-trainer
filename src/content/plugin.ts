@@ -86,7 +86,7 @@ export function contentPlugin(): Plugin {
   };
 }
 
-/** The content's media, with the clips of the test pose. */
+/** The content's media, with the clips of the test poses. */
 export function withFixtures(media: MediaFile, fixtures: Pick<MediaFile, "poses"> & { mistakeVariants: object }): MediaFile {
   const mistakeVariants = { ...media.mistakeVariants };
   for (const [id, bodies] of Object.entries(fixtures.mistakeVariants)) {

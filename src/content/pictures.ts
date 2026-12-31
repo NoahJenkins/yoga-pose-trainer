@@ -5,16 +5,17 @@ import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
 /** What a picture must be in one of its places. Emma's spec §13.7 sets the side of the square for two of them. */
 interface Role {
   name: string;
-  format: "webp" | "jpeg";
+  format: "webp" | "jpeg" | "svg";
   size?: number;
 }
 
 /**
- * Finds the pictures that a browser could not show, or not at the right size: every still, and the skin of every body
- * with an approved clip. One picture can have many roles and must fit them all.
+ * Finds the pictures that a browser could not show, or not at the right size: every still, the skin of every body with
+ * an approved clip, and the placeholder. One picture can have many roles and must fit them all. The placeholder is a
+ * drawing that fits any size, so it may stand in for every still.
  */
 export async function checkPictures(poses: Pose[], read: Read): Promise<string[]> {
-  const roles = new Map<string, Map<string, Role>>();
+  const roles = new Map([[PLACEHOLDER_STILL, new Map<string, Role>([["placeholder", { name: "placeholder", format: "svg" }]])]]);
   const add = (url: string, role: Role) => {
     if (url !== PLACEHOLDER_STILL) roles.set(url, (roles.get(url) ?? new Map()).set(role.name, role));
   };
@@ -46,6 +47,10 @@ async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Prom
     const { format, width, height, pages = 1 } = await picture.metadata();
     // The header alone does not show whether the rest of the file is there.
     await picture.raw().toBuffer();
+    // sharp also draws an SVG without its namespace, but a browser does not.
+    if (format === "svg" && !/<svg\s[^>]*\bxmlns=(["'])http:\/\/www\.w3\.org\/2000\/svg\1/.test(new TextDecoder().decode(bytes))) {
+      throw new Error("the SVG has no namespace");
+    }
     if (pages > 1) return [`${url} is animated`];
     return roles.flatMap(({ name, format: wanted, size }) => {
       if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];

@@ -4,6 +4,7 @@ import { expect, describe, it } from "vitest";
 import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import fixtureJson from "../../fixtures/media.json";
+import { finished } from "../../fixtures/finished";
 import { checkClips } from "../content/clips";
 import { withFixtures } from "../content/plugin";
 import type { Pose } from "../content/schema";
@@ -14,7 +15,7 @@ import { Skin } from "../vendor/talktofit/player/skin";
 import { availableClips, clipRecord, keyframeFrame, playable } from "./clips";
 
 /** With every pose finished, so that a draft does not fail these tests. */
-const markdown = posesFile.replace(/^- \*\*status\*\*: draft\n/gm, "");
+const markdown = finished(posesFile);
 const media = withFixtures(mediaJson as MediaFile, fixtureJson as unknown as MediaFile);
 type Files = Record<string, Uint8Array>;
 
