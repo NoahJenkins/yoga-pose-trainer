@@ -35,9 +35,23 @@ jobs:
       # Gitleaks still has the name of its first home in its own go.mod.
       - name: Look for leaked secrets
         run: go run github.com/zricethezav/gitleaks/v8@v8.30.1 git --redact --no-banner .
-      - name: Run every check except the browser tests
+      - name: Run every check that has no job below
         id: check
         run: ./check rest
+
+  clips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check the movement of the clips, and a build with held-back poses
+        run: ./check clips
 
   # Separate jobs and not a matrix, because the jobs of a matrix share one result and one set of outputs.
   browser-1:
@@ -76,7 +90,7 @@ jobs:
     steps: *browser
 
   check:
-    needs: [rest, browser-1, browser-2, browser-3]
+    needs: [rest, clips, browser-1, browser-2, browser-3]
     # Also after a failed, cancelled, or skipped job, so that it fails then and is never skipped itself.
     if: always()
     runs-on: ubuntu-latest

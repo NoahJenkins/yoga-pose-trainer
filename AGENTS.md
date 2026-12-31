@@ -1,6 +1,6 @@
 # Instructions for agents
 
-- `./check` runs every check (typecheck, lint, tests, clips, build, size budgets, a build with held-back poses, dependency audit). Add a new kind of check there, not in `.github/`. GitHub runs it as parallel jobs: `./check rest`, and `./check browser 1/3` to `3/3`. The job `check` passes only when all of them passed.
+- `./check` runs every check (typecheck, lint, tests, clips, build, size budgets, a build with held-back poses, dependency audit). Add a new kind of check there, not in `.github/`. GitHub runs it as parallel jobs: `./check rest`, `./check clips`, and `./check browser 1/3` to `3/3`. The job `check` passes only when all of them passed.
 - Build only what the request asks for. Keep it simple.
 - Use the platform and the standard library first. A new package needs a written reason in the pull request.
 - Never commit a secret. This site has no backend and needs none in v1.
