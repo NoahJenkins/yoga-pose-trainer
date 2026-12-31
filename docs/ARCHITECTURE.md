@@ -158,6 +158,8 @@ Seed content: every pose Wanda has finished, up to 36, in [content/poses.md](../
 The earlier [content/beginner-poses.md](../content/beginner-poses.md) is superseded and kept for reference.
 Excluded from beginner content, including as optional or harder variations: headstand, shoulderstand, plow,
 handstand, forearm stand, full wheel, breath retention, forceful breathing, jumping transitions, hot yoga.
+The build rejects known phrases for these (`findExcluded` in `src/content/schema.ts`), and no list of phrases is complete. So the
+safety reviewer reads all changed pose text for breath holding.
 `legs-up-the-wall` and `garland-pose` stay in the library as individual learning cards with their cautions,
 but are excluded from auto-generated flows.
 
