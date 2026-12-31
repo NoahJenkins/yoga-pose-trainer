@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Read } from "../content/clips";
-import type { ClipRecord, Pose, VariantReview } from "../content/schema";
+import { clipRecords, type ClipRecord, type Pose, type VariantReview } from "../content/schema";
 import { readClip } from "../vendor/talktofit/player/asset";
 import { bodyMedia, heldKeyframe, keyframeFrame, type Body } from "../viewer/clips";
 import type { ReviewPage, Shot } from "./sheet";
@@ -102,6 +102,17 @@ export function drawnFrom({ draw, values, shot, body, record }: Picture, read: R
 export function checkReview(poses: Pose[], drawn: Drawn, list: string, read: Read, open: (key: string) => Uint8Array | undefined, code: string): string[] {
   const { forms, pictures } = reviewPictures(poses);
   const problems: string[] = [];
+  // Without its default clip, a body has no forms above, but its other clips still need a review.
+  const listed = new Set(forms.map(({ record }) => record));
+  for (const { record } of poses.flatMap(clipRecords)) {
+    if (record.animationUrl && !listed.has(record)) problems.push(`${record.animationUrl} has no pictures for the review, because its pose has no default clip on this body`);
+  }
+  for (const pose of poses) {
+    for (const media of [pose.media, pose.media.female].filter(({ animationUrl }) => animationUrl)) {
+      const stills = [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])];
+      for (const url of stills) if (url && !url.endsWith(".webp")) problems.push(`${url} is not a picture of the clip of ${pose.id}: npm run review:render -- ${pose.id}`);
+    }
+  }
   for (const picture of pictures) {
     const { key, poseId } = picture;
     const [now, then, file] = [drawnFrom(picture, read, code), drawn[key], open(key)];
