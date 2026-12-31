@@ -1,6 +1,6 @@
 import { SaxesParser } from "saxes";
 import sharp from "sharp";
-import { once, type Findings, type Read } from "./clips.ts";
+import { noFindings, type Findings, type Picture, type Read } from "./clips.ts";
 import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
 
 /** The end of the address decides how the web server names a picture to the browser, so it must fit the format. */
@@ -18,7 +18,7 @@ interface Role {
  * an approved clip, and the placeholder. One picture can have many roles and must fit them all. The placeholder is a
  * drawing that fits any size, so it may stand in for every still.
  */
-export async function checkPictures(poses: Pose[], read: Read, findings: Findings = new Map()): Promise<string[]> {
+export async function checkPictures(poses: Pose[], read: Read, findings: Findings = noFindings()): Promise<string[]> {
   const roles = new Map([[PLACEHOLDER_STILL, new Map<string, Role>([["placeholder", { name: "placeholder", format: "svg" }]])]]);
   const add = (url: string, role: Role) => {
     if (url !== PLACEHOLDER_STILL) roles.set(url, (roles.get(url) ?? new Map()).set(role.name, role));
@@ -40,21 +40,15 @@ export async function checkPictures(poses: Pose[], read: Read, findings: Finding
       const file = read(url);
       // checkAssets and checkClips report a missing file.
       if (!file) return [];
-      return checkRoles(url, await once(findings, `picture ${file.hash}`, () => decode(file.bytes)), [...uses.values()]);
+      const picture = findings.pictures.get(file.hash) ?? decode(file.bytes);
+      findings.pictures.set(file.hash, picture);
+      return checkRoles(url, await picture, [...uses.values()]);
     }),
   );
   return problems.flat();
 }
 
-interface Picture {
-  format: string;
-  width: number;
-  height: number;
-  pages: number;
-}
-
-/** What a picture is, or why it cannot be decoded. */
-async function decode(bytes: Uint8Array): Promise<Picture | Error> {
+async function decode(bytes: Uint8Array): Promise<Picture> {
   try {
     const picture = sharp(bytes, { animated: true, failOn: "warning" });
     const { format, width, height, pages = 1 } = await picture.metadata();
@@ -63,12 +57,12 @@ async function decode(bytes: Uint8Array): Promise<Picture | Error> {
     if (format === "svg") checkSvg(bytes);
     return { format, width, height, pages };
   } catch (error) {
-    return error as Error;
+    return (error as Error).message;
   }
 }
 
-function checkRoles(url: string, picture: Picture | Error, roles: Role[]): string[] {
-  if (picture instanceof Error) return [`${url} cannot be decoded: ${picture.message}`];
+function checkRoles(url: string, picture: Picture, roles: Role[]): string[] {
+  if (typeof picture === "string") return [`${url} cannot be decoded: ${picture}`];
   const { format, width, height, pages } = picture;
   if (pages > 1) return [`${url} is animated`];
   return roles.flatMap(({ name, format: wanted, size }) => {

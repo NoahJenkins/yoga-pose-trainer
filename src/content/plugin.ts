@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { Plugin } from "vite";
-import type { Findings } from "./clips.ts";
+import { noFindings } from "./clips.ts";
 import type { Pose } from "./schema.ts";
 import { buildContent, checkAssets, type MediaFile } from "./source.ts";
 
@@ -39,7 +39,7 @@ export function contentPlugin(): Plugin {
       : new Map<string, string>();
   const texts = () => ["content/media.json", "content/poses.md", ...(mode === "fixture" ? ["fixtures/media.json"] : [])];
   const assets = () => new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
-  const findings: Findings = new Map();
+  const findings = noFindings();
   const build = async (): Promise<Record<string, string>> => {
     const read = (name: string) => readFileSync(join(root, name), "utf8");
     let media: MediaFile = JSON.parse(read("content/media.json"));

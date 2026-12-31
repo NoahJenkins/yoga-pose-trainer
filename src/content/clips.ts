@@ -14,17 +14,20 @@ import { clipRecords, type ClipRecord, type Pose, type VariantReview } from "./s
 /** Reads a file by its public address, or gives undefined when there is none. */
 export type Read = (url: string) => { bytes: Uint8Array; hash: string } | undefined;
 
+/** What a picture is, or why it cannot be decoded. */
+export type Picture = { format: string; width: number; height: number; pages: number } | string;
+
 /**
  * What earlier checks found, by the hashes of all files that the finding depends on. Loading a body and decoding a
  * picture are slow, so whoever checks more than once keeps one of these. A changed file has another hash, and so a new check.
+ * This only holds short texts and numbers: a file kept here would stay in memory after it changed.
  */
-export type Findings = Map<string, unknown>;
-
-/** The finding for a key, which this makes only the first time. A check that throws leaves none. */
-export function once<T>(findings: Findings, key: string, check: () => T): T {
-  if (!findings.has(key)) findings.set(key, check());
-  return findings.get(key) as T;
+export interface Findings {
+  /** The checks of bodies and equipment that found no problem. */
+  passed: Set<string>;
+  pictures: Map<string, Promise<Picture>>;
 }
+export const noFindings = (): Findings => ({ passed: new Set(), pictures: new Map() });
 
 const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -118,21 +121,32 @@ function checkRig({ header, ...rig }: { header: RigHeader } & Record<"spans" | "
  * Checks every clip that a record names. Returns the files that each clip shares with others: the rig, the skin, and
  * the equipment.
  */
-export function checkClips(poses: Pose[], read: Read, { fixtures = false, findings = new Map() as Findings } = {}): Map<VariantReview, string[]> {
+export function checkClips(poses: Pose[], read: Read, { fixtures = false, findings = noFindings() } = {}): Map<VariantReview, string[]> {
   const problems: string[] = [];
   const shared = new Map<VariantReview, string[]>();
+  /** Does a slow check, unless it has passed before. The key must name every file that the check depends on. */
+  const unlessPassed = (key: string, check: () => void) => {
+    if (findings.passed.has(key)) return;
+    check();
+    findings.passed.add(key);
+  };
 
   /** The two files of a rig or a piece of equipment. Many clips use the same ones. */
+  const pairs = new Map<string, Asset>();
   function pair(path: string, schema: z.ZodType, check: (asset: Asset) => void): Asset {
     const [json, bin] = [read(`${path}.json`), read(`${path}.bin`)];
     requireThat(json !== undefined && bin !== undefined, `needs ${path}.json and ${path}.bin`);
-    return once(findings, `${path} ${json.hash} ${bin.hash}`, () => {
+    let asset = pairs.get(path);
+    if (!asset) {
       const header: unknown = JSON.parse(new TextDecoder().decode(json.bytes));
-      checkHeader(`${path}.json`, schema, header);
-      const asset = new Asset(header as Header, new Uint8Array(bin.bytes).buffer);
-      check(asset);
-      return asset;
-    });
+      const opened = (asset = new Asset(header as Header, new Uint8Array(bin.bytes).buffer));
+      unlessPassed(`${path} ${json.hash} ${bin.hash}`, () => {
+        checkHeader(`${path}.json`, schema, header);
+        check(opened);
+      });
+      pairs.set(path, asset);
+    }
+    return asset;
   }
   const rigOf = (name: string) =>
     pair(`/data/rigs/${name}`, rigHeader, (asset) =>
@@ -222,8 +236,9 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false, findin
     return {
       clip,
       rig,
-      /** The files that decide how the body moves. */
-      hashes: [file.hash, ...["json", "bin"].map((type) => read(`/data/rigs/${header.rig}.${type}`)!.hash)].join(" "),
+      hash: file.hash,
+      /** The description of the rig. The clip itself names the hash of the rig's other file. */
+      rigHash: read(`/data/rigs/${header.rig}.json`)!.hash,
       moving,
       checkTrack,
       frames: depth.length,
@@ -291,7 +306,7 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false, findin
     if (!equal([...(header.props ?? [])].sort(), [...(record.props ?? [])].sort())) {
       throw new Error("has other props than its record");
     }
-    once(findings, `poses ${opened.hashes}`, () => checkPosing(new Skin(clip, rig), header.segments!.hold[0], "good"));
+    unlessPassed(`poses ${opened.hash} with ${opened.rigHash}`, () => checkPosing(new Skin(clip, rig), header.segments!.hold[0], "good"));
     return opened;
   }
 
@@ -320,7 +335,7 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false, findin
       const marked = clip.array(name, Uint16Array);
       if (!marked.length || marked.some((vertex) => vertex >= vertices)) throw new Error(`marks no place on the body in "${name}"`);
     }
-    once(findings, `poses ${opened.hashes} on ${base.hashes}`, () => {
+    unlessPassed(`poses ${opened.hash} on ${base.hash} with ${base.rigHash}`, () => {
       const skin = new Skin(base.clip, rig);
       skin.addForm("wrong", clip);
       checkPosing(skin, base.clip.header.segments!.hold[0], "wrong");

@@ -140,7 +140,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   not count there. It is only for a body without an approved clip.
 
 Loading bodies and decoding pictures is slow. So a check opens each file once, and checks that share a `findings` map look
-inside a file again only after it changed: every finding is kept under the hashes of all files that it depends on. The
+inside a file again only after it changed: every finding is kept under the hashes of all files that it depends on, and the files themselves are not kept. The
 development server checks the content once for `poses.json` and `safety.json`, and again only after a text or asset changed.
 
 A clip record has `props`, the props to name under the canvas. Until a pose has pictures and an approved clip, its poster and

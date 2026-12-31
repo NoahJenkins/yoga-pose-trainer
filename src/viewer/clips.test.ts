@@ -5,7 +5,7 @@ import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import fixtureJson from "../../fixtures/media.json";
 import { finished } from "../../fixtures/finished";
-import { checkClips, type Findings } from "../content/clips";
+import { checkClips, noFindings } from "../content/clips";
 import { withFixtures } from "../content/plugin";
 import type { Pose } from "../content/schema";
 import { buildContent, type MediaFile } from "../content/source";
@@ -107,7 +107,7 @@ describe("what may play", () => {
 describe("what may be published", () => {
   const url = "/data/clips/bridge-pose-male.bin";
   const wrong = "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin";
-  const findings: Findings = new Map();
+  const findings = noFindings();
   const check = (changed: Files = {}, pose: Pose = bridge()) => () => checkClips([pose], files(changed), { fixtures: true, findings });
 
   it("accepts the test clips in development, and never in the site", () => {

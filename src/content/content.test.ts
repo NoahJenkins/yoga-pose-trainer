@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import sharp from "sharp";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import mediaJson from "../../content/media.json";
@@ -8,7 +10,7 @@ import fixtureJson from "../../fixtures/media.json";
 import { finished } from "../../fixtures/finished";
 import { readClip } from "../vendor/talktofit/player/asset";
 import { Skin } from "../vendor/talktofit/player/skin";
-import { checkClips, type Findings } from "./clips";
+import { checkClips, noFindings } from "./clips";
 import { withFixtures } from "./plugin";
 import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, clipRecords, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
 import { buildContent, checkAssets, reviewHashes, type MediaFile } from "./source";
@@ -337,7 +339,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   const thumbnail = "/poses/bridge-pose/male/thumbnail.webp";
   const KEYS = 10;
   /** Shared by all tests, which change only one or two files each. */
-  const findings: Findings = new Map();
+  const findings = noFindings();
 
   const file = (bytes: Uint8Array) => ({ bytes, hash: createHash("sha256").update(bytes).digest("hex") });
   /** Files that stay the same for all tests. */
@@ -442,6 +444,9 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   });
 
   describe("a series of checks", () => {
+    // Also after a failure: a spy keeps every body that it saw in memory.
+    afterEach(() => vi.restoreAllMocks());
+
     /** The files that a check opens and looks into, with the number of times. */
     const watched = (changed: Files = {}) => {
       const opened: string[] = [];
@@ -463,7 +468,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     });
 
     it("decodes a picture and poses a body again only when their files change", async () => {
-      const options = { fixtures: true, findings: new Map() as Findings };
+      const options = { fixtures: true, findings: noFindings() };
       const pose = vi.spyOn(Skin.prototype, "pose");
       /** The pictures decoded and the number of bodies posed by one more check. */
       const work = async (checked: Pose, changed: Files = {}) => {
@@ -489,20 +494,71 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       // The correct form, and the two wrong forms that the player shows on it.
       const faster = { [good]: clip(good, (header) => (header.fps = 60)) };
       expect(await work(reviewed(faster), faster)).toEqual([[], 3]);
-      pose.mockRestore();
     });
 
-    it("finds a damaged file again, and a file that is damaged later", async () => {
-      const findings: Findings = new Map();
-      const check = (changed: Files = {}) => checkAssets([bridge()], urls, reader(changed), { fixtures: true, findings });
+    /** A header with other fields, as the bytes of its JSON file. */
+    const described = (json: Uint8Array, change: (header: { layout: Record<string, [number, number]> } & Header) => void = () => {}) => {
+      const header = JSON.parse(new TextDecoder().decode(json));
+      change(header);
+      return new TextEncoder().encode(JSON.stringify(header, null, 3));
+    };
+
+    it("poses the bodies again when only the description of their rig changes", async () => {
+      const options = { fixtures: true, findings: noFindings() };
+      const pose = vi.spyOn(Skin.prototype, "pose");
+      const rig = "/data/rigs/body-palm-male.json";
+      const edited = { [rig]: described(onDisk(rig)!) };
+      await checkAssets([bridge()], urls, reader({}), options);
+      const checked = reviewed(edited);
+      pose.mockClear();
+      await checkAssets([checked], urls, reader(edited), options);
+      // The clips of this body: the correct form, also as the left side, the modified one, and two wrong forms.
+      expect(pose).toHaveBeenCalledTimes(4);
+      await checkAssets([checked], urls, reader(edited), options);
+      expect(pose).toHaveBeenCalledTimes(4);
+    });
+
+    const rig = "/data/rigs/body-palm-male";
+    const seated: Files = { ...chair(0.5), [good]: clip(good, (header) => (header.stationary = "chair")) };
+    it.each<[string, Files, RegExp]>([
+      ["the description of a rig", { [`${rig}.json`]: described(onDisk(`${rig}.json`)!, ({ layout }) => (layout.bind![1] /= 2)) }, /needs a rig whose arrays fit together/],
+      ["the fields of a rig", { [`${rig}.json`]: described(onDisk(`${rig}.json`)!, (header) => (header.joints = [])) }, /problem in .*body-palm-male.json/],
+      ["the data of a rig", { [`${rig}.bin`]: new Uint8Array(8) }, /Damaged section/],
+      ["the description of equipment", { "/data/equipment/chair.json": described(seated["/data/equipment/chair.json"]!, (header) => (header.counts = [6])) }, /needs the equipment chair, whose arrays do not fit/],
+      ["the data of equipment", { "/data/equipment/chair.bin": new Uint8Array(8) }, /Damaged section/],
+      ["a clip", { [wrong]: clip(wrong, depthWith(-0.5)) }, /outside its path/],
+      ["a picture", { [poster]: new Uint8Array(8) }, /poster.webp cannot be decoded/],
+    ])("finds damage to %s after a check that passed, and as often as it checks", async (_, damage, message) => {
+      const checked = reviewed(seated);
+      const check = (changed: Files = {}) => gate({ ...seated, ...changed }, checked);
       await check();
-      const rig = "/data/rigs/body-palm-male.bin";
-      for (let i = 0; i < 2; i++) {
-        await expect(check({ [poster]: new Uint8Array(8) })).rejects.toThrow(/poster.webp cannot be decoded/);
-        await expect(check({ [rig]: new Uint8Array(8) })).rejects.toThrow(/Damaged section/);
-        await expect(check({ [wrong]: clip(wrong, depthWith(-0.5)) })).rejects.toThrow(/outside its path/);
-      }
+      for (let i = 0; i < 2; i++) await expect(check(damage)).rejects.toThrow(message);
       await expect(check()).resolves.toBeUndefined();
+    });
+
+    it("keeps no file in memory after it has changed", async () => {
+      setFlagsFromString("--expose-gc");
+      const collect = runInNewContext("gc") as () => void;
+      const MIB = 2 ** 20;
+      const used = () => (collect(), process.memoryUsage().arrayBuffers / MIB);
+      /** The same chair in a file of 4 MiB, which is another one for every number. */
+      const heavy = (n: number): Files => {
+        const small = seated["/data/equipment/chair.bin"]!;
+        const large = new Uint8Array(4 * MIB);
+        large.set(small);
+        large[large.length - 1] = n;
+        return { ...seated, "/data/equipment/chair.bin": large };
+      };
+      const options = { fixtures: true, findings: noFindings() };
+      const check = (n: number) => {
+        const changed = heavy(n);
+        return checkAssets([reviewed(changed)], urls, reader(changed), options);
+      };
+      await check(0);
+      const before = used();
+      for (let n = 1; n <= 5; n++) await check(n);
+      // Memory is free a moment after its collection, which can take longer on a busy machine.
+      await vi.waitFor(() => expect(used() - before).toBeLessThan(4), { timeout: 10_000, interval: 20 });
     });
   });
 

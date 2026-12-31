@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { checkClips, once, type Findings, type Read } from "./clips.ts";
+import { checkClips, noFindings, type Read } from "./clips.ts";
 import { checkPictures } from "./pictures.ts";
 import {
   EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
@@ -427,11 +427,14 @@ export async function checkAssets(
   poses: Pose[],
   urls: Iterable<string>,
   open: Read,
-  { fixtures = false, review = false, findings = new Map() as Findings } = {},
+  { fixtures = false, review = false, findings = noFindings() } = {},
 ): Promise<void> {
   // Many clips share the big rig, skin, and equipment files, so this opens each file once.
-  const files = new Map();
-  const read: Read = (url) => once(files, url, () => open(url));
+  const files = new Map<string, ReturnType<Read>>();
+  const read: Read = (url) => {
+    if (!files.has(url)) files.set(url, open(url));
+    return files.get(url);
+  };
   const shared = checkClips(poses, read, { fixtures, findings });
   if (review) return;
 
