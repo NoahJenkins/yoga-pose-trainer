@@ -1,0 +1,34 @@
+# TalktoFit 3D Exercises
+
+Copied from [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises) at commit
+`8fc05f3660be8f147a9da154aa6e653af374ee83`. MIT License, Copyright (c) 2026 Mustafa Cihat Aykaş: see [LICENSE](LICENSE).
+The license does not cover the TalktoFit name and logo, so do not use them as branding.
+
+| Here | Upstream |
+| --- | --- |
+| `player/` | `web/src/player/`, with the patches below |
+| `public/data/rigs/body-{palm,palm-bend}-{male,female}.*` | `data/rigs/`, unchanged |
+| `public/data/skins/{male,female}.jpg` | `data/skins/`, unchanged |
+| `LICENSE` | unchanged |
+| `PROVENANCE.md`, `FORMAT.md` | `PROVENANCE.md` and `docs/FORMAT.md`; our additions are at the end of `FORMAT.md` |
+
+`palm` is for open hands and `palm-bend` for hands on the floor. No other rig, clip, or equipment is copied.
+
+## Patches
+
+Search the code for `yoga:`. To update, copy the new files, make these changes again, and write down the new commit.
+
+- **Clock:** the entrance plays once, then the hold repeats. The exit plays only after a jump to it, and then stops.
+  `load()` can start in the hold, and `replay()` starts the entrance.
+- **Muscles:** `highlight()` replaces `select()` and the shares of `load()`. Working muscles are solid and stretched
+  muscles are hatched. The clip header names the muscle of each group and its views.
+- **Wrong forms:** `addForm()` reads a form from its own file. `compare()` takes 2.5 seconds instead of 0.6, starts from
+  the hold, can also be immediate, and marks only the region of the mistake. `wrong` stays set until the last of the
+  form is gone, so that the warning can stay as long.
+- **Camera:** no auto-rotation, zoom 0.6–1.8×, polar angle 30–100°, damping 0.08, and `orbit()`, `zoom()`, and `face()` for
+  the keyboard and the review sheets. A new size keeps the learner's angle. A reset stops what is left of a drag.
+- **Look:** a neutral gray body, and matte gray props.
+- **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
+  context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.
+- **Types:** `!` for this project's stricter TypeScript settings; `paint.ts` and `skin.ts` are left out of the type check
+  and the lint instead, to stay close to upstream.

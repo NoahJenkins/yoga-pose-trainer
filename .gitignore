@@ -2,6 +2,9 @@
 .DS_Store
 node_modules/
 dist/
+dist-review/
+review/renders/
 coverage/
 playwright-report/
 test-results/
+sample-progress.json

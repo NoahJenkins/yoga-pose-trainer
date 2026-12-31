@@ -1,0 +1,113 @@
+/* Design tokens from docs/design/ux.md §12. */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --surface-sunken: #ede9e1;
+  --ink: #1f2a26;
+  --ink-muted: #5b6660;
+  --border: #dcd6cb; /* decoration only */
+  --border-strong: #7a827c;
+  --primary: #2f6b57;
+  --primary-hover: #255646;
+  --on-primary: #ffffff; /* also on grade and danger buttons */
+  --primary-soft: #e3ede7;
+  --accent: #c97b5a; /* decoration only, never text */
+  --accent-ink: #8a5a2b;
+  --grade-again: #9c4a3c;
+  --grade-hard: #8a5a2b;
+  --grade-good: #2f6b57;
+  --grade-easy: #3d6b8a;
+  --caution-bg: #fbefd9;
+  --caution-ink: #7a4b12;
+  --danger: #9c4a3c;
+  --focus: #1f5fa8;
+  --heat-0: #ede9e1;
+  --heat-1: #a9cdbc;
+  --heat-2: #7cad98;
+  --heat-3: #538c76;
+  --heat-4: #2f6b57;
+
+  /* The viewer and still images stay light in both themes. */
+  --viewer-bg: #ffffff;
+  --viewer-body: #c9c9c9;
+  --viewer-working: #d7262f;
+  --viewer-stretched: #e0581a;
+
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-body: "Nunito Sans Variable", system-ui, sans-serif;
+
+  /* font shorthand: weight size/line-height family */
+  --text-display: 600 2rem/2.375rem var(--font-display);
+  --text-h1: 600 1.625rem/2rem var(--font-display);
+  --text-h2: 600 1.375rem/1.75rem var(--font-display);
+  --text-h3: 700 1.125rem/1.5rem var(--font-body);
+  --text-body: 400 1rem/1.5rem var(--font-body);
+  --text-small: 400 0.875rem/1.25rem var(--font-body);
+  --text-label: 700 1rem/1.25rem var(--font-body);
+  --text-caption: 600 0.75rem/1rem var(--font-body);
+  --text-stat: 600 2rem/2.25rem var(--font-display);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 999px;
+
+  --shadow-1: 0 1px 2px rgb(31 42 38 / 0.06), 0 2px 8px rgb(31 42 38 / 0.05);
+  --shadow-2: 0 4px 12px rgb(31 42 38 / 0.08), 0 12px 32px rgb(31 42 38 / 0.08);
+  --shadow-3: 0 12px 40px rgb(31 42 38 / 0.16);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-display: 600 2.75rem/3.125rem var(--font-display);
+    --text-h1: 600 2rem/2.375rem var(--font-display);
+    --text-h2: 600 1.5rem/1.875rem var(--font-display);
+    --text-stat: 600 2.5rem/2.75rem var(--font-display);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c2421;
+    --surface: #242e2a;
+    --surface-sunken: #151c19;
+    --ink: #dde5df;
+    --ink-muted: #a9b5ae;
+    --border: #3a4741;
+    --border-strong: #8a968e;
+    --primary: #7fbfa6;
+    --primary-hover: #9ad0ba;
+    --on-primary: #1c2421;
+    --primary-soft: #2d4038;
+    --grade-again: #f0a99c;
+    --grade-hard: #e3c28a;
+    --grade-good: #7fbfa6;
+    --grade-easy: #9cc5e0;
+    --caution-bg: #3d3220;
+    --caution-ink: #f2d5a5;
+    --danger: #f0a99c;
+    --focus: #9cc8ff;
+    --heat-0: #2d3833;
+    --heat-1: #45695b;
+    --heat-2: #5f8b7a;
+    --heat-3: #7cad99;
+    --heat-4: #9ad0ba;
+
+    /* Dark surfaces use a 1px border instead of a shadow. */
+    --shadow-1: 0 0 0 1px var(--border);
+    --shadow-2: 0 0 0 1px var(--border);
+    --shadow-3: 0 0 0 1px var(--border);
+  }
+}

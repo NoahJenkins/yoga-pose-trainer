@@ -1,0 +1,200 @@
+{
+  "mistakeVariants": {
+    "bridge-pose__head-turned-slightly": {
+      "male": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-male.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "d23b39b733a660c9b17ea5c577959c11de0e9a1fe5511d4d3f6110505f9cf9ae",
+        "stillUrl": "/poses/bridge-pose/male/head-turned-slightly.webp"
+      },
+      "female": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-female.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "65f7e7a83c7dce2dfcead91fc8673c2c53c6ec3017a2429971519e30868bda4a",
+        "stillUrl": "/poses/bridge-pose/female/head-turned-slightly.webp"
+      }
+    },
+    "bridge-pose__knees-slightly-apart": {
+      "male": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "0e5e13bc2821d5fc30ec1582b17e458d762e3b995e66306a4aea97eb3bf8a685",
+        "stillUrl": "/poses/bridge-pose/male/knees-slightly-apart.webp"
+      },
+      "female": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-female.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "744fa97ed31fb5a41ca837cf91e1c125ef4a9ec6dc70d08b4078cd80f8a8339a",
+        "stillUrl": "/poses/bridge-pose/female/knees-slightly-apart.webp"
+      }
+    }
+  },
+  "poses": {
+    "bridge-pose": {
+      "male": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose-male.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "7d6ab6c671fbff77f12819cf5a85e449cb9add43f939a452d25fbc211766d533",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 89
+          },
+          "hold": {
+            "startFrame": 90,
+            "endFrame": 210
+          },
+          "exit": {
+            "startFrame": 211,
+            "endFrame": 330
+          }
+        },
+        "posterUrl": "/poses/bridge-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/male/poster.webp",
+        "stillsReviewedBy": "Fixture, not reviewed",
+        "keyframeStillUrls": [
+          "/poses/bridge-pose/male/keyframe-1.webp",
+          "/poses/bridge-pose/male/keyframe-2.webp",
+          "/poses/bridge-pose/male/keyframe-3.webp",
+          "/poses/bridge-pose/male/keyframe-4.webp"
+        ],
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/bridge-pose__left-male.bin",
+          "reviewedBy": "Fixture, not reviewed",
+          "contentHash": "7d6ab6c671fbff77f12819cf5a85e449cb9add43f939a452d25fbc211766d533",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 89
+            },
+            "hold": {
+              "startFrame": 90,
+              "endFrame": 210
+            },
+            "exit": {
+              "startFrame": 211,
+              "endFrame": 330
+            }
+          }
+        },
+        "modifications": [
+          {
+            "modificationIndex": 1,
+            "animationStatus": "approved",
+            "animationUrl": "/data/clips/bridge-pose__modified-male.bin",
+            "reviewedBy": "Fixture, not reviewed",
+            "contentHash": "6f5042a542f4f25398b5362ce5269cd15033fc0bb673d033ed21283c941eef5f",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 89
+              },
+              "hold": {
+                "startFrame": 90,
+                "endFrame": 210
+              },
+              "exit": {
+                "startFrame": 211,
+                "endFrame": 330
+              }
+            },
+            "props": [
+              "block",
+              "bolster",
+              "strap",
+              "chair",
+              "wall"
+            ],
+            "stillUrl": "/poses/bridge-pose/male/modification-2.webp"
+          }
+        ]
+      },
+      "female": {
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bridge-pose-female.bin",
+        "reviewedBy": "Fixture, not reviewed",
+        "contentHash": "874246dd50cda69c4f320ad78f70e48d1d4b3776e1a2a0bda8b01641b7c90db9",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 89
+          },
+          "hold": {
+            "startFrame": 90,
+            "endFrame": 210
+          },
+          "exit": {
+            "startFrame": 211,
+            "endFrame": 330
+          }
+        },
+        "posterUrl": "/poses/bridge-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/female/poster.webp",
+        "stillsReviewedBy": "Fixture, not reviewed",
+        "keyframeStillUrls": [
+          "/poses/bridge-pose/female/keyframe-1.webp",
+          "/poses/bridge-pose/female/keyframe-2.webp",
+          "/poses/bridge-pose/female/keyframe-3.webp",
+          "/poses/bridge-pose/female/keyframe-4.webp"
+        ],
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/bridge-pose__left-female.bin",
+          "reviewedBy": "Fixture, not reviewed",
+          "contentHash": "874246dd50cda69c4f320ad78f70e48d1d4b3776e1a2a0bda8b01641b7c90db9",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 89
+            },
+            "hold": {
+              "startFrame": 90,
+              "endFrame": 210
+            },
+            "exit": {
+              "startFrame": 211,
+              "endFrame": 330
+            }
+          }
+        },
+        "modifications": [
+          {
+            "modificationIndex": 1,
+            "animationStatus": "approved",
+            "animationUrl": "/data/clips/bridge-pose__modified-female.bin",
+            "reviewedBy": "Fixture, not reviewed",
+            "contentHash": "6c5e410276e50be049e09da861e3fec7a59f4ae25b603c6e5bbfac269082e882",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 89
+              },
+              "hold": {
+                "startFrame": 90,
+                "endFrame": 210
+              },
+              "exit": {
+                "startFrame": 211,
+                "endFrame": 330
+              }
+            },
+            "props": [
+              "block",
+              "bolster",
+              "strap",
+              "chair",
+              "wall"
+            ],
+            "stillUrl": "/poses/bridge-pose/female/modification-2.webp"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -17,12 +17,15 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "noEmit": true,
+    "allowImportingTsExtensions": true,
     "types": [
       "vite/client"
     ]
   },
   "include": [
     "src",
+    "e2e",
+    "fixtures/progress.ts",
     "vite.config.ts"
   ]
 }
