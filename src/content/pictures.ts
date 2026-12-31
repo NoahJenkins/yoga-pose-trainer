@@ -1,3 +1,4 @@
+import { SaxesParser } from "saxes";
 import sharp from "sharp";
 import type { Read } from "./clips.ts";
 import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
@@ -47,10 +48,7 @@ async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Prom
     const { format, width, height, pages = 1 } = await picture.metadata();
     // The header alone does not show whether the rest of the file is there.
     await picture.raw().toBuffer();
-    // sharp also draws an SVG without its namespace, but a browser does not.
-    if (format === "svg" && !/<svg\s[^>]*\bxmlns=(["'])http:\/\/www\.w3\.org\/2000\/svg\1/.test(new TextDecoder().decode(bytes))) {
-      throw new Error("the SVG has no namespace");
-    }
+    if (format === "svg") checkSvg(bytes);
     if (pages > 1) return [`${url} is animated`];
     return roles.flatMap(({ name, format: wanted, size }) => {
       if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];
@@ -60,4 +58,16 @@ async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Prom
   } catch (error) {
     return [`${url} cannot be decoded: ${(error as Error).message}`];
   }
+}
+
+/** sharp also draws an SVG with a wrong namespace or other mistakes that a browser refuses, so this reads it as strictly. */
+function checkSvg(bytes: Uint8Array) {
+  const parser = new SaxesParser({ xmlns: true });
+  let root: { local: string; uri: string } | undefined;
+  parser.on("opentag", (tag) => (root ??= tag));
+  parser.on("error", (error) => {
+    throw error;
+  });
+  parser.write(new TextDecoder("utf-8", { fatal: true }).decode(bytes)).close();
+  if (root?.local !== "svg" || root.uri !== "http://www.w3.org/2000/svg") throw new Error("the root is no svg element of the SVG namespace");
 }

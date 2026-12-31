@@ -87,6 +87,8 @@ The JSON is not committed, so Wanda's text has one home:
 `content/poses.md`: the pose and all links to it are left out, and `./check` still passes. Keep the rest of its text complete, because
 many tests open a pose by name and read held-back poses too: import `test` from `e2e/test.ts` (lint asks for it), and give a
 test of what learners get `test.use({ published: true })`, with the poses and their number from `/content/poses.json`.
+If the pose has files in `public/`, move them to `review/`: nothing of a held-back pose may ship, so the build refuses them there.
+The preview with test clips (`npm run fixture`) skips the test files of a held-back pose by itself.
 `scripts/check-draft.sh`, a part of `./check`, holds back some poses in a copy of the project to prove this.
 
 `/content/poses.json` is an array of `Pose`, following section 14 of [docs/design/ux.md](design/ux.md), except that it uses the
@@ -132,7 +134,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   fails and prints the new hash. Set it only after Wanda has reviewed the change.
 - **Pictures** (`src/content/pictures.ts`): every still must be a WebP file that decodes completely (with `sharp`, only at build time), a poster
   1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too, and the
-  placeholder must be an SVG file that decodes.
+  placeholder must be an SVG file that a browser can draw: `saxes`, only used at build time, reads it as strictly as a browser does.
 - **Pictures of approved clips** (`src/content/schema.ts`): reduced motion shows stills in place of a clip. So an approved default clip needs a
   poster, a thumbnail, and one still for each keyframe, and an approved modification or wrong form needs its `stillUrl`. The placeholder does
   not count there. It is only for a body without an approved clip.

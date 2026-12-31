@@ -423,6 +423,8 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     await expect(gate()).resolves.toBeUndefined();
     await expect(gate({}, bridge(), ["/data/clips/draft-male.bin"])).rejects.toThrow(/draft-male.bin is not an approved/);
     await expect(gate({}, bridge(), ["/poses/tree-pose/male/still.webp"])).rejects.toThrow(/still.webp is not an approved/);
+    const spaced = new TextDecoder().decode(onDisk(PLACEHOLDER_STILL)).replace("xmlns=", "xmlns = ");
+    await expect(gate({ [PLACEHOLDER_STILL]: new TextEncoder().encode(spaced) })).resolves.toBeUndefined();
     await expect(gate({ [good]: undefined })).rejects.toThrow(/bridge-pose-male.bin is missing/);
     await expect(gate({ [poster]: undefined })).rejects.toThrow(/poster.webp is missing/);
     await expect(gate({ [PLACEHOLDER_STILL]: undefined })).rejects.toThrow(/placeholder.svg is missing/);
@@ -648,7 +650,8 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       ["text", "not a picture", /placeholder\.svg cannot be decoded/],
       ["nothing", "", /placeholder\.svg cannot be decoded/],
       ["half of the file", drawing.slice(0, drawing.length / 2), /placeholder\.svg cannot be decoded/],
-      ["a drawing without its namespace", drawing.replace(/ xmlns="[^"]+"/, ""), /placeholder\.svg cannot be decoded: the SVG has no namespace/],
+      ["a drawing without its namespace", drawing.replace(/ xmlns="[^"]+"/, ""), /placeholder\.svg cannot be decoded: the root is no svg element/],
+      ["a drawing with a lookalike of its namespace", drawing.replace(" xmlns=", " data-xmlns="), /placeholder\.svg cannot be decoded: the root is no svg element/],
       ["a photo", onDisk(poster)!, /placeholder\.svg is webp, but a placeholder must be svg/],
     ])("rejects %s in place of the placeholder, also when no pose has another picture", async (_, content, message) => {
       const files = { [PLACEHOLDER_STILL]: typeof content === "string" ? new TextEncoder().encode(content) : content };
@@ -774,7 +777,39 @@ describe("excluded content", () => {
     expect(texts.filter((text) => !findExcluded(text)?.startsWith("breath retention"))).toEqual([]);
   });
 
+  it("rejects any time between breathing in and letting the breath out", () => {
+    const starts = ["Take a breath", "Take a deep breath in", "Breathe in", "Inhale slowly", "Fill your lungs"];
+    const between = [
+      "count to five", "count slowly to five", "count five seconds", "count down from five", "wait", "pause for a moment",
+      "stay for five seconds", "do nothing for five seconds", "after five seconds", "rest a few beats", "be still for a while",
+    ];
+    const ends = [
+      "let it out", "let the air out", "let go of the breath", "release it", "release the breath", "breathe out", "exhale",
+      "blow the air out", "empty your lungs",
+    ];
+    const joins = [[", ", ", and "], [". ", ". "], [", then ", ", then "], [" and ", ", then "]];
+    const texts = starts.flatMap((start) =>
+      between.flatMap((time) => ends.flatMap((end) => joins.map(([a, b]) => `${start}${a}${time}${b}${end}.`))),
+    );
+    expect(texts.filter((text) => !findExcluded(text)?.startsWith("breath retention"))).toEqual([]);
+  });
+
+  it("allows counting and timing a breath that keeps moving", () => {
+    const parts = (verb: string) => [`${verb} for four counts`, `${verb} for a count of four`, `${verb} for four seconds`, `${verb} as you count to four`];
+    const texts = ["Breathe in", "Inhale"].flatMap((start) =>
+      parts(start).flatMap((a) => ["breathe out", "exhale", "let it out"].flatMap((end) => parts(end).map((b) => `${a}, then ${b}.`))),
+    );
+    texts.push(
+      "Take a breath, then let it out.", "Inhale, count your breaths, and exhale.", "Inhale, lift your arms, and exhale to lower them.",
+      "Inhale and lift your arms for five seconds, then exhale.", "Take a breath, then release the strap.",
+    );
+    expect(texts.filter((text) => findExcluded(text))).toEqual([]);
+  });
+
   it.each([
+    "Take a breath, count to five, and let it out.",
+    "Take a breath and count to five.",
+    "Exhale after five seconds.",
     "Take a breath and hold it for five seconds.",
     "Do not exhale for five seconds.",
     "Keep the air in your lungs.",

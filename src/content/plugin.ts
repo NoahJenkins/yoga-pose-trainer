@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { Plugin } from "vite";
+import type { Pose } from "./schema.ts";
 import { buildContent, checkAssets, type MediaFile } from "./source.ts";
 
 const TYPES: Record<string, string> = { ".webp": "image/webp", ".json": "application/json" };
@@ -42,6 +43,8 @@ export function contentPlugin(): Plugin {
     const { poses, safety } = buildContent(read("content/poses.md"), media, { review: mode === "review" });
 
     const files = new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
+    // The files of a held-back test pose are not in use, and only that pose may miss from the preview.
+    if (mode === "fixture") for (const url of files.keys()) if (isHeldBack(url, media, poses)) files.delete(url);
     const open = (url: string) => {
       const path = files.get(url);
       if (!path) return undefined;
@@ -84,6 +87,12 @@ export function contentPlugin(): Plugin {
       });
     },
   };
+}
+
+/** Whether a clip or picture belongs to a pose that has media but is not published. */
+function isHeldBack(url: string, media: MediaFile, poses: Pose[]): boolean {
+  const id = /^\/(?:poses\/([^/]+)\/|data\/clips\/(.+?)(?:__.+)?-(?:male|female)\.bin$)/.exec(url)?.slice(1).find(Boolean);
+  return id !== undefined && id in media.poses && !poses.some((pose) => pose.id === id);
 }
 
 /** The content's media, with the clips of the test poses. */

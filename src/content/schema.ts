@@ -48,8 +48,14 @@ const BREATH = String.raw`\b(?:breath(?:e|es|ing)? (?:in|out)\b(?! and (?:in|out
 const INHALE = String.raw`(?:${BREATH}|\b(?:tak|draw|get|suck|gulp|sip|grab|hav)(?:e|es|ing|s|p?ing)? (?:in )?(?:(?:a|an|one|another|your|the|that|this) )(?:[\w,]+ ){0,3}breath\b(?: in\b)?|\b(?:fill|empty)(?:ing)? (?:(?:your|the) )?(?:lungs|chest|belly)(?: with (?:air|breath))?)(?: \w+ly)?(?: through (?:\w+ )?(?:nose|mouth|nostrils))?`;
 /** What someone could be told not to do with "it", the breath. "Do not hold it" and "keep it steady" are good advice. */
 const KEEP_IT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:hold|keep|retain|trap|lock|suspend|contain)(?:p?ing)? (?:it|that breath|the air|that air)\b(?! (?:\w+ )?(?:mov|flow|go|com|stead|smooth|slow|even|eas|soft|calm|relax|natural|light|gentl|continu|regular|quiet|deep|long|full|comfortabl))`;
+/** The end of a breath, also as "let it out". */
+const RELEASE = String.raw`(?:${BREATH}|\b(?:let(?:ting)? (?:it|(?:the|your|that) (?:breath|air)) (?:all )?(?:out|go)\b|let(?:ting)? (?:go of|out) (?:it|(?:the|your|that) (?:breath|air))\b|(?:releas|expel)(?:l?ing|e)? (?:it|(?:the|your|that) (?:breath|air))\b|(?:blow|push|sigh)(?:ing)? (?:it|(?:the|your) (?:breath|air)) out\b|empty(?:ing)? (?:(?:your|the) )?(?:lungs|chest|belly)\b))`;
+/** "count to five", but not "breathe in as you count to five", "for a count of five", or "count your breaths". */
+const COUNT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no|while|as|as you|while you) (?:\w+ly )?)\bcount(?:ing)? (?:\w+ly )?(?:(?:up |down )?(?:to|from|for)|\d+|one|two|three|four|five|six|seven|eight|nine|ten|a few|(?:some|the) (?:seconds|beats|heartbeats))\b`;
+/** Some time between two parts of a breath. */
+const TIME = String.raw`\b(?:seconds?|counts|count of|(?:a|one) count|beats?|heartbeats?|moments?|minutes?|while)\b`;
 /** "Pause without straining" and "pause for three breaths" keep the breath moving. */
-const WAIT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:(?:wait|paus|count|linger)(?:e|es|s|ing)?|hold(?:ing)?(?= (?:it|for|there|here|\d+)\b|[.,;:!]|$))\b(?! (?:\w+ )?for (?:\w+ ){1,3}breaths)`;
+const WAIT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:(?:wait|paus|linger)(?:e|es|s|ing)?|hold(?:ing)?(?= (?:it|for|there|here|\d+)\b|[.,;:!]|$))\b(?! (?:\w+ )?for (?:\w+ ){1,3}breaths)`;
 /**
  * Ways to tell someone to hold the breath. This catches the usual wordings, not every possible one: Wanda's review of
  * the text stays the real safeguard.
@@ -64,14 +70,18 @@ const BREATH_RETENTION = [
   String.raw`\b(?:do not|don['’]t|without|avoid) (?:inhal|exhal)(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|yet)\b|$)`,
   String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your|that|all) )?(?:air|breath) (?:in|inside)(?: of)? (?:(?:the|your) )?(?:lungs|chest|body)\b`,
   // "breathe in, then wait", but not "inhale and hold the strap"
-  String.raw`${INHALE}(?:(?: \w+){0,3},?|[.;:!])(?: and| then| but)* (?!count)${WAIT}`,
+  String.raw`${INHALE}(?:(?: \w+){0,3},?|[.;:!])(?: and| then| but)* (?:${WAIT}|${COUNT})`,
   // "take a breath and hold it", "breathe in deeply. Keep it there"
   String.raw`(?:${INHALE}|\bbreath\b)(?: \w+){0,2}[.,;:!]?(?: and| then| but)* ${KEEP_IT}`,
   // "breathe in for four, hold for four, breathe out", "inhale, stay still for five seconds, exhale"
-  String.raw`${INHALE}.{0,60}(?:${WAIT}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}\b(?:seconds?|counts?)\b).{0,60}${BREATH}`,
+  String.raw`${INHALE}.{0,60}(?:${WAIT}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}${TIME}).{0,60}${RELEASE}`,
+  // "take a breath, count to five, and let it out", "inhale. After five seconds, exhale", but not "inhale for four, exhale"
+  String.raw`${INHALE}(?:.{0,60}${COUNT}|[^.,;:!]{0,40}(?:[.,;:!]|\bthen\b|\band (?=(?:stay|remain|rest|be|do|keep|stand|sit|lie|after)\b))(?:(?!${BREATH}).){0,40}${TIME}).{0,40}${RELEASE}`,
+  // "exhale after five seconds"
+  String.raw`${RELEASE} (?:only )?(?:after|in) (?:\w+ ){0,3}${TIME}`,
   // "wait five seconds before breathing out", "pause for a moment, then exhale"
-  String.raw`\b(?:wait|paus|hold|stop|linger|delay|count)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|let(?:ting)? (?:it|the air|the breath|your breath) (?:out|go))`,
-  String.raw`\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}${BREATH}`,
+  String.raw`\b(?:wait|paus|hold|stop|linger|delay|count)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|${RELEASE})`,
+  String.raw`\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}${RELEASE}`,
   String.raw`\b(?:delay|postpone)(?:ing)? (?:(?:the|your|each|every) )?(?:next )?(?:breath|inhal|exhal)`,
   String.raw`\b(?:hold|paus)(?:e|ing)? (?:\w+ ){0,4}(?:after|at the (?:top|end|bottom) of) (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
   String.raw`\b(?:stay|wait|rest|remain|linger|stop)(?:p?ing)? (?:\w+ ){0,3}at the (?:top|end|bottom) of (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
