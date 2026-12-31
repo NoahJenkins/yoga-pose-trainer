@@ -141,26 +141,39 @@ test("shows the poster until the 3D view is ready, without moving the page", asy
 });
 
 test("plays the entrance once, then repeats only the hold", async ({ page }) => {
+  // Notes every frame in the page itself, because this test may look only seconds later on a busy machine.
+  await page.addInitScript(() => {
+    const frames: number[] = [];
+    Object.assign(window, { frames });
+    const note = () => {
+      const slider = document.querySelector<HTMLInputElement>("[aria-label='Animation timeline']");
+      if (slider && Number(slider.value) !== frames.at(-1)) frames.push(Number(slider.value));
+      requestAnimationFrame(note);
+    };
+    requestAnimationFrame(note);
+  });
+  const noted = () => page.evaluate(() => (window as unknown as { frames: number[] }).frames);
+  const forget = () => page.evaluate(() => void (window as unknown as { frames: number[] }).frames.splice(0));
   await open(page);
-  await expect(viewer(page).getByText("Frame 1", { exact: false })).toBeVisible();
-  await expect.poll(() => frame(page)).toBeGreaterThan(0);
-  expect(await frame(page)).toBeLessThan(90);
+  await expect.poll(async () => (await noted()).length).toBeGreaterThan(2);
+  const [first, second] = await noted();
+  expect(first).toBeLessThan(30);
+  expect(second).toBeGreaterThan(first!);
+  expect(second).toBeLessThan(90);
+
+  // Until the hold has started again.
   await button(page, "Pause animation").click();
   await timeline(page).fill("205");
+  await forget();
   await button(page, "Play animation").click();
-  // Collects the frames until the hold has started again.
-  const seen: number[] = [];
-  await expect
-    .poll(async () => {
-      seen.push(await frame(page));
-      return seen.some((value) => value < 150);
-    }, { intervals: [50] })
-    .toBe(true);
-  expect(Math.min(...seen)).toBeGreaterThanOrEqual(90);
-  expect(Math.max(...seen)).toBeLessThanOrEqual(210);
+  await expect.poll(async () => (await noted()).some((value) => value < 150)).toBe(true);
+  const hold = await noted();
+  expect(Math.min(...hold)).toBeGreaterThanOrEqual(90);
+  expect(Math.max(...hold)).toBeLessThanOrEqual(210);
 
+  await forget();
   await button(page, "Replay").click();
-  expect(await frame(page)).toBeLessThan(90);
+  await expect.poll(async () => (await noted()).some((value) => value < 90)).toBe(true);
 });
 
 test("playback bar: pause, scrub, count, step, speed, and breath", async ({ page }) => {
