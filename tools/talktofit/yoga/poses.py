@@ -4,7 +4,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 '__modified' the beginner modification, and '__wrong__<label>' a wrong form. docs/ASSET-PIPELINE.md explains how to add a pose.
 """
 import props
-from engine import Clip, Flat, Free, Key, Kneel, Moment, Palm, both, fit, found, np, pose as solve, replace
+from engine import Clip, Flat, Free, Key, Kneel, Moment, Palm, both, fit, found, mirrored, np, pose as solve, replace
 
 POSES = {}
 def pose(id, modification=None):
@@ -98,3 +98,35 @@ def childs(f, chest=22, bend=24, nod=11, cushion=False):
 @pose('childs-pose', modification=0)
 def childs_pose(f):
     return {'': childs(f), '__modified': childs(f, 20.8, 28, 12, cushion=True)}
+
+
+# --- Warrior II
+
+def warrior(f, bent=122, back=.52, side=lambda key: key, wrong=lambda key: key):
+    """The right foot (L) is in front, towards -x, and the chest opens to +z. `back` is where the ball of the back foot stands."""
+    start = TALL.but(feet=dict(L=Flat(-.06, -.092, -90), R=Flat(-.06, .092, -90)), hands=both(lambda sd: Free((.21, -1, .02), tw=88)), knee=174, turn=-90, long=(0, 0))
+    # The arms stay level, also when the trunk leans. They are in the axes of the pelvis, which looks 12° towards the front foot.
+    c, s = np.cos(np.radians(12)), np.sin(np.radians(12)); arms = both(lambda sd: Free((c, -.03, -sd * s), (-sd * s, -.45, -c), 9, 172))
+    def make(x, y, front, out):
+        return Key(feet=dict(L=Flat(-front, 0, -90, knee=(-1, 0, out)), R=Flat(back, .07, -8)), hands=arms, hips=(x, y, -.01), turn=-12, lean=1.5, twist=12, look=-62)
+    knee = lambda axis: lambda w: 100 * (w['kneeL'] - w['ankleL'])[axis]      # over the ankle, and in line with the middle toes
+    held = fit(f, make, (0, .76, .62, .1), {'kneeL': bent, 'kneeR': 173, knee(0): 0, knee(2): 0})
+    low = both(lambda sd: Free((.52, -1, .06), tw=88))      # clear of the thighs, which go apart
+    stance = found(f, held.but(hands=low, hips=None, knee=172, weight=.53, look=-20))      # both knees are almost straight
+    # One foot after the other. In between, both feet stand and share the weight.
+    between = found(f, start.but(feet=dict(L=held.feet['L'], R=start.feet['R']), turn=-75, knee=168, weight=.5, hands=low))
+    turned = lambda *moments: [Moment(seconds, side(key)) for seconds, key in moments]
+    back_leg = 'L' if side is mirrored else 'R'      # its hip is the one that opens
+    return Clip(turned((2, start), (2, between), (2, stance), (4, wrong(held))), 8, turned((1.2, stance), (1.4, between), (1.4, start)),
+                [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale'), (18, 'exhale')],
+                sides={('Hip Flexors', 'stretched'): back_leg}, camera=(20, 10), compact=True)
+
+@pose('warrior-ii', modification=0)
+def warrior_ii(f):
+    return {
+        '': warrior(f), '__left': warrior(f, side=mirrored), '__modified': warrior(f, 142, .44),
+        '__wrong__front-knee-slightly-inward': warrior(f, wrong=lambda key: key.but(knees_in=dict(L=.025, R=0))),
+        # The legs and pelvis stay. The waist bends until the line from the hips to the neck leans 10°.
+        '__wrong__torso-leaning-forward': warrior(f, wrong=lambda key: key.but(side=12.5)),
+        '__wrong__shoulders-shrugged': warrior(f, wrong=lambda key: key.but(shoulders=both(lambda sd: (0, .030, 0)))),
+    }

@@ -212,6 +212,7 @@ class Clip:
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+    compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
 
 class Motion:

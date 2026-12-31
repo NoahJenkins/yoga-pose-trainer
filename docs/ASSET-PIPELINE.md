@@ -84,6 +84,7 @@ python3 -m venv .venv
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
 - **Stored poses:** only as many as needed to stay within 1 mm of the calculated movement. The player blends the others.
+  `Clip(compact=True)` needs about a third fewer poses for the same 1 mm, for a pose with much movement such as Warrior II.
 
 ## Names
 

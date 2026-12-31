@@ -103,15 +103,40 @@ def thin(p, tolerance=.001, most=15):
         keep.append(best)
     return keep
 
+def compact(p, M, q, tolerance=.00098):
+    """Like thin(), with about a third fewer poses. thin() keeps poses of the movement itself, so the blend is always on the inner side
+    of a curve. Here the stored poses go a little to the outer side, so the blend is off by half as much and the steps can be longer.
+    The first and last pose stay. Returns the frames, and the poses to store for them."""
+    X = M.reshape(len(M), -1); middle = q.mean(1)
+    for loose in np.arange(2.2, 1, -.1):
+        keep = thin(p, tolerance * loose); B = np.array([np.interp(np.arange(len(p)), keep, e) for e in np.eye(len(keep))]).T; weight = np.ones(len(p))
+        if len(keep) < 3: break
+        for _ in range(12):
+            rest = X - B[:, [0, -1]] @ X[[0, -1]]; K = np.vstack([X[:1], np.linalg.lstsq(B[:, 1:-1] * weight[:, None], rest * weight[:, None], rcond=None)[0], X[-1:]])
+            K = np.round(turns(K.reshape(-1, *M.shape[1:]), middle) * 2 ** 13) / 2 ** 13; off = np.linalg.norm(points(q, (B @ K.reshape(len(K), -1)).reshape(M.shape)) - p, axis=2).max(1)
+            if off.max() < tolerance: return keep, K
+            weight = np.sqrt(weight ** 2 * (off / off.max() + .02)); weight /= weight.max()      # more weight where it is off the most
+    keep = thin(p, tolerance); return keep, M[keep]
+
+def turns(M, middle):
+    """The nearest poses in which no joint changes its size. The middle of each joint stays in place."""
+    U, _, V = np.linalg.svd(M[:, :, :, :3]); R = U @ V
+    return np.concatenate([R, (M[:, :, :, 3] + np.einsum('fjab,jb->fja', M[:, :, :, :3] - R, middle))[..., None]], 3)
+
+def points(q, M):
+    """The points q of each joint in every frame."""
+    return (np.einsum('fjab,jkb->fjka', M[:, :, :, :3], q) + M[:, :, None, :, 3]).reshape(len(M), -1, 3)
+
 def path(motion):
     """The poses to store and where every frame is on them. The transition from the hold to the exit is a cut, so each side keeps its own.
     The start of the hold is a stored pose, because the hold ends on the same one."""
     keys, at = [], np.zeros(len(motion.M)); cut = motion.segments['exit'][0]; q = corners(motion.b.rig)
-    skin = (np.einsum('fjab,jkb->fjka', motion.M[:, :, :, :3], q) + motion.M[:, :, None, :, 3]).reshape(len(motion.M), -1, 3)
+    skin = points(q, motion.M); stored = np.zeros((0, *motion.M.shape[1:]))
     E = motion.segments['hold'][0]
     for first, last in ((0, E + 1), (E, cut), (cut, len(motion.M))):
-        keep = thin(skin[first:last]); start = len(keys) - (first == E); at[first:last] = start + np.interp(np.arange(last - first), keep, np.arange(len(keep))); keys = keys[:start] + [first + k for k in keep]
-    M = np.round(motion.M[keys] * 2 ** 15) / 2 ** 15        # 0.03 mm, which compresses better
+        p, M = skin[first:last], motion.M[first:last]; keep, K = compact(p, M, q) if motion.clip.compact else (k := thin(p), M[k])
+        start = len(keys) - (first == E); at[first:last] = start + np.interp(np.arange(last - first), keep, np.arange(len(keep))); keys = keys[:start] + [first + k for k in keep]; stored = np.concatenate([stored[:start], K])
+    M = np.round(stored * 2 ** 15) / 2 ** 15        # 0.03 mm, which compresses better
     return (at / (len(keys) - 1)).astype('<f4'), M.astype('<f4')
 
 def contacts(motion):
