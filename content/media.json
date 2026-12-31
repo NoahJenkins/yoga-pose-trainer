@@ -30,10 +30,66 @@
         "contentHash": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae"
       }
     },
-    "cat-cow__mostly-the-neck-moves": { "region": "neck" },
-    "cat-cow__sagging-between-shoulders": { "region": "shoulders" },
-    "downward-facing-dog__legs-too-straight-back-rounded": { "region": "back" },
-    "downward-facing-dog__weight-shifted-toward-hands": { "region": "wrists" },
+    "cat-cow__mostly-the-neck-moves": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/cat-cow/male/wrong-mostly-the-neck-moves.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-male.bin",
+        "contentHash": "fd127083e16d96e843aa50f7103ba3a6d503d8aa7ae33e3efd792f3a8e2602cd"
+      },
+      "female": {
+        "stillUrl": "/poses/cat-cow/female/wrong-mostly-the-neck-moves.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-female.bin",
+        "contentHash": "73b916ffddc797034e72ef94e4324fc8e99d2664a6da02c5f74290d713eb8f03"
+      }
+    },
+    "cat-cow__sagging-between-shoulders": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/cat-cow/male/wrong-sagging-between-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-male.bin",
+        "contentHash": "ff4df6a8346ec4dfd0256126b5bcf9b775ba29a0c0f06979d8116cb4fe7dc5e2"
+      },
+      "female": {
+        "stillUrl": "/poses/cat-cow/female/wrong-sagging-between-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-female.bin",
+        "contentHash": "2571808e159543ce1e7135bf215e34f7e1580b9376979563ca07664011d255c6"
+      }
+    },
+    "downward-facing-dog__legs-too-straight-back-rounded": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/downward-facing-dog/male/wrong-legs-too-straight-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-male.bin",
+        "contentHash": "d7c2cdc2815335aedcbbb54696d4d6080cc268775d7676371955b1598190e0e1"
+      },
+      "female": {
+        "stillUrl": "/poses/downward-facing-dog/female/wrong-legs-too-straight-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.bin",
+        "contentHash": "9b60e48045854b8f6a2c3ad95e76397d69d10e8c3d3b6afcaa16b5e5e2a3b41a"
+      }
+    },
+    "downward-facing-dog__weight-shifted-toward-hands": {
+      "region": "wrists",
+      "male": {
+        "stillUrl": "/poses/downward-facing-dog/male/wrong-weight-shifted-toward-hands.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-male.bin",
+        "contentHash": "19f70c8f8d532eb9ea3cc84dfb33c395264fd5f28eeb4f7bd4fae5c25d481a0a"
+      },
+      "female": {
+        "stillUrl": "/poses/downward-facing-dog/female/wrong-weight-shifted-toward-hands.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-female.bin",
+        "contentHash": "74a364acfbc742f2de2cdcb993af388299bfbeef522726c7f2afd072fd81932d"
+      }
+    },
     "cobra-pose__elbows-too-far-straightened": { "region": "elbows" },
     "warrior-i__front-knee-forward": { "region": "knees" },
     "warrior-i__hips-turned-farther-forward": { "region": "hips" },
@@ -316,6 +372,230 @@
               "block"
             ],
             "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters."
+          }
+        ]
+      }
+    },
+    "cat-cow": {
+      "male": {
+        "posterUrl": "/poses/cat-cow/male/poster.webp",
+        "thumbnailUrl": "/poses/cat-cow/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cat-cow/male/keyframe-1.webp",
+          "/poses/cat-cow/male/keyframe-2.webp",
+          "/poses/cat-cow/male/keyframe-3.webp",
+          "/poses/cat-cow/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow-male.bin",
+        "contentHash": "893b3e41d12f40b142849338f88c469174e0ed49556415146f2cfbed8f6c38d0",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 59
+          },
+          "hold": {
+            "startFrame": 60,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 420
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/cat-cow/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cat-cow__modified-male.bin",
+            "contentHash": "5598467dc74002ff00183dca181adda079f580dd4d3b0c9793a4f553bfdaca1e",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 59
+              },
+              "hold": {
+                "startFrame": 60,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 420
+              }
+            },
+            "props": [
+              "blanket"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/cat-cow/female/poster.webp",
+        "thumbnailUrl": "/poses/cat-cow/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cat-cow/female/keyframe-1.webp",
+          "/poses/cat-cow/female/keyframe-2.webp",
+          "/poses/cat-cow/female/keyframe-3.webp",
+          "/poses/cat-cow/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow-female.bin",
+        "contentHash": "f85be72f734898087f3ece4fde51e1fa94b9d91f645167887922a3d29ede238f",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 59
+          },
+          "hold": {
+            "startFrame": 60,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 420
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/cat-cow/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cat-cow__modified-female.bin",
+            "contentHash": "3e829d3bbc1aea5469c7459c81392bcf11b5f322e974f63447fc23d65bdf689c",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 59
+              },
+              "hold": {
+                "startFrame": 60,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 420
+              }
+            },
+            "props": [
+              "blanket"
+            ]
+          }
+        ]
+      }
+    },
+    "downward-facing-dog": {
+      "male": {
+        "posterUrl": "/poses/downward-facing-dog/male/poster.webp",
+        "thumbnailUrl": "/poses/downward-facing-dog/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/downward-facing-dog/male/keyframe-1.webp",
+          "/poses/downward-facing-dog/male/keyframe-2.webp",
+          "/poses/downward-facing-dog/male/keyframe-3.webp",
+          "/poses/downward-facing-dog/male/keyframe-4.webp",
+          "/poses/downward-facing-dog/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog-male.bin",
+        "contentHash": "9f566fdb26de2e31b256acddd9afb88a43aa4e3cb101ee588cdf299b9233cad1",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [],
+        "note": "Tuck your toes under before lifting your hips.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/downward-facing-dog/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/downward-facing-dog__modified-male.bin",
+            "contentHash": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/downward-facing-dog/female/poster.webp",
+        "thumbnailUrl": "/poses/downward-facing-dog/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/downward-facing-dog/female/keyframe-1.webp",
+          "/poses/downward-facing-dog/female/keyframe-2.webp",
+          "/poses/downward-facing-dog/female/keyframe-3.webp",
+          "/poses/downward-facing-dog/female/keyframe-4.webp",
+          "/poses/downward-facing-dog/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog-female.bin",
+        "contentHash": "51f618cca5e9c11b2245e066425f2c8debe28929cc8b1fbab72e6c4e370d4405",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [],
+        "note": "Tuck your toes under before lifting your hips.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/downward-facing-dog/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/downward-facing-dog__modified-female.bin",
+            "contentHash": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "wall"
+            ]
           }
         ]
       }

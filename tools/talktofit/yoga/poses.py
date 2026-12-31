@@ -4,7 +4,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 '__modified' the beginner modification, and '__wrong__<label>' a wrong form. docs/ASSET-PIPELINE.md explains how to add a pose.
 """
 import props
-from engine import Clip, Flat, Free, Key, Kneel, Moment, Palm, both, fit, found, np, pose as solve, replace
+from engine import Clip, Flat, Free, Key, Kneel, Moment, OnWall, Palm, angles, both, fit, found, np, pose as solve, replace
 
 POSES = {}
 def pose(id, modification=None):
@@ -41,11 +41,11 @@ def mountain_pose(f):
 
 # --- Hands and knees
 
-def fours(f, apart=.10, y=0, hands=.165, forward=-.015):
+def fours(f, apart=.10, y=0, hands=.165, forward=-.015, elbow=158, bend=0):
     """Wrists under the shoulders, knees under the hips, and the back as flat as the length of the arms allows."""
     make = lambda lean, z: Key(feet=both(lambda sd: Kneel(sd * apart, 0, y=y)), hands=both(lambda sd: Palm(sd * hands, z)), hips=(0, .5, 0),
-                               lean=lean, nod=5, shoulders=both(lambda sd: (0, 0, forward)))
-    return fit(f, make, (84, .5), {'elbowL': 158, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0})
+                               lean=lean, bend=bend, nod=5, shoulders=both(lambda sd: (0, 0, forward)))
+    return fit(f, make, (84, .5), {'elbowL': elbow, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0})
 
 
 # --- Child's Pose
@@ -59,7 +59,7 @@ def cushion_between(f, M, z, width=.32, depth=.14):
     assert high - low > .02, f'no room for a blanket between the hips and heels ({1000 * (high - low):.0f} mm)'
     ends = [along * mid + up * h for h in (low, high)]; return [props.BOX, width, depth, props.CLOTH, 0, *ends[0], 0, *ends[1]]
 
-def feet_for_shins(f, make, backs=(0, -.31)):
+def feet_for_shins(f, make, backs=(0, -.31), above=.001):
     """How far the feet turn so that the middle of the shins rests on the ground, on average over a clip that moves the hips over `backs`."""
     def gap(foot):
         out = []
@@ -68,7 +68,7 @@ def feet_for_shins(f, make, backs=(0, -.31)):
         return (min(out) + max(out)) / 2
     low, high = 140., 185.      # more turn brings the ankle down
     for _ in range(12):
-        mid = (low + high) / 2; low, high = (mid, high) if gap(mid) > .001 else (low, mid)
+        mid = (low + high) / 2; low, high = (mid, high) if gap(mid) > above else (low, mid)
     return mid
 
 HEAD_BLANKET = .04      # the thin folded blanket on the floor, under the two blocks
@@ -98,3 +98,76 @@ def childs(f, chest=22, bend=24, nod=11, cushion=False):
 @pose('childs-pose', modification=0)
 def childs_pose(f):
     return {'': childs(f), '__modified': childs(f, 20.8, 28, 12, cushion=True)}
+
+
+# --- Cat–Cow
+
+def beside(f):
+    """Where the hands are below the shoulders, a little to the outside, so that the arms stay out of the chest."""
+    return f.p['shoulderR'][0] / f.S + .018
+
+def shins_down(f, key, **more):
+    """The same kneeling key, with the feet turned so that the shins rest on the ground. The feet turn only until their tops
+    lie flat, because more would lift the toes. A thin shin gets the last millimetres from knees and feet that give way."""
+    on = lambda foot, press=0: key.but(feet={k: replace(t, foot=foot, press=press, **more) for k, t in key.feet.items()})
+    foot = min(152, feet_for_shins(f, lambda foot, back: on(foot), backs=(0,), above=.003)); flat = on(foot); M = solve(f, flat, flat)[0]
+    return on(foot, max(0, max(f.mid_shins[k](M)[:, 1].min() - t.y for k, t in flat.feet.items()) - .0053))
+
+def cat_cow(f, y=0, cow=None, **more):
+    """The loop is Cow (inhale), Cat (exhale), and back to neutral (inhale)."""
+    table = shins_down(f, fours(f, y=y, hands=beside(f), forward=-.01, elbow=163, bend=8), drop=y).but(breath=(-.4, .3))      # on a blanket, the feet go over its back edge. The movement is the breath
+    # The pelvis tilts forward, the belly comes down by 3-4 cm, and the head follows the chest.
+    arch = fit(f, lambda lean: table.but(lean=lean, bend=-15, nod=-8), (table.lean + 20,), dict(elbowL=163))
+    # The pelvis tucks, the whole back rises, and the arms stay long and soft.
+    cat = fit(f, lambda bend: table.but(lean=table.lean - 32, bend=bend, nod=15, shoulders=both(lambda sd: (0, 0, .035))), (48,), dict(elbowL=150))
+    table, arch = cow(table, arch) if cow else (table, arch)
+    return Clip([Moment(2, table)], [Moment(4, arch), Moment(4, cat), Moment(2, table)], [Moment(2, table)],
+                [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (12, 'exhale')], rig='palm-bend', camera=(62, 12), **more)
+
+@pose('cat-cow', modification=0)
+def cat_cow_pose(f):
+    def sag(key):
+        """The chest sinks between the shoulder blades, which stay where they are, as do the elbows."""
+        return fit(f, lambda lean: key.but(lean=lean, shoulders=both(lambda sd: (.015, 0, -.040))), (key.lean + 6,), dict(elbowL=angles(solve(f, key, key)[1])['elbowL'] + 1))
+    return {
+        '': cat_cow(f),
+        '__modified': cat_cow(f, .03, props=[('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, .03))]),
+        '__wrong__mostly-the-neck-moves': cat_cow(f, cow=lambda table, cow: (table, table.but(nod=table.nod - 10))),
+        '__wrong__sagging-between-shoulders': cat_cow(f, cow=lambda table, cow: (sag(table), sag(cow))),
+    }
+
+
+# --- Downward-Facing Dog
+
+def dog(f, table, held, pose=None):
+    """The feet step back one after the other before the hips rise: from hands and knees they stand too near for a long back.
+    `pose` is a wrong form of the held pose."""
+    tucked = table.but(feet={k: replace(t, foot=60, press=0) for k, t in table.feet.items()})
+    away = fit(f, lambda y, z: table.but(feet=held.feet, hips=(0, y, z), lean=.6 * table.lean + .4 * held.lean, bend=4), (.56, -.21), dict(elbowL=160, kneeL=125)); steps = dict(footL=(0, .5), footR=(.5, 1))
+    return Clip([Moment(2, table), Moment(2, tucked), Moment(2, away, steps), Moment(2, pose or held)], 8, [Moment(1.7, away), Moment(1.7, tucked, steps), Moment(1.6, table)],
+                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], rig='palm-bend', camera=(75, 10), note=TOES_NOTE)
+
+TOES_NOTE = 'Tuck your toes under before lifting your hips.'
+
+def dog_at_wall(f):
+    """Hands on a wall and the head above the heart. The figure faces -x, so that the wall does not hide it."""
+    feet = dict(L=Flat(-.06, -.10, -90), R=Flat(-.06, .10, -90))
+    def make(far, y):
+        hands = both(lambda sd: OnWall(beside(f), y, far * f.S)); return Key(feet=feet, hands=hands, turn=-90, lean=62, bend=2, nod=0, knee=163)
+    held = fit(f, make, (.63, 1.45), {'elbowL': 165, 'armL': 160}); far = held.hands['L'].far; stand = STAND.but(feet=feet, turn=-90, bend=3, nod=0)
+    raised = stand.but(hands=both(lambda sd: Free((.35, -.5, .85), (.7, -1, 0), 80, 120)))
+    return Clip([Moment(2, stand), Moment(2, raised), Moment(4, held)], 8, [Moment(3, raised), Moment(2, stand)],
+                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], props=[('wall', props.wall(-far, 'x'))], rig='palm-bend', camera=(25, 10))
+
+@pose('downward-facing-dog', modification=0)
+def downward_facing_dog(f):
+    table = shins_down(f, fours(f, hands=beside(f), elbow=165, bend=8)); ahead = lambda w: 100 * w['shoulderL'][2]
+    def key(y, z, lean, feet, bend=0, up=.02):
+        return table.but(feet=both(lambda sd: Flat(sd * .10, feet, sd * 2, 27)), hips=(0, y, z), lean=lean, bend=bend, nod=9, shoulders=both(lambda sd: (0, up, 0)))
+    # The stance is as long as the arms need to come in line with the trunk, so that the head hangs between them without a bent neck.
+    held = fit(f, key, (.71, -.27, 129, -.78), dict(kneeL=140, hipL=82, elbowL=165, armL=160)); _, y, z = held.hips; feet = held.feet['L'].z
+    straight = fit(f, lambda y, z, lean: key(y, z, lean, feet, bend=8), (y, z, held.lean), dict(kneeL=165, elbowL=165, armL=160))
+    # The hands and feet stay, the shoulders sink towards the hands, and the hips follow a little. The knees and hips stay bent.
+    forward = fit(f, lambda y, z, lean: key(y, z, lean, feet, up=.045), (y + .02, z, held.lean - 3), {'hipL': 86.5, 'elbowL': 156, ahead: ahead(solve(f, held, held)[1]) + 4.4})
+    return {'': dog(f, table, held), '__modified': dog_at_wall(f),
+            '__wrong__legs-too-straight-back-rounded': dog(f, table, held, straight), '__wrong__weight-shifted-toward-hands': dog(f, table, held, forward)}
