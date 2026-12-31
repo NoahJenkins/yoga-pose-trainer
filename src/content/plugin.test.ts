@@ -43,6 +43,12 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
 }
 type Poses = { id: string; name: string; media: { animationUrl?: string } }[];
 const preview = async (...args: Parameters<typeof serve>) => serve(...args)<Poses>("/content/poses.json");
+/** The female poster of a pose as the project is now: the placeholder while a new picture waits for its approval. */
+const femalePoster = async (mode: "fixture" | "development", pose: string) => {
+  const { media } = (await preview(mode, [])).find(({ id }) => id === pose)! as unknown as { media: { female: { posterUrl: string } } };
+  rmSync(root, { recursive: true, force: true });
+  return media.female.posterUrl;
+};
 
 describe("the previews", { timeout: 120_000 }, () => {
   it.each([[[]], [["savasana"]], [["bridge-pose"]], [["savasana", "bridge-pose"]], [["tree-pose"]]])(
@@ -75,11 +81,12 @@ describe("the previews", { timeout: 120_000 }, () => {
     const poster = "/poses/mountain-pose/male/poster.webp";
     const change = () => cpSync(join(root, "public/poses/mountain-pose/male/keyframe-1.webp"), join(root, `public${poster}`));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const female = await femalePoster("development", "mountain-pose");
     const mountain = (poses: Poses) => poses.find(({ id }) => id === "mountain-pose")!.media as unknown as Body & { female: Body };
     const check = (media: ReturnType<typeof mountain>) => {
       expect(media).toMatchObject({ posterUrl: "/poses/placeholder.svg", animationUrl: "/data/clips/mountain-pose-male.bin" });
       expect(media.keyframeStillUrls).toBeUndefined();
-      expect(media.female.posterUrl).toBe("/poses/mountain-pose/female/poster.webp");
+      expect(media.female.posterUrl).toBe(female);
     };
     check(mountain(await preview("development", [], change)));
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/mountain-pose: the male pictures show the placeholder/));
@@ -92,7 +99,7 @@ describe("the previews", { timeout: 120_000 }, () => {
     expect(existsSync(dist(poster))).toBe(false);
     expect(existsSync(dist("poses/mountain-pose/male/keyframe-1.webp"))).toBe(false);
     expect(existsSync(dist("poses/mountain-pose/male/modification-1.webp"))).toBe(true);
-    expect(existsSync(dist("poses/mountain-pose/female/poster.webp"))).toBe(true);
+    expect(existsSync(dist("poses/mountain-pose/female/poster.webp"))).toBe(female !== "/poses/placeholder.svg");
     warn.mockRestore();
   });
 
@@ -104,10 +111,11 @@ describe("the previews", { timeout: 120_000 }, () => {
       delete media.poses[id]!.male.stillsReviewHash;
       writeFileSync(path, JSON.stringify(media));
     };
+    const female = await femalePoster("fixture", "childs-pose");
     const poses = await preview("fixture", [], forget("content/media.json", "childs-pose"));
     const urls = (id: string) => poses.find((pose) => pose.id === id)!.media as unknown as { posterUrl: string; female: { posterUrl: string } };
     expect(urls("childs-pose").posterUrl).toBe("/poses/placeholder.svg");
-    expect(urls("childs-pose").female.posterUrl).toBe("/poses/childs-pose/female/poster.webp");
+    expect(urls("childs-pose").female.posterUrl).toBe(female);
     expect(urls("savasana").posterUrl).toBe("/poses/savasana/male/poster.webp");
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/childs-pose: the male pictures show the placeholder/));
     warn.mockRestore();
