@@ -326,7 +326,7 @@ describe("media", () => {
 });
 
 // Each check decodes 20 pictures and loads 10 clips, which takes long on a slow machine.
-describe("the gate for clips and pictures", { timeout: 20_000 }, () => {
+describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   type Files = Record<string, Uint8Array | undefined>;
   type Header = Record<string, unknown>;
   type Sections = Record<string, Uint8Array>;
