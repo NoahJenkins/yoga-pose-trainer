@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { DISCLAIMER } from "../src/disclaimer";
+import { test } from "./test";
 
 const OPEN_ROUTES = [
   { path: "/", heading: "Learn yoga poses, one card at a time." },

@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { withFixtures } from "../src/content/plugin";
+import type { Pose } from "../src/content/schema";
 import { buildContent, type MediaFile } from "../src/content/source";
+import { markdown, test } from "./test";
 
 /**
  * The site under test is the production build, which has no clips. These tests add the test clips of fixtures/ on the
@@ -31,13 +33,13 @@ async function open(page: Page, change: (media: MediaFile) => void = () => {}, p
   const requests: string[] = [];
   const changed = structuredClone(media);
   change(changed);
-  const { poses } = buildContent(readFileSync("content/poses.md", "utf8"), changed);
+  const { poses } = buildContent(markdown, changed);
   page.on("request", (request) => {
     const { pathname } = new URL(request.url());
     if (pathname.startsWith("/data/")) requests.push(pathname);
   });
   await page.route("**/content/poses.json", (route) => route.fulfill({ json: poses }));
-  await page.route(/\/(data\/clips|poses\/bridge-pose)\//, (route) => {
+  await page.route(/\/(data\/clips|poses\/(bridge-pose|savasana))\//, (route) => {
     const path = `fixtures${new URL(route.request().url()).pathname}`;
     return existsSync(path) ? route.fulfill({ path }) : route.fulfill({ status: 404 });
   });
@@ -88,30 +90,36 @@ async function countDraws(page: Page) {
   };
 }
 
-test("home, the library, and poses without a clip do not load the 3D code or data", async ({ page }) => {
-  const scripts: string[] = [];
-  const data: string[] = [];
-  page.on("request", (request) => {
-    if (request.url().endsWith(".js")) scripts.push(request.url());
-    if (request.url().includes("/data/")) data.push(request.url());
-  });
-  await page.goto("/");
-  await page.goto("/poses");
-  await expect(page.locator(".pose-grid a")).toHaveCount(36);
-  await page.goto("/poses/tree-pose");
-  await button(page, "I understand — continue").click();
-  await expect(page.getByText("Animation coming later. Showing a still image.")).toBeVisible();
-  expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
-  expect(data).toEqual([]);
+test.describe("what is published", () => {
+  test.use({ published: true });
 
-  // The same check does see the 3D code when a pose needs it.
-  await page.unrouteAll();
-  const stage = page.waitForRequest(/\/assets\/stage-.*\.js$/);
-  await page.evaluate(() => indexedDB.deleteDatabase("yoga-pose-trainer"));
-  await page.context().clearCookies();
-  await page.goto("/");
-  await open(page).catch(() => {});
-  await stage;
+  test("home, the library, and poses without a clip do not load the 3D code or data", async ({ page, request }) => {
+    const published: Pose[] = await (await request.get("/content/poses.json")).json();
+    const { id } = published.find(({ media }) => !media.animationUrl && !media.female.animationUrl)!;
+    const scripts: string[] = [];
+    const data: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith(".js")) scripts.push(request.url());
+      if (request.url().includes("/data/")) data.push(request.url());
+    });
+    await page.goto("/");
+    await page.goto("/poses");
+    await expect(page.locator(".pose-grid a")).toHaveCount(published.length);
+    await page.goto(`/poses/${id}`);
+    await button(page, "I understand — continue").click();
+    await expect(page.getByText("Animation coming later. Showing a still image.")).toBeVisible();
+    expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
+    expect(data).toEqual([]);
+
+    // The same check does see the 3D code when a pose needs it.
+    await page.unrouteAll();
+    const stage = page.waitForRequest(/\/assets\/stage-.*\.js$/);
+    await page.evaluate(() => indexedDB.deleteDatabase("yoga-pose-trainer"));
+    await page.context().clearCookies();
+    await page.goto("/");
+    await open(page).catch(() => {});
+    await stage;
+  });
 });
 
 test("shows the poster until the 3D view is ready, without moving the page", async ({ page }) => {
@@ -133,26 +141,39 @@ test("shows the poster until the 3D view is ready, without moving the page", asy
 });
 
 test("plays the entrance once, then repeats only the hold", async ({ page }) => {
+  // Notes every frame in the page itself, because this test may look only seconds later on a busy machine.
+  await page.addInitScript(() => {
+    const frames: number[] = [];
+    Object.assign(window, { frames });
+    const note = () => {
+      const slider = document.querySelector<HTMLInputElement>("[aria-label='Animation timeline']");
+      if (slider && Number(slider.value) !== frames.at(-1)) frames.push(Number(slider.value));
+      requestAnimationFrame(note);
+    };
+    requestAnimationFrame(note);
+  });
+  const noted = () => page.evaluate(() => (window as unknown as { frames: number[] }).frames);
+  const forget = () => page.evaluate(() => void (window as unknown as { frames: number[] }).frames.splice(0));
   await open(page);
-  await expect(viewer(page).getByText("Frame 1", { exact: false })).toBeVisible();
-  await expect.poll(() => frame(page)).toBeGreaterThan(0);
-  expect(await frame(page)).toBeLessThan(90);
+  await expect.poll(async () => (await noted()).length).toBeGreaterThan(2);
+  const [first, second] = await noted();
+  expect(first).toBeLessThan(30);
+  expect(second).toBeGreaterThan(first!);
+  expect(second).toBeLessThan(90);
+
+  // Until the hold has started again.
   await button(page, "Pause animation").click();
   await timeline(page).fill("205");
+  await forget();
   await button(page, "Play animation").click();
-  // Collects the frames until the hold has started again.
-  const seen: number[] = [];
-  await expect
-    .poll(async () => {
-      seen.push(await frame(page));
-      return seen.some((value) => value < 150);
-    }, { intervals: [50] })
-    .toBe(true);
-  expect(Math.min(...seen)).toBeGreaterThanOrEqual(90);
-  expect(Math.max(...seen)).toBeLessThanOrEqual(210);
+  await expect.poll(async () => (await noted()).some((value) => value < 150)).toBe(true);
+  const hold = await noted();
+  expect(Math.min(...hold)).toBeGreaterThanOrEqual(90);
+  expect(Math.max(...hold)).toBeLessThanOrEqual(210);
 
+  await forget();
   await button(page, "Replay").click();
-  expect(await frame(page)).toBeLessThan(90);
+  await expect.poll(async () => (await noted()).some((value) => value < 90)).toBe(true);
 });
 
 test("playback bar: pause, scrub, count, step, speed, and breath", async ({ page }) => {
@@ -393,6 +414,24 @@ test("the text sections open wrong forms and modifications", async ({ page }) =>
   await expect(button(page, "Pause animation")).toBeVisible();
 });
 
+test("a rest pose plays without muscles to color, and has its stills", async ({ page }) => {
+  const requests = await open(page, undefined, "/poses/savasana");
+  await button(page, "Pause animation").click();
+  await expect(viewer(page).locator("canvas")).toBeVisible();
+  await expect(legend(page)).toHaveText("Resting pose");
+  await expect(button(page, /muscle$/)).toHaveCount(0);
+  await timeline(page).fill("150");
+  expect(await redPixels(page)).toBe(0);
+  await button(page, "Stretched muscles").click();
+  await expect(legend(page)).toHaveText("Resting pose");
+  expect(await redPixels(page)).toBe(0);
+  expect(requests).toContain("/data/clips/savasana-male.bin");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(viewer(page).getByText("Keyframe 3 of 4")).toBeVisible();
+  await expect(viewer(page).getByRole("img")).toHaveAttribute("src", "/poses/savasana/male/poster.webp");
+});
+
 test("a pose without approved mistakes has no wrong form", async ({ page }) => {
   const requests = await open(page, ({ mistakeVariants }) => {
     for (const id of ["bridge-pose__head-turned-slightly", "bridge-pose__knees-slightly-apart"]) {
@@ -417,50 +456,85 @@ test("a body without an approved clip shows the still image, and the other body 
   await expect(button(page, "Pause animation")).toBeVisible();
 });
 
-/** The 3D picture when the camera has come to rest. */
-async function still(page: Page) {
-  let last = await picture(page);
-  await expect
-    .poll(async () => {
-      const next = await picture(page);
-      const same = next.equals(last);
-      last = next;
-      return same;
-    }, { timeout: 20_000 })
-    .toBe(true);
-  return last;
+/** Counts the animation frames that the page has asked for and not yet got. `delay` makes every frame that much slower. */
+async function countPendingFrames(page: Page, delay = 0) {
+  await page.addInitScript((delay) => {
+    const [request, cancel] = [window.requestAnimationFrame.bind(window), window.cancelAnimationFrame.bind(window)];
+    const pending = new Set<number>();
+    Object.assign(window, { pendingFrames: pending });
+    window.requestAnimationFrame = (callback) => {
+      const id = request((time) => {
+        const run = (time: number) => {
+          // A frame that was cancelled during the delay does not run.
+          if (pending.delete(id)) callback(time);
+        };
+        if (delay) setTimeout(() => run(performance.now()), delay);
+        else run(time);
+      });
+      pending.add(id);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      pending.delete(id);
+      cancel(id);
+    };
+  }, delay);
 }
 
+/**
+ * The 3D picture when the camera has come to rest. The player asks for a next frame until then. After a drag that takes
+ * some 50 frames, so on a slow machine wait for the frames, and take no pictures that slow them down.
+ */
+async function still(page: Page) {
+  await page.waitForFunction(
+    () => (window as unknown as { pendingFrames: Set<number> }).pendingFrames.size === 0,
+    undefined,
+    { polling: 100, timeout: 300_000 },
+  );
+  return picture(page);
+}
+
+async function drag(page: Page, button: "left" | "right") {
+  const box = (await viewer(page).locator("canvas").boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button });
+  await page.mouse.move(x + 60, y + 20, { steps: 4 });
+  await page.mouse.up({ button });
+}
+
+test("a picture of the camera at rest waits for the last frame, also when frames are slow", async ({ page }) => {
+  await countPendingFrames(page, 400);
+  await openPaused(page);
+  await viewer(page).locator("canvas").scrollIntoViewIfNeeded();
+  await drag(page, "left");
+  const rest = await still(page);
+  await page.waitForTimeout(2000);
+  expect((await picture(page)).equals(rest)).toBe(true);
+});
+
 test("the camera turns by pointer, never pans or turns by itself, and resets", async ({ page }) => {
+  await countPendingFrames(page);
   await openPaused(page);
   const canvas = viewer(page).locator("canvas");
   await canvas.scrollIntoViewIfNeeded();
-  const shot = () => picture(page);
   const settled = () => still(page);
   const home = await settled();
   // Nothing turns by itself.
   await page.waitForTimeout(300);
-  expect((await shot()).equals(home)).toBe(true);
+  expect((await picture(page)).equals(home)).toBe(true);
 
-  const box = (await canvas.boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  const drag = async (which: "left" | "right") => {
-    await page.mouse.move(x, y);
-    await page.mouse.down({ button: which });
-    await page.mouse.move(x + 60, y + 20, { steps: 4 });
-    await page.mouse.up({ button: which });
-  };
-  await drag("right");
+  await drag(page, "right");
   expect((await settled()).equals(home)).toBe(true);
-  await drag("left");
+  await drag(page, "left");
   expect((await settled()).equals(home)).toBe(false);
   await button(page, "Reset view").click();
-  await expect.poll(async () => (await shot()).equals(home)).toBe(true);
+  expect((await settled()).equals(home)).toBe(true);
 });
 
 test("the camera turns, zooms within limits, and resets by keyboard", async ({ page }) => {
+  await countPendingFrames(page);
   await openPaused(page);
-  const shot = () => picture(page);
   const settled = () => still(page);
   const home = await settled();
   await viewer(page).getByRole("group", { name: /^3D view/ }).focus();
@@ -468,7 +542,7 @@ test("the camera turns, zooms within limits, and resets by keyboard", async ({ p
     for (const key of keys) await page.keyboard.press(key);
     expect((await settled()).equals(home), keys[0]).toBe(false);
     await page.keyboard.press("r");
-    await expect.poll(async () => (await shot()).equals(home)).toBe(true);
+    expect((await settled()).equals(home)).toBe(true);
   }
   // The zoom has an end.
   for (let i = 0; i < 12; i++) await page.keyboard.press("+");
@@ -506,7 +580,7 @@ test("draws only while it can be seen, and not after leaving the page", async ({
   const draws = await countDraws(page);
   await open(page);
   await expect(button(page, "Pause animation")).toBeVisible();
-  expect(await draws()).toBeGreaterThan(0);
+  await expect.poll(draws).toBeGreaterThan(0);
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.locator(".viewer").evaluate((element) => (element.style.marginTop = "-5000px"));

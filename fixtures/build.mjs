@@ -62,7 +62,7 @@ function write(name, header, arrays) {
 }
 
 mkdirSync(join(here, "data/clips"), { recursive: true });
-const media = { mistakeVariants: {}, poses: { "bridge-pose": {} } };
+const media = { mistakeVariants: {}, poses: { "bridge-pose": {}, savasana: {} } };
 for (const sex of ["male", "female"]) {
   const source = clip("glute-bridge", sex);
   const rigName = `body-palm-${sex}`;
@@ -140,21 +140,21 @@ for (const sex of ["male", "female"]) {
   take(source, 4, "Core", ["working", "stretched"]);
   take(clip("cat-camel", sex), 2, "Lower Back", ["working"]);
   take(clip("90-90-hip-switches", sex), 4, "Hip Flexors", ["stretched"]);
-  const faces = Uint16Array.from(groups.flatMap((group) => group.faces));
   const total = rig.array("indices", Uint16Array).length;
 
-  function make(name, { depth, props = [], parts = [] }) {
+  function make(name, { depth, props = [], parts = [], muscles = groups }) {
+    const faces = Uint16Array.from(muscles.flatMap((group) => group.faces));
     const header = {
       rig: rigName,
       rigHash: sha256(new Uint8Array(rigBytes)),
       fps: 30,
       steps: [[0]],
       paths: { good: "good" },
-      counts: [total - 3 * faces.length, ...groups.map((group) => 3 * group.faces.length)],
-      colors: [12437191, ...groups.map(() => 0xd7262f)],
+      counts: [total - 3 * faces.length, ...muscles.map((group) => 3 * group.faces.length)],
+      colors: [12437191, ...muscles.map(() => 0xd7262f)],
       segments,
       breath,
-      muscles: groups.map(({ name, views }) => ({ name, views })),
+      muscles: muscles.map(({ name, views }) => ({ name, views })),
       props,
       parts,
     };
@@ -243,13 +243,23 @@ for (const sex of ["male", "female"]) {
   media.poses["bridge-pose"][sex] = {
     ...pose,
     posterUrl: `${stills}/poster.webp`,
-    thumbnailUrl: `${stills}/poster.webp`,
+    thumbnailUrl: `${stills}/thumbnail.webp`,
     stillsReviewedBy: "Fixture, not reviewed",
     keyframeStillUrls: [1, 2, 3, 4].map((step) => `${stills}/keyframe-${step}.webp`),
     mirrored: make("bridge-pose__left", { depth }),
     modifications: [
       { modificationIndex: 1, ...make("bridge-pose__modified", { depth: supported, props, parts }), props, stillUrl: `${stills}/modification-2.webp` },
     ],
+  };
+
+  // The body only lies and breathes, and no muscle has a color. All its pictures look the same.
+  const lying = `/poses/savasana/${sex}`;
+  media.poses.savasana[sex] = {
+    ...make("savasana", { depth: timing(0, 0, 0.04), muscles: [] }),
+    posterUrl: `${lying}/poster.webp`,
+    thumbnailUrl: `${lying}/thumbnail.webp`,
+    stillsReviewedBy: "Fixture, not reviewed",
+    keyframeStillUrls: [1, 2, 3, 4].map(() => `${lying}/poster.webp`),
   };
 
   const wrong = (label, path, spots) => {

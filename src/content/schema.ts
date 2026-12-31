@@ -75,6 +75,7 @@ const poseId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be a kebab-cas
 const index = z.int().min(0);
 const still = z.string().regex(/^\/poses\/[a-z0-9_/-]+\.(webp|svg)$/, "must be a picture under /poses/");
 const titled = z.strictObject({ title: text, text });
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 in lowercase hex");
 
 export const animationStatus = z.enum(["none", "draft", "pending-review", "approved"]);
 
@@ -100,15 +101,24 @@ const approval = {
     .optional(),
   reviewedBy: text.optional(),
   /** SHA-256 of the reviewed TTF1 file. The build compares it with the file that ships. */
-  contentHash: z.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 in lowercase hex").optional(),
+  contentHash: sha256.optional(),
+  /**
+   * SHA-256 of everything else that Wanda saw: the text, muscles, frames, props, and picture of the record, and the
+   * body, skin, and equipment files of its clip. The build compares it, and prints the right value.
+   */
+  reviewHash: sha256.optional(),
 };
 
-/** An approved record must say what was approved and by whom. */
+/** The placeholder shows no pose, so it is no picture of an approved clip. */
+const isMissing = (value: unknown): boolean =>
+  !value || value === PLACEHOLDER_STILL || (Array.isArray(value) && (!value.length || value.some(isMissing)));
+
+/** An approved record must say what was approved and by whom, and have the pictures for reduced motion. */
 function requireWhenApproved(fields: string[]) {
   return (record: { animationStatus: string }, context: z.RefinementCtx) => {
     if (record.animationStatus !== "approved") return;
     for (const field of fields) {
-      if (!(record as Record<string, unknown>)[field]) {
+      if (isMissing((record as Record<string, unknown>)[field])) {
         context.addIssue({ code: "custom", path: [field], message: `an approved clip needs ${field}` });
       }
     }
@@ -116,6 +126,9 @@ function requireWhenApproved(fields: string[]) {
 }
 const approvedFile = ["animationUrl", "reviewedBy", "contentHash"];
 const approvedClip = [...approvedFile, "clips"];
+/** What reduced motion shows in place of the clip. A mirrored clip has none, because only the 3D view offers it. */
+const approvedStill = ["stillUrl"];
+const approvedStills = ["posterUrl", "thumbnailUrl", "keyframeStillUrls"];
 
 const clip = { ...approval, clips: segments.optional(), props: z.array(z.enum(PROPS)).optional() };
 
@@ -127,7 +140,9 @@ export const bodyMediaSchema = z
     thumbnailUrl: still,
     /** Who approved the pictures. Not needed for the placeholder, which shows no pose. */
     stillsReviewedBy: text.optional(),
-    /** One per keyframe, for reduced motion. */
+    /** SHA-256 of those pictures and what they show. The build compares it, and prints the right value. */
+    stillsReviewHash: sha256.optional(),
+    /** One per keyframe, for reduced motion. An approved clip needs them. */
     keyframeStillUrls: z.array(still).optional(),
     /** The left side of a one-sided pose. */
     mirrored: z.strictObject(clip).superRefine(requireWhenApproved(approvedClip)).optional(),
@@ -135,11 +150,11 @@ export const bodyMediaSchema = z
       .array(
         z
           .strictObject({ modificationIndex: index, ...clip, stillUrl: still.optional() })
-          .superRefine(requireWhenApproved(approvedClip)),
+          .superRefine(requireWhenApproved([...approvedClip, ...approvedStill])),
       )
       .optional(),
   })
-  .superRefine(requireWhenApproved(approvedClip))
+  .superRefine(requireWhenApproved([...approvedClip, ...approvedStills]))
   .refine(
     (media) =>
       [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
@@ -151,7 +166,7 @@ export const bodyMediaSchema = z
 /** A wrong form on one body, approved separately from the correct form. */
 export const variantReviewSchema = z
   .strictObject({ ...approval, stillUrl: still.optional() })
-  .superRefine(requireWhenApproved(approvedFile));
+  .superRefine(requireWhenApproved([...approvedFile, ...approvedStill]));
 
 const muscles = z
   .array(z.strictObject({ name: z.enum(MUSCLE_GROUPS), share: z.number().gt(0).max(1) }))
@@ -348,16 +363,23 @@ export const safetySchema = z
   .strictObject({
     disclaimerVersion: z.int().min(1),
     disclaimer: z.array(text).min(1),
+    /** Where the disclaimer must appear. */
+    disclaimerRules: z.array(text).min(1),
     shortNote: text,
     rules: z.array(titled).min(1),
     /** Badge text for every caution flag. */
     cautionFlags: z.record(z.enum(CAUTION_FLAGS), text),
+    /** How to apply the flags, also to modified versions of a pose. */
+    cautionFlagRules: z.array(text).min(1),
     excludedPoses: z.array(text).min(1),
     excludedPractices: z.array(text).min(1),
     starterDeck: z.array(poseId),
+    starterDeckRules: z.array(text).min(1),
     flows: z.strictObject({
       allowedPoseIds: z.array(poseId),
       excludedPoseIds: z.array(poseId),
+      /** Rules about the lists here: medical status, and what goes before what. */
+      rules: z.array(text).min(1),
       sequencingRules: z.array(titled).min(1),
       /** Directional: from a pose id to the poses that may follow it. */
       allowedTransitions: z.record(poseId, z.array(poseId)),

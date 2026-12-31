@@ -7,5 +7,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.{ts,tsx}"],
+    // Some tests load real 3D clips and pictures, which takes long on a busy machine.
+    testTimeout: 60_000,
   },
 });

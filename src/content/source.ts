@@ -1,8 +1,11 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
+import { checkClips, noFindings, type Read } from "./clips.ts";
+import { checkPictures } from "./pictures.ts";
 import {
   EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
   findExcluded, poseSchema, publishedPosesSchema, reviewPosesSchema, safetySchema, variantReviewSchema,
-  type Pose, type SafetyContent, type VariantReview,
+  type ClipRecord, type Pose, type SafetyContent, type VariantReview,
 } from "./schema.ts";
 
 /**
@@ -91,6 +94,13 @@ function titledList(markdown: string) {
       return { title: match[1]!, text: match[2]! };
     });
 }
+
+/** Every line that is not part of a list, table, quote, or heading. Wanda states rules there too. */
+const prose = (markdown: string) =>
+  markdown.split("\n").filter((line) => line.trim() && !/^(- |\d+\. |\||>|#)/.test(line));
+
+/** The part of a section above its first subheading. */
+const intro = (markdown: string) => markdown.split(/^### /m)[0]!;
 
 /** One bullet or numbered line under a field, with the lines indented below it. */
 interface Item {
@@ -254,13 +264,18 @@ function parsePose(name: string, fields: Map<string, Field>, order: number, medi
 }
 
 function parseSafety(markdown: string): SafetyContent {
-  const rules = section(markdown, "## 2. ");
-  const flows = section(markdown, "## 4. ");
+  const flagSection = section(markdown, "### Caution flag vocabulary");
+  const starterSection = section(markdown, "### Recommended starter set");
+  const transitionSection = section(markdown, "### Allowed transitions");
+  const rules = intro(section(markdown, "## 2. "));
+  if (prose(rules).length) fail(`site-wide safety rules must be a list, found "${prose(rules)[0]}"`);
+  const flows = intro(section(markdown, "## 4. "));
+  const sequencing = intro(section(markdown, "## 5. "));
   const paragraph = (start: string) =>
     flows.split("\n").find((line) => line.startsWith(start)) ?? fail(`no line starts with "${start}"`);
-  const sequencing = section(markdown, "## 5. ");
+  const allowlist = paragraph("`");
   const transitions: Record<string, string[]> = {};
-  for (const [from, to] of tableRows(section(markdown, "### Allowed transitions"))) {
+  for (const [from, to] of tableRows(transitionSection)) {
     const id = idList(from)[0]!;
     if (transitions[id]) fail(`two rows of allowed transitions for ${id}`);
     transitions[id] = to === "— (end)" ? [] : idList(to);
@@ -271,19 +286,23 @@ function parseSafety(markdown: string): SafetyContent {
       .split("\n")
       .filter((line) => line.startsWith("> "))
       .map((line) => line.slice(2)),
+    disclaimerRules: prose(section(markdown, "## 1. ")),
     shortNote: SHORT_NOTE,
-    rules: titledList(rules.split("\n### ")[0]!),
-    cautionFlags: Object.fromEntries(tableRows(section(markdown, "### Caution flag vocabulary"))),
+    rules: titledList(rules),
+    cautionFlags: Object.fromEntries(tableRows(flagSection)),
+    cautionFlagRules: prose(flagSection),
     excludedPoses: EXCLUDED_POSE_NAMES,
     excludedPractices: EXCLUDED_PRACTICE_NAMES,
-    starterDeck: section(markdown, "### Recommended starter set")
+    starterDeck: starterSection
       .split("\n")
       .filter((line) => /^\d+\. /.test(line))
       .flatMap(quotedIds),
+    starterDeckRules: prose(starterSection),
     flows: {
-      allowedPoseIds: idList(paragraph("`").replace(/\.$/, "")),
+      allowedPoseIds: idList(allowlist.replace(/\.$/, "")),
       excludedPoseIds: quotedIds(paragraph("Exclude from auto-generated flows:")),
-      sequencingRules: titledList(sequencing.split("\n### ")[0]!),
+      rules: [...prose(flows).filter((line) => line !== allowlist), ...prose(sequencing), ...prose(transitionSection)],
+      sequencingRules: titledList(sequencing),
       allowedTransitions: transitions,
     },
   });
@@ -293,7 +312,7 @@ function parseSafety(markdown: string): SafetyContent {
 function publishClip<Clip extends VariantReview>(record: Clip): Clip {
   if (record.animationStatus === "approved") return record;
   const published: Record<string, unknown> = { ...record };
-  for (const key of ["animationUrl", "clips", "contentHash", "reviewedBy", "stillUrl"]) delete published[key];
+  for (const key of ["animationUrl", "clips", "contentHash", "reviewHash", "reviewedBy", "stillUrl"]) delete published[key];
   return published as Clip;
 }
 
@@ -398,33 +417,97 @@ export function buildContent(
 }
 
 /**
- * Checks the files in public/ against the published content: every approved clip is the file Wanda reviewed, every
- * picture exists, and no other clip or picture ships. `files` has the path from public/ and SHA-256 of each file.
+ * The gate for the files that ship. Every approved clip is the file Wanda reviewed and TalktoFit's player can play it,
+ * nothing else that she saw with it has changed, every picture can be shown, and no other clip or picture ships.
+ * `urls` are the public addresses of the clips and pictures. A review preview may hold drafts that no record names yet,
+ * or that changed since the last review, so it only needs clips that play. Pass the same `findings` to every check of a
+ * series, so that it looks inside a file again only when the file has changed.
  */
-export function checkAssets(poses: Pose[], files: Map<string, string>): void {
-  const approved = new Set<string>([PLACEHOLDER_STILL]);
+export async function checkAssets(
+  poses: Pose[],
+  urls: Iterable<string>,
+  open: Read,
+  { fixtures = false, review = false, findings = noFindings() } = {},
+): Promise<void> {
+  // Many clips share the big rig, skin, and equipment files, so this opens each file once.
+  const files = new Map<string, ReturnType<Read>>();
+  const read: Read = (url) => {
+    if (!files.has(url)) files.set(url, open(url));
+    return files.get(url);
+  };
+  const shared = checkClips(poses, read, { fixtures, findings });
+  if (review) return;
+
   const problems: string[] = [];
+  const known = new Set<string>([PLACEHOLDER_STILL]);
   for (const pose of poses) {
-    const stills = [pose.media, pose.media.female].flatMap((media) => [
-      media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? []),
-      ...(media.modifications ?? []).map(({ stillUrl }) => stillUrl),
-    ]);
-    stills.push(...pose.mistakeVariants.flatMap(({ male, female }) => [male.stillUrl, female.stillUrl]));
-    for (const url of stills) {
-      if (!url) continue;
-      approved.add(url);
-      if (!files.has(url)) problems.push(`${pose.id}: ${url} is missing`);
-    }
     for (const { record } of clipRecords(pose)) {
+      if (record.stillUrl) known.add(record.stillUrl);
       if (!record.animationUrl) continue;
-      approved.add(record.animationUrl);
-      const hash = files.get(record.animationUrl);
-      if (!hash) problems.push(`${pose.id}: ${record.animationUrl} is missing`);
-      else if (hash !== record.contentHash) problems.push(`${pose.id}: ${record.animationUrl} changed after its review`);
+      known.add(record.animationUrl);
+      if (read(record.animationUrl)?.hash !== record.contentHash) {
+        problems.push(`${pose.id}: ${record.animationUrl} changed after its review`);
+      }
+    }
+    for (const { posterUrl, thumbnailUrl, keyframeStillUrls = [] } of [pose.media, pose.media.female]) {
+      for (const url of [posterUrl, thumbnailUrl, ...keyframeStillUrls]) known.add(url);
+    }
+    for (const { what, field, expected, actual } of reviewHashes(pose, shared, read)) {
+      if (actual === expected) continue;
+      problems.push(
+        `${pose.id}: the approval of ${what} does not cover its current text, muscles, frames, props, pictures, and ` +
+          `body and equipment files. After Wanda reviews them, set its ${field} to ${expected}`,
+      );
     }
   }
-  for (const url of files.keys()) {
-    if (!approved.has(url)) problems.push(`${url} is not an approved clip or a picture that is in use`);
+  for (const url of known) if (!read(url)) problems.push(`${url} is missing`);
+  for (const url of urls) {
+    if (!known.has(url)) problems.push(`${url} is not an approved clip or a picture that is in use`);
   }
+  problems.push(...(await checkPictures(poses, read, findings)));
   if (problems.length) throw new Error(`The files in public/ do not match the content:\n${problems.join("\n")}`);
+}
+
+/**
+ * The hash that each approval of a pose needs: of everything that Wanda saw besides the clip file itself. `shared` has
+ * the body, skin, and equipment files of each clip, from `checkClips`.
+ */
+export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, read: Read) {
+  const fileHashes = (urls: string[]) => urls.map((url) => [url, read(url)?.hash]);
+  const hash = (covers: unknown[]) => createHash("sha256").update(JSON.stringify(covers)).digest("hex");
+  const correctForm = [pose.altText, pose.steps, pose.media.keyframes, pose.targetMuscles];
+
+  const clips = clipRecords(pose).filter(({ record }) => record.animationStatus === "approved");
+  const expectedOf = ({ body, path, record }: (typeof clips)[number]): string => {
+    const covers: unknown[] = [fileHashes([...(shared.get(record) ?? []), ...(record.stillUrl ? [record.stillUrl] : [])])];
+    if (path[0] === "mistakeVariants") {
+      const { mistakeIndex, label, animation, correction, region } = pose.mistakeVariants[path[1] as number]!;
+      // The player shows a wrong form as a change of the correct one, so its approval needs the same review of that form.
+      const base = clips.find((clip) => clip.record === (body === "male" ? pose.media : pose.media.female));
+      covers.push(pose.commonMistakes[mistakeIndex], label, animation, correction, region);
+      covers.push(base && [base.record.contentHash, expectedOf(base)]);
+    } else {
+      const { clips, props, modificationIndex } = record as ClipRecord & { modificationIndex?: number };
+      covers.push(correctForm, clips, props);
+      if (modificationIndex !== undefined) covers.push(pose.modifications[modificationIndex]!.text);
+    }
+    return hash(covers);
+  };
+  const hashes = clips.map((clip) => {
+    const { record } = clip;
+    return { what: record.animationUrl!, field: "reviewHash" as const, record, expected: expectedOf(clip), actual: record.reviewHash };
+  });
+
+  const pictures = ([["male", pose.media], ["female", pose.media.female]] as const).flatMap(([body, record]) => {
+    const { posterUrl, thumbnailUrl, keyframeStillUrls = [] } = record;
+    const urls = [posterUrl, thumbnailUrl, ...keyframeStillUrls];
+    // The placeholder shows no pose, so it needs no review.
+    if (urls.every((url) => url === PLACEHOLDER_STILL)) return [];
+    // The pictures show frames of the clip, and the props are named below them.
+    const clip = record.animationStatus === "approved" && [record.contentHash, record.clips, record.props];
+    const expected = hash([correctForm, fileHashes(urls), clip]);
+    const what = `the ${body} pictures`;
+    return [{ what, field: "stillsReviewHash" as const, record, expected, actual: record.stillsReviewHash }];
+  });
+  return [...hashes, ...pictures];
 }

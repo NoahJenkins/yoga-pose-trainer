@@ -1,7 +1,8 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { sampleProgress } from "../fixtures/progress";
 import { readStore } from "./storage";
+import { test } from "./test";
 
 const heading = (page: Page, name: string | RegExp, level = 1) => page.getByRole("heading", { level, name });
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });

@@ -1,6 +1,6 @@
 # Instructions for agents
 
-- `./check` runs every check (typecheck, lint, tests, build, dependency audit). Add a new kind of check there, not in `.github/`.
+- `./check` runs every check (typecheck, lint, tests, build, a build with held-back poses, dependency audit). Add a new kind of check there, not in `.github/`.
 - Build only what the request asks for. Keep it simple.
 - Use the platform and the standard library first. A new package needs a written reason in the pull request.
 - Never commit a secret. This site has no backend and needs none in v1.

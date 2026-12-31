@@ -16,5 +16,7 @@ if [[ -f package.json ]]; then
   # Browser tests run against the build above.
   npx playwright install --only-shell chromium
   npm run test:e2e
+  # Holding back a pose in content/poses.md must not fail the checks above.
+  scripts/check-draft.sh
   npm audit --audit-level=high
 fi

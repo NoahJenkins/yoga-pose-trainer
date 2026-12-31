@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { Plugin } from "vite";
-import { checkClips } from "./clips.ts";
+import { noFindings } from "./clips.ts";
+import type { Pose } from "./schema.ts";
 import { buildContent, checkAssets, type MediaFile } from "./source.ts";
 
 const TYPES: Record<string, string> = { ".webp": "image/webp", ".json": "application/json" };
@@ -36,13 +37,18 @@ export function contentPlugin(): Plugin {
     mode === "review" || mode === "fixture"
       ? listFiles(join(root, mode === "review" ? "review" : "fixtures"), ["data", "poses"])
       : new Map<string, string>();
-  const build = (): Record<string, string> => {
+  const texts = () => ["content/media.json", "content/poses.md", ...(mode === "fixture" ? ["fixtures/media.json"] : [])];
+  const assets = () => new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
+  const findings = noFindings();
+  const build = async (): Promise<Record<string, string>> => {
     const read = (name: string) => readFileSync(join(root, name), "utf8");
     let media: MediaFile = JSON.parse(read("content/media.json"));
     if (mode === "fixture") media = withFixtures(media, JSON.parse(read("fixtures/media.json")));
     const { poses, safety } = buildContent(read("content/poses.md"), media, { review: mode === "review" });
 
-    const files = new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
+    const files = assets();
+    // The files of a held-back test pose are not in use, and only that pose may miss from the preview.
+    if (mode === "fixture") for (const url of files.keys()) if (isHeldBack(url, media, poses)) files.delete(url);
     const open = (url: string) => {
       const path = files.get(url);
       if (!path) return undefined;
@@ -50,10 +56,23 @@ export function contentPlugin(): Plugin {
       return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
     };
     const reviewed = [...files.keys()].filter((url) => /^\/(poses|data\/clips)\//.test(url));
-    // A review preview may hold drafts that no record names yet, or that changed since the last review.
-    if (mode !== "review") checkAssets(poses, new Map(reviewed.map((url) => [url, open(url)!.hash])));
-    checkClips(poses, open, { fixtures: mode === "fixture" });
+    await checkAssets(poses, reviewed, open, { fixtures: mode === "fixture", review: mode === "review", findings });
     return { "content/poses.json": JSON.stringify(poses), "content/safety.json": JSON.stringify(safety) };
+  };
+  /** Changes whenever a file that `build` reads is changed, added, or removed. */
+  const version = () =>
+    [...texts().map((name) => join(root, name)), ...assets().values()]
+      .map((path) => {
+        const { ino, size, mtimeNs, ctimeNs } = statSync(path, { bigint: true });
+        return [path, ino, size, mtimeNs, ctimeNs].join(" ");
+      })
+      .join("\n");
+  let latest: { version: string; content: ReturnType<typeof build> } | undefined;
+  /** The checked content for the development server, which every page asks for twice: made again only after a change. */
+  const current = () => {
+    const now = version();
+    if (latest?.version !== now) latest = { version: now, content: build() };
+    return latest.content;
   };
   return {
     name: "yoga-content",
@@ -61,14 +80,14 @@ export function contentPlugin(): Plugin {
       ({ root, publicDir, mode } = config);
       if (mode === "fixture" && config.command === "build") throw new Error("The test clips are never built");
     },
-    generateBundle() {
-      for (const [fileName, source] of Object.entries(build())) this.emitFile({ type: "asset", fileName, source });
+    async generateBundle() {
+      for (const [fileName, source] of Object.entries(await build())) this.emitFile({ type: "asset", fileName, source });
       for (const [url, path] of extra()) {
         this.emitFile({ type: "asset", fileName: url.slice(1), source: readFileSync(path) });
       }
     },
     configureServer(server) {
-      server.middlewares.use((request, response, next) => {
+      server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split("?")[0] ?? "";
         const file = extra().get(path);
         if (file) {
@@ -78,7 +97,7 @@ export function contentPlugin(): Plugin {
         }
         if (path !== "/content/poses.json" && path !== "/content/safety.json") return next();
         try {
-          const json = build()[path.slice(1)];
+          const json = (await current())[path.slice(1)];
           response.setHeader("Content-Type", "application/json");
           response.end(json);
         } catch (error) {
@@ -89,7 +108,13 @@ export function contentPlugin(): Plugin {
   };
 }
 
-/** The content's media, with the clips of the test pose. */
+/** Whether a clip or picture belongs to a pose that has media but is not published. */
+function isHeldBack(url: string, media: MediaFile, poses: Pose[]): boolean {
+  const id = /^\/(?:poses\/([^/]+)\/|data\/clips\/(.+?)(?:__.+)?-(?:male|female)\.bin$)/.exec(url)?.slice(1).find(Boolean);
+  return id !== undefined && id in media.poses && !poses.some((pose) => pose.id === id);
+}
+
+/** The content's media, with the clips of the test poses. */
 export function withFixtures(media: MediaFile, fixtures: Pick<MediaFile, "poses"> & { mistakeVariants: object }): MediaFile {
   const mistakeVariants = { ...media.mistakeVariants };
   for (const [id, bodies] of Object.entries(fixtures.mistakeVariants)) {

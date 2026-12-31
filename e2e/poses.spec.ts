@@ -1,7 +1,8 @@
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { Pose, SafetyContent } from "../src/content/schema";
 import { readStore } from "./storage";
+import { test } from "./test";
 
 const tiles = (page: Page) => page.locator(".pose-grid").getByRole("link");
 const search = (page: Page) => page.getByRole("searchbox", { name: "Search poses" });
@@ -23,23 +24,27 @@ async function openSections(page: Page) {
   await expect(page.locator("details:not([open])")).toHaveCount(0);
 }
 
-test("the library lists every published pose with its names and level", async ({ page, request }) => {
-  const poses: Pose[] = await (await request.get("/content/poses.json")).json();
-  const levels = { 1: "1 · Foundational", 2: "2 · Beginner", 3: "3 · Optional progression — learn the easier pose first" };
-  await page.goto("/poses");
-  await expect(tiles(page)).toHaveCount(poses.length);
-  await expect(page.getByText(`${poses.length} poses`, { exact: true })).toBeVisible();
-  for (const [i, pose] of poses.entries()) {
-    const tile = tiles(page).nth(i);
-    await expect(tile).toHaveAttribute("href", `/poses/${pose.id}`);
-    await expect(tile).toContainText(pose.name);
-    await expect(tile).toContainText(pose.sanskritName);
-    await expect(tile).toContainText(levels[pose.difficulty]);
-    await expect(tile.locator("img")).toHaveCount(1);
-  }
-  await expect(
-    page.getByText("All levels are optional. Use modifications or skip any pose. Difficulty does not indicate medical clearance."),
-  ).toBeVisible();
+test.describe("what is published", () => {
+  test.use({ published: true });
+
+  test("the library lists every published pose with its names and level", async ({ page, request }) => {
+    const poses: Pose[] = await (await request.get("/content/poses.json")).json();
+    const levels = { 1: "1 · Foundational", 2: "2 · Beginner", 3: "3 · Optional progression — learn the easier pose first" };
+    await page.goto("/poses");
+    await expect(tiles(page)).toHaveCount(poses.length);
+    await expect(page.getByText(`${poses.length} poses`, { exact: true })).toBeVisible();
+    for (const [i, pose] of poses.entries()) {
+      const tile = tiles(page).nth(i);
+      await expect(tile).toHaveAttribute("href", `/poses/${pose.id}`);
+      await expect(tile).toContainText(pose.name);
+      await expect(tile).toContainText(pose.sanskritName);
+      await expect(tile).toContainText(levels[pose.difficulty]);
+      await expect(tile.locator("img")).toHaveCount(1);
+    }
+    await expect(
+      page.getByText("All levels are optional. Use modifications or skip any pose. Difficulty does not indicate medical clearance."),
+    ).toBeVisible();
+  });
 });
 
 test("search and filters stay in the URL, after opening a pose and going back", async ({ page }) => {
@@ -124,7 +129,7 @@ test("a slow load shows a skeleton", async ({ page }) => {
   const released = new Promise<void>((resolve) => (release = resolve));
   await page.route("**/content/poses.json", async (route) => {
     await released;
-    await route.continue();
+    await route.fallback();
   });
   await page.goto("/poses");
   await expect(page.locator(".skeleton-tile").first()).toBeVisible();
@@ -140,44 +145,48 @@ test("an unknown pose shows the not-found state", async ({ page }) => {
   await expect(page).toHaveURL("/poses");
 });
 
-// In parts, so that they can run at the same time.
-for (const part of [0, 1, 2, 3]) test(`every pose page shows all of Wanda's text, part ${part + 1}`, async ({ page, request }) => {
-  const all: Pose[] = await (await request.get("/content/poses.json")).json();
-  const poses = all.filter((_, i) => i % 4 === part);
-  const safety: SafetyContent = await (await request.get("/content/safety.json")).json();
-  await openPose(page, poses[0]!.id);
-  for (const pose of poses) {
-    await page.goto(`/poses/${pose.id}`);
-    await expect(heading(page, pose.name)).toBeVisible();
-    await openSections(page);
-    const main = page.locator("main");
-    const texts = [
-      pose.sanskritName, pose.summary, ...pose.cues, ...pose.commonMistakes, ...pose.modifications.map(({ text }) => text),
-      ...pose.cautions, ...pose.steps, ...pose.benefits, ...pose.mistakeVariants.map(({ correction }) => correction),
-      ...pose.cautionFlags.map((flag) => safety.cautionFlags[flag]!),
-      ...pose.media.keyframes.map(({ durationSec }) => `${durationSec} second`),
-    ];
-    const shown = (await main.innerText()).replace(/\s+/g, " ");
-    for (const text of texts) expect(shown, pose.id).toContain(text);
+test.describe("what is published", () => {
+  test.use({ published: true });
 
-    // Easier poses first, then harder ones, in Wanda's order.
-    const links = await page.locator(".related a").evaluateAll((all) => all.map((link) => link.getAttribute("href")));
-    expect(links).toEqual([...pose.easier, ...pose.harder].map((id) => `/poses/${id}`));
+  // In parts, so that they can run at the same time.
+  for (const part of [0, 1, 2, 3]) test(`every pose page shows all of Wanda's text, part ${part + 1}`, async ({ page, request }) => {
+    const all: Pose[] = await (await request.get("/content/poses.json")).json();
+    const poses = all.filter((_, i) => i % 4 === part);
+    const safety: SafetyContent = await (await request.get("/content/safety.json")).json();
+    await openPose(page, poses[0]!.id);
+    for (const pose of poses) {
+      await page.goto(`/poses/${pose.id}`);
+      await expect(heading(page, pose.name)).toBeVisible();
+      await openSections(page);
+      const main = page.locator("main");
+      const texts = [
+        pose.sanskritName, pose.summary, ...pose.cues, ...pose.commonMistakes, ...pose.modifications.map(({ text }) => text),
+        ...pose.cautions, ...pose.steps, ...pose.benefits, ...pose.mistakeVariants.map(({ correction }) => correction),
+        ...pose.cautionFlags.map((flag) => safety.cautionFlags[flag]!),
+        ...pose.media.keyframes.map(({ durationSec }) => `${durationSec} second`),
+      ];
+      const shown = (await main.innerText()).replace(/\s+/g, " ");
+      for (const text of texts) expect(shown, pose.id).toContain(text);
 
-    const badges = page.getByRole("list", { name: "Cautions" });
-    await expect(badges.getByRole("listitem")).toHaveCount(pose.cautionFlags.length);
-    for (const [flag, badge] of [
-      ["head-below-heart", "Heart and blood pressure: head below heart"],
-      ["arms-overhead", "Heart and blood pressure: arms overhead"],
-      ["mild-inversion", "Heart and blood pressure: mild inversion"],
-      ["prone-pregnancy", "Pregnancy: lying on the stomach"],
-      ["supine-pregnancy", "Pregnancy: lying on the back"],
-      ["pregnancy-modify", "Pregnancy: modify"],
-    ] as const) {
-      await expect(badges.getByText(badge)).toHaveCount(pose.cautionFlags.includes(flag) ? 1 : 0);
+      // Easier poses first, then harder ones, in Wanda's order.
+      const links = await page.locator(".related a").evaluateAll((all) => all.map((link) => link.getAttribute("href")));
+      expect(links).toEqual([...pose.easier, ...pose.harder].map((id) => `/poses/${id}`));
+
+      const badges = page.getByRole("list", { name: "Cautions" });
+      await expect(badges.getByRole("listitem")).toHaveCount(pose.cautionFlags.length);
+      for (const [flag, badge] of [
+        ["head-below-heart", "Heart and blood pressure: head below heart"],
+        ["arms-overhead", "Heart and blood pressure: arms overhead"],
+        ["mild-inversion", "Heart and blood pressure: mild inversion"],
+        ["prone-pregnancy", "Pregnancy: lying on the stomach"],
+        ["supine-pregnancy", "Pregnancy: lying on the back"],
+        ["pregnancy-modify", "Pregnancy: modify"],
+      ] as const) {
+        await expect(badges.getByText(badge)).toHaveCount(pose.cautionFlags.includes(flag) ? 1 : 0);
+      }
+      await expect(page.getByRole("link", { name: "Read safety notes ›" }).first()).toHaveAttribute("href", "/safety");
     }
-    await expect(page.getByRole("link", { name: "Read safety notes ›" }).first()).toHaveAttribute("href", "/safety");
-  }
+  });
 });
 
 test("a pose without a clip shows a still image, its note, and no player controls", async ({ page }) => {

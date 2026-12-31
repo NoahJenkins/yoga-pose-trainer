@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
 import mediaFile from "../../content/media.json";
 import posesMd from "../../content/poses.md?raw";
+import { finished } from "../../fixtures/finished";
 import { buildContent } from "../content/source";
 import { ALIASES, filterPoses, type Filters } from "./search";
 
-const { poses } = buildContent(posesMd, mediaFile);
+// With every pose finished, so that a draft does not fail these tests.
+const { poses } = buildContent(finished(posesMd), mediaFile);
 const find = (filters: Partial<Filters>) => filterPoses(poses, { query: "", ...filters }).map(({ id }) => id);
 
 it.each([
