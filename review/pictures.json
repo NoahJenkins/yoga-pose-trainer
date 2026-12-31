@@ -1,0 +1,292 @@
+{
+  "poses/childs-pose/female/keyframe-1.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "98b42e27674b6c7bae7cbaf70e462e53931b2d3500b50c35ab148ced23a6a490",
+    "file": "2b00a8b8c744ce9dacecf38032ebe1af74d72a701d151312292e62fe738f3484"
+  },
+  "poses/childs-pose/female/keyframe-2.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "6439c538a11da8858914f79f4867d51a59eb40ed807cdf9ccc22c99f904b3915",
+    "file": "bf81decdc99fd8aaa041b7596ee65d25f5e25ed265c2b7538f113a16079641a3"
+  },
+  "poses/childs-pose/female/keyframe-3.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "4a9672fced9a0f7390c040c00c137a859bb2cf43f0b7055d818433bf6fc531b1",
+    "file": "bcd925c9e2b437764dceb0fc586e5cf39c97be7b0b849feb927ac1a04b12fe50"
+  },
+  "poses/childs-pose/female/keyframe-4.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "61eb11dbf86182b7dfb22895cabdb212aaf3cf4eb8a64e94920e9e4a106e353b",
+    "file": "c9219fdee63c6ba0ada014b298cc1e1777931a417a1e73d09f0c62c71114a162"
+  },
+  "poses/childs-pose/female/keyframe-5.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "a417465345e5c8cfef66db8c12405d118bef742da64aa3128e55a986f38d6443",
+    "file": "c9c69d68897c8113605bbf8ba12507da0d030a8347f24bc876ed3a56c2428232"
+  },
+  "poses/childs-pose/female/modification-1.webp": {
+    "clip": "8ae3a2d6fb414eb6c1c2d2248caac72ac48db4fc8e5adb59cb7582c711bff075",
+    "from": "7f33fd320e8c0b70023fbde2326c9ca43e08b44df345e5ebfba4778266859af7",
+    "file": "28061856c5fd7cd2db3e2b65ed93242993e1068b3baae25d1c3103dc33b2f9fb"
+  },
+  "poses/childs-pose/female/poster.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "61eb11dbf86182b7dfb22895cabdb212aaf3cf4eb8a64e94920e9e4a106e353b",
+    "file": "c9219fdee63c6ba0ada014b298cc1e1777931a417a1e73d09f0c62c71114a162"
+  },
+  "poses/childs-pose/female/thumbnail.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "3c0d84e9964a636552d9556b25784567b8be6dcb032dcda3f1d60cf3d934896a",
+    "file": "c1a38422a7b078aa1f82bec634f12fdfeb5f407feb3b9f7c9209253b5c6ab735"
+  },
+  "poses/childs-pose/male/keyframe-1.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "3e33ab37fb18206fdb4ca6cd3935765d7be6b65b15c980ef7a55a7e382ed2aaf",
+    "file": "0ee8529f75e39cf351a4f747ca068ddd52cefad5fef05f3db6e0a4423d29dd6d"
+  },
+  "poses/childs-pose/male/keyframe-2.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "d0e5c88b8c497942a3ac74c685809a689da7c7127c0460d2a328915621346602",
+    "file": "3ea89b17613e59166bd748d5d023d5875d8f95ed948b0db348033d3e5aeb3b3d"
+  },
+  "poses/childs-pose/male/keyframe-3.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "caaadc354a8dadd1b2cf8fd9e2bfb5031f4e7a1c894135ddee4c83f4da17282f",
+    "file": "08b13acf1eb24b564d364a04efec8a11464fafc7a98b016aca96bae3ed400144"
+  },
+  "poses/childs-pose/male/keyframe-4.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "19a60c4718356040ce5ba4aba5f5cdd0d6462df87d68e0481990a9c069b62b54",
+    "file": "d9639bef7ac375c3e149d1b0c90aa544ee552cce81a3ab89491315865f125427"
+  },
+  "poses/childs-pose/male/keyframe-5.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "595d86c2d7973fdb8744fdaf20091ab0a9ad3f0c4d32b6e2b1b9898486522b50",
+    "file": "9d5fe241b3c1eaeace401c06b190f3d6b29f150d13f872410d9e8aef11593748"
+  },
+  "poses/childs-pose/male/modification-1.webp": {
+    "clip": "054180c226544180e196fda949f3a2b617ce02f381dd6a5cfa6366a7fca63b92",
+    "from": "c5437518a09f2a6d73e260db65028bddffef443204ec07b3f7fd37dca1e53b50",
+    "file": "9cf7a475908848b9cf1e746908db1f52ad964ceb63622ea6eb94b29cb14cbf2a"
+  },
+  "poses/childs-pose/male/poster.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "19a60c4718356040ce5ba4aba5f5cdd0d6462df87d68e0481990a9c069b62b54",
+    "file": "d9639bef7ac375c3e149d1b0c90aa544ee552cce81a3ab89491315865f125427"
+  },
+  "poses/childs-pose/male/thumbnail.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "5b70bdd7f08e85e16b02c9feb0895892e1192dbf02edb3aa3a0566f5c3da8dd9",
+    "file": "ed409e9d6377490d634688f22d3139774a9aedaa4ed91f7af65cec1f716572bf"
+  },
+  "poses/mountain-pose/female/keyframe-1.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "604b23b93ad180ba2a45765f779c55d4b419cbbf24537e20603b7a3ff2c8a81f",
+    "file": "5f42028349cd3a0005f6fab3640869bd3ffffcb4f46b95afe41d0929c741ae7a"
+  },
+  "poses/mountain-pose/female/keyframe-2.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "e70b9f806c4af55d5e319fd700a9538a353f4200f806a19c184a6ec12cced0fa",
+    "file": "efc31e96bf387ba29715e1bc9f1c86b8ed526e5db039a296ed16719c2ba0cedf"
+  },
+  "poses/mountain-pose/female/keyframe-3.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "5f877ca560b58373309f59d093caa7f0c7f9ad502e740944c565b8c3301b975d",
+    "file": "c36294ee2d05e001702566a9a8049e1c57e84c298bec964ed416bc4932cc8897"
+  },
+  "poses/mountain-pose/female/keyframe-4.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "52da77c59f90bad7daf852c6c8f47cd37e319c366e72bba1a0ad97ddd3484454",
+    "file": "ecd52e358726daae345f889f0f7b7f6af11d97c71f3d6ca1ffb6ce3fc25d0e7f"
+  },
+  "poses/mountain-pose/female/modification-1.webp": {
+    "clip": "a54c3b91c7e2351dd84de14b1d9d9075c972a980497b83ff079f98d98f462f56",
+    "from": "3359219b36fbb0d1fbe933acab6f44004ea7a04b39875a43083fc16fba4636b2",
+    "file": "8ccc4d61560716e762ed68b5e5eb9f9e9093bedca19cb42f28d5fba96ea87371"
+  },
+  "poses/mountain-pose/female/poster.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "5f877ca560b58373309f59d093caa7f0c7f9ad502e740944c565b8c3301b975d",
+    "file": "c36294ee2d05e001702566a9a8049e1c57e84c298bec964ed416bc4932cc8897"
+  },
+  "poses/mountain-pose/female/thumbnail.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "55838581bbd20be56e1618d81dae29e47830d2d3146b8aa1e4cb3e29277e6436",
+    "file": "907cc9be9ab54dfe8b29bd34f87f97696c75212157c88f719eb5a54ae4372f0b"
+  },
+  "poses/mountain-pose/female/wrong-ribs-pushed-forward.webp": {
+    "clip": "80e11edd2ad92db56ac8cce9dcc5c2b58131336dafcaebfb6dc6e7c4df2e2b80",
+    "from": "c6be683740b4ea6241ca0c7b1c49b91da157fbf42e4064cf52db88d787d0379d",
+    "file": "cdf2bbe8cd4122997d464b9fd4d2b5432e8af60d2a1bfdce6c3eff4d92ad67b3"
+  },
+  "poses/mountain-pose/female/wrong-shoulders-raised.webp": {
+    "clip": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae",
+    "from": "1bc7e9b0364099c3a825bb9589173137aae4c94f8312ac8ec73df2a1ee096a7d",
+    "file": "c9eeaea06e46b21bfbe8625bb3253ee31608c9b540eb8280888586a88bbc2f29"
+  },
+  "poses/mountain-pose/male/keyframe-1.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "e889f9e3c8d9e2c75747b1bce7a70a9a1dba7dcc231d604b7450465531913f22",
+    "file": "4dca794302e060dcd7a5c32c563f507ab06e465f72cad63b85c5568daffe74cd"
+  },
+  "poses/mountain-pose/male/keyframe-2.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "fe9702a4b46b7b896b9a13a849e8f0a04fbf7f8fc4b3cec128bdedbeb627c14b",
+    "file": "45f8b96b7599a336390fd0eb64836cf50d5b4ec13356d6f298c3049c16ed4f5c"
+  },
+  "poses/mountain-pose/male/keyframe-3.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "3d9ecadfc5a9ac1e738be9f5085d2ba815823aa7ebea455f5106215e949d9b98",
+    "file": "5fa05aad0174de3577990cd22da6f0b8de36f1051118e4ebd89262062f10a688"
+  },
+  "poses/mountain-pose/male/keyframe-4.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "8fb2dfab4a6658f8052ee79f0b996d91ea522fd5c32bba4332dccb4ad23195e5",
+    "file": "335c6c1e3002b485a97f790fe49d86e6069085c01ff71ac1200fc78c6a1165a4"
+  },
+  "poses/mountain-pose/male/modification-1.webp": {
+    "clip": "8968ef1ba732a3d441c05de34e0a775f327b80d48d1fbbf325d96db0ed2c589d",
+    "from": "3e3689d6a222fdd323ea110c311af4b200790d5e0d35bfd5361fb20c07a5fbf1",
+    "file": "971bf926412d1416e2891ea6f8f8e589a1bedfc5c18da8c6a63f83092cd91732"
+  },
+  "poses/mountain-pose/male/poster.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "3d9ecadfc5a9ac1e738be9f5085d2ba815823aa7ebea455f5106215e949d9b98",
+    "file": "5fa05aad0174de3577990cd22da6f0b8de36f1051118e4ebd89262062f10a688"
+  },
+  "poses/mountain-pose/male/thumbnail.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "972eae057ffc2e27ce314f47201d05822f2dc41e47bea326e67dcb747f86833f",
+    "file": "1ee2b9f765f9dc209e230e5b2be9519846188ac2a034cfecda04aeb60ff6893f"
+  },
+  "poses/mountain-pose/male/wrong-ribs-pushed-forward.webp": {
+    "clip": "add51314d9bdaca57e72ef69bec120bdc72126ab8c4f5b92f835aeaebe0581b3",
+    "from": "c9e0254d4ce2f22b5f8053e43ed2ee10b61dee3e26b8d492147d9af27951399d",
+    "file": "4403f70d5347f13e9a3a20bfb9c15775fd4593296c6aed6d51e021e93278e401"
+  },
+  "poses/mountain-pose/male/wrong-shoulders-raised.webp": {
+    "clip": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe",
+    "from": "f43f216212581d36a48b6c4a139bbdbc9a606ae1ea9ee0aa9304e7cae3f5ad81",
+    "file": "c888ab867bb324c63615ce85eaf16f103431bfe986d52b9aba6133df628f9915"
+  },
+  "sheets/childs-pose-female-loop.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "3a6c06d214bf80b16a44018614cee0a4fa8ff8aa4db310370c44cfe4cc602745",
+    "file": "739d257148f300372cf17025c94df5932cdf3354513a6aee4af5ca09f3064fdf"
+  },
+  "sheets/childs-pose-female.webp": {
+    "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+    "from": "aeba3fff257a9ea136fc19e0b9d41a146be14a34c80b3afbcae291d05354619a",
+    "file": "2917475531658e2af23906ae5f74a9a3dc7f2fdffb69d5a7dcc97116b6b23ac9"
+  },
+  "sheets/childs-pose-male-loop.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "70cfd266b12c28f7de2ee4a9405af7a95948821fe087210221a4a58ff580b1a3",
+    "file": "850672748f8cc5c64f356f34f1ef6b569a4a4e640719411cddd5d33992700ad5"
+  },
+  "sheets/childs-pose-male.webp": {
+    "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+    "from": "f4a88dcfcb093c4cf6f81aae0c49c75142734855d417e53d552b53a477627e46",
+    "file": "53505ce721baf421187632ca601ac8d02eae0e6c5474e21ddfddc4fdf7f50df1"
+  },
+  "sheets/childs-pose__modified-female-loop.webp": {
+    "clip": "8ae3a2d6fb414eb6c1c2d2248caac72ac48db4fc8e5adb59cb7582c711bff075",
+    "from": "33640054b0a9f9466d40d930ff34f454fd98a4c418aeeadb49b21bef6b874d66",
+    "file": "41e04aa24c0660f1d26acdf1dbb865d9e427acfa0282aec7860d55d348a647c3"
+  },
+  "sheets/childs-pose__modified-female.webp": {
+    "clip": "8ae3a2d6fb414eb6c1c2d2248caac72ac48db4fc8e5adb59cb7582c711bff075",
+    "from": "1ecece8d7bc10dbbafc0e6c762e9f1004344c76b5e8ab947ecd8dc874f8716cc",
+    "file": "1a04a1e624600a1c0749809ca1055e7b047c3345f4d9aa19e15cce248ff8c2b9"
+  },
+  "sheets/childs-pose__modified-male-loop.webp": {
+    "clip": "054180c226544180e196fda949f3a2b617ce02f381dd6a5cfa6366a7fca63b92",
+    "from": "3b69bc51a342718306c367450a68f58d7df210606fd501e0deca72fc0144ee07",
+    "file": "824238beba83af019c3034ae8d3543a8f20225f9b6a29aef0cf438e9e729ed83"
+  },
+  "sheets/childs-pose__modified-male.webp": {
+    "clip": "054180c226544180e196fda949f3a2b617ce02f381dd6a5cfa6366a7fca63b92",
+    "from": "4df0df0ff113b63bdd31612d1c340a8cc323abe612d8ca9b83a2633235744a51",
+    "file": "9ca36b17adca8d9fc38af92bcdac62b2ef51279a9d78890db952bca6a2f327f0"
+  },
+  "sheets/mountain-pose-female-loop.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "7b7dfea086d7ecc82bfb8f5ecd94d8b6051c6d8ef47b504ae0bee30b3e957f5b",
+    "file": "77acf6c8c3f502e224d501f32f096f6b7e45aeb9f0d8a1340dc605c14d3f8e56"
+  },
+  "sheets/mountain-pose-female.webp": {
+    "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
+    "from": "2a8ab74469ef2f828dfbc28f39ed78c0b6abd8b43beafd66c5404ef9cc463791",
+    "file": "a8c885b6c1da27fef08258c8a8824ef20c28f1c33b59b236d999a4d87008f3e8"
+  },
+  "sheets/mountain-pose-male-loop.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "6d5eae35faa35e8f8ba7ac88b1cd02b850edf711def7a3c1c2809a2272c95282",
+    "file": "df4bd98d7c741b2306d2bd0dccc05fd116a782bf2025eb1b7ef2242afc3d58cb"
+  },
+  "sheets/mountain-pose-male.webp": {
+    "clip": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
+    "from": "e0ddc1034c6eb6950a9479a8fb8c3cb5437bf5563cd88f603eea85614e7487ba",
+    "file": "df74b01ac8415b5699811f82bbe953094f78ec06dea3a996ca897e439878f2c5"
+  },
+  "sheets/mountain-pose__modified-female-loop.webp": {
+    "clip": "a54c3b91c7e2351dd84de14b1d9d9075c972a980497b83ff079f98d98f462f56",
+    "from": "2db4c42674b6338a206f9456f4935d23f8c0b44fbdcc1ae9e3f8c6977e02fa5d",
+    "file": "9dcb1263c2a98de6d9bd21252d78ae4c4d2ec64380077916067f4b6cf732e30f"
+  },
+  "sheets/mountain-pose__modified-female.webp": {
+    "clip": "a54c3b91c7e2351dd84de14b1d9d9075c972a980497b83ff079f98d98f462f56",
+    "from": "8851dec95b952432a6a2cdacbaef1610707543036804c022adade11f1f82e573",
+    "file": "b7347d9e12d33de232cfa64de1d8d33511e6be6672a36d5db17a1cc2be38c106"
+  },
+  "sheets/mountain-pose__modified-male-loop.webp": {
+    "clip": "8968ef1ba732a3d441c05de34e0a775f327b80d48d1fbbf325d96db0ed2c589d",
+    "from": "e817096208df69ed8994e1081dbf8fc6f531d223e90b9719842146f7bcc88179",
+    "file": "d4ecee653548cd5b7c31b0425c66bce41c7d669dde4c40b721977bcab2fe71a0"
+  },
+  "sheets/mountain-pose__modified-male.webp": {
+    "clip": "8968ef1ba732a3d441c05de34e0a775f327b80d48d1fbbf325d96db0ed2c589d",
+    "from": "a39e6fb71da1aa87e7d67bd897b56f529d72cce1eb03cfffa62facf171264be1",
+    "file": "41f34010941e247044be3d242bcf3828bc7aea5ab2aa8e61b5fed4c495360773"
+  },
+  "sheets/mountain-pose__wrong__ribs-pushed-forward-female-loop.webp": {
+    "clip": "80e11edd2ad92db56ac8cce9dcc5c2b58131336dafcaebfb6dc6e7c4df2e2b80",
+    "from": "7cf547e868c21eedb6ef3f415adc82db1e4b05e7fae7a5dd5ce80f84839f2efc",
+    "file": "1d321b655a9b240250d0b9e121c717ce63eebc824990633b425a752262973c82"
+  },
+  "sheets/mountain-pose__wrong__ribs-pushed-forward-female.webp": {
+    "clip": "80e11edd2ad92db56ac8cce9dcc5c2b58131336dafcaebfb6dc6e7c4df2e2b80",
+    "from": "ec810849eaf32823a555b253c7c8c2ed4a69674f4f8db6f2f426536642f034f4",
+    "file": "fddcee224aa002fbf98a54452a06810c7a8e703e0408830c24545309437c6b9e"
+  },
+  "sheets/mountain-pose__wrong__ribs-pushed-forward-male-loop.webp": {
+    "clip": "add51314d9bdaca57e72ef69bec120bdc72126ab8c4f5b92f835aeaebe0581b3",
+    "from": "81576c6599c1cd505e5dc8722a3d0576b156a26500e28981856830e85273cbc6",
+    "file": "8abc130c5b127173a4f45447ef05a7b4ace0905be9718aaa2c8f928cc207b8dd"
+  },
+  "sheets/mountain-pose__wrong__ribs-pushed-forward-male.webp": {
+    "clip": "add51314d9bdaca57e72ef69bec120bdc72126ab8c4f5b92f835aeaebe0581b3",
+    "from": "f7c756dafd84a51ef6169847272dabe6e55e9d78c32def76c7ace9754ece7776",
+    "file": "5d4a30b66e7933e7c61f69d72d3f456c18c6be25aeee823c60bcf9bd3c86181d"
+  },
+  "sheets/mountain-pose__wrong__shoulders-raised-female-loop.webp": {
+    "clip": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae",
+    "from": "f072c2d14cc445475265e5dfe73f8b41b4d4f24f1841578971b333e2f9c757d3",
+    "file": "7292f032cdd67d69a6c06bf75ca3c05f31af380add149586a5adb37ed5185374"
+  },
+  "sheets/mountain-pose__wrong__shoulders-raised-female.webp": {
+    "clip": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae",
+    "from": "cf9513986401d653deb10d4324774db08f31b22409e6c516fcf43c1c6929b70d",
+    "file": "eb883b12f8efa40a5f639b5d33138c86d2bac9c06bfe150cfce93f0038b5a657"
+  },
+  "sheets/mountain-pose__wrong__shoulders-raised-male-loop.webp": {
+    "clip": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe",
+    "from": "eaf68138dea766ab0d34f8fa9099f7cf8b85ef99e8728ed077058b1e7aee3ffa",
+    "file": "8bd02d2736d34e686d8d58212492592190f8803eb97126729ce1e172f3559755"
+  },
+  "sheets/mountain-pose__wrong__shoulders-raised-male.webp": {
+    "clip": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe",
+    "from": "a63d24c63283067f96d8baf97a6908644e289582514d415d0ad82b9b62c92f6d",
+    "file": "b3b0b1b1b9ced359ca393a95bf934664d6cc499c283d6af6f9ccd7a7eaf8ba69"
+  }
+}

@@ -1,7 +1,7 @@
 /**
  * Writes the review hashes of the test clips and pictures into media.json, after build.mjs and the pictures:
  *   node fixtures/hashes.mjs
- * Only for this folder. In content/media.json, a hash changes when Wanda has reviewed the change.
+ * Only for this folder. In content/media.json, a hash changes only after a new safety review.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

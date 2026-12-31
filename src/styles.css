@@ -930,6 +930,21 @@ dialog .actions {
   gap: var(--space-2);
 }
 
+/* The warning and its label have the top of the stage for themselves, so that they never cover the mistake that they explain. */
+.stage:has(.wrong-form) .stage-canvas,
+.viewer .stage:has(.wrong-form) > img {
+  top: 148px;
+  height: calc(100% - 148px);
+}
+
+@media (min-width: 640px) {
+  .stage:has(.wrong-form) .stage-canvas,
+  .viewer .stage:has(.wrong-form) > img {
+    top: 128px;
+    height: calc(100% - 128px);
+  }
+}
+
 .legend,
 .viewer-pill {
   display: flex;
@@ -2007,6 +2022,19 @@ kbd::before {
   max-height: 18vh;
 }
 
+.flash-card-back .card-visual .stage {
+  max-height: 28vh;
+}
+
+/* On the small stage of a card, the body choice and the muscles have the top for themselves, so that they never cover the head. */
+.card-visual .stage > :is(.stage-canvas, img) {
+  position: absolute;
+  inset: 104px 0 0;
+  height: calc(100% - 104px);
+  max-height: none;
+  aspect-ratio: auto;
+}
+
 .card-tap {
   cursor: pointer;
 }
@@ -2185,7 +2213,8 @@ kbd::before {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   }
 
-  .flash-card-back .card-visual :is(img, .stage) {
+  .flash-card-back .card-visual :is(img, .stage),
+  .flash-card-back .card-visual .stage {
     max-height: 40vh;
   }
 }

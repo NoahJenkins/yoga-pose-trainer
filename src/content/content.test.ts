@@ -211,7 +211,7 @@ describe("media", () => {
   const record = (name: string, animationStatus = "approved") => ({
     animationStatus,
     animationUrl: `/data/clips/${name}.bin`,
-    reviewedBy: "Wanda",
+    reviewedBy: "Claude",
     contentHash: hash,
     clips,
   });
@@ -220,7 +220,7 @@ describe("media", () => {
   const shots = {
     posterUrl: picture("poster"),
     thumbnailUrl: picture("thumbnail"),
-    stillsReviewedBy: "Wanda",
+    stillsReviewedBy: "Claude",
     keyframeStillUrls: pose("tree-pose").steps.map((_, i) => picture(`keyframe-${i + 1}`)),
   };
   const modified = (name: string) => ({ modificationIndex: 0, ...record(name), stillUrl: picture("modification-1") });
@@ -239,10 +239,25 @@ describe("media", () => {
   const tree = (...args: Parameters<typeof withTree>) => pose("tree-pose", buildContent(markdown, withTree(...args)).poses);
 
   it("starts every pose with no clip and a still picture for both bodies", () => {
-    for (const { altText, media } of poses) {
+    for (const { altText, media } of buildContent(markdown, { ...mediaJson, poses: {} }).poses) {
       expect(media).toMatchObject({ animationStatus: "none", altText, ...stills });
       expect(media.female).toEqual({ animationStatus: "none", ...stills });
     }
+  });
+
+  it("keeps the pictures of a draft out of the site, and refuses others without a reviewer", () => {
+    const draft = { ...record("tree-pose-male", "pending-review"), ...shots, note: "Fold a blanket.", props: ["blanket"], stillsReviewedBy: undefined };
+    expect(tree({ male: draft }).media).toMatchObject({ animationStatus: "pending-review", ...stills });
+    expect(JSON.stringify(tree({ male: draft }))).not.toMatch(/\.webp|\.bin|blanket/);
+    expect(build(markdown, withTree({ male: { ...draft, animationStatus: "none" } }))).toThrow(/pictures of a pose need a reviewer/);
+    const leaked = structuredClone(poses);
+    leaked[0]!.media.posterUrl = shots.posterUrl;
+    expect(JSON.stringify(publishedPosesSchema.safeParse(leaked).error?.issues)).toContain("need a reviewer");
+  });
+
+  it("teaches nothing excluded in the note beside a clip", () => {
+    const note = "Hold your breath while you set up the block.";
+    expect(build(markdown, withTree({ male: { ...record("tree-pose-male"), ...shots, note } }))).toThrow(/breath retention/);
   });
 
   it("records each body, and default, mirrored, modified, and wrong-form clips, separately", () => {
@@ -260,7 +275,7 @@ describe("media", () => {
     );
     expect(built.media).toMatchObject(record("tree-pose-male"));
     expect(built.media.modifications).toEqual([modified("tree-pose__modified-male")]);
-    expect(built.mistakeVariants[0]!.male).toMatchObject({ animationStatus: "approved", reviewedBy: "Wanda" });
+    expect(built.mistakeVariants[0]!.male).toMatchObject({ animationStatus: "approved", reviewedBy: "Claude" });
     // Clips that are not approved leave only their status.
     expect(built.media.mirrored).toEqual({ animationStatus: "pending-review" });
     expect(built.media.female).toEqual({ animationStatus: "draft", ...stills });
@@ -685,6 +700,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       ["the text of a keyframe", all, ({ steps }) => void (steps[2] += " Rest.")],
       ["the time of a keyframe", all, ({ media }) => void (media.keyframes[1]!.durationSec = 5)],
       ["the share of a muscle", all, ({ targetMuscles }) => void (targetMuscles.working[0]!.share = 0.5)],
+      ["the note beside the clip", maleForm, ({ media }) => void (media.note = "Fold a blanket.")],
       ["the text of a modification", named("__modified"), ({ modifications }) => void (modifications[1]!.text += " Rest.")],
       ["the text of a mistake", named("knees-slightly"), ({ commonMistakes }) => void (commonMistakes[1] += " Rest.")],
       ["the label of a wrong form", named("knees-slightly"), ({ mistakeVariants }) => void (mistakeVariants[1]!.label = "Knees apart")],
@@ -762,6 +778,20 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
         expect(message).toContain(`the approval of /data/clips/${id.replace("__", "__wrong__")}-male.bin does not cover`);
       }
       expect(message).not.toMatch(/bridge-pose-male\.bin|the male pictures/);
+    });
+
+    it.each<[string, (checked: Pose, name: string) => void]>([
+      ["a clip", ({ media }, name) => (media.reviewedBy = name)],
+      ["a wrong form", ({ mistakeVariants }, name) => (mistakeVariants[0]!.female.reviewedBy = name)],
+      ["the pictures", ({ media }, name) => (media.female.stillsReviewedBy = name)],
+    ])("of %s counts only from Claude", async (_, sign) => {
+      const signed = (name: string) => {
+        const checked = pose("mountain-pose", structuredClone(poses));
+        sign(checked, name);
+        return checkAssets([checked], [PLACEHOLDER_STILL], reader({}));
+      };
+      await expect(signed("Claude")).resolves.toBeUndefined();
+      await expect(signed("Wanda")).rejects.toThrow(/names the reviewer "Wanda", but only Claude signs off/);
     });
 
     it("never starts without a hash", async () => {

@@ -26,6 +26,7 @@
     "src",
     "e2e",
     "fixtures/progress.ts",
+    "scripts/check-budgets.ts",
     "vite.config.ts"
   ]
 }

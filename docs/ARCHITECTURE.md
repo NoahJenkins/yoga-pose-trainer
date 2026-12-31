@@ -1,7 +1,7 @@
 # Architecture
 
-Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; no pose has an approved clip yet. Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
-Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety.
+Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose and Child's Pose have draft clips that wait for the safety sign-off ([review/](../review/README.md)). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety. Wanda is an AI role: Claude signs off clips and pictures, as described in item 7 of [3D asset pipeline](#3d-asset-pipeline).
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
 
@@ -127,11 +127,11 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   equipment, and with only joints of its rig in `propJoints`. A `prop` needs a joint there or, without `propJoints`, the track `<path>Bar`. A wrong form cannot name other equipment than its correct form.
   Every frame must be on the path (0 to 1). A pose without muscles has one group and an empty `faces` array.
   The player cannot move a machine or a bar in a wrong form, so a clip with those can have no wrong forms.
-- **What an approval covers:** `reviewHash` covers all that Wanda saw besides the clip file: the text, muscles, frames, props, and
+- **What an approval covers:** `reviewHash` covers all that was reviewed besides the clip file: the text, muscles, frames, props, note, and
   still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form: that clip
   file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
   also covers the approved clip that they show. When any of it changes, the build
-  fails and prints the new hash. Set it only after Wanda has reviewed the change.
+  fails and prints the new hash. Set it only after a new safety review of the change. The build accepts only the reviewer `Claude`.
 - **Pictures** (`src/content/pictures.ts`): every still must be a WebP file whose address ends in `.webp` and that decodes completely (with `sharp`, only at build time), a poster
   1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too, and the
   placeholder must be an SVG file that a browser can draw: `saxes`, only used at build time, reads it as strictly as a browser does.
@@ -143,7 +143,8 @@ Loading bodies and decoding pictures is slow. So a check opens each file once, a
 inside a file again only after it changed: every finding is kept under the hashes of all files that it depends on, and the files themselves are not kept. The
 development server checks the content once for `poses.json` and `safety.json`, and again only after a text or asset changed.
 
-A clip record has `props`, the props to name under the canvas. Until a pose has pictures and an approved clip, its poster and
+A clip record has `props`, the props to name under the canvas, and can have a `note` that the pose page shows next to the clip, such as how to
+set up a prop safely. It is ours, not Wanda's, and part of what is approved. Until a pose has pictures and an approved clip, its poster and
 thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 
@@ -188,6 +189,8 @@ Follow section 15 of [docs/design/ux.md](design/ux.md).
 Flows (v1.1) use only learned or mastered poses and do not change SRS scheduling.
 
 ## 3D asset pipeline
+
+[ASSET-PIPELINE.md](ASSET-PIPELINE.md) says how to make and check a clip.
 
 **Decision: use [TalktoFit 3D Exercises](https://github.com/cihataykas/talktofit-3d-exercises), pinned to commit
 [8fc05f3660be8f147a9da154aa6e653af374ee83](https://github.com/cihataykas/talktofit-3d-exercises/tree/8fc05f3660be8f147a9da154aa6e653af374ee83).**
@@ -242,7 +245,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    56 mild variants across 35 poses. Each has a `label`, `source_mistake`, `animation`, and `correction`.
    Store them as `mistakeVariants`, up to three per pose, with a stable `id`, `mistakeIndex` (index into
    `commonMistakes` matching `source_mistake`), `label`, `animation`, `correction`, a highlight `region`, and its
-   own review status. Supported regions are back, torso, elbows, knees, hips, shoulders, neck, feet, wrists,
+   own review status. Supported regions are back, torso, ribs (ours: the lower ribs and the lower back), elbows, knees, hips, shoulders, neck, feet, wrists,
    chest, and arms. Choose the region that matches Wanda's description.
    Keep `text_only_mistakes` as text only. Allow an empty variant list: Child's Pose has no animated wrong form,
    so hide its Wrong form control.
@@ -258,13 +261,15 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    still per keyframe. Public stills, thumbnails, and flash cards use approved correct form only.
 7. **Review:** share a review preview or render front, side, and three-quarter views of the entry, held pose,
    modification, and exit, plus a recording or several consecutive frames to check transitions.
-   Wanda checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
+   **Who signs off:** Wanda is an AI role, and since December 31, 2026 Claude does her safety sign-off, by Noah's decision, in a separate
+   session that Noah asks for. The agent that builds a clip and the factory's reviewers never sign off. An approval names the reviewer `Claude`.
+   Claude checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
    bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
    mistake variant with the reviewed hashes. Only approved clips load for learners; every other pose shows
    the still-image state in §5.8 of Emma's spec. Because a TTF1 file bundles all forms, publish only files that
    contain approved forms: every form has its own file. Drafts stay in [review/](../review/README.md), outside `public/`
    and the production build. `npm run review` and `npm run review:build` show the site with them, and
-   `npm run review:render` draws the review sheets. The test clips in [fixtures/](../fixtures/README.md) never ship. Changes to an approved
+   `npm run review:render` draws the review sheets and the sign-off list. The test clips in [fixtures/](../fixtures/README.md) never ship. Changes to an approved
    animation, its muscles, or its mistake warning need another review.
 8. **Runtime:** `src/viewer/PoseViewer.tsx` is the viewer for every page. Its prop `start="hold"` starts in the breathing
    hold, for flash cards. `src/viewer/stage.ts` is the only file that imports the player and Three.js, and is itself
@@ -296,7 +301,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
   shadows are fixed spots computed across sampled frames. Follow "Animation floor-contact notes" in
   [content/poses.md](../content/poses.md), which lists the required contact points for each category and how to
   approximate feet without a toe joint. Check every clip on both bodies through entry, hold, and exit, for correct,
-  wrong, modified, and mirrored forms, using the upstream floor, sliding, and reach checks plus Wanda's visual review
+  wrong, modified, and mirrored forms, using the upstream floor, sliding, and reach checks plus the visual safety review
   against the updated section 6 checklist. Supporting parts must touch the floor or prop without floating or sinking
   into the floor, props, or the body. Fix failures before publishing; a documented warning alone is not approval.
 - Each clip uses one root mode, one leg mode and arm mode per side, and one rig. The `mix` arm mode blends between
@@ -327,7 +332,9 @@ skin textures are 662 KB (female) and 741 KB (male). A male palm-bend rig has ab
 | 3D chunk (three + TalktoFit player) | <= 250 KB gzip, loaded lazily |
 
 Measured: initial JS 149 KB gzip, 3D chunk 149 KB gzip, rig plus skin 1.97 MB (male) and 1.95 MB (female) before
-compression. Clips of #59 are still to be measured.
+compression. The first clips, gzip, correct form with all its mistakes, male / female: Mountain Pose 40 / 41 KB, Child's Pose
+75 / 77 KB. A learner loads the correct form first, and a mistake only when they choose it. `npm run check:clips` measures
+the clips again, and `npm run check:budgets` everything that the build ships. Both fail above a budget.
 
 Longer yoga entrances plus mistakes can make clips larger than upstream exercise loops. Prefer merging duplicate
 hold samples and compressing through static hosting. Check the first-frame target on a mid-range phone.
@@ -380,6 +387,7 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
 - A test that a change ends an approval starts from a review that the gate accepts, made by the test itself, and names every
   approval that must end (`endedBy()` in `src/content/content.test.ts`). With the stored hashes of the test clips, such a test
   passes even when the hash no longer covers that change.
+- A test of one problem in `checkMotion` measures only the frames that it needs (its second argument). `npm run check:clips` measures every frame.
 - Tests that run the gate share one `findings` map, so that they do not decode the same pictures again. All unit tests together
   take a few seconds, and `./check` runs them twice: look at the time of `npm test` before and after you add tests of the gate.
-- `./check` runs typecheck, lint, Vitest, build, Playwright (`e2e/`, against the build), and `npm audit`.
+- `./check` runs typecheck, lint, Vitest, the check of every clip (`npm run check:clips`), build, the size budgets of the build (`npm run check:budgets`), Playwright (`e2e/`, against the build), a build with held-back poses, and `npm audit`.

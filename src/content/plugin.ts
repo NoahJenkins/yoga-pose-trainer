@@ -24,7 +24,7 @@ function listFiles(base: string, folders: string[]): Map<string, string> {
 /**
  * Builds /content/poses.json and /content/safety.json from content/. Invalid content fails the build.
  *
- * Only two modes know about clips that Wanda has not approved, and neither is the site that learners get:
+ * Only two modes know about clips without an approval, and neither is the site that learners get:
  * - `review` also publishes drafts, whose files are in review/ instead of public/;
  * - `fixture`, for development, uses the test clips in fixtures/.
  */

@@ -1,7 +1,7 @@
 import type { z } from "zod";
 import { publishedPosesSchema, reviewPosesSchema, safetySchema, type Pose, type SafetyContent } from "./schema";
 
-/** A preview of unapproved clips for Wanda (`npm run review`), or of the test clips (`npm run fixture`). */
+/** A preview of unapproved clips for the safety review (`npm run review`), or of the test clips (`npm run fixture`). */
 export const PREVIEW = import.meta.env.MODE === "review" || import.meta.env.MODE === "fixture";
 
 /** Loads a content file once. A failed load is forgotten, so calling again retries. */

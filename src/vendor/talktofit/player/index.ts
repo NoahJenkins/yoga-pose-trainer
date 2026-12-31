@@ -36,6 +36,8 @@ const CHANGE = 2.5
 /** yoga: how far the colour of a wrong form goes, from SPOTS in upstream's motions/build.py. */
 const RADIUS: Record<string, number> = {
   knees: 0.1, elbows: 0.09, wrists: 0.1, shoulders: 0.1, hips: 0.12, feet: 0.1, arms: 0.09, back: 0.12, torso: 0.14, chest: 0.12, neck: 0.09,
+  // yoga: the lower ribs and the lower back, with a narrow edge.
+  ribs: 0.05,
 }
 const ease = (t: number) => t * t * (3 - 2 * t)
 
@@ -112,7 +114,13 @@ export class ExercisePlayer {
     this.controls.minPolarAngle = THREE.MathUtils.degToRad(30)
     this.controls.maxPolarAngle = THREE.MathUtils.degToRad(100)
     this.controls.addEventListener('start', () => (this.move = null))
-    this.controls.addEventListener('change', () => this.wake())
+    // yoga: at the zoom limit, rounding makes the controls report a change in every frame, although nothing moves.
+    const seen = new THREE.Vector3()
+    this.controls.addEventListener('change', () => {
+      if (this.camera.position.distanceToSquared(seen) < 1e-12) return
+      seen.copy(this.camera.position)
+      this.wake()
+    })
     this.size = new ResizeObserver(() => this.resize())
     this.size.observe(canvas)
     let down: [number, number] = [0, 0]
@@ -453,6 +461,8 @@ export class ExercisePlayer {
     }
     parts.forEach((part, i) => stretch(part, skin.ends, 6 * i))
     rigid.forEach((part, i) => place(part, skin.places, 7 * i))
+    // yoga: the form that is shown, or "changing", so that a picture can wait for it.
+    this.canvas.dataset.form = this.change ? 'changing' : Object.keys(this.weights)[0]
     this.options.onChange?.()
   }
 

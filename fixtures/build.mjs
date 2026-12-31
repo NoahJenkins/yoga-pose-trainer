@@ -1,7 +1,7 @@
 /**
  * Makes the clips and media.json in this folder from three TalktoFit clips:
  *   node fixtures/build.mjs <checkout of talktofit-3d-exercises at the pinned commit>
- * They are for development and tests. Wanda has not reviewed them, and they never ship: every clip says `fixture`.
+ * They are for development and tests. They have no safety review, and they never ship: every clip says `fixture`.
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";

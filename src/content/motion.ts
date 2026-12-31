@@ -1,0 +1,603 @@
+import type { Asset, ClipHeader, RigHeader } from "../vendor/talktofit/player/asset.ts";
+import { legCentres, Skin } from "../vendor/talktofit/player/skin.ts";
+import type { ClipRecord } from "./schema.ts";
+
+/**
+ * Checks how a clip moves: contact, floor, props, sliding, reach, self-intersection, and seams, from Wanda's "Animation
+ * floor-contact notes". scripts/check-clips.mjs runs it on every clip of content/media.json. It finds what a computer can
+ * measure. It does not replace the safety review.
+ */
+
+type Side = "L" | "R";
+/** `foot` is any part of a foot, such as its top when the figure kneels. A foot that stands has a `heel` and a `ball`.
+ * `knee` is only the skin around the kneecap, and `shin` the middle 60% between the knee and the ankle. */
+type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "hand";
+type Part = `${Limb}${Side}` | "head";
+const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, `${name}R`]);
+
+interface Support {
+  /** What rests on the floor or a prop in the first and the last frame. */
+  ends: Part[];
+  /** What rests there for the whole hold. A part that is also in `ends` must rest in every frame. */
+  hold: Part[];
+}
+
+/** What must rest on the floor or a prop. A pose without an entry cannot have a clip. */
+export const REQUIRED: Record<string, Support> = {
+  "mountain-pose": { ends: pair("heel", "ball"), hold: pair("heel", "ball") },
+  "childs-pose": { ends: pair("knee", "shin", "foot"), hold: [...pair("knee", "shin", "foot", "hand"), "head"] },
+};
+
+/** Wanda's numbers for the hold that the solver measures, by the id of a pose. */
+export const MEASURES: Record<string, { what: "chest" | "neck"; from: number; to: number; text: string }[]> = {
+  "childs-pose": [
+    { what: "chest", from: 20, to: 30, text: "the chest rises 20–30° above the floor" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine, so the head turns at most 15° from the chest" },
+  ],
+};
+
+type Points = Float32Array;
+/** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
+type Places = { shoulders: number[]; chest: number[][]; marked: number[] };
+const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? NaN;
+const shift = (a: Points, b: Points, list: number[], axis: number) => median(list.map((v) => b[3 * v + axis]! - a[3 * v + axis]!));
+const crown = (points: Points) => points.reduce((top, value, i) => (i % 3 === 1 ? Math.max(top, value) : top), -Infinity);
+
+/**
+ * Wanda's movements in metres, measured on the skin, by the id of a pose or of a wrong form. A pose is compared with its first
+ * frame, and a wrong form with the correct form in the same frame.
+ */
+export const MOVES: Record<string, { from: number; to: number; text: string; by: (before: Points, now: Points, places: Places) => number }[]> = {
+  "mountain-pose": [
+    { from: 0.02, to: 0.04, text: "the crown of the head rises by a few centimeters", by: (before, now) => crown(now) - crown(before) },
+  ],
+  "mountain-pose__ribs-pushed-forward": [
+    { from: 0.02, to: 0.03, text: "the lower ribs go 2–3 cm forward", by: (before, now, { marked }) => shift(before, now, marked, 2) },
+    { from: 0.02, to: 0.03, text: "all of the chest goes 2–3 cm forward, down to its least", by: (before, now, { chest }) => Math.min(...chest.map((band) => shift(before, now, band, 2))) },
+    { from: 0.02, to: 0.03, text: "all of the chest goes 2–3 cm forward, up to its most", by: (before, now, { chest }) => Math.max(...chest.map((band) => shift(before, now, band, 2))) },
+  ],
+  "mountain-pose__shoulders-raised": [
+    { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
+  ],
+};
+
+/** Whether Wanda gives a number for what a wrong form moves, which then needs a measurement in MOVES. */
+export const lacksMeasure = (id: string, animation: string) => /\d\s*(cm|°|degrees)/.test(animation) && !MOVES[id]?.length;
+
+/** Lengths in metres. */
+export const LIMITS = {
+  /** How far a supporting part may be from its surface, or in it. The skin is stiff, so a little is right. */
+  float: 0.006,
+  sink: 0.006,
+  /** How deep any part may be in the floor, or in a prop that it can rest on. */
+  floor: 0.006,
+  prop: 0.006,
+  /**
+   * How deep an arm, a hand, the trunk, or the head may be in a prop that it does not rest on: not at all, but the last frame of a rest and the
+   * next one differ by some tenths of a millimetre. */
+  clear: 0.001,
+  /** How much folded blanket may be under a block: more is soft, and the block can tip. */
+  cloth: 0.04,
+  /** How far a prop may stick out over what it stands on, such as the seat of a chair over its legs. */
+  over: 0.02,
+  /** How far a hand or foot may stay from its target, because the limb is too short. */
+  reach: 0.001,
+  /** How far a hand or foot that rests on the same surface in both forms may be from its place in the correct form. */
+  planted: 0.004,
+  /** Movement of the touching skin along the surface in STEP frames. */
+  slide: 0.004,
+  /** The skin of a kneecap rolls a little when the shin tilts. */
+  slideKnee: 0.008,
+  /** Fastest skin, in metres per second. */
+  speed: 2,
+  /** Entrance to hold, and hold to exit. */
+  seam: 0.004,
+  /** The hold must end where it starts. */
+  loop: 0.0005,
+  /** The left side against the mirrored right side. The bodies are not quite the same on both sides. */
+  mirror: 0.03,
+  /** How much a wrong form moves the skin: enough to see, and still mild. A trunk that leans 10° moves the head 18 cm. */
+  mild: [0.008, 0.19],
+  /** How deep the body may go into itself, from TalktoFit's motions/inside.py. */
+  inside: { legs: 0.01, lap: 0.012, arms: 0.012, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
+} as const;
+
+/** Every frame is checked. Sliding is measured over this many frames, because a slow slide is small from one frame to the next. */
+const STEP = 6;
+
+/** The vertices of each part, by the joint that moves them most. */
+function partsOf(rig: Asset<RigHeader>, name: string) {
+  const { joints } = rig.header;
+  const spans = rig.array("spans", Uint8Array);
+  const bones = rig.array("bones", Uint8Array);
+  const bind = rig.floats("bind");
+  const owner: string[] = [];
+  const firm: boolean[] = [];
+  /** The body at rest. Hands are stored in their own axes, so this is not right for them. */
+  const rest: [number, number, number][] = [];
+  for (let v = 0, c = 0; v < spans.length; v++) {
+    let best = c;
+    const at: [number, number, number] = [0, 0, 0];
+    for (let end = c + spans[v]!; c < end; c++) {
+      for (const axis of [0, 1, 2] as const) at[axis] += bind[4 * c + axis]!;
+      if (bind[4 * c + 3]! > bind[4 * best + 3]!) best = c;
+    }
+    rest.push(at);
+    owner.push(joints[bones[best]!]!);
+    firm.push(bind[4 * best + 3]! > 0.85);
+  }
+  const take = (pattern: RegExp, { step = 1, onlyFirm = false } = {}) =>
+    owner.flatMap((name, v) => (pattern.test(name) && (!onlyFirm || firm[v]) ? [v] : [])).filter((_, i) => i % step === 0);
+  const { knee, ankle } = legCentres(name);
+  const contact = { head: take(/^head$/) } as Record<Part, number[]>;
+  for (const side of ["L", "R"] as const) {
+    const foot = take(new RegExp(`^foot${side}$`));
+    // How far each point is from the back of the heel to the tips of the toes, on the body at rest.
+    const [heel, toes] = [Math.min(...foot.map((v) => rest[v]![2])), Math.max(...foot.map((v) => rest[v]![2]))];
+    const share = (v: number) => (rest[v]![2] - heel) / (toes - heel);
+    contact[`foot${side}`] = foot;
+    contact[`heel${side}`] = foot.filter((v) => share(v) < 0.28);
+    contact[`ball${side}`] = foot.filter((v) => share(v) > 0.48);
+    /** How far a point is from the knee, as a share of the shin, or below 0 on the side of the thigh. */
+    const along = (v: number) => {
+      const line = [0, 1, 2].map((axis) => mirror(ankle, axis) - mirror(knee, axis));
+      return line.reduce((sum, value, axis) => sum + value * (rest[v]![axis]! - mirror(knee, axis)), 0) / line.reduce((sum, value) => sum + value ** 2, 0);
+    };
+    const mirror = (centre: number[], axis: number) => (axis === 0 && side === "L" ? -1 : 1) * centre[axis]!;
+    contact[`knee${side}`] = take(new RegExp(`^(shin|thigh)${side}$`)).filter((v) => Math.abs(along(v)) < 0.2);
+    contact[`shin${side}`] = take(new RegExp(`^shin${side}$`)).filter((v) => along(v) > 0.2 && along(v) < 0.8);
+    contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
+  }
+  const tall = Math.max(...rest.map(([, y]) => y));
+  const some = (pattern: RegExp, step: number) => take(pattern, { step, onlyFirm: true });
+  return {
+    contact,
+    joints: joints.map((name) => [name, take(new RegExp(`^${name}$`))] as const).filter(([, list]) => list.length > 0),
+    /** The upper arms go along with the shoulders, and their skin hangs on nothing else. */
+    shoulders: some(/^upper[LR]$/, 1),
+    front: (v: number) => rest[v]![2],
+    chest: [0.68, 0.71, 0.74, 0.77].map((from) =>
+      take(/^(chest|spine)$/, { onlyFirm: true }).filter((v) => {
+        const [x, y, z] = rest[v]!;
+        return y > from * tall && y < (from + 0.03) * tall && z > 0 && Math.abs(x) < 0.1 * tall;
+      }),
+    ),
+    /** What must not touch a prop, unless it is said to rest on it. */
+    free: { handL: take(/^(fore\d?|grip.*|carp)L$/), handR: take(/^(fore\d?|grip.*|carp)R$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine)$/), head: contact.head },
+    legL: some(/^(thigh|shin|foot)L$/, 3),
+    legR: some(/^(thigh|shin|foot)R$/, 3),
+    legs: some(/^(thigh|shin|foot)[LR]$/, 6),
+    trunk: some(/^(chest|spine|head)$/, 3),
+    foreL: some(/^(fore\d?|grip.*|carp)L$/, 9),
+    foreR: some(/^(fore\d?|grip.*|carp)R$/, 9),
+    thighL: some(/^thighL$/, 1),
+    thighR: some(/^thighR$/, 1),
+    calfL: some(/^(shin|foot)L$/, 1),
+    calfR: some(/^(shin|foot)R$/, 1),
+    seat: some(/^pelvis$/, 1),
+    upperL: some(/^upperL$/, 3),
+    upperR: some(/^upperR$/, 3),
+    solid: some(/^(chest|spine|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
+  };
+}
+type Parts = ReturnType<typeof partsOf>;
+const partsCache = new WeakMap<Asset<RigHeader>, Parts>();
+function cachedParts(rig: Asset<RigHeader>, name: string) {
+  const parts = partsCache.get(rig) ?? partsOf(rig, name);
+  partsCache.set(rig, parts);
+  return parts;
+}
+
+/**
+ * How many times the skin of the whole body goes around a point: 0 outside, 1 inside, and 2 in a place that two parts of the
+ * body fill at once. This is the generalized winding number, from the solid angles of all triangles (Van Oosterom and Strackee).
+ */
+function layers({ points, triangles }: Skin, x: number, y: number, z: number): number {
+  let sum = 0;
+  for (let i = 0; i < triangles.length; i += 3) {
+    const [a, b, c] = [3 * triangles[i]!, 3 * triangles[i + 1]!, 3 * triangles[i + 2]!];
+    const ax = points[a]! - x, ay = points[a + 1]! - y, az = points[a + 2]! - z;
+    const bx = points[b]! - x, by = points[b + 1]! - y, bz = points[b + 2]! - z;
+    const cx = points[c]! - x, cy = points[c + 1]! - y, cz = points[c + 2]! - z;
+    const la = Math.sqrt(ax * ax + ay * ay + az * az);
+    const lb = Math.sqrt(bx * bx + by * by + bz * bz);
+    const lc = Math.sqrt(cx * cx + cy * cy + cz * cz);
+    const volume = ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx);
+    const rest =
+      la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (bx * cx + by * cy + bz * cz) * la + (cx * ax + cy * ay + cz * az) * lb;
+    sum += Math.atan2(volume, rest);
+  }
+  return sum / (2 * Math.PI);
+}
+
+/**
+ * How deep the points go under a skin: the fifth deepest, so that one stray vertex does not count. The nearest vertex of a
+ * skin says "inside" also for points beside a joint, where the skin of a part ends open. So a point deeper than `limit`
+ * counts only if two parts of the body really fill its place.
+ */
+function deep(body: Skin, inner: number[], skin: number[], limit: number): number {
+  const { points, normals } = body;
+  const low = [Infinity, Infinity, Infinity];
+  const high = [-Infinity, -Infinity, -Infinity];
+  // A copy of only these points, because the loop below runs millions of times.
+  const near = new Float64Array(3 * skin.length);
+  for (let i = 0; i < near.length; i++) {
+    const axis = i % 3;
+    const value = points[3 * skin[(i - axis) / 3]! + axis]!;
+    near[i] = value;
+    if (value < low[axis]!) low[axis] = value;
+    if (value > high[axis]!) high[axis] = value;
+  }
+  const depths: [depth: number, vertex: number][] = [];
+  for (const v of inner) {
+    const [x, y, z] = [points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!];
+    if (x < low[0]! || x > high[0]! || y < low[1]! || y > high[1]! || z < low[2]! || z > high[2]!) continue;
+    let nearest = 0;
+    let least = Infinity;
+    for (let i = 0; i < near.length; i += 3) {
+      const dx = near[i]! - x;
+      const dy = near[i + 1]! - y;
+      const dz = near[i + 2]! - z;
+      const d = dx * dx + dy * dy + dz * dz;
+      if (d < least) {
+        least = d;
+        nearest = i;
+      }
+    }
+    nearest = skin[nearest / 3]!;
+    const along =
+      (points[3 * nearest]! - x) * normals[3 * nearest]! +
+      (points[3 * nearest + 1]! - y) * normals[3 * nearest + 1]! +
+      (points[3 * nearest + 2]! - z) * normals[3 * nearest + 2]!;
+    const distance = Math.sqrt(least);
+    if (along > 0.6 * distance && distance < 0.16) depths.push([along, v]);
+  }
+  depths.sort((a, b) => b[0] - a[0]);
+  let found = 0;
+  for (const [i, [depth, v]] of depths.entries()) {
+    if (i + 5 - found > depths.length) return 0;
+    if (depth > limit) {
+      // One millimetre below its own skin, which has one layer.
+      const [x, y, z] = [0, 1, 2].map((axis) => points[3 * v + axis]! - 0.001 * normals[3 * v + axis]!) as [number, number, number];
+      if (layers(body, x, y, z) < 1.5) continue;
+    }
+    if (++found === 5) return depth;
+  }
+  return 0;
+}
+
+type Box = { center: number[]; axes: number[][]; half: number[]; round: boolean; soft: boolean };
+
+/** A prop part, as the player draws it: [shape, width, depth, colour, from, to]. */
+function boxOf(part: number[]): Box {
+  const [shape, width, depth, color, ...ends] = part as [number, number, number, number, ...number[]];
+  const d = [ends[3]! - ends[0]!, ends[4]! - ends[1]!, ends[5]! - ends[2]!];
+  const length = Math.hypot(...d);
+  const up = d.map((value) => value / length);
+  // The shortest turn from straight up to `up`, applied to the x and z axes.
+  const k = 1 / (1 + up[1]!);
+  const x = up[1]! > -0.9999 ? [1 - k * up[0]! ** 2, -up[0]!, -k * up[0]! * up[2]!] : [1, 0, 0];
+  const z = up[1]! > -0.9999 ? [-k * up[0]! * up[2]!, -up[2]!, 1 - k * up[2]! ** 2] : [0, 0, -1];
+  const center = [0, 1, 2].map((axis) => (ends[axis]! + ends[axis + 3]!) / 2);
+  return { center, axes: [x, up, z], half: [width / 2, length / 2, depth / 2], round: shape === 0, soft: color === CLOTH };
+}
+
+/** The height of the upper or lower end of a prop part that stands upright. */
+const end = ({ center, half }: Box, sign: 1 | -1) => center[1]! + sign * half[1]!;
+
+/** Whether one prop part stands on another: at its height, and over a part of it. */
+const standsOn = (upper: Box, lower: Box) =>
+  upper !== lower &&
+  Math.abs(end(lower, 1) - end(upper, -1)) < 0.002 &&
+  [0, 2].every((axis) => Math.abs(upper.center[axis]! - lower.center[axis]!) < upper.half[axis]! + lower.half[axis]!);
+
+/** What makes a stack of props tip over: a part that sticks out over what is below it, or a hard prop on much soft cloth. */
+function unsteady(boxes: Box[]): string[] {
+  const problems: string[] = [];
+  const below = (box: Box) => boxes.filter((lower) => standsOn(box, lower));
+  /** How much cloth is under a part. */
+  const cloth = (box: Box): number => Math.max(0, ...below(box).map((lower) => (lower.soft ? 2 * lower.half[1]! : 0) + cloth(lower)));
+  for (const box of boxes) {
+    const support = below(box);
+    for (const axis of support.length ? [0, 2] : []) {
+      for (const sign of [1, -1]) {
+        const reach = ({ center, half }: Box) => sign * center[axis]! + half[axis]!;
+        const over = reach(box) - Math.max(...support.map(reach));
+        if (over > LIMITS.over) problems.push(`has a prop that sticks out ${mm(over)} over what it stands on (limit ${mm(LIMITS.over)})`);
+      }
+    }
+    if (!box.soft && cloth(box) > LIMITS.cloth + 1e-6) {
+      problems.push(`has a hard prop on ${mm(cloth(box))} of soft cloth, which can tip (limit ${mm(LIMITS.cloth)})`);
+    }
+  }
+  return problems;
+}
+
+/** The colour of blankets and cushions, from tools/talktofit/yoga/props.py. */
+const CLOTH = 0xa6a6a6;
+
+/** How far from a prop a point is certainly not near it. It is more than every limit. */
+const FAR = 0.04;
+
+/** The least distance from the skin to a prop part, at most FAR. */
+function closest(box: Box, points: Float32Array): number {
+  const reach = [0, 1, 2].map((axis) => FAR + box.axes.reduce((sum, along, i) => sum + Math.abs(along[axis]!) * box.half[i]!, 0));
+  const [cx, cy, cz] = box.center as [number, number, number];
+  const [rx, ry, rz] = reach as [number, number, number];
+  let nearest = FAR;
+  for (let v = 0; v < points.length; v += 3) {
+    const x = points[v]!;
+    const y = points[v + 1]!;
+    const z = points[v + 2]!;
+    if (Math.abs(x - cx) > rx || Math.abs(y - cy) > ry || Math.abs(z - cz) > rz) continue;
+    nearest = Math.min(nearest, distance(box, x, y, z));
+  }
+  return nearest;
+}
+
+/** Distance from a point to the surface of a prop part. It is negative inside. */
+function distance({ center, axes, half, round }: Box, x: number, y: number, z: number): number {
+  // This runs for every point of the skin in every frame, so it makes no arrays.
+  const dx = x - center[0]!;
+  const dy = y - center[1]!;
+  const dz = z - center[2]!;
+  const along = (axis: number[]) => Math.abs(dx * axis[0]! + dy * axis[1]! + dz * axis[2]!);
+  const across = along(axes[0]!);
+  const up = along(axes[1]!);
+  const front = along(axes[2]!);
+  const a = round ? Math.sqrt(across * across + front * front) - half[0]! : across - half[0]!;
+  const b = up - half[1]!;
+  const c = round ? -Infinity : front - half[2]!;
+  const most = Math.max(a, b, c);
+  if (most <= 0) return most;
+  return Math.sqrt(Math.max(0, a) ** 2 + Math.max(0, b) ** 2 + Math.max(0, c) ** 2);
+}
+
+export interface MotionInput {
+  poseId: string;
+  clip: Asset<ClipHeader>;
+  rig: Asset<RigHeader>;
+  /** The frame ranges of the correct form. */
+  clips: NonNullable<ClipRecord["clips"]>;
+  /** Checks this wrong form of the clip instead of the correct form. */
+  wrong?: Asset<ClipHeader>;
+  /** The id of the wrong form in content/media.json. */
+  wrongId?: string;
+  /** The clip that this one mirrors. */
+  mirrorOf?: Asset<ClipHeader>;
+}
+
+/**
+ * Everything that is wrong with the movement of one form on one body, as readable lines. `look` is only for tests of one
+ * problem, which would take minutes with every frame. It says in which frames to measure the skin, and must include one of the hold.
+ */
+export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf }: MotionInput, look: (frame: number) => boolean = () => true): string[] {
+  const required = REQUIRED[poseId];
+  if (!required) return [`has no required contact points: add ${poseId} to REQUIRED in src/content/motion.ts`];
+  const { enter, hold, exit } = clips;
+  // Without this, the frames after the hold would ship unchecked.
+  if (!exit) return ["has no exit, which every pose of Wanda has"];
+  const last = exit.endFrame;
+  const { contacts, measured } = (wrong ?? clip).header;
+  if (!contacts) return ["does not say what touches the floor (contacts)"];
+  if (!measured) return ["does not say how far the limbs reach (measured): build it again"];
+
+  const parts = cachedParts(rig, clip.header.rig);
+  const skin = new Skin(clip, rig);
+  if (wrong) skin.addForm("wrong", wrong);
+  const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
+  const { points } = skin;
+  const boxes = (clip.header.parts ?? []).map(boxOf);
+  /** The worst value of each kind of problem, with its frame. */
+  const worst = new Map<string, { value: number; frame: number; limit: number }>();
+  const note = (what: string, value: number, limit: number, frame: number) => {
+    if (value > (worst.get(what)?.value ?? limit)) worst.set(what, { value, frame, limit });
+  };
+  const problems: string[] = [];
+
+  if (skin.frames !== last + 1) problems.push(`has ${skin.frames} frames, but its exit ends at frame ${last}`);
+  if (!(measured.reach <= LIMITS.reach)) problems.push(`a hand or foot does not reach its target (${mm(measured.reach)}, limit ${mm(LIMITS.reach)})`);
+  for (const { what, from, to, text } of MEASURES[poseId] ?? []) {
+    const [least, most] = measured[what];
+    if (!(least >= from && most <= to)) problems.push(`is not what Wanda wrote: ${text} (${least} to ${most})`);
+  }
+
+  const rests = (part: Part, frame: number) =>
+    contacts.some(([name, , , ranges]) => name === part && ranges.some(([from, to]) => from <= frame && frame <= to));
+  for (const part of new Set([...required.ends, ...required.hold])) {
+    const [ends, held] = [required.ends.includes(part), required.hold.includes(part)];
+    const always = ends && held;
+    for (let frame = 0; frame <= last; frame++) {
+      const needed = always || (ends && (frame === 0 || frame === last)) || (held && frame >= hold.startFrame && frame <= hold.endFrame);
+      if (!needed || rests(part, frame)) continue;
+      problems.push(`${part} must support the body, but does not at frame ${frame}`);
+      break;
+    }
+  }
+  const unknown = contacts.find(([name]) => !parts.contact[name as Part]);
+  if (unknown) problems.push(`has an unknown contact ${unknown[0]}`);
+  // The rest measures the skin, which takes seconds and needs the right contacts.
+  if (problems.length) return problems;
+
+  const used = boxes.map(() => Infinity);
+  /** The last frames, the newest first. */
+  const past: { points: Float32Array; touching: Map<string, Set<number>> }[] = [];
+
+  for (let frame = 0; frame <= last; frame++) {
+    if (!look(frame)) {
+      past.length = 0;
+      continue;
+    }
+    skin.pose(frame, weights);
+    const touching = new Map<string, Set<number>>();
+
+    const active = contacts.filter(([, , , ranges]) => ranges.some(([from, to]) => from <= frame && frame <= to));
+    if (active.length === 0) note("no part supports the body", 1, 0, frame);
+    for (const [name, kind, height] of active) {
+      const floor = kind === "y" && height === 0;
+      const surfaces = boxes.filter(
+        ({ center, axes, half }) => kind === "wall" || Math.abs(center[1]! + half[1]! * axes[1]![1]! - height) < 0.002,
+      );
+      if (!floor && surfaces.length === 0) {
+        note(`${name} rests on an invisible prop`, 1, 0, frame);
+        continue;
+      }
+      let gap = Infinity;
+      const near = new Set<number>();
+      for (const v of parts.contact[name as Part]) {
+        const [x, y, z] = [points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!];
+        const d = floor ? y : Math.min(...surfaces.map((box) => distance(box, x, y, z)));
+        gap = Math.min(gap, d);
+        if (d < 0.004) near.add(v);
+      }
+      touching.set(name, near);
+      note(`${name} floats above its support`, gap, LIMITS.float, frame);
+      note(`${name} sinks into its support`, -gap, LIMITS.sink, frame);
+    }
+
+    let low = Infinity;
+    for (let i = 1; i < points.length; i += 3) low = Math.min(low, points[i]!);
+    note("the body sinks into the floor", -low, LIMITS.floor, frame);
+    const inHold = frame >= hold.startFrame && frame <= hold.endFrame;
+    boxes.forEach((box, i) => {
+      const nearest = closest(box, points);
+      note("the body goes into a prop", -nearest, LIMITS.prop, frame);
+      for (const [part, list] of nearest < 0 ? Object.entries(parts.free) : []) {
+        const rests = active.some(([name, kind, height]) => name === part && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
+        if (rests) continue;
+        const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
+        note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
+      }
+      if (inHold) used[i] = Math.min(used[i]!, nearest);
+      // The lowest corner of a prop. One that is off the floor must lie on the body.
+      const bottom = box.center[1]! - box.axes.reduce((sum, axis, j) => sum + Math.abs(axis[1]!) * box.half[j]!, 0);
+      const onOther = boxes.some((other) => standsOn(box, other));
+      if (bottom > 0.002 && !onOther) note("a prop hangs in the air", nearest, LIMITS.float, frame);
+    });
+
+    const { legL, legR, legs, trunk, foreL, foreR, solid, thighL, thighR, calfL, calfR, seat, upperL, upperR } = parts;
+    const { inside } = LIMITS;
+    const both = (a: number[], b: number[], limit: number) => Math.max(deep(skin, a, b, limit), deep(skin, b, a, limit));
+    note("a thigh goes into its own calf", Math.max(both(thighL, calfL, inside.knee), both(thighR, calfR, inside.knee)), inside.knee, frame);
+    note("the seat goes into a calf or heel", Math.max(both(seat, calfL, inside.seat), both(seat, calfR, inside.seat)), inside.seat, frame);
+    note("an upper arm goes into the trunk", Math.max(both(upperL, trunk, inside.shoulder), both(upperR, trunk, inside.shoulder)), inside.shoulder, frame);
+    note("one leg goes into the other", Math.min(deep(skin, legL, legR, inside.legs), deep(skin, legR, legL, inside.legs)), inside.legs, frame);
+    note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
+    note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
+    note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
+
+    if (past[0]) note("the body moves too fast, in metres per second", farthest(past[0].points, points) * clip.header.fps, LIMITS.speed, frame);
+    const before = past[STEP - 1];
+    if (before) {
+      for (const [name, near] of touching) {
+        const both = [...near].filter((v) => before.touching.get(name)?.has(v));
+        // A foot of a figure that kneels rolls over its toes when it tucks or untucks them.
+        if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;
+        // The part may roll, so look at the middle of what touches both times.
+        const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
+        note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
+      }
+    }
+    past.unshift({ points: points.slice(), touching });
+    past.length = Math.min(past.length, STEP);
+  }
+
+  problems.push(...unsteady(boxes));
+  const names = clip.header.props ?? [];
+  // A prop also counts when one that the body uses stands on it.
+  const reached = (i: number): number =>
+    Math.min(used[i]!, ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])));
+  used.map((_, i) => reached(i)).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
+
+  const at = (frame: number, form: Record<string, number> = weights) => {
+    skin.pose(frame, form);
+    return points.slice();
+  };
+  const start = at(hold.startFrame);
+  note("the entrance jumps into the hold", farthest(at(enter.endFrame), start), LIMITS.seam, enter.endFrame);
+  note("the hold does not end where it starts", farthest(at(hold.endFrame), start), LIMITS.loop, hold.endFrame);
+  note("the hold jumps into the exit", farthest(at(exit.startFrame), start), LIMITS.seam, exit.startFrame);
+
+  const moves = (wrong ? MOVES[wrongId ?? ""] : MOVES[poseId]) ?? [];
+  const spots = [...skin.spots.values()].flatMap((list) => [...list]);
+  const depths = spots.map(parts.front);
+  const places = { shoulders: parts.shoulders, chest: parts.chest, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };
+  // A wrong form is there for the whole hold. The pose is measured where its entrance ends, before the breath moves it.
+  for (let frame = hold.startFrame; frame <= (wrong ? hold.endFrame : hold.startFrame); frame += 15) {
+    const [before, now] = [at(wrong ? frame : 0, { good: 1 }), at(frame)];
+    for (const { from, to, text, by } of moves) {
+      const value = by(before, now, places);
+      if (value >= from && value <= to) continue;
+      note(`is not what Wanda wrote: ${text}, but it is ${mm(value)}`, 1, 0, frame);
+    }
+  }
+
+  if (wrong) {
+    let most = 0;
+    // The page blends from one form to the other, so a hand or foot that rests in both must have one place.
+    const planted = contacts.filter(([name, kind, height]) =>
+      required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
+    );
+    for (let frame = hold.startFrame; frame <= hold.endFrame; frame += 15) {
+      const [correct, now] = [at(frame, { good: 1 }), at(frame)];
+      most = Math.max(most, farthest(correct, now));
+      for (const [name] of planted) {
+        // The skin above it may move with the wrong form, so look at the part that touches in the correct form.
+        const list = parts.contact[name as Part];
+        const low = Math.min(...list.map((v) => correct[3 * v + 1]!));
+        const touching = list.filter((v) => correct[3 * v + 1]! < low + 0.004);
+        note(`${name} is not where it is in the correct form`, apart(middle(correct, touching), middle(now, touching)), LIMITS.planted, frame);
+      }
+    }
+    if (most < LIMITS.mild[0]) problems.push(`the wrong form looks like the correct form (${mm(most)})`);
+    if (most > LIMITS.mild[1]) problems.push(`the wrong form is not mild (${mm(most)})`);
+  }
+
+  if (mirrorOf) {
+    const right = new Skin(mirrorOf, rig);
+    if (right.frames !== skin.frames) problems.push("does not have the frames of the other side");
+    else {
+      for (let frame = 0; frame <= last; frame += 4 * STEP) {
+        skin.pose(frame);
+        right.pose(frame);
+        for (const [name, list] of parts.joints) {
+          const other = name.replace(/[LR]$/, (side) => (side === "L" ? "R" : "L"));
+          const [a, b] = [middle(points, list), middle(right.points, parts.joints.find(([joint]) => joint === other)![1])];
+          note("the left side does not mirror the right side", Math.hypot(a[0]! + b[0]!, a[1]! - b[1]!, a[2]! - b[2]!), LIMITS.mirror, frame);
+        }
+      }
+    }
+  }
+
+  for (const [what, { value, frame, limit }] of worst) {
+    const amount = what.includes("per second") ? value.toFixed(1) : limit > 0 ? `${mm(value)}, limit ${mm(limit)}` : "";
+    problems.push(`${what} at frame ${frame}${amount && ` (${amount})`}`);
+  }
+  return problems;
+}
+
+const mm = (metres: number) => `${(1000 * metres).toFixed(1)} mm`;
+
+/** The farthest that any point moved. */
+function farthest(a: Float32Array, b: Float32Array): number {
+  let most = 0;
+  for (let i = 0; i < a.length; i += 3) {
+    most = Math.max(most, (a[i]! - b[i]!) ** 2 + (a[i + 1]! - b[i + 1]!) ** 2 + (a[i + 2]! - b[i + 2]!) ** 2);
+  }
+  return Math.sqrt(most);
+}
+
+/** Degrees that a foot turned between two frames. */
+function turned({ contact }: Parts, side: Side, a: Float32Array, b: Float32Array): number {
+  const [u, v] = [a, b].map((points) => {
+    const [heel, ball] = [middle(points, contact[`heel${side}`]), middle(points, contact[`ball${side}`])];
+    const line = ball.map((value, axis) => value - heel[axis]!);
+    return line.map((value) => value / Math.hypot(...line));
+  });
+  return (180 / Math.PI) * Math.acos(Math.min(1, u!.reduce((sum, value, axis) => sum + value * v![axis]!, 0)));
+}
+
+const apart = (a: number[], b: number[]) => Math.hypot(...a.map((value, axis) => value - b[axis]!));
+
+const middle = (points: Float32Array, list: number[]) =>
+  [0, 1, 2].map((axis) => list.reduce((sum, v) => sum + points[3 * v + axis]!, 0) / list.length);

@@ -1,20 +1,55 @@
-# Drafts for Wanda's review
+# Drafts for the safety review
 
-Clips and pictures that Wanda has not approved go here, never in `public/`: `review/data/clips/<name>.bin` and
+Clips and pictures without an approval are here, never in `public/`: `review/data/clips/<name>.bin` and
 `review/poses/<poseId>/<body>/<name>.webp`. Their records in `content/media.json` have the public address, such as
-`/data/clips/<name>.bin`, and the status `draft` or `pending-review`. The normal build leaves them out.
+`/data/clips/<name>.bin`, and the status `draft` or `pending-review`. The normal build leaves out the files and their addresses.
+
+## Who signs off
+
+Claude does, by Noah's decision of December 31, 2026. Wanda is an AI role: her text in `content/poses.md` stays the source for poses and
+safety, but she no longer signs off. Claude reviews the drafts in a separate session that Noah asks for. The agent that made a draft, and the
+factory's reviewers, never sign off and never invent an approval. An approval has the reviewer name `Claude` and the reviewed hashes,
+never Wanda's name, and the build refuses any other name.
+
+## For the reviewer
+
+Waiting for review: Mountain Pose and Child's Pose, on both bodies.
+[SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
+To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
+
+The clips follow Wanda's keyframes and times. Please also decide these points, where her text left a choice or the figure has a limit:
+
+1. **Child's Pose, head support:** the chest is about 22° above the floor, and the head is about 10° from the line of the chest, so the neck
+   stays in line with the spine. The forehead is then 29 cm above the floor. So the medium block of 15 cm stands on a second block on its low,
+   wide side (10 cm), on one folded blanket of 4 cm. A note next to the pose says so. It is not Wanda's text.
+2. **Child's Pose, legs:** the knees are wide, and the heels are under the hips with a small gap. The kneecaps and shins rest on the blanket, and the
+   feet go over its back edge to the floor. The hands slide around the blanket under the blocks, and never touch it. Behind the knee, the thigh and calf flatten where they meet, as soft flesh does.
+3. **Child's Pose, modification:** a folded blanket of about 3 cm also fills the gap between the hips and the heels. The head support is the same,
+   the chest is about 21° above the floor, and the head is about 12° from its line.
+4. **Mountain Pose:** the crown rises 2.4–3 cm. The figure has no spine that straightens, so its trunk and neck get longer by 3 cm in all, and
+   it starts a little rounded. In "Ribs pushed forward", the lower ribs and the whole chest go about 2.5 cm forward. The red mark covers
+   the lower ribs in front and the lower back. The sheet of a wrong form also has a view from the back.
+5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing.
+
+## For developers
 
 - `npm run review` shows the site with the drafts, each with its review status.
 - `npm run review:build` builds that site in `dist-review/`, for a private preview. Never deploy it as the site.
-- `npm run review:render` draws review sheets in `review/renders/`: front, side, and three-quarter views of the entry,
-  hold, and exit of every clip and body, and one sheet of consecutive frames of the loop. Add `-- --stills` to draw the
-  poster, keyframes, and other pictures that the records name.
+- `npm run review:render` draws the pictures: sheets of every clip in `review/sheets/`, the posters, keyframes, and other
+  stills in `review/poses/`, the list [SIGNOFF.md](SIGNOFF.md), and `pictures.json`, which says from what each picture was drawn. It takes about a minute, and the same clips give the same pictures. Name the poses that
+  changed to draw only them: `npm run review:render -- childs-pose`.
+- `npm run review:pages` takes a picture of every form of every draft on the real page and of both sides of its Study card, on
+  both bodies, at desktop and phone size. It also shows the states that pass quickly: loading, slow loading, no WebGL, a file that
+  does not load, and WebGL that stops; and the site that learners get, where a pose has no clip yet. It uses only the drafts in
+  this repository and needs no secret. The pictures go to `review/renders/pages/`, which Git ignores. Start with `overview-*.png`:
+  one for each pose and size, and `overview-state-*` for the states. Name poses to take only theirs, or add `--states`.
+- `npm run check:clips` checks every clip. [docs/ASSET-PIPELINE.md](../docs/ASSET-PIPELINE.md) says how to make one.
 
 An approved clip needs its own pictures for people who prefer less motion: poster, thumbnail, and one still for each keyframe, or the
 `stillUrl` of a modification or wrong form. The placeholder does not count.
 
-To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` and
-`contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures.
-Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, pictures, or equipment
-change, the build fails until Wanda has reviewed the change and the record has the new hash. A change of the correct form also
+To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude`) and
+`contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures, which also need `stillsReviewedBy`.
+Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, note, pictures, or equipment
+change, the build fails until Claude has reviewed the change and the record has the new hash. A change of the correct form also
 ends the approval of its wrong forms and pictures.

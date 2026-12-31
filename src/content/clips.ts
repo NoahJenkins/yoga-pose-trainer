@@ -4,7 +4,7 @@ import { Skin } from "../vendor/talktofit/player/skin.ts";
 import { clipRecords, type ClipRecord, type Pose, type VariantReview } from "./schema.ts";
 
 /**
- * Looks inside the TTF1 files of the published clips. One TTF1 file can hold many forms, but Wanda approves each form
+ * Looks inside the TTF1 files of the published clips. One TTF1 file can hold many forms, but each form is approved
  * on its own, so a file may only hold the one form that its record names: `good` or `wrong`.
  *
  * TalktoFit's own `Skin` loads every clip here, so a clip that its constructor refuses is refused here too. The player
