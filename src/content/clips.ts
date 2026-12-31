@@ -205,7 +205,9 @@ export function checkClips(poses: Pose[], read: Read, { fixtures = false } = {})
       requireThat(track !== "Rigid" || arePlaces(values), `has a machine part without a direction in "${form + track}"`);
     };
     const moving = (header.parts ?? []).filter((part) => part.length === 4).length;
-    if (header.prop && !header.propJoints) checkTrack("Bar", 3);
+    // With an empty list, the player neither puts the prop in a hand nor reads its track, and leaves it on the floor.
+    requireThat(!prop || header.propJoints?.length !== 0, "has a prop that no hand holds: name a joint in propJoints, or leave it out");
+    if (prop && !header.propJoints) checkTrack("Bar", 3);
     if (moving) checkTrack("Parts", 6 * moving);
     if (header.rigid) checkTrack("Rigid", 7 * header.rigid.length);
     return {

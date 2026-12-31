@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import sharp from "sharp";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import fixtureJson from "../../fixtures/media.json";
@@ -9,7 +9,7 @@ import { finished } from "../../fixtures/finished";
 import { readClip } from "../vendor/talktofit/player/asset";
 import { checkClips } from "./clips";
 import { withFixtures } from "./plugin";
-import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
+import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, clipRecords, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
 import { buildContent, checkAssets, reviewHashes, type MediaFile } from "./source";
 
 /** Wanda's text with every pose finished, so that a draft in the real file does not fail the tests of all 36. */
@@ -362,10 +362,10 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   const urls = allUrls.filter((url) => !url.includes("savasana"));
   const gate = (changed: Files = {}, checked: Pose = bridge(), extra: string[] = []) =>
     checkAssets([checked], [...urls, ...extra], reader(changed), { fixtures: true });
-  /** The pose after a new review, on the male body, of the files and text as they are. */
+  /** The pose after a new review of the files and text as they are. */
   function reviewed(changed: Files, checked = bridge()): Pose {
     const read = reader(changed);
-    for (const record of [checked.media, ...checked.mistakeVariants.map(({ male }) => male)]) {
+    for (const { record } of clipRecords(checked)) {
       if (record.animationUrl) record.contentHash = read(record.animationUrl)!.hash;
     }
     const shared = checkClips([checked], read, { fixtures: true });
@@ -448,6 +448,9 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       ["a rigid part without a direction", good, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = floats(7 * KEYS))), /without a direction/],
       ["a wrong form without its rigid track", wrong, (h) => (h.rigid = []), /Missing section "wrongRigid"/],
       ["a held prop without its track", good, (h) => (h.prop = "chair"), /Missing section "goodBar"/],
+      ["a held prop with an empty list of hands", good, (h) => Object.assign(h, { prop: "chair", propJoints: [] }), /a prop that no hand holds/],
+      ["a held prop with an empty list of hands and a track", good, (h, s) => (Object.assign(h, { prop: "chair", propJoints: [] }), (s.goodBar = floats(3 * KEYS))), /a prop that no hand holds/],
+      ["a held prop with a track that is too short", good, (h, s) => ((h.prop = "chair"), (s.goodBar = floats(3))), /3 numbers per pose/],
       ["moving parts without their track", good, (h) => (h.parts = [[1, 1, 1, 0]]), /Missing section "goodParts"/],
       ["a hand that the rig does not have", good, (h) => Object.assign(h, { prop: "chair", propJoints: ["gripL", "tail"] }), /Unknown joint "tail"/],
       ["a hand that the rig does not have, and no prop", good, (h) => (h.propJoints = ["spine"]), /Unknown joint "spine"/],
@@ -483,6 +486,8 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
         await expect(gate(files, reviewed(files))).resolves.toBeUndefined();
       }
       const url = "/data/clips/bridge-pose__modified-male.bin";
+      const onTrack = { ...chair(0.5), [url]: clip(url, (h, s) => ((h.prop = "chair"), (s.goodBar = floats(3 * KEYS, () => 0.5)))) };
+      expect(() => checkClips([bridge()], reader(onTrack), { fixtures: true })).not.toThrow();
       const files = { ...chair(0.5), [url]: clip(url, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = places))) };
       expect(() => checkClips([bridge()], reader(files), { fixtures: true })).not.toThrow();
     });
@@ -503,40 +508,111 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   });
 
   describe("what an approval covers", () => {
+    let otherSkin: Uint8Array, otherPicture: Uint8Array, otherThumbnail: Uint8Array;
+    beforeAll(async () => {
+      [otherSkin, otherPicture, otherThumbnail] = await Promise.all([picture(64, "jpeg"), picture(1024), picture(512)]);
+    });
     const withChair = { ...chair(0.5), [good]: clip(good, (h) => (h.stationary = "chair")) };
 
-    it("ends when the equipment changes at the same address, until the next review", async () => {
-      const approved = reviewed(withChair);
-      await expect(gate(withChair, approved)).resolves.toBeUndefined();
-      for (const change of [chair(2), chair(0.5, 0x8c8c8c)]) {
-        const changed = { ...withChair, ...change };
-        const result = gate(changed, approved);
-        await expect(result).rejects.toThrow(/approval of \/data\/clips\/bridge-pose-male.bin does not cover/);
-        // The wrong form shows the same chair.
-        await expect(result).rejects.toThrow(/approval of \S+knees-slightly-apart-male.bin does not cover/);
-        await expect(result).rejects.not.toThrow(/approval of \S+female.bin/);
-        await expect(gate(changed, reviewed(changed, structuredClone(approved)))).resolves.toBeUndefined();
-      }
-    });
+    const approvalsOf = (body: string) =>
+      ["bridge-pose", "bridge-pose__left", "bridge-pose__modified", "bridge-pose__wrong__head-turned-slightly", "bridge-pose__wrong__knees-slightly-apart"]
+        .map((name) => `/data/clips/${name}-${body}.bin`)
+        .concat(`the ${body} pictures`);
+    const all = [...approvalsOf("male"), ...approvalsOf("female")];
+    const named = (part: string) => all.filter((name) => name.includes(part));
 
-    it("ends when the skin or the description of the rig changes", async () => {
-      const rig = "/data/rigs/body-palm-male.json";
-      const spaced = new Uint8Array([...onDisk(rig)!, 32]);
-      await expect(gate({ [rig]: spaced })).rejects.toThrow(/bridge-pose-male.bin does not cover/);
-      await expect(gate({ "/data/skins/male.jpg": await picture(64, "jpeg") })).rejects.toThrow(/bridge-pose-male.bin does not cover/);
+    /**
+     * The approvals that a change ends. It starts from a new review that the gate accepts, and not from the stored hashes
+     * of the test clips, so that only the change itself can end an approval.
+     */
+    async function endedBy(before: Files, change: (checked: Pose) => Files | void): Promise<string[]> {
+      const checked = reviewed(before);
+      await expect(gate(before, checked)).resolves.toBeUndefined();
+      const after = { ...before, ...change(checked) };
+      const message = await gate(after, checked).then(() => "", (error: Error) => error.message);
+      const ended = [...message.matchAll(/^bridge-pose: the approval of (.+?) does not cover .*$/gm)];
+      // Nothing else may be wrong, or the test would not show what the approval covers.
+      expect(message.split("\n").slice(1)).toEqual(ended.map(([line]) => line));
+      await expect(gate(after, reviewed(after, checked))).resolves.toBeUndefined();
+      return ended.map(([, name]) => name!);
+    }
+    const ofMale = (part: string) => `/poses/bridge-pose/male/${part}.webp`;
+    /** The clip after a change, and its record with the hash of the new file. */
+    const replaced = (record: { contentHash?: string }, change: Parameters<typeof clip>[1]): Files => {
+      const bytes = clip(good, change);
+      record.contentHash = file(bytes).hash;
+      return { [good]: bytes };
+    };
+    /** The wrong form with its knees and its hips marked. */
+    const twoMarks = Object.fromEntries(
+      ["male", "female"].map((body) => {
+        const url = wrong.replace("-male", `-${body}`);
+        return [url, clip(url, (_, s) => Object.assign(s, { hipsL: s.kneesL, hipsR: s.kneesR }))];
+      }),
+    );
+    const maleClips = approvalsOf("male").slice(0, -1);
+    /** The correct form, what is shown as a change of it, and its pictures. */
+    const maleForm = [maleClips[0]!, ...maleClips.slice(3)];
+
+    it.each<[string, string[], (checked: Pose) => Files | void, Files?]>([
+      ["the alt text", all, (checked) => void (checked.altText = checked.media.altText = "Someone lies down.")],
+      ["the text of a keyframe", all, ({ steps }) => void (steps[2] += " Rest.")],
+      ["the time of a keyframe", all, ({ media }) => void (media.keyframes[1]!.durationSec = 5)],
+      ["the share of a muscle", all, ({ targetMuscles }) => void (targetMuscles.working[0]!.share = 0.5)],
+      ["the text of a modification", named("__modified"), ({ modifications }) => void (modifications[1]!.text += " Rest.")],
+      ["the text of a mistake", named("knees-slightly"), ({ commonMistakes }) => void (commonMistakes[1] += " Rest.")],
+      ["the label of a wrong form", named("knees-slightly"), ({ mistakeVariants }) => void (mistakeVariants[1]!.label = "Knees apart")],
+      ["the movement of a wrong form", named("knees-slightly"), ({ mistakeVariants }) => void (mistakeVariants[1]!.animation = "Move one knee.")],
+      ["the correction of a wrong form", named("knees-slightly"), ({ mistakeVariants }) => void (mistakeVariants[1]!.correction = "Move your knees.")],
+      ["the marked region of a wrong form", named("knees-slightly"), ({ mistakeVariants }) => void (mistakeVariants[1]!.region = "hips"), twoMarks],
+      ["the skin", maleClips, () => ({ "/data/skins/male.jpg": otherSkin })],
+      ["the description of the rig", maleClips, () => ({ "/data/rigs/body-palm-male.json": new Uint8Array([...onDisk("/data/rigs/body-palm-male.json")!, 32]) })],
+      ["the shape of the equipment", maleForm, () => chair(2), withChair],
+      ["the color of the equipment", maleForm, () => chair(0.5, 0x8c8c8c), withChair],
+      ["the poster", ["the male pictures"], () => ({ [poster]: otherPicture })],
+      ["the thumbnail", ["the male pictures"], () => ({ [thumbnail]: otherThumbnail })],
+      ["a keyframe still", ["the male pictures"], () => ({ [ofMale("keyframe-3")]: otherPicture })],
+      ["the still of a modification", [maleClips[2]!], () => ({ [ofMale("modification-2")]: otherPicture })],
+      ["the still of a wrong form", [maleClips[4]!], () => ({ [ofMale("knees-slightly-apart")]: otherPicture })],
+      // A changed clip also needs its new contentHash. These show what else ends with it.
+      ["the clip itself", [...maleForm.slice(1), "the male pictures"], ({ media }) => replaced(media, (h) => (h.fps = 60))],
+      ["the frames of the hold", [...maleForm, "the male pictures"], ({ media }) => {
+        media.clips!.hold.endFrame = 200;
+        return replaced(media, (h) => ((h.segments as Record<string, number[]>).hold = [90, 200]));
+      }],
+      ["the named props", [...maleForm, "the male pictures"], ({ media }) => {
+        media.props = ["block"];
+        return replaced(media, (h) => (h.props = ["block"]));
+      }],
+    ])("ends when %s changes, until the next review", async (_, expected, change, before = {}) => {
+      expect((await endedBy(before, change)).sort()).toEqual([...expected].sort());
     });
 
     it.each([
-      ["the correction of a mistake", "Keep your knees in line with your hips and above your ankles.", "Move your knees.", /knees-slightly-apart-male.bin/],
-      ["a keyframe", "2. 4 s — Entry (inhale): press", "2. 5 s — Entry (inhale): press", /bridge-pose-male.bin/],
-      ["the alt text", "A figure lies", "Someone lies", /the male pictures/],
-    ])("ends when Wanda's text of %s changes", async (_, from, to, message) => {
+      ["the correction of a mistake", "Keep your knees in line with your hips and above your ankles.", "Move your knees.", named("knees-slightly")],
+      ["a keyframe", "2. 4 s — Entry (inhale): press", "2. 5 s — Entry (inhale): press", all],
+      ["the alt text", "A figure lies", "Someone lies", all],
+    ])("ends when Wanda's file has another text of %s", async (_, from, to, expected) => {
       const at = markdown.indexOf("- **id**: `bridge-pose`");
-      const [before, block] = [markdown.slice(0, at), markdown.slice(at)];
-      expect(block.slice(0, block.indexOf("### "))).toContain(from);
-      const end = block.indexOf("### ");
-      const text = before + block.slice(0, end).replaceAll(from, to) + block.slice(end);
-      await expect(gate({}, bridge(() => {}, text))).rejects.toThrow(message);
+      const end = markdown.indexOf("### ", at);
+      const block = markdown.slice(at, end);
+      expect(block).toContain(from);
+      const text = markdown.slice(0, at) + block.replaceAll(from, to) + markdown.slice(end);
+      const ended = await endedBy({}, (checked) => {
+        // The new text with the approvals as they are.
+        const { media, mistakeVariants, ...rest } = structuredClone(checked);
+        const next = bridge(() => {}, text);
+        expect(next).not.toEqual({ media, mistakeVariants, ...rest });
+        const records = clipRecords(next);
+        clipRecords(checked).forEach(({ record }, i) => {
+          records[i]!.record.contentHash = record.contentHash;
+          records[i]!.record.reviewHash = record.reviewHash;
+        });
+        next.media.stillsReviewHash = media.stillsReviewHash;
+        next.media.female.stillsReviewHash = media.female.stillsReviewHash;
+        Object.assign(checked, next);
+      });
+      expect(ended.sort()).toEqual([...expected].sort());
     });
 
     /** The pose after a new review of everything but the wrong forms, and what the gate still asks for. */
@@ -562,18 +638,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       expect(message).not.toMatch(/bridge-pose-male\.bin|the male pictures/);
     });
 
-    it("of the pictures ends when the clip that they show changes", async () => {
-      const checked = reviewed({});
-      const files = { [good]: clip(good, (header) => (header.fps = 60)) };
-      const { stillsReviewHash } = checked.media;
-      reviewed(files, checked).media.stillsReviewHash = stillsReviewHash;
-      await expect(gate(files, checked)).rejects.toThrow(/approval of the male pictures does not cover/);
-    });
-
-    it("ends when a picture changes at the same address, and never starts without a hash", async () => {
-      await expect(gate({ [poster]: await picture(1024) })).rejects.toThrow(/the male pictures does not cover/);
-      const still = "/poses/bridge-pose/male/knees-slightly-apart.webp";
-      await expect(gate({ [still]: await picture(1024) })).rejects.toThrow(/knees-slightly-apart-male.bin does not cover/);
+    it("never starts without a hash", async () => {
       const none = bridge(({ poses }) => {
         delete poses["bridge-pose"]!.male!.reviewHash;
         delete poses["bridge-pose"]!.male!.stillsReviewHash;
@@ -663,6 +728,23 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       const png = await picture(1024, "png");
       const result = withPictures(Object.fromEntries(places.map((url) => [url, png])));
       for (const url of places) await expect(result).rejects.toThrow(`${url} is png, but a `);
+    });
+
+    it("rejects a picture at an address that names another format", async () => {
+      const at = (name: string) => `/poses/bridge-pose/male/${name}.svg`;
+      const real = (name: string) => onDisk(`/poses/bridge-pose/male/${name}.webp`);
+      const files = { [at("poster")]: real("poster"), [at("thumbnail")]: real("thumbnail"), [at("keyframe-3")]: real("keyframe-3") };
+      const result = withPictures(files, (male) => {
+        male.posterUrl = at("poster");
+        male.thumbnailUrl = at("thumbnail");
+        male.keyframeStillUrls![2] = at("keyframe-3");
+      });
+      for (const url of Object.keys(files)) await expect(result).rejects.toThrow(`${url} is webp, so its address must end in .webp`);
+
+      const still = at("knees-slightly-apart");
+      const checked = bridge(({ mistakeVariants }) => (mistakeVariants!["bridge-pose__knees-slightly-apart"]!.male!.stillUrl = still));
+      const used = { [still]: real("knees-slightly-apart") };
+      await expect(gate(used, reviewed(used, checked), [still])).rejects.toThrow(`${still} is webp, so its address must end in .webp`);
     });
 
     it("rejects an animated picture", async () => {

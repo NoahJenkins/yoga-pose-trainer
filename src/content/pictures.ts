@@ -3,10 +3,13 @@ import sharp from "sharp";
 import type { Read } from "./clips.ts";
 import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
 
+/** The end of the address decides how the web server names a picture to the browser, so it must fit the format. */
+const EXTENSIONS = { webp: ".webp", jpeg: ".jpg", svg: ".svg" };
+
 /** What a picture must be in one of its places. Emma's spec §13.7 sets the side of the square for two of them. */
 interface Role {
   name: string;
-  format: "webp" | "jpeg" | "svg";
+  format: keyof typeof EXTENSIONS;
   size?: number;
 }
 
@@ -52,6 +55,7 @@ async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Prom
     if (pages > 1) return [`${url} is animated`];
     return roles.flatMap(({ name, format: wanted, size }) => {
       if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];
+      if (!url.endsWith(EXTENSIONS[wanted])) return [`${url} is ${format}, so its address must end in ${EXTENSIONS[wanted]}`];
       if (!size || (width === size && height === size)) return [];
       return [`${url} is ${width} × ${height} pixels, but a ${name} must be ${size} × ${size}`];
     });

@@ -124,7 +124,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
 
 - **Clips** (`src/content/clips.ts`): TalktoFit's own `Skin` must load the file and put the body in the held pose. The file may
   hold only the one form that its record names, with the same segments, muscles, and props, with a track for all moving
-  equipment, and with only joints of its rig in `propJoints`. A wrong form cannot name other equipment than its correct form.
+  equipment, and with only joints of its rig in `propJoints`. A `prop` needs a joint there or, without `propJoints`, the track `<path>Bar`. A wrong form cannot name other equipment than its correct form.
   Every frame must be on the path (0 to 1). A pose without muscles has one group and an empty `faces` array.
   The player cannot move a machine or a bar in a wrong form, so a clip with those can have no wrong forms.
 - **What an approval covers:** `reviewHash` covers all that Wanda saw besides the clip file: the text, muscles, frames, props, and
@@ -132,7 +132,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
   also covers the approved clip that they show. When any of it changes, the build
   fails and prints the new hash. Set it only after Wanda has reviewed the change.
-- **Pictures** (`src/content/pictures.ts`): every still must be a WebP file that decodes completely (with `sharp`, only at build time), a poster
+- **Pictures** (`src/content/pictures.ts`): every still must be a WebP file whose address ends in `.webp` and that decodes completely (with `sharp`, only at build time), a poster
   1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too, and the
   placeholder must be an SVG file that a browser can draw: `saxes`, only used at build time, reads it as strictly as a browser does.
 - **Pictures of approved clips** (`src/content/schema.ts`): reduced motion shows stills in place of a clip. So an approved default clip needs a
@@ -371,4 +371,7 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
   desktop and phone sizes.
 - A browser test that needs the 3D view at rest waits until the page asks for no more frames (`still()` in
   `e2e/viewer.spec.ts`). Do not compare pictures until two are equal: that depends on how fast the machine draws.
+- A test that a change ends an approval starts from a review that the gate accepts, made by the test itself, and names every
+  approval that must end (`endedBy()` in `src/content/content.test.ts`). With the stored hashes of the test clips, such a test
+  passes even when the hash no longer covers that change.
 - `./check` runs typecheck, lint, Vitest, build, Playwright (`e2e/`, against the build), and `npm audit`.
