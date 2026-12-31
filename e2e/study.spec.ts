@@ -220,7 +220,8 @@ test.describe("what is published", () => {
       await expect(question(page)).toBeVisible();
       // The learner starts with the male body.
       const { animationUrl, posterUrl } = pose.media;
-      await expect(note).toHaveCount(animationUrl ? 0 : 1);
+      if (animationUrl) await expect(note).toHaveCount(0);
+      else await expect(note).toBeVisible();
       await expect(safety).toBeVisible();
       // Nothing on the front has the name: not the text, the picture, or the tab.
       const front = await page.locator("main").innerHTML();
@@ -232,7 +233,8 @@ test.describe("what is published", () => {
       else await expect(card).toContainText(pose.altText);
 
       await button(page, "Show answer for this card").click();
-      await expect(note).toHaveCount(animationUrl ? 0 : 1);
+      if (animationUrl) await expect(note).toHaveCount(0);
+      else await expect(note).toBeVisible();
       await expect(safety).toBeVisible();
       await expect(card.getByRole("heading", { level: 2 })).toHaveText(pose.flashcardKeyInfo.front);
       const back = (await card.textContent())!;
