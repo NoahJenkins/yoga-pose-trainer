@@ -53,13 +53,24 @@ describe("the first poses", () => {
       });
     }
     // No file of a draft is in public/, whose files all ship.
-    const approved = drafts.flatMap(clipRecords).filter(({ record }) => record.animationStatus === "approved");
+    const onSite = new Set(buildContent(posesFile, mediaJson).poses.map(({ id }) => id));
+    const approved = drafts.filter(({ id }) => onSite.has(id)).flatMap(clipRecords).filter(({ record }) => record.animationStatus === "approved");
     const shipped = existsSync("public/data/clips") ? readdirSync("public/data/clips").map((name) => `/data/clips/${name}`) : [];
     expect(shipped.sort()).toEqual(approved.map(({ record }) => record.animationUrl!).sort());
   });
 
   it("need an own approval for each form and body", () => {
     const media = structuredClone(mediaJson) as unknown as MediaFile;
+    // As before any approval.
+    for (const records of [media.poses["mountain-pose"], ...Object.entries(media.mistakeVariants).map(([id, record]) => id.startsWith("mountain-pose__") && record)]) {
+      for (const record of records ? [records.male!, records.female!] : []) {
+        for (const clip of [record, ...("modifications" in record ? record.modifications! : [])]) {
+          clip.animationStatus = "pending-review";
+          delete clip.reviewedBy;
+          if ("stillsReviewedBy" in clip) delete clip.stillsReviewedBy;
+        }
+      }
+    }
     Object.assign(media.poses["mountain-pose"]!.male!, { animationStatus: "approved", reviewedBy: "Claude", stillsReviewedBy: "Claude" });
     const pose = buildContent(markdown, media).poses.find(({ id }) => id === "mountain-pose")!;
     expect(pose.media.animationUrl).toBeDefined();

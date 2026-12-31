@@ -1,7 +1,9 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { build } from "vite";
+import mediaJson from "../../content/media.json";
 import { finished } from "../../fixtures/finished";
 import { contentPlugin } from "./plugin";
 import * as source from "./source";
@@ -40,7 +42,7 @@ describe("the previews", { timeout: 120_000 }, () => {
       const poses = await preview("fixture", heldBack);
       expect(poses).toHaveLength(36 - heldBack.length);
       const withClip = poses.filter(({ media }) => media.animationUrl).map(({ id }) => id);
-      expect(withClip).toEqual(["bridge-pose", "savasana"].filter((id) => !heldBack.includes(id)));
+      expect(withClip.filter((id) => !(id in mediaJson.poses))).toEqual(["bridge-pose", "savasana"].filter((id) => !heldBack.includes(id)));
     },
   );
 
@@ -57,6 +59,32 @@ describe("the previews", { timeout: 120_000 }, () => {
   it("never let the files of a held-back pose into the site", async () => {
     const add = () => cpSync("fixtures/poses/savasana", join(root, "public/poses/savasana"), { recursive: true });
     await expect(preview("development", ["savasana"], add)).rejects.toThrow(/poses\/savasana\/male\/poster.webp is not an approved/);
+  });
+
+  it("show the placeholder for a picture that changed after its approval, and the build leaves its file out", async () => {
+    type Body = { posterUrl: string; keyframeStillUrls?: string[]; animationUrl?: string };
+    const poster = "/poses/mountain-pose/male/poster.webp";
+    const change = () => cpSync(join(root, "public/poses/mountain-pose/male/keyframe-1.webp"), join(root, `public${poster}`));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const mountain = (poses: Poses) => poses.find(({ id }) => id === "mountain-pose")!.media as unknown as Body & { female: Body };
+    const check = (media: ReturnType<typeof mountain>) => {
+      expect(media).toMatchObject({ posterUrl: "/poses/placeholder.svg", animationUrl: "/data/clips/mountain-pose-male.bin" });
+      expect(media.keyframeStillUrls).toBeUndefined();
+      expect(media.female.posterUrl).toBe("/poses/mountain-pose/female/poster.webp");
+    };
+    check(mountain(await preview("development", [], change)));
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/mountain-pose: the male pictures show the placeholder/));
+
+    // The same project, built: with a script in place of the app, because only the content matters here.
+    writeFileSync(join(root, "index.html"), "<p>Test</p>");
+    await build({ root, configFile: false, logLevel: "silent", plugins: [contentPlugin()] });
+    const dist = (path: string) => join(root, "dist", path);
+    check(mountain(JSON.parse(readFileSync(dist("content/poses.json"), "utf8")) as Poses));
+    expect(existsSync(dist(poster))).toBe(false);
+    expect(existsSync(dist("poses/mountain-pose/male/keyframe-1.webp"))).toBe(false);
+    expect(existsSync(dist("poses/mountain-pose/male/modification-1.webp"))).toBe(true);
+    expect(existsSync(dist("poses/mountain-pose/female/poster.webp"))).toBe(true);
+    warn.mockRestore();
   });
 
   it("check the content once for both files, and again after every change of a text or an asset", async () => {

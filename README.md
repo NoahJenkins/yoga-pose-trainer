@@ -8,9 +8,8 @@ no accounts in v1.
 ## Status
 
 The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, the
-progress page, and settings with backups are built. Every pose shows a placeholder picture until its pictures and animation have a safety sign-off; until
-then a flash card also shows Wanda's description of the pose as text.
-Draft animations of Mountain Pose and Child's Pose wait for the safety review in
+progress page, and settings with backups are built. Mountain Pose and Child's Pose have signed-off animations and pictures. Every other pose shows a placeholder picture until its own have a
+safety sign-off; until then a flash card also shows Wanda's description of the pose as text. Drafts wait for the safety review in
 [review/](review/README.md): run `npm run review` to see them. [docs/ASSET-PIPELINE.md](docs/ASSET-PIPELINE.md) says how to make the others.
 The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
@@ -35,7 +34,7 @@ Emma's UX and visual design spec is in [docs/design/ux.md](docs/design/ux.md).
 Run `./check`. It includes Playwright browser tests at desktop and phone sizes. To run only those:
 `npm run build && npx playwright install --only-shell chromium && npm run test:e2e`.
 
-To see the site while you work, run `npm run dev`. No pose has an approved animation yet, so to see the 3D viewer run
+To see the site while you work, run `npm run dev`. `/poses/mountain-pose` has an approved animation. To see every feature of the 3D viewer, run
 `npm run fixture` and open `/poses/bridge-pose` or `/study?pose=bridge-pose`, which then have [test clips](fixtures/README.md).
 `/poses/savasana` shows a rest pose, whose animation colors no muscle.
 

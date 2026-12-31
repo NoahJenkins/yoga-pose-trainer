@@ -200,9 +200,11 @@ test("a pose without a clip shows a still image, its note, and no player control
   // Resting works no muscles, so there is no empty label.
   await expect(page.getByText("Working muscles")).toHaveCount(0);
 
-  await page.goto("/poses/mountain-pose");
-  await expect(page.getByText("Core, Quads, Calves")).toBeVisible();
+  await page.goto("/poses/chair-pose");
+  await expect(page.getByText("Quads, Glutes, Core, Calves")).toBeVisible();
   await expect(page.getByText("Stretched muscles")).toHaveCount(0);
+  await page.goto("/poses/staff-pose");
+  await expect(page.getByRole("heading", { name: "Contraindications" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Caution flags" })).toHaveCount(0);
 });
 

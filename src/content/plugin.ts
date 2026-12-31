@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { extname, join } from "node:path";
+import { existsSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { extname, join, resolve } from "node:path";
 import type { Plugin } from "vite";
 import { noFindings } from "./clips.ts";
 import type { Pose } from "./schema.ts";
-import { buildContent, checkAssets, type MediaFile } from "./source.ts";
+import { buildContent, checkAssets, holdBackStills, type MediaFile } from "./source.ts";
 
 const TYPES: Record<string, string> = { ".webp": "image/webp", ".json": "application/json" };
 
@@ -40,6 +40,9 @@ export function contentPlugin(): Plugin {
   const texts = () => ["content/media.json", "content/poses.md", ...(mode === "fixture" ? ["fixtures/media.json"] : [])];
   const assets = () => new Map([...listFiles(publicDir, ["data", "poses"]), ...extra()]);
   const findings = noFindings();
+  /** The changed pictures in public/ that the last build left out. */
+  let heldBack: string[] = [];
+  let outDir = "";
   const build = async (): Promise<Record<string, string>> => {
     const read = (name: string) => readFileSync(join(root, name), "utf8");
     let media: MediaFile = JSON.parse(read("content/media.json"));
@@ -55,6 +58,11 @@ export function contentPlugin(): Plugin {
       const bytes = readFileSync(path);
       return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
     };
+    // The test clips and the review need to see a changed picture as an error, or at all.
+    const held = mode === "review" || mode === "fixture" ? { heldBack: [], notes: [] } : holdBackStills(poses, open);
+    heldBack = held.heldBack;
+    for (const url of heldBack) files.delete(url);
+    for (const note of held.notes) console.warn(note);
     const reviewed = [...files.keys()].filter((url) => /^\/(poses|data\/clips)\//.test(url));
     await checkAssets(poses, reviewed, open, { fixtures: mode === "fixture", review: mode === "review", findings });
     return { "content/poses.json": JSON.stringify(poses), "content/safety.json": JSON.stringify(safety) };
@@ -78,6 +86,7 @@ export function contentPlugin(): Plugin {
     name: "yoga-content",
     configResolved(config) {
       ({ root, publicDir, mode } = config);
+      outDir = resolve(root, config.build?.outDir ?? "dist");
       if (mode === "fixture" && config.command === "build") throw new Error("The test clips are never built");
     },
     async generateBundle() {
@@ -85,6 +94,10 @@ export function contentPlugin(): Plugin {
       for (const [url, path] of extra()) {
         this.emitFile({ type: "asset", fileName: url.slice(1), source: readFileSync(path) });
       }
+    },
+    // Vite copies all of public/ into the build.
+    writeBundle() {
+      for (const url of heldBack) rmSync(join(outDir, url), { force: true });
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
