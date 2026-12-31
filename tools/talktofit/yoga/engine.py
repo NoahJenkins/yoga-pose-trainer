@@ -60,11 +60,13 @@ class Free:
 
 @dataclass(frozen=True)
 class Palm:
-    """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle."""
+    """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle.
+    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands."""
     x: float
     z: float
     y: float = 0
     inward: float = 0
+    around: float = 0
     el: tuple = (.5, 0, -1)
 
 @dataclass(frozen=True)
@@ -383,8 +385,9 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         (g0, Q0, e0), (g1, Q1, e1) = spots; far = [min(1, np.linalg.norm(g - q @ f.grip[k] - shoulder) / f.arm) for g, q, _ in spots]; rests = b.hands[k] if x_ == 1 or a.hands[k] == b.hands[k] else a.hands[k] if x_ == 0 else None
         if rests is not None and not isinstance(rests, Free): on['hand' + k] = rests
         # A hand that moves on the floor is lifted a little.
-        up = .03 * S * math.sin(math.pi * x_) if type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k] else 0
-        at = lerp(g0, g1, x_) + V(0, up, 0)
+        slides = type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k]
+        up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
+        at = lerp(g0, g1, x_) + V(sd * out, up, 0)
         # A hand comes to a wall, and leaves it, from the front.
         if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall): at = at - yaw(b.turn) @ Z * .10 * S * math.sin(math.pi * x_) ** .8
         Q = slerp(Q0, Q1, x_)

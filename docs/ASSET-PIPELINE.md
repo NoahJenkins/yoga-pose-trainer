@@ -56,7 +56,7 @@ python3 -m venv .venv
 5. **Say what must touch the floor** in `REQUIRED` in `src/content/motion.ts`: at both ends and during the hold. A part in both must touch in
    every frame. The solver can also take steps, but the check has no rule for a foot in the air yet: add one with the first pose that steps.
    If Wanda gives a number, the check must measure it: add an angle of the hold, such as that of the chest, to `MEASURES` there, and a
-   distance that something moves to `MOVES`. For a wrong form, `check:clips` fails without it. If the clip cannot show
+   distance that something moves to `MOVES`. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show
    something that Wanda wants as text, such as tucked toes, use her words as the `note`.
 6. **Build, check, and look**: `build.py <pose>`, `npm run check:clips -- <pose>`, `npm run review`. Compare the angles
    that `build.py` prints with Wanda's text. `REACH` means that a hand or foot does not get to its target, and the check then refuses the clip.
@@ -80,6 +80,7 @@ python3 -m venv .venv
 - **Contacts:** the header says which part touches what, and when. The check measures it on the skin. A foot that stands has a
   `heel` and a `ball`, and a raised heel leaves only the `ball`. `foot` is the foot of a figure that kneels, `knee` only its kneecap, and
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
+- **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
 - **Stored poses:** only as many as needed to stay within 1 mm of the calculated movement. The player blends the others.
@@ -118,8 +119,9 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
 - that what must support the body does so in every frame, also on the way in and out, so a gap of one frame also fails;
 - Wanda's numbers in `MEASURES` and `MOVES`, such as how far the crown rises or the ribs go forward;
 - that every clip has an exit, and that no frame comes after it;
-- in every frame: contacts that float or sink (6 mm), skin in the floor (6 mm) or a prop (12 mm), sliding,
-  speed, and parts of the body in each other (12 mm, also the thigh and calf of one leg); and at the seams, jumps. A point is in
+- in every frame: contacts that float or sink (6 mm), skin in the floor or a prop (6 mm), sliding,
+  speed, and parts of the body in each other (12 mm, also the thigh and calf of one leg); and at the seams, jumps. An arm, hand,
+  trunk, or head must stay out of every prop that it does not rest on. A point is in
   another part only if the skin of the body goes around it twice, because the nearest skin alone misleads beside a joint;
 - that a wrong form is visible but mild, and that the hands and feet that rest during the hold have the same place as in the
   correct form, because the page blends from one to the other; and that a left side mirrors the right side;

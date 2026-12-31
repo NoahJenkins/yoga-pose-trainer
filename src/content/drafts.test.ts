@@ -190,26 +190,25 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     change(clip.header, clip, rig);
     return checkMotion({ poseId: "childs-pose", clip, rig, clips: record.clips! }).join("\n");
   };
-  /** Lifts the ankles of a figure that kneels, by a turn of the shins about the knees. */
-  const liftShins = (degrees: number) => childs((_, clip, rig) => {
-    const { joints } = rig.header;
-    const matrices = clip.floats("good");
+  /** Turns a joint about a place on the body at rest, as in a nod: more degrees bring its upper side forward. */
+  const turn = (matrices: Float32Array, joints: string[], joint: string, [x, y, z]: [number, number, number], degrees: number) => {
     const [sin, cos] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
-    // The knee centre of the male body at rest.
-    for (const [side, x] of [["L", -0.126], ["R", 0.126]] as const) {
-      for (let i = 12 * joints.indexOf(`shin${side}`); i < matrices.length; i += 12 * joints.length) {
-        const row = (r: number) => matrices[i + 4 * r]! * x + matrices[i + 4 * r + 1]! * 0.53 - matrices[i + 4 * r + 2]! * 0.045 + matrices[i + 4 * r + 3]!;
-        const [y0, z0] = [row(1), row(2)];
-        for (let c = 0; c < 4; c++) {
-          const [y, z] = [matrices[i + 4 + c]! - (c === 3 ? y0 : 0), matrices[i + 8 + c]! - (c === 3 ? z0 : 0)];
-          matrices[i + 4 + c] = cos * y - sin * z + (c === 3 ? y0 : 0);
-          matrices[i + 8 + c] = sin * y + cos * z + (c === 3 ? z0 : 0);
-        }
+    for (let i = 12 * joints.indexOf(joint); i < matrices.length; i += 12 * joints.length) {
+      const centre = (row: number) => matrices[i + 4 * row]! * x + matrices[i + 4 * row + 1]! * y + matrices[i + 4 * row + 2]! * z + matrices[i + 4 * row + 3]!;
+      const [up, front] = [centre(1), centre(2)];
+      for (let c = 0; c < 4; c++) {
+        const [v, w] = [matrices[i + 4 + c]! - (c === 3 ? up : 0), matrices[i + 8 + c]! - (c === 3 ? front : 0)];
+        matrices[i + 4 + c] = cos * v - sin * w + (c === 3 ? up : 0);
+        matrices[i + 8 + c] = sin * v + cos * w + (c === 3 ? front : 0);
       }
     }
+  };
+  /** Lifts the ankles of a figure that kneels, by a turn of the shins about the knees of the male body. */
+  const liftShins = (degrees: number) => childs((_, clip, rig) => {
+    for (const [side, x] of [["L", -0.126], ["R", 0.126]] as const) turn(clip.floats("good"), rig.header.joints, `shin${side}`, [x, 0.53, -0.045], degrees);
   });
   /** A wrong form, with some joints moved along an axis (0 to the side, 1 up, 2 forward), in metres. */
-  const wrongForm = (index: number, moved = /^$/, axis = 0, by = 0) => {
+  const wrongForm = (index: number, moved = /^$/, axis = 0, by = 0, leanBack = 0) => {
     const { id, male } = pose.mistakeVariants[index]!;
     const wrong = readClip(read(male.animationUrl!)!.bytes.slice().buffer);
     const { joints } = rig.header;
@@ -217,6 +216,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     joints.forEach((joint, j) => {
       if (moved.test(joint)) for (let i = 12 * j + 4 * axis + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += by;
     });
+    // About the waist of the male body.
+    turn(matrices, joints, "chest", [0, 1.1, -0.02], -leanBack);
     return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong, wrongId: id }).join("\n");
   };
   const withClips = (clips: object) =>
@@ -274,7 +275,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["kneels on the knees and feet with the shins in the air", () => liftShins(4), /shinL floats above its support/],
     ["does not grow taller on the way into Mountain Pose", () => problems(open((_, matrices) => matrices.copyWithin(0, 12 * rig.header.joints.length * 14, 12 * rig.header.joints.length * 15))), /the crown of the head rises/],
     ["keeps the ribs where they are", () => wrongForm(0, UPPER_BODY, 2, -0.012), /the lower ribs go 2–3 cm forward, but it is 1\d\.\d mm/],
-    ["leaves the shoulders behind the ribs", () => wrongForm(0, /^(upper|fore|grip)/, 2, -0.02), /the chest goes forward too/],
+    ["leaves the upper chest behind the ribs", () => wrongForm(0, /^$/, 0, 0, 2), /all of the chest goes 2–3 cm forward, down to its least, but it is 1\d\.\d mm/],
     ["hardly raises the shoulders", () => wrongForm(1, /^(upper|fore|grip)/, 1, -0.015), /the shoulders rise by about 3 cm/],
     ["has no exit", () => withClips({ exit: undefined }), /has no exit/],
     ["has frames after its exit", () => withClips({ exit: { startFrame: 301, endFrame: 350 } }), /has 361 frames, but its exit ends at frame 350/],
@@ -312,6 +313,11 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       "has a block that sticks out over the one below it",
       () => childs((header) => (header.parts = header.parts!.map((part) => (part[2] === 0.1 ? changed(part, { 4: 0.05, 7: 0.05 }) : part)))),
       /sticks out 50\.0 mm over what it stands on/,
+    ],
+    [
+      "brushes the blanket under the blocks with a hand",
+      () => childs((header) => (header.parts = header.parts!.map((part) => (part[1] === 0.27 ? changed(part, { 1: 0.39 }) : part)))),
+      /^hand[LR] goes into a prop that it does not rest on at frame \d+ \([1-5]\.\d mm, limit 1\.0 mm\)/,
     ],
     ["has a prop in the air", () => problems(open((header) => (header.parts = [[1, 0.1, 0.1, 0, 1, 1, 0, 1, 1.1, 0]]))), /hangs in the air/],
   ])("rejects a clip that %s", (_, result, message) => expect(result()).toMatch(message));

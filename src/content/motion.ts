@@ -37,8 +37,8 @@ export const MEASURES: Record<string, { what: "chest" | "neck"; from: number; to
 };
 
 type Points = Float32Array;
-/** The skin of the shoulders, and the front of what a wrong form marks. */
-type Places = { shoulders: number[]; marked: number[] };
+/** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
+type Places = { shoulders: number[]; chest: number[][]; marked: number[] };
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? NaN;
 const shift = (a: Points, b: Points, list: number[], axis: number) => median(list.map((v) => b[3 * v + axis]! - a[3 * v + axis]!));
 const crown = (points: Points) => points.reduce((top, value, i) => (i % 3 === 1 ? Math.max(top, value) : top), -Infinity);
@@ -53,7 +53,8 @@ export const MOVES: Record<string, { from: number; to: number; text: string; by:
   ],
   "mountain-pose__ribs-pushed-forward": [
     { from: 0.02, to: 0.03, text: "the lower ribs go 2–3 cm forward", by: (before, now, { marked }) => shift(before, now, marked, 2) },
-    { from: 0.005, to: 0.03, text: "the chest goes forward too", by: (before, now, { shoulders }) => shift(before, now, shoulders, 2) },
+    { from: 0.02, to: 0.03, text: "all of the chest goes 2–3 cm forward, down to its least", by: (before, now, { chest }) => Math.min(...chest.map((band) => shift(before, now, band, 2))) },
+    { from: 0.02, to: 0.03, text: "all of the chest goes 2–3 cm forward, up to its most", by: (before, now, { chest }) => Math.max(...chest.map((band) => shift(before, now, band, 2))) },
   ],
   "mountain-pose__shoulders-raised": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
@@ -68,9 +69,13 @@ export const LIMITS = {
   /** How far a supporting part may be from its surface, or in it. The skin is stiff, so a little is right. */
   float: 0.006,
   sink: 0.006,
-  /** How deep any part may be in the floor, or in a prop. Blankets give way. */
+  /** How deep any part may be in the floor, or in a prop that it can rest on. */
   floor: 0.006,
-  prop: 0.012,
+  prop: 0.006,
+  /**
+   * How deep an arm, a hand, the trunk, or the head may be in a prop that it does not rest on: not at all, but the last frame of a rest and the
+   * next one differ by some tenths of a millimetre. */
+  clear: 0.001,
   /** How much folded blanket may be under a block: more is soft, and the block can tip. */
   cloth: 0.04,
   /** How far a prop may stick out over what it stands on, such as the seat of a chair over its legs. */
@@ -143,6 +148,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     contact[`shin${side}`] = take(new RegExp(`^shin${side}$`)).filter((v) => along(v) > 0.2 && along(v) < 0.8);
     contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
   }
+  const tall = Math.max(...rest.map(([, y]) => y));
   const some = (pattern: RegExp, step: number) => take(pattern, { step, onlyFirm: true });
   return {
     contact,
@@ -150,6 +156,14 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     /** The upper arms go along with the shoulders, and their skin hangs on nothing else. */
     shoulders: some(/^upper[LR]$/, 1),
     front: (v: number) => rest[v]![2],
+    chest: [0.68, 0.71, 0.74, 0.77].map((from) =>
+      take(/^(chest|spine)$/, { onlyFirm: true }).filter((v) => {
+        const [x, y, z] = rest[v]!;
+        return y > from * tall && y < (from + 0.03) * tall && z > 0 && Math.abs(x) < 0.1 * tall;
+      }),
+    ),
+    /** What must not touch a prop, unless it is said to rest on it. */
+    free: { handL: take(/^(fore\d?|grip.*|carp)L$/), handR: take(/^(fore\d?|grip.*|carp)R$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine)$/), head: contact.head },
     legL: some(/^(thigh|shin|foot)L$/, 3),
     legR: some(/^(thigh|shin|foot)R$/, 3),
     legs: some(/^(thigh|shin|foot)[LR]$/, 6),
@@ -441,6 +455,12 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
     boxes.forEach((box, i) => {
       const nearest = closest(box, points);
       note("the body goes into a prop", -nearest, LIMITS.prop, frame);
+      for (const [part, list] of nearest < 0 ? Object.entries(parts.free) : []) {
+        const rests = active.some(([name, kind, height]) => name === part && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
+        if (rests) continue;
+        const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
+        note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
+      }
       if (inHold) used[i] = Math.min(used[i]!, nearest);
       // The lowest corner of a prop. One that is off the floor must lie on the body.
       const bottom = box.center[1]! - box.axes.reduce((sum, axis, j) => sum + Math.abs(axis[1]!) * box.half[j]!, 0);
@@ -494,7 +514,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
   const moves = (wrong ? MOVES[wrongId ?? ""] : MOVES[poseId]) ?? [];
   const spots = [...skin.spots.values()].flatMap((list) => [...list]);
   const depths = spots.map(parts.front);
-  const places = { shoulders: parts.shoulders, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };
+  const places = { shoulders: parts.shoulders, chest: parts.chest, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };
   // A wrong form is there for the whole hold. The pose is measured where its entrance ends, before the breath moves it.
   for (let frame = hold.startFrame; frame <= (wrong ? hold.endFrame : hold.startFrame); frame += 15) {
     const [before, now] = [at(wrong ? frame : 0, { good: 1 }), at(frame)];
