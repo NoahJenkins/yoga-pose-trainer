@@ -8,9 +8,11 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // Drawing 3D without a graphics card keeps the machine busy, and slows the other tests too. Waiting longer changes no result.
-  timeout: 90_000,
-  expect: { timeout: 20_000 },
+  // Without a graphics card, every test that shows 3D draws on all processor cores. So run fewer at once on a machine that
+  // also does other work, and wait longer. A longer wait changes no result.
+  workers: process.env.CI ? undefined : "33%",
+  timeout: 180_000,
+  expect: { timeout: 60_000 },
   use: { baseURL: url },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },

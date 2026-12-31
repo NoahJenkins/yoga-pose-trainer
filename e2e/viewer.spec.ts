@@ -20,7 +20,7 @@ const KNEES = "Keep your knees in line with your hips and above your ankles.";
 
 // The browser draws WebGL without a graphics card here, which is slow, so draw no more pixels than needed.
 test.use({ deviceScaleFactor: 1 });
-test.describe.configure({ timeout: 180_000 });
+test.slow();
 
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: true });
 const timeline = (page: Page) => page.getByRole("slider", { name: "Animation timeline" });
@@ -639,7 +639,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await open(page, undefined, "/study?pose=bridge-pose");
   const card = page.locator(".flash-card");
   const canvas = card.locator("canvas");
-  await expect(card.getByText("Loading 3D…")).toHaveCount(0, { timeout: 60_000 });
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
   await expect(canvas).toBeVisible();
   await expect(card).not.toContainText("Bridge");
   await expect(card).toContainText("Working muscles");
@@ -657,7 +657,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await button(page, "Female").click();
   await expect(button(page, "Female")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("heading", { name: "What's this pose?" })).toBeVisible();
-  await expect(card.getByText("Loading 3D…")).toHaveCount(0, { timeout: 60_000 });
+  await expect(card.getByText("Loading 3D…")).toHaveCount(0);
 
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();
