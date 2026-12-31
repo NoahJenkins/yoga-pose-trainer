@@ -12,7 +12,7 @@ if [[ -f package.json ]]; then
   npm run typecheck
   npm run lint
   npm test
-  npm run check:clips
+  npm run check:clips -- --fresh
   npm run build
   npm run check:budgets
   # Browser tests run against the build above.

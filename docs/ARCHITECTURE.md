@@ -385,6 +385,7 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
 - A test that a change ends an approval starts from a review that the gate accepts, made by the test itself, and names every
   approval that must end (`endedBy()` in `src/content/content.test.ts`). With the stored hashes of the test clips, such a test
   passes even when the hash no longer covers that change.
+- A test of one problem in `checkMotion` measures only the frames that it needs (its second argument). `npm run check:clips` measures every frame.
 - Tests that run the gate share one `findings` map, so that they do not decode the same pictures again. All unit tests together
   take a few seconds, and `./check` runs them twice: look at the time of `npm test` before and after you add tests of the gate.
 - `./check` runs typecheck, lint, Vitest, the check of every clip (`npm run check:clips`), build, the size budgets of the build (`npm run check:budgets`), Playwright (`e2e/`, against the build), a build with held-back poses, and `npm audit`.

@@ -18,7 +18,7 @@ for id; do
   sed -i.bak "s/^- \*\*id\*\*: \`$id\`\$/&\n- **status**: draft/" content/poses.md
 done
 npm test
-npm run check:clips
+npm run check:clips  # measures only what the check before it has not
 npm run build
 if [[ ${ALL:-} ]]; then npm run test:e2e -- --project=desktop
 else npm run test:e2e -- --project=desktop -g "what is published"; fi

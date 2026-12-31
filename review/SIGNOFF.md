@@ -8,7 +8,7 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 ## Mountain Pose
 
-| Clip | Body | Pictures | Status | File (SHA-256) |
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
 | Correct form | male | [sheet](sheets/mountain-pose-male.webp), [loop](sheets/mountain-pose-male-loop.webp) | pending-review | `9f65dc72c3c1` |
 | Modification: Stand with your back close to a wall for alignment, or widen your feet for more stability. | male | [sheet](sheets/mountain-pose__modified-male.webp), [loop](sheets/mountain-pose__modified-male-loop.webp) | pending-review | `8968ef1ba732` |
@@ -21,7 +21,7 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 ## Child's Pose
 
-| Clip | Body | Pictures | Status | File (SHA-256) |
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
 | Correct form | male | [sheet](sheets/childs-pose-male.webp), [loop](sheets/childs-pose-male-loop.webp) | pending-review | `7ba172f180e6` |
 | Modification: Place padding under the knees and a folded blanket between the hips and heels. | male | [sheet](sheets/childs-pose__modified-male.webp), [loop](sheets/childs-pose__modified-male-loop.webp) | pending-review | `054180c22654` |

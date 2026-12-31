@@ -367,8 +367,11 @@ export interface MotionInput {
   mirrorOf?: Asset<ClipHeader>;
 }
 
-/** Everything that is wrong with the movement of one form on one body, as readable lines. */
-export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf }: MotionInput): string[] {
+/**
+ * Everything that is wrong with the movement of one form on one body, as readable lines. `look` is only for tests of one
+ * problem, which would take minutes with every frame. It says in which frames to measure the skin, and must include one of the hold.
+ */
+export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf }: MotionInput, look: (frame: number) => boolean = () => true): string[] {
   const required = REQUIRED[poseId];
   if (!required) return [`has no required contact points: add ${poseId} to REQUIRED in src/content/motion.ts`];
   const { enter, hold, exit } = clips;
@@ -421,6 +424,10 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
   const past: { points: Float32Array; touching: Map<string, Set<number>> }[] = [];
 
   for (let frame = 0; frame <= last; frame++) {
+    if (!look(frame)) {
+      past.length = 0;
+      continue;
+    }
     skin.pose(frame, weights);
     const touching = new Map<string, Set<number>>();
 

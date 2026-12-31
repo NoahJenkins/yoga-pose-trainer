@@ -110,7 +110,7 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
 
 ## Checks
 
-`npm run check:clips`, part of `./check`, takes up to a minute, also for a pose that `content/poses.md` holds back. For every clip, form, and body it checks
+`npm run check:clips`, part of `./check`, takes some seconds, also for a pose that `content/poses.md` holds back. For every clip, form, and body it checks
 
 - the TTF1 header, the rig's hash, segments, muscles, mistakes, and props against Wanda's text and the record;
 - the status, the place, and the hash of the file: an approved file is in `public/`, a draft in `review/`, and
@@ -125,7 +125,13 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
   another part only if the skin of the body goes around it twice, because the nearest skin alone misleads beside a joint;
 - that a wrong form is visible but mild, and that the hands and feet that rest during the hold have the same place as in the
   correct form, because the page blends from one to the other; and that a left side mirrors the right side;
-- the size budgets of the clips and of every picture.
+- the size budgets of the clips and of every picture;
+- that every sheet, loop, and still is the one that was drawn from today's clip, body, props, text, and player.
+  `review/pictures.json` says from what each was drawn, and [SIGNOFF.md](../review/SIGNOFF.md) shows the clip of the pictures. So after a
+  change of a clip, of its text, or of the player, draw the pictures again.
+
+A movement that passed with the same files is not measured again: `node_modules/.cache/yoga-clips.json` keeps the hash of all that the
+check reads. `./check` measures every clip once (`--fresh`), and its test with held-back poses uses that result.
 
 `npm run check:budgets`, also part of `./check`, measures what the production build ships: the scripts, the 3D chunk, each body with
 its skin, and the approved clips and pictures.

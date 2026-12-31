@@ -1,16 +1,19 @@
 /**
  * Checks every clip that content/media.json names, drafts in review/ and approved clips in public/, on both bodies:
  *   npm run check:clips [-- <pose id> ...]
+ * Movements that passed before with the same files are not measured again. `--fresh` measures all.
  * It checks the files (src/content/clips.ts), how they move (src/content/motion.ts), their hashes, and the size budgets.
  */
-import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { isMainThread, parentPort, Worker, workerData } from "node:worker_threads";
 import { createServer } from "vite";
+import { codeOf, reader, sha256 } from "./files.mjs";
 
 const root = join(import.meta.dirname, "..");
+/** The keys of the clips whose movement passed. A clip is measured again when any file that its check reads has changed. */
+const CACHE = join(root, "node_modules/.cache/yoga-clips.json");
 
 const server = await createServer({ root, configFile: false, server: { middlewareMode: true, ws: false, watch: null }, appType: "custom", logLevel: "error", optimizeDeps: { noDiscovery: true } });
 const load = (path) => server.ssrLoadModule(path);
@@ -25,43 +28,53 @@ const media = JSON.parse(readFileSync(join(root, "content/media.json"), "utf8"))
 // Also the drafts of a pose that content/poses.md holds back from the site.
 const { finished } = await load("/fixtures/finished.ts");
 const { poses } = buildContent(finished(readFileSync(join(root, "content/poses.md"), "utf8")), media, { review: true });
-const path = (url) => ["public", "review"].map((folder) => join(root, folder, url)).find(existsSync);
-const read = (url) => {
-  const file = path(url);
-  if (!file) return undefined;
-  const bytes = readFileSync(file);
-  return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
-};
-const buffer = (url) => new Uint8Array(readFileSync(path(url))).buffer;
+const read = reader(root);
+const path = (url) => read(url)?.path;
+const buffer = (url) => new Uint8Array(read(url).bytes).buffer;
 
 if (isMainThread) await main();
 else parentPort.on("message", (job) => parentPort.postMessage(move(job)));
 
-/** The movement of one clip. */
-function move({ poseId, body, url }) {
+/** What `checkMotion` gets for one clip, as addresses instead of files. */
+function motionOf({ poseId, body, url }) {
   const pose = poses.find(({ id }) => id === poseId);
   const base = body === "male" ? pose.media : pose.media.female;
   const { record, path: at } = clipRecords(pose).find(({ record }) => record.animationUrl === url);
   const isWrong = !record.clips;
-  const clip = readClip(buffer(isWrong ? base.animationUrl : url));
+  return {
+    poseId,
+    clip: isWrong ? base.animationUrl : url,
+    clips: isWrong ? base.clips : record.clips,
+    wrong: isWrong ? url : undefined,
+    wrongId: isWrong ? pose.mistakeVariants[at[1]].id : undefined,
+    mirrorOf: record === base.mirrored ? base.animationUrl : undefined,
+  };
+}
+
+/** Changes with everything that the movement check of a clip depends on. */
+function motionKey(job, code) {
+  const input = motionOf(job);
+  const { rig } = readClip(buffer(input.clip)).header;
+  const files = [input.clip, input.wrong, input.mirrorOf, `/data/rigs/${rig}.json`, `/data/rigs/${rig}.bin`];
+  return sha256(JSON.stringify([input, files.map((url) => url && read(url)?.hash), code]));
+}
+
+/** The movement of one clip. */
+function move(job) {
+  const input = motionOf(job);
+  const clip = readClip(buffer(input.clip));
   const rigName = clip.header.rig;
   const rig = (move.rigs ??= {})[rigName] ??= new Asset(JSON.parse(readFileSync(path(`/data/rigs/${rigName}.json`), "utf8")), buffer(`/data/rigs/${rigName}.bin`));
-  const problems = checkMotion({
-    poseId, clip, rig,
-    clips: isWrong ? base.clips : record.clips,
-    wrong: isWrong ? readClip(buffer(url)) : undefined,
-    wrongId: isWrong ? pose.mistakeVariants[at[1]].id : undefined,
-    mirrorOf: record === base.mirrored ? readClip(buffer(base.animationUrl)) : undefined,
-  });
-  return problems.map((problem) => `${url} ${problem}`);
+  const open = (url) => url && readClip(buffer(url));
+  return checkMotion({ ...input, clip, rig, wrong: open(input.wrong), mirrorOf: open(input.mirrorOf) }).map((problem) => `${job.url} ${problem}`);
 }
 
 async function main() {
-  const only = process.argv.slice(2);
+  const only = process.argv.slice(2).filter((option) => !option.startsWith("--"));
+  const fresh = process.argv.includes("--fresh");
   const problems = [];
   const jobs = [];
   const named = new Set();
-  const signOff = readFileSync(join(root, "review/SIGNOFF.md"), "utf8");
   try {
     checkClips(poses, read);
   } catch (error) {
@@ -80,10 +93,6 @@ async function main() {
           continue;
         }
         if (file.hash !== record.contentHash) problems.push(`${url} is not the file of its record: build it again, or review it again`);
-        const sheet = `review/sheets/${url.slice("/data/clips/".length, -".bin".length)}.webp`;
-        if (!signOff.includes(file.hash.slice(0, 12)) || !existsSync(join(root, sheet))) {
-          problems.push(`/poses/${pose.id}: the review has no picture of ${url} as it is now: npm run review:render -- ${pose.id}`);
-        }
         const variant = at[0] === "mistakeVariants" && pose.mistakeVariants[at[1]];
         if (variant && lacksMeasure(variant.id, variant.animation)) problems.push(`${url} moves by a number that nothing measures: add ${variant.id} to MOVES in src/content/motion.ts`);
         const folder = existsSync(join(root, "public", url)) ? "public" : "review";
@@ -109,14 +118,38 @@ async function main() {
     if (!named.has(`/data/clips/${name}`)) problems.push(`review/data/clips/${name} has no record in content/media.json`);
   }
 
+  const { checkReview, DRAWN_BY } = await load("/src/review/pictures.ts");
+  const text = (file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : undefined);
+  if (problems.length === 0) {
+    const stale = checkReview(
+      poses, JSON.parse(text("review/pictures.json") ?? "{}"), text("review/SIGNOFF.md") ?? "", read,
+      (key) => (key.startsWith("sheets/") ? existsSync(join(root, "review", key)) && readFileSync(join(root, "review", key)) : read(`/${key}`)?.bytes) || undefined,
+      codeOf(root, DRAWN_BY),
+    );
+    problems.push(...stale);
+  }
+
   // The largest first, so that no worker has a long one left at the end.
-  if (problems.every((problem) => problem.startsWith("/poses/"))) problems.push(...(await inWorkers(jobs.toSorted((a, b) => b.size - a.size))));
+  let measured = 0;
+  if (problems.every((problem) => problem.startsWith("review/"))) {
+    const code = codeOf(root, ["src/content/motion.ts", "node_modules/three/package.json"]);
+    for (const job of jobs) job.key = motionKey(job, code);
+    const known = new Set(!fresh && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : []);
+    const open = jobs.filter(({ key }) => !known.has(key));
+    measured = open.length;
+    const found = await inWorkers(open.toSorted((a, b) => b.size - a.size));
+    problems.push(...found);
+    if (found.length === 0) {
+      mkdirSync(dirname(CACHE), { recursive: true });
+      writeFileSync(CACHE, JSON.stringify([...new Set([...jobs.map(({ key }) => key), ...known])].slice(0, 500)));
+    }
+  }
   await server.close();
   if (problems.length) {
     console.error(`\n${problems.join("\n")}`);
     process.exit(1);
   }
-  console.log(`${jobs.length} clips passed`);
+  console.log(`${jobs.length} clips passed: ${measured} measured now, ${jobs.length - measured} with the same files as in an earlier check`);
 }
 
 function inWorkers(jobs) {

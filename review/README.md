@@ -36,7 +36,7 @@ The clips follow Wanda's keyframes and times. Please also decide these points, w
 - `npm run review` shows the site with the drafts, each with its review status.
 - `npm run review:build` builds that site in `dist-review/`, for a private preview. Never deploy it as the site.
 - `npm run review:render` draws the pictures: sheets of every clip in `review/sheets/`, the posters, keyframes, and other
-  stills in `review/poses/`, and the list [SIGNOFF.md](SIGNOFF.md). It takes about a minute, and the same clips give the same pictures. Name the poses that
+  stills in `review/poses/`, the list [SIGNOFF.md](SIGNOFF.md), and `pictures.json`, which says from what each picture was drawn. It takes about a minute, and the same clips give the same pictures. Name the poses that
   changed to draw only them: `npm run review:render -- childs-pose`.
 - `npm run review:pages` takes a picture of every form of every draft on the real page and of both sides of its Study card, on
   both bodies, at desktop and phone size. It also shows the states that pass quickly: loading, slow loading, no WebGL, a file that

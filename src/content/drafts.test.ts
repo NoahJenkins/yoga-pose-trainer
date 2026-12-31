@@ -149,8 +149,13 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
     read(`/data/rigs/${name}.bin`)!.bytes.buffer,
   );
-  const problems = (clip = open(), poseId = pose.id) =>
-    checkMotion({ poseId, clip, rig, clips: pose.media.clips! }).join("\n");
+  /**
+   * The frames to measure in a test of one problem: the start and the hold, and what the test names. All frames of every clip take
+   * seconds, and `npm run check:clips` measures them.
+   */
+  const some = (hold: number, frames: number[]) => (frame: number) => [0, hold, ...frames].includes(frame);
+  const problems = (clip = open(), poseId = pose.id, frames: number[] = []) =>
+    checkMotion({ poseId, clip, rig, clips: pose.media.clips! }, some(120, frames)).join("\n");
   /** Moves the body, in metres. `from` is the first of the stored poses to move. */
   const move = (axis: number, by: number, from = 0) =>
     open(({ layout }, matrices) => {
@@ -177,18 +182,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       }
     });
   const changed = (part: number[], values: Record<number, number>) => part.map((value, i) => values[i] ?? value);
+  /** Kept, because the check sorts all points of a rig once. */
+  const kneeling = Object.fromEntries(bodies.map((body) => [body, new Asset<RigHeader>(
+    JSON.parse(readFileSync(`public/data/rigs/body-palm-bend-${body}.json`, "utf8")),
+    read(`/data/rigs/body-palm-bend-${body}.bin`)!.bytes.buffer,
+  )])) as Record<"male" | "female", Asset<RigHeader>>;
   /** Child's Pose, with a change to its header or arrays. */
-  const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>, rig: Asset<RigHeader>) => void, body: "male" | "female" = "male") => {
+  const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>, rig: Asset<RigHeader>) => void, body: "male" | "female" = "male", frames: number[] = []) => {
     const { media } = drafts.find(({ id }) => id === "childs-pose")!;
     const record = body === "male" ? media : media.female;
     const clip = readClip(read(record.animationUrl!)!.bytes.slice().buffer);
-    const { rig: name } = clip.header;
-    const rig = new Asset<RigHeader>(
-      JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
-      read(`/data/rigs/${name}.bin`)!.bytes.buffer,
-    );
+    const rig = kneeling[body];
     change(clip.header, clip, rig);
-    return checkMotion({ poseId: "childs-pose", clip, rig, clips: record.clips! }).join("\n");
+    return checkMotion({ poseId: "childs-pose", clip, rig, clips: record.clips! }, some(240, frames)).join("\n");
   };
   /** Turns a joint about a place on the body at rest, as in a nod: more degrees bring its upper side forward. */
   const turn = (matrices: Float32Array, joints: string[], joint: string, [x, y, z]: [number, number, number], degrees: number) => {
@@ -218,10 +224,12 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
     // About the waist of the male body.
     turn(matrices, joints, "chest", [0, 1.1, -0.02], -leanBack);
-    return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong, wrongId: id }).join("\n");
+    return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong, wrongId: id }, some(120, [])).join("\n");
   };
   const withClips = (clips: object) =>
-    checkMotion({ poseId: pose.id, clip: open(), rig, clips: { ...pose.media.clips!, ...clips } }).join("\n");
+    checkMotion({ poseId: pose.id, clip: open(), rig, clips: { ...pose.media.clips!, ...clips } }, some(120, [])).join("\n");
+  /** Where the hands slide past the blanket under the blocks. */
+  const HANDS = Array.from({ length: 12 }, (_, i) => 180 + 2 * i);
   /** All joints but those of the legs. */
   const UPPER_BODY = /^(?!pelvis|thigh|shin|foot)/;
   /** Takes the support of some parts away, outside of the hold. */
@@ -233,6 +241,13 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       contact[3] = frames.filter((frame) => (frame >= start && frame <= end) || frame < first || frame > last).map((frame) => [frame, frame]);
     }
   };
+
+  it("measures the skin in every frame, unless a test asks for less", () => {
+    const pose_ = vi.spyOn(Skin.prototype, "pose");
+    checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips! });
+    expect(new Set(pose_.mock.calls.map(([frame]) => frame)).size).toBe(361);
+    pose_.mockRestore();
+  });
 
   it("accepts the clips as they are", () => {
     expect(problems()).toBe("");
@@ -265,7 +280,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
   it.each<[string, () => string, RegExp]>([
     ["floats", () => problems(move(1, 0.02)), /(heel|ball)L floats above its support/],
     ["sinks", () => problems(move(1, -0.02)), /sinks into the floor/],
-    ["jumps", () => problems(move(0, 0.1, 0.6)), /too fast|jumps/],
+    ["jumps", () => problems(move(0, 0.1, 0.6), pose.id, Array.from({ length: 361 }, (_, i) => i)), /too fast|jumps/],
     ["lacks a support", () => childs((header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handL"))), /handL must support the body/],
     ["lacks the support of a foot on the way in and out", () => problems(open(unsupport(/L$/))), /heelL must support the body, but does not at frame 0/],
     ["lacks it for a moment", () => problems(open(unsupport(/^ballR/, [40, 50]))), /ballR must support the body, but does not at frame 40/],
@@ -285,7 +300,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["tucks the head in Child's Pose", () => childs((header) => (header.measured!.neck = [39, 40])), /neck is in line with the spine/],
     ["puts a foot elsewhere in the wrong form", () => wrongForm(1, /^footR$/, 0, 0.01), /R is not where it is in the correct form/],
     ["moves too far in the wrong form", () => wrongForm(1, /^head$/, 0, 0.3), /the wrong form is not mild/],
-    ["is not the mirrored other side", () => checkMotion({ poseId: pose.id, clip: move(0, 0.05), rig, clips: pose.media.clips!, mirrorOf: open() }).join("\n"), /does not mirror/],
+    ["is not the mirrored other side", () => checkMotion({ poseId: pose.id, clip: move(0, 0.05), rig, clips: pose.media.clips!, mirrorOf: open() }, some(120, [])).join("\n"), /does not mirror/],
     ["has no list of supports", () => problems(open(), "tree-pose"), /add tree-pose to REQUIRED/],
     ["rests on nothing", () => problems(open((header) => header.contacts!.forEach((contact) => (contact[2] = 0.4)))), /invisible prop/],
     ["has a prop in the body", () => problems(open((header) => (header.parts = [[1, 0.3, 0.3, 0, 0, 0, 0, 0, 0.5, 0]]))), /goes into a prop/],
@@ -300,7 +315,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
           depth[187] = upright;
           depth.fill(depth[header.segments!.hold[0]]!, header.segments!.hold[1]);
           header.parts!.push([1, 0.4, 0.4, 0, 0, 1, 0, 0, 1.3, 0]);
-        }),
+        }, "male", [186, 187, 188]),
       /the body goes into a prop at frame 187/,
     ],
     [
@@ -316,7 +331,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ],
     [
       "brushes the blanket under the blocks with a hand",
-      () => childs((header) => (header.parts = header.parts!.map((part) => (part[1] === 0.27 ? changed(part, { 1: 0.39 }) : part)))),
+      () => childs((header) => (header.parts = header.parts!.map((part) => (part[1] === 0.27 ? changed(part, { 1: 0.39 }) : part))), "male", HANDS),
       /^hand[LR] goes into a prop that it does not rest on at frame \d+ \([1-5]\.\d mm, limit 1\.0 mm\)/,
     ],
     ["has a prop in the air", () => problems(open((header) => (header.parts = [[1, 0.1, 0.1, 0, 1, 1, 0, 1, 1.1, 0]]))), /hangs in the air/],
