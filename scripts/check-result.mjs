@@ -1,6 +1,8 @@
 // The job `check` of .github/workflows/check.yml. NEEDS has the result and the outputs of every other job. It passes only when each
 // of them succeeded and the browser tests that passed in the parts are as many as `rest` counted. The numbers show on the pull request.
-const jobs = JSON.parse(process.env.NEEDS);
+const needs = JSON.parse(process.env.NEEDS);
+const names = new Set(["rest", "clips", "browser-1", "browser-2", "browser-3", ...Object.keys(needs)]);
+const jobs = Object.fromEntries([...names].map((name) => [name, needs[name] ?? { result: "missing" }]));
 const parts = Object.entries(jobs).filter(([name]) => name.startsWith("browser-"));
 const count = (job) => (/^[1-9]\d*$/.test(job?.outputs?.tests ?? "") ? Number(job.outputs.tests) : 0);
 const problems = [

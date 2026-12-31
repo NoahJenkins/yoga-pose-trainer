@@ -27,6 +27,12 @@ it.each(Object.keys(good))("fails when %s did not pass, or did not say how many 
   }
 });
 
+it.each(Object.keys(good))("fails when %s is missing", (name) => {
+  const { status, stdout } = verdict(Object.fromEntries(Object.entries(good).filter(([other]) => other !== name)));
+  expect(stdout).toContain(`::error title=Check::${name}: missing\n`);
+  expect(status).toBe(1);
+});
+
 it("waits for every job of the workflow, also after a failed one", () => {
   const workflow = readFileSync(".github/workflows/check.yml", "utf8");
   const jobs = [...workflow.slice(workflow.indexOf("\njobs:")).matchAll(/^ {2}([\w-]+):$/gm)].map(([, name]) => name);
