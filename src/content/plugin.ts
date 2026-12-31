@@ -46,7 +46,8 @@ export function contentPlugin(): Plugin {
   const build = async (): Promise<Record<string, string>> => {
     const read = (name: string) => readFileSync(join(root, name), "utf8");
     let media: MediaFile = JSON.parse(read("content/media.json"));
-    if (mode === "fixture") media = withFixtures(media, JSON.parse(read("fixtures/media.json")));
+    const fixtures: Parameters<typeof withFixtures>[1] | undefined = mode === "fixture" ? JSON.parse(read("fixtures/media.json")) : undefined;
+    if (fixtures) media = withFixtures(media, fixtures);
     const { poses, safety } = buildContent(read("content/poses.md"), media, { review: mode === "review" });
 
     const files = assets();
@@ -58,8 +59,9 @@ export function contentPlugin(): Plugin {
       const bytes = readFileSync(path);
       return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
     };
-    // The test clips and the review need to see a changed picture as an error, or at all.
-    const held = mode === "review" || mode === "fixture" ? { heldBack: [], notes: [] } : holdBackStills(poses, open);
+    // The review needs to see a changed picture, and the pictures of the test clips must be the approved ones.
+    const real = mode === "review" ? [] : poses.filter(({ id }) => !fixtures?.poses[id]);
+    const held = holdBackStills(real, open);
     heldBack = held.heldBack;
     for (const url of heldBack) files.delete(url);
     for (const note of held.notes) console.warn(note);

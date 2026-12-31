@@ -96,6 +96,25 @@ describe("the previews", { timeout: 120_000 }, () => {
     warn.mockRestore();
   });
 
+  it("show the placeholder for a real picture without an approval of its current files, next to the test clips", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const forget = (file: string, id: string) => () => {
+      const path = join(root, file);
+      const media = JSON.parse(readFileSync(path, "utf8")) as { poses: Record<string, { male: { stillsReviewHash?: string } }> };
+      delete media.poses[id]!.male.stillsReviewHash;
+      writeFileSync(path, JSON.stringify(media));
+    };
+    const poses = await preview("fixture", [], forget("content/media.json", "childs-pose"));
+    const urls = (id: string) => poses.find((pose) => pose.id === id)!.media as unknown as { posterUrl: string; female: { posterUrl: string } };
+    expect(urls("childs-pose").posterUrl).toBe("/poses/placeholder.svg");
+    expect(urls("childs-pose").female.posterUrl).toBe("/poses/childs-pose/female/poster.webp");
+    expect(urls("savasana").posterUrl).toBe("/poses/savasana/male/poster.webp");
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/childs-pose: the male pictures show the placeholder/));
+    warn.mockRestore();
+    rmSync(root, { recursive: true, force: true });
+    await expect(preview("fixture", [], forget("fixtures/media.json", "savasana"))).rejects.toThrow(/savasana.*stillsReviewHash/s);
+  });
+
   it("check the content once for both files, and again after every change of a text or an asset", async () => {
     const ask = serve("fixture", []);
     const check = vi.spyOn(source, "checkAssets");

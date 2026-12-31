@@ -248,7 +248,6 @@ test.describe("what is published", () => {
 
   test("approved pictures show in the library, on the pose page, and on both sides of the card, for both bodies", async ({ page, request }) => {
     const all: Pose[] = await (await request.get("/content/poses.json")).json();
-    const withPicture = all.filter(({ media }) => media.posterUrl !== PLACEHOLDER_STILL && media.female.posterUrl !== PLACEHOLDER_STILL);
     const loaded = (image: Locator) => expect.poll(() => image.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
     await study(page, "/study");
     for (const body of ["male", "female"] as const) {
@@ -258,10 +257,11 @@ test.describe("what is published", () => {
         const { thumbnailUrl } = body === "male" ? pose.media : pose.media.female;
         await expect(page.locator(`.pose-grid a[href="/poses/${pose.id}"] img`), pose.id).toHaveAttribute("src", thumbnailUrl);
       }
-      for (const { id, altText, media, name, sanskritName, sanskritSimple } of withPicture) {
+      for (const { id, altText, media, name, sanskritName, sanskritSimple } of all) {
         const { posterUrl, keyframeStillUrls } = body === "male" ? media : media.female;
+        if (posterUrl === PLACEHOLDER_STILL) continue;
         await page.goto(`/poses/${id}`);
-        const still = page.locator(".viewer .stage img");
+        const still = page.locator(".viewer img");
         await expect(still).toHaveAttribute("alt", altText);
         expect([posterUrl, ...(keyframeStillUrls ?? [])]).toContain(await still.getAttribute("src"));
         await loaded(still);
