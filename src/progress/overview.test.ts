@@ -117,6 +117,20 @@ describe("days are local", () => {
     expect(calendar([day(date, 1)], 1, moment).flat().find(({ practiced }) => practiced)?.date).toBe(date);
   });
 
+  it("practice from a time zone further ahead counts nowhere until its day starts here, and then everywhere", () => {
+    process.env.TZ = "America/Los_Angeles";
+    const stats = [day("2026-05-14", 2), day("2026-05-15", 3)];
+    const show = (moment: Date) => ({
+      ...streaks(stats, moment),
+      days: calendar(stats, 26, moment).flat().filter(({ level }) => level > 0).map(({ date }) => date),
+      count: countPracticed(calendar(stats, 26, moment)),
+    });
+    expect(show(new Date("2026-05-15T00:30:00Z"))).toEqual({ current: 1, longest: 1, days: ["2026-05-14"], count: 1 });
+    expect(show(new Date("2026-05-15T07:30:00Z"))).toEqual({
+      current: 2, longest: 2, days: ["2026-05-14", "2026-05-15"], count: 2,
+    });
+  });
+
   it("when the clocks change", () => {
     process.env.TZ = "America/New_York";
     const stats = ["2026-03-07", "2026-03-08", "2026-03-09"].map((date) => day(date, 1));

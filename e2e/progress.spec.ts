@@ -138,7 +138,8 @@ test("the heatmap shows 12 weeks on a phone, scrolls to 26, and shows 26 on a de
     scroller.evaluate((element) => {
       const { left, right } = element.getBoundingClientRect();
       const weeks = [...element.querySelectorAll(".heat-week")].map((week) => week.getBoundingClientRect());
-      return weeks.flatMap((box, i) => (box.left >= left - 1 && box.right <= right + 1 ? [i] : []));
+      // Also a week of which only a part shows.
+      return weeks.flatMap((box, i) => (box.right > left + 1 && box.left < right - 1 ? [i] : []));
     });
   const all = Array.from({ length: 26 }, (_, i) => i);
   for (const width of [320, 375, 639]) {
@@ -246,6 +247,93 @@ test("progress that cannot be read says so and offers another try", async ({ pag
   await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
   await button(page, "Try again").click();
   await expect(heading(page, "4 day streak", 2)).toBeVisible();
+});
+
+test("practice saved while the database cannot be read shows, and joins the rest later", async ({ page }) => {
+  await page.clock.setFixedTime(NOW);
+  await open(page, "/poses/tree-pose");
+  await button(page, "Log practice").click();
+  await expect(page.getByText("Practice saved.", { exact: true })).toBeVisible();
+  await page.clock.setFixedTime(new Date(2026, 4, 15, 12));
+  await page.addInitScript(() => {
+    const { getAll } = IDBObjectStore.prototype;
+    Object.assign(window, { repair: () => (IDBObjectStore.prototype.getAll = getAll) });
+    IDBObjectStore.prototype.getAll = () => {
+      throw new Error("damaged");
+    };
+  });
+  await open(page, "/poses/tree-pose");
+  await button(page, "Log practice").click();
+  await expect(page.getByText("Practice saved.", { exact: true })).toBeVisible();
+
+  await page.goto("/progress");
+  await expect(page.getByRole("alert")).toContainText(
+    "We couldn't read your saved progress. This page shows only what was saved since then.",
+  );
+  await expect(heading(page, "1 day streak", 2)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Export or import progress ›" })).toHaveAttribute("href", "/settings");
+  await page.evaluate(() => (window as unknown as { repair: () => void }).repair());
+  await button(page, "Try again").click();
+  await expect(heading(page, "2 day streak", 2)).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("each day of the heatmap has its details by tap, keyboard, and screen reader", async ({ page, hasTouch }) => {
+  await importSample(page);
+  await page.goto("/progress");
+  const cell = (name: string) => page.getByRole("img", { name, exact: true });
+  const detail = page.locator(".heat-detail");
+  await expect(page.locator(".heatmap").getByRole("img")).toHaveCount(26 * 7 - 3);
+  await expect(detail).toHaveText("Choose a day to see its details.");
+  const wednesday = cell("Wed, May 13: practiced, 3 reviews");
+  await (hasTouch ? wednesday.tap() : wednesday.click());
+  await expect(detail).toHaveText("Wed, May 13: practiced, 3 reviews");
+
+  // One stop in the tab order, and the arrow keys for the rest.
+  await expect(page.locator(".heatmap [tabindex='0']")).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
+  await expect(cell("Thu, May 14: practiced, 6 reviews")).toBeFocused();
+  for (const key of ["ArrowDown", "ArrowRight"]) await page.keyboard.press(key);
+  await expect(detail).toHaveText("Thu, May 14: practiced, 6 reviews");
+  await page.keyboard.press("ArrowLeft");
+  await expect(detail).toHaveText(/^Thu, May 7: /);
+  await page.keyboard.press("Home");
+  await expect(detail).toHaveText(/^Mon, Nov 17: /);
+  await expect(page.locator(".heat-week i").first()).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Sort by")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(detail).toHaveText(/^Mon, Nov 17: /);
+});
+
+test("a backup from a time zone further ahead shows the same days everywhere", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, timezoneId: "America/Los_Angeles" });
+  const page = await context.newPage();
+  // Friday in Auckland, still Thursday in Los Angeles.
+  await page.clock.setFixedTime(new Date("2026-05-15T00:30:00Z"));
+  await page.goto("/settings");
+  const backup = {
+    app: "yoga-pose-trainer", schemaVersion: 1, exportedAt: "2026-05-15T00:30:00.000Z", cards: [], reviewLog: [],
+    practiceLog: [{ id: "nz", date: "2026-05-15", kind: "pose" }], settings: {}, meta: {},
+    dailyStats: [{ date: "2026-05-15", reviews: 0, newIntroduced: 0, sessionsCompleted: 0, practiced: true }],
+  };
+  await page.getByLabel("Progress backup file").setInputFiles({
+    name: "backup.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await button(page, "Replace my progress").click();
+  await expect(page.getByText("Your progress was replaced.")).toBeVisible();
+  for (const [time, days, title] of [
+    ["2026-05-15T00:30:00Z", 0, "Start a streak today"],
+    ["2026-05-15T07:30:00Z", 1, "1 day streak"],
+  ] as const) {
+    await page.clock.setFixedTime(new Date(time));
+    await page.goto("/progress");
+    await expect(heading(page, title, 2)).toBeVisible();
+    await expect(page.locator(".week .practiced")).toHaveCount(days);
+    await expect(page.locator(".heat-week .heat-1")).toHaveCount(days);
+    await expect(page.locator("figcaption")).toContainText(`Practiced on ${days} day`);
+  }
+  await context.close();
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

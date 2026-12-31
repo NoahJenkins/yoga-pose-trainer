@@ -146,7 +146,8 @@ Follow section 15 of [docs/design/ux.md](design/ux.md).
   learned (7 to under 21 days), mastered (21 days or more).
 - Review heatmap: five levels, as the request and Emma's §16 say (her §5.5 has two). Without practice 0, then 1 for up to 4
   ratings on a day, 2 for 5–9, 3 for 10–19, and 4 for 20 or more. Logged practice alone is level 1, however often. The streak
-  counts each day once, whatever its level.
+  counts each day once, whatever its level. A practiced day that has not started here yet, from a backup made in a time zone
+  further ahead, shows and counts everywhere once its date arrives.
 - The last 6 opened poses, for Home, are in localStorage under `ypt.recentPoses`. They are not practice, so backups leave them
   out. A reset clears them.
 - Queue: due learning cards, then due reviews, then new poses up to the daily limit (default 5). Cap at 40 cards per session.

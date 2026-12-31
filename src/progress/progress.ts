@@ -244,15 +244,15 @@ export function nextReview(cards: SrsCard[], now: Date): { at: Date; count: numb
   return { at, count: times.filter((time) => time < end).length };
 }
 
-/** docs/design/ux.md §15.6 */
+/** docs/design/ux.md §15.6. A day that has not started here, from a time zone further ahead, counts once it does. */
 export function streaks(dailyStats: DailyStats[], now: Date): { current: number; longest: number } {
-  const practiced = new Set(dailyStats.filter(wasPracticed).map(({ date }) => date));
+  const today = localDate(now);
+  const practiced = new Set(dailyStats.filter((day) => wasPracticed(day) && day.date <= today).map(({ date }) => date));
   const runUntil = (date: string) => {
     let length = 0;
     while (practiced.has(addDays(date, -length))) length++;
     return length;
   };
-  const today = localDate(now);
   // Only the last day of a run, so that each run is counted once.
   const ends = [...practiced].filter((date) => !practiced.has(addDays(date, 1)));
   return {

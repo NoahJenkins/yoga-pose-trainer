@@ -1,5 +1,5 @@
 import { Check, Flame, Sprout } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import type { Pose } from "../content/schema";
 import { Page } from "../Page";
@@ -25,21 +25,21 @@ export function ProgressPage() {
   if (!progress) return <ProgressSkeleton />;
   return (
     <Page heading="Progress" className="progress">
-      {readFailed ? (
+      {readFailed && (
         <div role="alert" className="card empty">
-          <p>We couldn't read your saved progress.</p>
+          <p>
+            We couldn't read your saved progress.
+            {hasProgress(progress) && " This page shows only what was saved since then."}
+          </p>
           <button type="button" className="button" onClick={() => void retryRead()}>
             Try again
           </button>
         </div>
-      ) : (
-        <>
-          {hasProgress(progress) ? <Overview progress={progress} /> : <Empty />}
-          <Link to="/settings" className="data-link">
-            Export or import progress ›
-          </Link>
-        </>
       )}
+      {hasProgress(progress) ? <Overview progress={progress} /> : !readFailed && <Empty />}
+      <Link to="/settings" className="data-link">
+        Export or import progress ›
+      </Link>
     </Page>
   );
 }
@@ -133,9 +133,33 @@ function dayLabel({ date, practiced, reviews }: Day) {
   return `${day}: ${practiced ? `practiced${reviews ? `, ${reviewCount(reviews)}` : ""}` : "no practice recorded"}`;
 }
 
-/** 26 weeks. A phone shows the last 12 and scrolls to the others. */
+/** How many days each key moves. A column is a week. */
+const KEYS: Record<string, number> = {
+  ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7, Home: -Infinity, End: Infinity,
+};
+
+/**
+ * 26 weeks. A phone shows the last 12 and scrolls to the others. One day at a time is in the tab order, and the arrow keys
+ * move to the others. A focused or tapped day shows its details below.
+ */
 function Heatmap({ weeks }: { weeks: Day[][] }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const days = weeks.flat().filter((day) => !day.isFuture);
+  const [chosen, setChosen] = useState<string>();
+  const chosenDay = days.find(({ date }) => date === chosen);
+  const tabStop = (chosenDay ?? days.at(-1)!).date;
+
+  function move(event: KeyboardEvent) {
+    const step = KEYS[event.key];
+    if (step === undefined || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    const to = days.findIndex(({ date }) => date === tabStop) + step;
+    // Left and right stay in the same row, so they stop at the edge.
+    if (Math.abs(step) === 7 && !days[to]) return;
+    const { date } = days[Math.max(0, Math.min(days.length - 1, to))]!;
+    scroller.current!.querySelector<HTMLElement>(`[data-date="${date}"]`)!.focus();
+  }
+
   useLayoutEffect(() => {
     scroller.current!.scrollLeft = scroller.current!.scrollWidth;
   }, []);
@@ -159,15 +183,33 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
               <span key={date}>{format(date, { weekday: "narrow" })}</span>
             ))}
           </div>
-          {/* Focusable, so that the arrow keys scroll it. */}
-          <div ref={scroller} className="heat-scroller" role="group" aria-label={`The last ${WEEKS} weeks`} tabIndex={0}>
-            <div className="heat-grid" aria-hidden>
+          <div
+            ref={scroller}
+            className="heat-scroller"
+            role="group"
+            aria-label={`The last ${WEEKS} weeks`}
+            onKeyDown={move}
+          >
+            <div className="heat-grid">
               {weeks.map((week, i) => (
                 <div key={week[0]!.date} className="heat-week">
-                  <span className="heat-month">{hasLabel(i) && format(week[0]!.date, { month: "short" })}</span>
-                  {week.map((day) => (
-                    <i key={day.date} {...(!day.isFuture && { className: `heat-${day.level}`, title: dayLabel(day) })} />
-                  ))}
+                  <span className="heat-month" aria-hidden>{hasLabel(i) && format(week[0]!.date, { month: "short" })}</span>
+                  {week.map((day) =>
+                    day.isFuture ? (
+                      <i key={day.date} />
+                    ) : (
+                      <i
+                        key={day.date}
+                        role="img"
+                        className={`heat-${day.level}`}
+                        title={dayLabel(day)}
+                        aria-label={dayLabel(day)}
+                        data-date={day.date}
+                        tabIndex={day.date === tabStop ? 0 : -1}
+                        onFocus={() => setChosen(day.date)}
+                      />
+                    ),
+                  )}
                 </div>
               ))}
             </div>
@@ -188,7 +230,9 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
                       <td>
                         {week
                           .filter(({ practiced }) => practiced)
-                          .map(({ date }) => format(date, { weekday: "long" }))
+                          .map(({ date, reviews }) =>
+                            format(date, { weekday: "long" }) + (reviews ? ` (${reviewCount(reviews)})` : ""),
+                          )
                           .join(", ") || "No practice recorded"}
                       </td>
                       <td>{week.reduce((sum, { reviews }) => sum + reviews, 0)}</td>
@@ -199,6 +243,10 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
             </div>
           </div>
         </div>
+        {/* A screen reader already reads the focused day. */}
+        <p className="heat-detail" aria-hidden>
+          {chosenDay ? dayLabel(chosenDay) : "Choose a day to see its details."}
+        </p>
         <div className="heat-legend">
           <span>
             <i className="heat-0" /> No practice recorded

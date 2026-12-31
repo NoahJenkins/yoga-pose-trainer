@@ -1442,11 +1442,18 @@ div + .viewer-controls {
   margin: var(--space-3) 0 0;
 }
 
+/* Gives each day a target of 24px on most phones. */
+@media (max-width: 639.98px) {
+  .heatmap {
+    padding-inline: var(--space-4);
+  }
+}
+
 .heat {
   --weeks: 12;
   --heat-gap: 4px;
   --heat-labels: 20px;
-  --heat-cell: calc((100cqw - var(--heat-labels)) / var(--weeks) - var(--heat-gap));
+  --heat-cell: calc((100cqw - var(--heat-labels) + var(--heat-gap)) / var(--weeks) - var(--heat-gap));
   container-type: inline-size;
   display: flex;
   min-width: 0;
@@ -1475,15 +1482,28 @@ div + .viewer-controls {
   content: "";
 }
 
-/* The focus ring is inside, because the scroller would cut it off. */
+/* The padding leaves room for focus rings. It is as wide as the gap, so that no part of another week shows in it. */
 .heat-scroller {
   position: relative;
   min-width: 0;
+  margin-inline: calc(-1 * var(--heat-gap));
+  padding: 0 var(--heat-gap) var(--heat-gap);
   overflow-x: auto;
 }
 
-.heat-scroller:focus-visible {
-  outline-offset: -2px;
+/* Also after a tap, because it marks the day that the text below is about. */
+.heat-week i:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.heat-week [role="img"] {
+  cursor: pointer;
+}
+
+.heat-detail {
+  margin: 0;
+  font: var(--text-label);
 }
 
 .heat-grid {
@@ -1541,10 +1561,12 @@ div + .viewer-controls {
 }
 
 .heat-legend span {
+  flex-wrap: nowrap;
   gap: var(--space-1);
 }
 
 .heat-legend i {
+  flex: none;
   width: 14px;
   height: 14px;
 }

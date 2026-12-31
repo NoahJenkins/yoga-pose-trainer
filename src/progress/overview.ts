@@ -25,10 +25,12 @@ export function calendar(dailyStats: DailyStats[], weeks: number, now: Date): Da
   return Array.from({ length: weeks }, (_, week) =>
     Array.from({ length: 7 }, (_, weekday) => {
       const date = addDays(first, week * 7 + weekday);
-      const day = stats.get(date);
+      const isFuture = date > today;
+      // The same rule as for streaks: practice from a time zone further ahead shows when its day starts here.
+      const day = isFuture ? undefined : stats.get(date);
       const practiced = day !== undefined && wasPracticed(day);
       const reviews = day?.reviews ?? 0;
-      return { date, practiced, reviews, level: practiced ? levelOf(reviews) : 0, isFuture: date > today };
+      return { date, practiced, reviews, level: practiced ? levelOf(reviews) : 0, isFuture };
     }),
   );
 }
