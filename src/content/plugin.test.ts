@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +18,15 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
   root = mkdtempSync(join(tmpdir(), "yoga-content-"));
   for (const folder of ["content", "fixtures", "public", "review"]) cpSync(folder, join(root, folder), { recursive: true });
   const text = finished(readFileSync("content/poses.md", "utf8"));
+  // `finished` publishes every pose, so the approved files of a pose that content/poses.md holds back go from review/ to public/.
+  for (const id of Object.keys(mediaJson.poses)) {
+    const [from, to] = [join(root, "review"), join(root, "public")];
+    if (heldBack.includes(id) || existsSync(join(to, "poses", id)) || !existsSync(join(from, "poses", id))) continue;
+    if (!JSON.stringify(mediaJson.poses[id as keyof typeof mediaJson.poses]).includes('"animationStatus":"approved"')) continue;
+    cpSync(join(from, "poses", id), join(to, "poses", id), { recursive: true });
+    for (const name of readdirSync(join(from, "data/clips")).filter((name) => name.startsWith(`${id}-`) || name.startsWith(`${id}__`)))
+      cpSync(join(from, "data/clips", name), join(to, "data/clips", name));
+  }
   const lines = text.split("\n").flatMap((line) => (heldBack.some((id) => line === `- **id**: \`${id}\``) ? [line, "- **status**: draft"] : [line]));
   expect(lines.length - text.split("\n").length).toBe(heldBack.length);
   writeFileSync(join(root, "content/poses.md"), lines.join("\n"));
