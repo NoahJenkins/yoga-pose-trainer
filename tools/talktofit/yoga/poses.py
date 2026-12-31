@@ -119,7 +119,7 @@ def cat_cow(f, y=0, cow=None, **more):
     # The pelvis tilts forward, the belly comes down by 3-4 cm, and the head follows the chest.
     arch = fit(f, lambda lean: table.but(lean=lean, bend=-15, nod=-8), (table.lean + 20,), dict(elbowL=163))
     # The pelvis tucks, the whole back rises, and the arms stay long and soft.
-    cat = fit(f, lambda bend: table.but(lean=table.lean - 32, bend=bend, nod=15, shoulders=both(lambda sd: (0, 0, .035))), (48,), dict(elbowL=150))
+    cat = fit(f, lambda bend: table.but(lean=table.lean - 58, bend=bend, nod=12, shoulders=both(lambda sd: (0, 0, .05))), (84,), dict(elbowL=150))
     table, arch = cow(table, arch) if cow else (table, arch)
     return Clip([Moment(2, table)], [Moment(4, arch), Moment(4, cat), Moment(2, table)], [Moment(2, table)],
                 [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (12, 'exhale')], rig='palm-bend', camera=(62, 12), **more)

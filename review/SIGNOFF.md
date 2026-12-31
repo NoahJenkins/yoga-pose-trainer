@@ -32,14 +32,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | pending-review | `893b3e41d12f` |
-| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | pending-review | `5598467dc740` |
-| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | pending-review | `fd127083e16d` |
-| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | pending-review | `ff4df6a8346e` |
-| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | pending-review | `f85be72f7348` |
-| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | pending-review | `3e829d3bbc1a` |
-| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | pending-review | `73b916ffddc7` |
-| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | pending-review | `2571808e1595` |
+| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | pending-review | `cb4494a19850` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | pending-review | `b0e8e34e7b10` |
+| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | pending-review | `379e12ef84ea` |
+| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | pending-review | `798862e8808a` |
+| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | pending-review | `bf837109c4bb` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | pending-review | `0959e2936209` |
+| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | pending-review | `027c14acf4a4` |
+| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | pending-review | `aedd073b1afa` |
 
 ## Downward-Facing Dog
 
@@ -51,7 +51,7 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Weight shifted toward hands | male | [sheet](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male.webp), [loop](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male-loop.webp) | pending-review | `a27c51b2f4cc` |
 | Correct form | female | [sheet](sheets/downward-facing-dog-female.webp), [loop](sheets/downward-facing-dog-female-loop.webp) | pending-review | `6518690d3adb` |
 | Modification: Place both hands on a wall or a stable chair seat, keeping the head above the heart; use this version for heart, blood-pressure, or eye conditions. | female | [sheet](sheets/downward-facing-dog__modified-female.webp), [loop](sheets/downward-facing-dog__modified-female-loop.webp) | pending-review | `d829f0cca21d` |
-| Don't do this — wrong form: Legs too straight, back rounded | female | [sheet](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.webp), [loop](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female-loop.webp) | pending-review | `eac9ed2c7f14` |
+| Don't do this — wrong form: Legs too straight, back rounded | female | [sheet](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.webp), [loop](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female-loop.webp) | pending-review | `325188b31bb5` |
 | Don't do this — wrong form: Weight shifted toward hands | female | [sheet](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female.webp), [loop](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female-loop.webp) | pending-review | `49665469de10` |
 
 ## Warrior II
@@ -68,5 +68,5 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Correct form, left side | female | [sheet](sheets/warrior-ii__left-female.webp), [loop](sheets/warrior-ii__left-female-loop.webp) | pending-review | `13cd3acb6b4c` |
 | Modification: Use a shorter stance and a shallower bend, or rest the lower hand on a chair. | female | [sheet](sheets/warrior-ii__modified-female.webp), [loop](sheets/warrior-ii__modified-female-loop.webp) | pending-review | `e4ee2928b872` |
 | Don't do this — wrong form: Front knee slightly inward | female | [sheet](sheets/warrior-ii__wrong__front-knee-slightly-inward-female.webp), [loop](sheets/warrior-ii__wrong__front-knee-slightly-inward-female-loop.webp) | pending-review | `779584d8f5d4` |
-| Don't do this — wrong form: Torso leaning forward | female | [sheet](sheets/warrior-ii__wrong__torso-leaning-forward-female.webp), [loop](sheets/warrior-ii__wrong__torso-leaning-forward-female-loop.webp) | pending-review | `ea9a90793142` |
+| Don't do this — wrong form: Torso leaning forward | female | [sheet](sheets/warrior-ii__wrong__torso-leaning-forward-female.webp), [loop](sheets/warrior-ii__wrong__torso-leaning-forward-female-loop.webp) | pending-review | `2ba3e451fc8a` |
 | Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/warrior-ii__wrong__shoulders-shrugged-female.webp), [loop](sheets/warrior-ii__wrong__shoulders-shrugged-female-loop.webp) | pending-review | `e115a47b39b6` |

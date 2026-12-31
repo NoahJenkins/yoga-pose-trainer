@@ -74,6 +74,8 @@ def spots(f, region, mark='LR'):
         axes = [0, 1] if region in ('torso', 'chest') else [0, 1, 2]
         for n in points: m |= np.linalg.norm((q - at.get(n + k, at.get(n)))[:, axes], axis=1) < r
         m &= q[:, 0] * sd >= -.002
+        # The arms of the resting figure hang close to the trunk, and a mark on the trunk leaves them out.
+        if region in ('back', 'torso', 'chest'): m &= ~np.isin(f.rig.weight.argmax(1), [i for i, n in enumerate(f.rig.joints) if n.startswith(('upper', 'fore', 'grip', 'carp'))])
         if region == 'back': m &= q[:, 2] < p['waist'][2] - .02
         if region == 'chest': m &= q[:, 2] > p['waist'][2] + .02
         # Only the lower ribs in front and the lower back, in shares of the height as in motions/muscles.py. The player adds a soft edge.
