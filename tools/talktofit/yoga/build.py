@@ -124,10 +124,38 @@ def contacts(motion):
             else: r.append([i, i])
     return [[*where, r] for where, r in runs.items()]
 
-def measured(motion):
+# Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+           'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+
+def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
-    E, H = motion.segments['hold']; held = motion.W[E:H + 1]; span = lambda values, digits: [round(float(f(values)), digits) for f in (min, max)]
-    return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1))
+    b, (E, H) = motion.b, motion.segments['hold']; held = motion.W[E:H + 1]; heads = motion.M[E:H + 1, b.rig.joints.index('head'), :, :3]
+    span = lambda values, digits: [round(float(f(values)), digits) for f in (min, max)]; both = lambda name: [angles(w)[name + k] for w in held for k in 'LR']
+    tilt = lambda A, B: np.degrees(np.arctan2(*(A.T @ B)[[2, 1], [1, 1]]))      # how far B is pitched forwards from A
+    front = [min('LR', key=lambda k: angles(w)['knee' + k]) for w in held]; flat = lambda v: v * np.array([1, 0, 1])
+    def knee(w, k, axis):
+        """The front knee from its ankle, along the foot or to the inside of it."""
+        F = w['turns'][k]; toes = flat(F @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); inside = np.array([toes[2], 0, -toes[0]]) * (1 if k == 'L' else -1)
+        return (w['knee' + k] - w['ankle' + k]) @ (toes if axis == 0 else inside)
+    def to_arms(w, H):
+        """The head from the upper arms, seen from the side."""
+        up = (H @ np.array([0, 1., 0]))[1:]; arm = sum(w['elbow' + k] - w['shoulder' + k] for k in 'LR')[1:]
+        return np.degrees(np.arccos(up @ arm / np.linalg.norm(up) / np.linalg.norm(arm)))
+    def over(w, k):
+        """How far the trunk leans towards the front foot."""
+        t = w['neck'] - w['hips']; ahead = flat(w['ankle' + k] - w['hips']); return np.degrees(np.arctan2(t @ ahead / np.linalg.norm(ahead), t[1]))
+    nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
+    numbers = dict(
+        knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
+        bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
+        belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
+        headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
+        ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
+        kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
+        overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
+    return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1),
+                **{name: numbers[name]() for name in NUMBERS.get(id, ())})
 
 def scene(rig, motion, parts):
     """Bounds, shadows, and camera, as in upstream. The shadows are those of the held pose."""
@@ -163,7 +191,7 @@ def build(job):
             f, sha, areas = figure(rig, sex); motion = Motion(f, clip); parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
             wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
             header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
-            shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion))
+            shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
             if wrong:
                 region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
                 write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region)))

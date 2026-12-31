@@ -47,6 +47,7 @@ function motionOf({ poseId, body, url }) {
     clips: isWrong ? base.clips : record.clips,
     wrong: isWrong ? url : undefined,
     wrongId: isWrong ? pose.mistakeVariants[at[1]].id : undefined,
+    modified: base.modifications?.includes(record),
     mirrorOf: record === base.mirrored ? base.animationUrl : undefined,
   };
 }
