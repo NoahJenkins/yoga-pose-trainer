@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
@@ -16,7 +16,7 @@ const fresh = () => buildContent(finished(posesFile), mediaJson, { review: true 
 const cache = new Map<string, { bytes: Uint8Array; hash: string }>();
 const onDisk = (url: string) => {
   if (!cache.has(url)) {
-    const bytes = new Uint8Array(readFileSync(url.startsWith("/data/clips/") ? `review${url}` : `public${url}`));
+    const bytes = new Uint8Array(readFileSync([`public${url}`, `review${url}`].find(existsSync)!));
     cache.set(url, { bytes, hash: hash(bytes) });
   }
   return cache.get(url)!;
@@ -97,6 +97,20 @@ describe("the pictures of the safety review", () => {
     const wrong = check(fresh(), first, reader({ "/data/clips/mountain-pose-male.bin": "/data/clips/mountain-pose__modified-male.bin" })).join("\n");
     expect(wrong).toMatch(/shoulders-raised-male\.webp was drawn/);
     expect(check(fresh(), first, reader(), "other code")).toHaveLength(reviewPictures(fresh()).pictures.length);
+  });
+
+  it("are needed for a modification whose correct form is gone", () => {
+    const poses = fresh();
+    delete poses.find(({ id }) => id === "childs-pose")!.media.female.animationUrl;
+    const { drawn } = first;
+    const list = signOffList(reviewPictures(poses).forms, drawn);
+    expect(check(poses, { ...first, list })).toEqual([expect.stringContaining(`${MODIFIED} has no pictures for the review`)]);
+  });
+
+  it("are not a placeholder", () => {
+    const poses = fresh();
+    poses.find(({ id }) => id === "childs-pose")!.media.female.thumbnailUrl = "/poses/childs-pose/female/thumbnail.svg";
+    expect(check(poses, first)).toEqual(["/poses/childs-pose/female/thumbnail.svg is not a picture of the clip of childs-pose: npm run review:render -- childs-pose"]);
   });
 
   it("are missing, or changed by hand", () => {
