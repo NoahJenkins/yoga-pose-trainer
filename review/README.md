@@ -13,11 +13,13 @@ never Wanda's name, and the build refuses any other name.
 
 ## For the reviewer
 
-Waiting for review: Mountain Pose and Child's Pose, on both bodies.
+Signed off by Claude on December 31, 2026, at commit 936cb69, all forms and pictures on both bodies: Mountain Pose and Child's Pose.
+Their files are in `public/`, and their sheets stay here. Nothing waits for review.
+
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
 
-The clips follow Wanda's keyframes and times. Please also decide these points, where her text left a choice or the figure has a limit:
+The clips follow Wanda's keyframes and times. These points, where her text left a choice or the figure has a limit, were part of that review:
 
 1. **Child's Pose, head support:** the chest is about 22° above the floor, and the head is about 10° from the line of the chest, so the neck
    stays in line with the spine. The forehead is then 29 cm above the floor. So the medium block of 15 cm stands on a second block on its low,
@@ -51,5 +53,6 @@ An approved clip needs its own pictures for people who prefer less motion: poste
 To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude`) and
 `contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures, which also need `stillsReviewedBy`.
 Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, note, pictures, or equipment
-change, the build fails until Claude has reviewed the change and the record has the new hash. A change of the correct form also
+change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
+not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.

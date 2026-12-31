@@ -13,11 +13,18 @@ import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips, noFindings } from "./clips";
 import { withFixtures } from "./plugin";
 import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, clipRecords, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
-import { buildContent, checkAssets, reviewHashes, type MediaFile } from "./source";
+import { buildContent, checkAssets, holdBackStills, reviewHashes, type MediaFile } from "./source";
 
 /** Wanda's text with every pose finished, so that a draft in the real file does not fail the tests of all 36. */
 const markdown = finished(posesFile);
-const media = mediaJson as MediaFile;
+/**
+ * The regions of content/media.json without its clips and pictures, so that these tests need no change when a pose gets some.
+ * The build checks the real ones, and drafts.test.ts who gets to see them.
+ */
+const media: MediaFile = {
+  mistakeVariants: Object.fromEntries(Object.entries(mediaJson.mistakeVariants).map(([id, { region }]) => [id, { region }])) as MediaFile["mistakeVariants"],
+  poses: {},
+};
 const { poses, safety } = buildContent(markdown, media);
 
 const pose = (id: string, from = poses) => from.find((pose) => pose.id === id)!;
@@ -379,8 +386,9 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     return pose("bridge-pose", buildContent(text, changed).poses);
   };
   const allUrls = ["bridge-pose", "savasana"].flatMap((id) => ["male", "female"].map((body) => `fixtures/poses/${id}/${body}`))
-    .concat("fixtures/data/clips", "public/poses")
-    .flatMap((folder) => readdirSync(folder).map((name) => `${folder}/${name}`.replace(/^(fixtures|public)/, "")));
+    .concat("fixtures/data/clips")
+    .flatMap((folder) => readdirSync(folder).map((name) => `${folder}/${name}`.replace(/^fixtures/, "")))
+    .concat(PLACEHOLDER_STILL);
   const urls = allUrls.filter((url) => !url.includes("savasana"));
   const gate = (changed: Files = {}, checked: Pose = bridge(), extra: string[] = []) =>
     checkAssets([checked], [...urls, ...extra], reader(changed), { fixtures: true, findings });
@@ -803,6 +811,69 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     });
   });
 
+  describe("pictures that changed after their approval", () => {
+    const placeholders = { posterUrl: PLACEHOLDER_STILL, thumbnailUrl: PLACEHOLDER_STILL, stillsHeldBack: true };
+    const male = [poster, thumbnail, ...unchanged.media.keyframeStillUrls!];
+    const other = async () => ({ [poster]: await picture(1024) });
+
+    it("stay when nothing changed", () => {
+      const checked = bridge();
+      expect(holdBackStills([checked], reader({}))).toEqual({ heldBack: [], notes: [] });
+      expect(checked).toEqual(unchanged);
+    });
+
+    it("give way to the placeholder, and leave the approved clip and the other body as they are", async () => {
+      const checked = bridge();
+      const { heldBack, notes } = holdBackStills([checked], reader(await other()));
+      expect(heldBack.sort()).toEqual([...male].sort());
+      expect(notes).toEqual([expect.stringMatching(/^bridge-pose: the male pictures show the placeholder.*stillsReviewHash to [0-9a-f]{64}$/)]);
+      expect(checked.media).toMatchObject({ ...placeholders, animationStatus: "approved", animationUrl: good });
+      expect(checked.media.keyframeStillUrls).toBeUndefined();
+      expect(checked.media.stillsReviewedBy).toBeUndefined();
+      expect(checked.media.female).toEqual(unchanged.media.female);
+      // The browser accepts what the build publishes, and the gate accepts it without the files.
+      expect(() => publishedPosesSchema.parse(poses.map((pose) => (pose.id === "bridge-pose" ? checked : pose)))).not.toThrow();
+      await expect(checkAssets([checked], urls.filter((url) => !heldBack.includes(url)), reader(await other()), { fixtures: true, findings })).resolves.toBeUndefined();
+      // A file that stays behind is still an error.
+      await expect(gate(await other(), checked)).rejects.toThrow(/male\/poster.webp is not an approved clip or a picture that is in use/);
+    });
+
+    it("come back with the approval of exactly the new pictures", async () => {
+      const checked = reviewed(await other());
+      expect(holdBackStills([checked], reader(await other())).heldBack).toEqual([]);
+      expect(checked.media.posterUrl).toBe(poster);
+      expect(holdBackStills([checked], reader({ [poster]: await picture(1024, "png") })).heldBack).toContain(poster);
+    });
+
+    it.each<[string, (checked: Pose) => void]>([
+      ["have an approval without a hash, as after a migration", ({ media }) => delete media.stillsReviewHash],
+      ["have the hash of another body", ({ media }) => (media.stillsReviewHash = media.female.stillsReviewHash)],
+      ["show another pose text", (checked) => (checked.altText = "Another description.")],
+    ])("give way when they %s, and the clip stays", (_, change) => {
+      const checked = bridge();
+      change(checked);
+      expect(holdBackStills([checked], reader({})).heldBack).toEqual(expect.arrayContaining(male));
+      expect(checked.media).toMatchObject({ ...placeholders, animationStatus: "approved" });
+    });
+
+    it("keep a file that another approval still covers", async () => {
+      const checked = bridge();
+      checked.mistakeVariants[0]!.male.stillUrl = poster;
+      const { heldBack } = holdBackStills([checked], reader(await other()));
+      expect(heldBack).toContain(thumbnail);
+      expect(heldBack).not.toContain(poster);
+    });
+
+    it("cannot be declared in content/media.json", () => {
+      const declare = (change: object) => build(markdown, { ...media, poses: { "tree-pose": { male: { animationStatus: "none", ...placeholders, ...change } } } });
+      expect(declare({ stillsHeldBack: undefined })).not.toThrow();
+      expect(declare({})).toThrow(/only the build sets this/);
+      const leaked = structuredClone(poses);
+      Object.assign(leaked[0]!.media, { stillsHeldBack: true, posterUrl: poster, stillsReviewedBy: "Claude" });
+      expect(JSON.stringify(publishedPosesSchema.safeParse(leaked).error?.issues)).toContain("held back must not be published");
+    });
+  });
+
   describe("a rest pose", () => {
     const url = "/data/clips/savasana-male.bin";
     const savasana = pose("savasana", buildContent(markdown, fixtures).poses);
@@ -985,6 +1056,37 @@ describe("excluded content", () => {
       expect(build(edited("Keep your chin level and look straight ahead.", cue))).toThrow(/teaches excluded content/);
     },
   );
+
+  it.each([
+    "Breathe in, then wait five seconds before breathing out.",
+    "Pause your breathing for five seconds.",
+    "Take a breath and hold it for five seconds.",
+    "Take a breath, count to five, and let it out.",
+    "Breathe in for four, hold for four, breathe out for four.",
+    "Inhale, count a little, then exhale.",
+    "Inhale, wait five seconds before you start breathing normally.",
+    "Do not breathe for five seconds.",
+  ])("rejects a cue that holds the breath: %s", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).toThrow(/teaches excluded content.*breath retention/);
+  });
+
+  it.each([
+    "Inhale, keep breathing normally for five seconds, then exhale.",
+    "Inhale, pause here and continue breathing for five seconds, then exhale.",
+    "Breathe in for four counts, then breathe out for four counts.",
+    "Hold for five breaths.",
+    "Do not hold your breath.",
+  ])("allows a cue that keeps the breath going: %s", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).not.toThrow();
+  });
+
+  it.each([
+    "Do not wait; hold your breath before breathing out.",
+    "Do not inhale, count to five, hold your breath, then exhale.",
+    "Do not inhale, count to five, then exhale; inhale, count to five, then exhale.",
+  ])("rejects a held breath inside a longer negated phrase: %s", (cue) => {
+    expect(findExcluded(cue)).toBe("breath retention (kumbhaka)");
+  });
 
   it("allows advice against an excluded practice", () => {
     expect(findExcluded("Step back; do not jump.")).toBeUndefined();

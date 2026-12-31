@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, lacksMeasure, LIMITS, REQUIRED } from "./motion";
+import { checkMotion, lacksMeasure, LIMITS, MEASURES, REQUIRED } from "./motion";
 import { clipRecords } from "./schema";
 import { buildContent, type MediaFile } from "./source";
 
@@ -16,7 +16,7 @@ import { buildContent, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "downward-facing-dog", "warrior-ii"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(false);
+      expect(mirrored).toBe(id === "warrior-ii");
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -53,13 +53,24 @@ describe("the first poses", () => {
       });
     }
     // No file of a draft is in public/, whose files all ship.
-    const approved = drafts.flatMap(clipRecords).filter(({ record }) => record.animationStatus === "approved");
+    const onSite = new Set(buildContent(posesFile, mediaJson).poses.map(({ id }) => id));
+    const approved = drafts.filter(({ id }) => onSite.has(id)).flatMap(clipRecords).filter(({ record }) => record.animationStatus === "approved");
     const shipped = existsSync("public/data/clips") ? readdirSync("public/data/clips").map((name) => `/data/clips/${name}`) : [];
     expect(shipped.sort()).toEqual(approved.map(({ record }) => record.animationUrl!).sort());
   });
 
   it("need an own approval for each form and body", () => {
     const media = structuredClone(mediaJson) as unknown as MediaFile;
+    // As before any approval.
+    for (const records of [media.poses["mountain-pose"], ...Object.entries(media.mistakeVariants).map(([id, record]) => id.startsWith("mountain-pose__") && record)]) {
+      for (const record of records ? [records.male!, records.female!] : []) {
+        for (const clip of [record, ...("modifications" in record ? record.modifications! : [])]) {
+          clip.animationStatus = "pending-review";
+          delete clip.reviewedBy;
+          if ("stillsReviewedBy" in clip) delete clip.stillsReviewedBy;
+        }
+      }
+    }
     Object.assign(media.poses["mountain-pose"]!.male!, { animationStatus: "approved", reviewedBy: "Claude", stillsReviewedBy: "Claude" });
     const pose = buildContent(markdown, media).poses.find(({ id }) => id === "mountain-pose")!;
     expect(pose.media.animationUrl).toBeDefined();
@@ -263,6 +274,69 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       vi.spyOn(Skin.prototype as unknown as { press: () => void }, "press").mockImplementation(() => {});
       expect(childs(() => {}, body)).toMatch(/a thigh goes into its own calf at frame \d+ \([3-9]\d\.\d mm, limit 12\.0 mm\)/);
     });
+  });
+
+  /** A form of another pose on the male body: "" for the correct one, "modified", or the id of a wrong form. `change` gets the clip of that form. */
+  const formOf = (poseId: string, form = "", change: (header: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => void = () => {}, frames: number[] = []) => {
+    const { media, mistakeVariants } = drafts.find(({ id }) => id === poseId)!;
+    const load = (url: string) => readClip(read(url)!.bytes.slice().buffer);
+    const variant = mistakeVariants.find(({ id }) => id === form);
+    const record = form === "modified" ? media.modifications![0]! : media;
+    const [clip, wrong] = [load(record.animationUrl!), variant && load(variant.male.animationUrl!)];
+    const rig = clip.header.rig === name ? kneelingOrStanding.standing : kneelingOrStanding.kneeling;
+    change((wrong ?? clip).header, wrong ?? clip, rig.header.joints);
+    const { hold } = record.clips!;
+    return checkMotion(
+      { poseId, clip, rig, clips: record.clips!, wrong, wrongId: variant?.id, modified: form === "modified" },
+      some(hold.startFrame, [hold.endFrame, ...frames]),
+    ).join("\n");
+  };
+  const kneelingOrStanding = { standing: rig, kneeling: kneeling.male };
+  const NEW = ["cat-cow", "downward-facing-dog", "warrior-ii"];
+  const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
+
+  it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
+
+  it("compares every number of Wanda with what the solver measured", () => {
+    for (const [id, form] of forms) {
+      const wanted = MEASURES[form === "modified" ? `${id}__modified` : form || id] ?? [];
+      for (const { what, from, to, text, more } of wanted) {
+        const set = (value: (now: number) => number[] | undefined) =>
+          formOf(id, form, (header) => {
+            const measured = header.measured as unknown as Record<string, number[] | undefined>;
+            measured[what] = value(measured[what]![0]!);
+          });
+        // More than the whole range away from a number inside it.
+        const off = 1.5 * (to - from);
+        expect(set((now) => [now - off, now - off]), `${form || id} ${what}`).toContain(text);
+        expect(set((now) => [now + off, now + off]), `${form || id} ${what}`).toContain(text);
+        expect(set(() => undefined), `${form || id} ${what}${more ? " more" : ""}`).toContain(`does not say its ${what}`);
+      }
+    }
+  });
+
+  describe("a foot that steps", () => {
+    const FEET = /^(heel|ball)/;
+    it.each<[string, () => string, RegExp]>([
+      ["leaves the floor together with the other foot", () => formOf("warrior-ii", "", unsupport(FEET, [30, 60])), /both feet are in the air at frame 3\d/],
+      ["is said to be in the air while it stands", () => formOf("warrior-ii", "", unsupport(/^ballL/, [2, 20])), /ballL rests on nothing and does not move/],
+      ["does not come back for the hold", () => formOf("warrior-ii", "", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "heelR"))), /heelR must support the body/],
+      [
+        "drags over the floor",
+        () =>
+          formOf("warrior-ii", "", (_, clip, joints) => {
+            const matrices = clip.floats("good");
+            for (const foot of ["footL", "footR"]) {
+              const heights: number[] = [];
+              for (let i = 12 * joints.indexOf(foot) + 7; i < matrices.length; i += 12 * joints.length) heights.push(i);
+              const low = Math.min(...heights.map((i) => matrices[i]!));
+              for (const i of heights) matrices[i] = low;
+            }
+          }),
+        /(heel|ball)[LR] drags over the floor in a step/,
+      ],
+      ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
+    ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });
 
   it("asks for a measurement when Wanda gives a number for a wrong form", () => {

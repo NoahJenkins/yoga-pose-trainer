@@ -27,7 +27,9 @@ const { Asset, readClip } = await load("/src/vendor/talktofit/player/asset.ts");
 const media = JSON.parse(readFileSync(join(root, "content/media.json"), "utf8"));
 // Also the drafts of a pose that content/poses.md holds back from the site.
 const { finished } = await load("/fixtures/finished.ts");
-const { poses } = buildContent(finished(readFileSync(join(root, "content/poses.md"), "utf8")), media, { review: true });
+const source = readFileSync(join(root, "content/poses.md"), "utf8");
+const { poses } = buildContent(finished(source), media, { review: true });
+const onSite = new Set(buildContent(source, media, { review: true }).poses.map(({ id }) => id));
 const read = reader(root);
 const path = (url) => read(url)?.path;
 const buffer = (url) => new Uint8Array(read(url).bytes).buffer;
@@ -97,7 +99,8 @@ async function main() {
         const variant = at[0] === "mistakeVariants" && pose.mistakeVariants[at[1]];
         if (variant && lacksMeasure(variant.id, variant.animation)) problems.push(`${url} moves by a number that nothing measures: add ${variant.id} to MOVES in src/content/motion.ts`);
         const folder = existsSync(join(root, "public", url)) ? "public" : "review";
-        if ((folder === "public") !== (status === "approved")) problems.push(`${url} is ${status} but in ${folder}/`);
+        // Nothing of a held-back pose ships, so its approved clips wait in review/ too.
+        if ((folder === "public") !== (status === "approved" && onSite.has(pose.id))) problems.push(`${url} is ${onSite.has(pose.id) ? status : "of a held-back pose"} but in ${folder}/`);
         if (at.length === (body === "male" ? 1 : 2) || at[0] === "mistakeVariants") size += gzipped(path(url));
         if (only.length === 0 || only.includes(pose.id)) jobs.push({ poseId: pose.id, body, url, size: file.bytes.length });
       }

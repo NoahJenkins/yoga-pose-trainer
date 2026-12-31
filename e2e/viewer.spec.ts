@@ -2,12 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { withFixtures } from "../src/content/plugin";
-import type { Pose } from "../src/content/schema";
+import { clipRecords, type Pose } from "../src/content/schema";
 import { buildContent, type MediaFile } from "../src/content/source";
 import { markdown, test } from "./test";
 
 /**
- * The site under test is the production build, which has no clips. These tests add the test clips of fixtures/ on the
+ * The site under test is the production build. These tests add the test clips of fixtures/ on the
  * way to the browser, with the same rules for approvals as the build.
  */
 const media = withFixtures(
@@ -112,16 +112,18 @@ test.describe("what is published", () => {
     expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
     expect(data).toEqual([]);
 
-    // Nothing of a draft ships: no clip, no picture, and no note.
+    // Only approved clips ship. Nothing of a draft does: no clip and no picture.
     const text = JSON.stringify(published);
-    for (const name of ["mountain-pose", "childs-pose", "childs-pose__modified", "mountain-pose__wrong__shoulders-raised"]) {
-      for (const body of ["male", "female"]) {
-        expect(text).not.toContain(`${name}-${body}.bin`);
-        const response = await request.get(`/data/clips/${name}-${body}.bin`);
-        expect((await response.body()).subarray(0, 4).toString()).not.toBe("TTF1");
-      }
+    const recorded = buildContent(markdown, JSON.parse(readFileSync("content/media.json", "utf8")), { review: true }).poses;
+    const isPublished = new Set(published.map(({ id }) => id));
+    for (const { record } of recorded.filter(({ id }) => isPublished.has(id)).flatMap(clipRecords)) {
+      if (!record.animationUrl) continue;
+      const approved = record.animationStatus === "approved";
+      expect(text.includes(record.animationUrl), record.animationUrl).toBe(approved);
+      if (record.stillUrl) expect(text.includes(record.stillUrl), record.stillUrl).toBe(approved);
+      const response = await request.get(record.animationUrl);
+      expect((await response.body()).subarray(0, 4).toString() === "TTF1", record.animationUrl).toBe(approved);
     }
-    expect(text).not.toContain("head support must be firm");
 
     // The same check does see the 3D code when a pose needs it.
     await page.unrouteAll();

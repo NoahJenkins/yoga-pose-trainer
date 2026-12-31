@@ -42,9 +42,24 @@ const EXCLUDED_POSES: Record<string, RegExp> = {
   "full wheel": /\bwheel\b|urdhva dhanurasana|\bchakrasana|upward bow/,
 };
 
-/** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
+/**
+ * Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed.
+ * This catches known phrases only. There are always other ways to say that the breath is held, so the safety reviewer reads
+ * all changed pose text for breath holding.
+ */
 const EXCLUDED_PRACTICES: Record<string, RegExp> = {
-  "breath retention (kumbhaka)": /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+  "breath retention (kumbhaka)": new RegExp(
+    [
+      /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+      /\bpause (the|your) breath/,
+      /\bbreath,? and hold it\b/,
+      /\bbreath,? (and )?count to\b/,
+      /\b(inhale|breathe in),? (and )?count\b[^.]*\b(exhale|breathe out)/,
+      /\b(inhale|breathe in)\b[^.]*, (and |then )?hold for \w+\b(?! breaths?\b)/,
+      /\bwait\b[^.]*\bbefore (you )?(start )?(breath|exhal|inhal)/,
+      /\bdo not breathe for\b/,
+    ].map(({ source }) => source).join("|"),
+  ),
   "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/,
   "jumping transitions": /\bjump/,
   "hot yoga": /\bhot[ -]yoga|\bheated room/,
@@ -63,8 +78,11 @@ export function findExcluded(text: string): string | undefined {
   const value = plain(text);
   for (const [name, pattern] of Object.entries(EXCLUDED_POSES)) if (pattern.test(value)) return name;
   for (const [name, pattern] of Object.entries(EXCLUDED_PRACTICES)) {
-    for (const match of value.matchAll(new RegExp(pattern, "g"))) {
+    // Look again from the next letter, not from the end of the match: a long negated match can have another practice inside it.
+    const search = new RegExp(pattern, "g");
+    for (let match = search.exec(value); match; match = search.exec(value)) {
       if (!NEGATED.test(value.slice(0, match.index))) return name;
+      search.lastIndex = match.index + 1;
     }
   }
   return undefined;
@@ -138,6 +156,11 @@ const clip = {
   note: text.optional(),
 };
 
+/** The poster, thumbnail, and keyframe stills of a body, which have one approval together. */
+export const picturesOf = (media: { posterUrl: string; thumbnailUrl: string; keyframeStillUrls?: string[] }) => [
+  media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? []),
+];
+
 export const bodyMediaSchema = z
   .strictObject({
     ...clip,
@@ -148,6 +171,11 @@ export const bodyMediaSchema = z
     stillsReviewedBy: text.optional(),
     /** SHA-256 of those pictures and what they show. The build compares it, and prints the right value. */
     stillsReviewHash: sha256.optional(),
+    /**
+     * Only the build sets this, on what it publishes: the pictures changed after their approval, so the placeholder is in
+     * their place until the next one. The clip keeps its own approval.
+     */
+    stillsHeldBack: z.literal(true).optional(),
     /** One per keyframe, for reduced motion. An approved clip needs them. */
     keyframeStillUrls: z.array(still).optional(),
     /** The left side of a one-sided pose. */
@@ -160,13 +188,15 @@ export const bodyMediaSchema = z
       )
       .optional(),
   })
-  .superRefine(requireWhenApproved([...approvedClip, ...approvedStills]))
+  .superRefine((media, context) => requireWhenApproved(media.stillsHeldBack ? approvedClip : [...approvedClip, ...approvedStills])(media, context))
+  .refine(
+    (media) => !media.stillsHeldBack || (!media.stillsReviewedBy && picturesOf(media).every((url) => url === PLACEHOLDER_STILL)),
+    { path: ["stillsHeldBack"], message: "pictures that are held back must not be published" },
+  )
   .refine(
     // The pictures of a draft wait in review/ for their reviewer, and `publishBody` leaves them out.
     (media) =>
-      [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
-        (url) => url === PLACEHOLDER_STILL,
-      ) || media.stillsReviewedBy || ["draft", "pending-review"].includes(media.animationStatus),
+      picturesOf(media).every((url) => url === PLACEHOLDER_STILL) || media.stillsReviewedBy || ["draft", "pending-review"].includes(media.animationStatus),
     { path: ["stillsReviewedBy"], message: "pictures of a pose need a reviewer" },
   );
 
@@ -364,8 +394,7 @@ export const publishedPosesSchema = reviewPosesSchema.superRefine((poses, contex
       }
     }
     for (const media of [pose.media, pose.media.female]) {
-      const stills = [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])];
-      if (!media.stillsReviewedBy && stills.some((url) => url !== PLACEHOLDER_STILL)) {
+      if (!media.stillsReviewedBy && picturesOf(media).some((url) => url !== PLACEHOLDER_STILL)) {
         context.addIssue({ code: "custom", path: [i, "media", "stillsReviewedBy"], message: "pictures of a pose need a reviewer" });
       }
     }

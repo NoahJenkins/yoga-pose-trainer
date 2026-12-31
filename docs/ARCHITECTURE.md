@@ -1,6 +1,6 @@
 # Architecture
 
-Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose and Child's Pose have draft clips that wait for the safety sign-off ([review/](../review/README.md)). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose and Child's Pose have clips and pictures with a safety sign-off, and drafts of other poses wait in [review/](../review/README.md). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety. Wanda is an AI role: Claude signs off clips and pictures, as described in item 7 of [3D asset pipeline](#3d-asset-pipeline).
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -132,12 +132,16 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
   also covers the approved clip that they show. When any of it changes, the build
   fails and prints the new hash. Set it only after a new safety review of the change. The build accepts only the reviewer `Claude`.
+- **Changed poster, thumbnail, or keyframe stills** (`holdBackStills`): these do not stop the site. The build publishes the placeholder in
+  place of all of them for that body, with `stillsHeldBack`, leaves their files out, and prints the hash that the next approval needs. The
+  approved clip keeps its own approval and still plays. This is also how an approval from before `stillsReviewHash` behaves. The still of a
+  modification or wrong form belongs to the approval of its clip, so a change there fails the build.
 - **Pictures** (`src/content/pictures.ts`): every still must be a WebP file whose address ends in `.webp` and that decodes completely (with `sharp`, only at build time), a poster
   1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too, and the
   placeholder must be an SVG file that a browser can draw: `saxes`, only used at build time, reads it as strictly as a browser does.
 - **Pictures of approved clips** (`src/content/schema.ts`): reduced motion shows stills in place of a clip. So an approved default clip needs a
   poster, a thumbnail, and one still for each keyframe, and an approved modification or wrong form needs its `stillUrl`. The placeholder does
-  not count there. It is only for a body without an approved clip.
+  not count there. It is only for a body without an approved clip, and for pictures that changed since.
 
 Loading bodies and decoding pictures is slow. So a check opens each file once, and checks that share a `findings` map look
 inside a file again only after it changed: every finding is kept under the hashes of all files that it depends on, and the files themselves are not kept. The
@@ -158,6 +162,8 @@ Seed content: every pose Wanda has finished, up to 36, in [content/poses.md](../
 The earlier [content/beginner-poses.md](../content/beginner-poses.md) is superseded and kept for reference.
 Excluded from beginner content, including as optional or harder variations: headstand, shoulderstand, plow,
 handstand, forearm stand, full wheel, breath retention, forceful breathing, jumping transitions, hot yoga.
+The build rejects known phrases for these (`findExcluded` in `src/content/schema.ts`), and no list of phrases is complete. So the
+safety reviewer reads all changed pose text for breath holding.
 `legs-up-the-wall` and `garland-pose` stay in the library as individual learning cards with their cautions,
 but are excluded from auto-generated flows.
 

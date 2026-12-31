@@ -15,7 +15,7 @@ import muscles
 import poses
 from rig import Rig
 
-OUT, RIGS, MEDIA = ROOT / 'review/data/clips', ROOT / 'public/data/rigs', ROOT / 'content/media.json'
+OUT, SITE, RIGS, MEDIA = ROOT / 'review/data/clips', ROOT / 'public/data/clips', ROOT / 'public/data/rigs', ROOT / 'content/media.json'
 SKIN, RED = 12437191, 0xD7262F
 FIGURES = {}
 
@@ -229,6 +229,8 @@ def build(job):
                                breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
                 write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
             data = (OUT / f'{name}.bin').read_bytes()
+            # An approved clip is in public/ already, and review/ holds only what still needs its approval.
+            if (SITE / f'{name}.bin').exists() and (SITE / f'{name}.bin').read_bytes() == data: (OUT / f'{name}.bin').unlink()
             record[form] = dict(animationUrl=f'/data/clips/{name}.bin', contentHash=hashlib.sha256(data).hexdigest())
             if not wrong: record[form] |= dict(clips={n: dict(startFrame=s[0], endFrame=s[1]) for n, s in motion.segments.items()}, props=[n for n, _ in clip.props], **({'note': clip.note} if clip.note else {}))
             lines.append(f'{name:62}{len(data) // 1024:4} KB {len(M):4} poses  {measure(motion)}')
