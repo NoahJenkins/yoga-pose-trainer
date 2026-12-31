@@ -99,10 +99,12 @@ This part is not from upstream. `src/content/clips.ts` checks it at build time.
 | `segments` | `{ "enter": [first, last], "hold": [first, last], "exit": [first, last] }`, in frames, both included. `exit` is optional. The last frame of the hold equals its first |
 | `breath` | `[[frame, "inhale"], [frame, "exhale"], …]`: where each breath starts, from frame 0 |
 | `muscles` | one `{ "name": "Core", "views": ["working", "stretched"] }` for each group after the first |
-| `props` | the visible props: `mat`, `block`, `strap`, `bolster`, `chair`, `wall` |
+| `props` | the visible props: `mat`, `block`, `strap`, `bolster`, `blanket`, `chair`, `wall` |
+| `contacts` | `[[part, "y", height, [[first, last], …]], …]`: what rests on the floor (height 0) or on top of a prop, and in which frames. For a wall, `"wall"` and its distance. Parts: `heelL` and `ballL` of a foot that stands, `footL` of a figure that kneels, `kneeL`, `handL`, the same with `R`, and `head` |
+| `measured` | what the solver measured on its joints: `reach`, the farthest that a hand or foot stays from its target in any frame, in metres; and the least and most during the hold of `chest`, the degrees that the line from the hips to the neck rises above the floor, and `neck`, the degrees that the head is turned from the chest |
 | `fixture` | `true` for a test clip, which the build refuses |
 
-Each file has one form, because Wanda approves each form on its own:
+Each file has one form, because each form is approved on its own:
 
 - a correct, mirrored, or modified clip has the one path `good`;
 - a wrong form has the one path `wrong`, on the same rig and with as many frames as the correct form, and the

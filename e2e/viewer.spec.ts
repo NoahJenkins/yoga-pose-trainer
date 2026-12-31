@@ -17,6 +17,7 @@ const media = withFixtures(
 const WARNING = "Don't do this — wrong form";
 const HEAD = "Face the ceiling and keep your head still whenever your hips are lifted.";
 const KNEES = "Keep your knees in line with your hips and above your ankles.";
+const LABELS: Record<string, string> = { [HEAD]: "Head turned slightly", [KNEES]: "Knees slightly apart" };
 
 // The browser draws WebGL without a graphics card here, which is slow, so draw no more pixels than needed.
 test.use({ deviceScaleFactor: 1 });
@@ -111,6 +112,17 @@ test.describe("what is published", () => {
     expect(scripts.filter((url) => url.includes("stage"))).toEqual([]);
     expect(data).toEqual([]);
 
+    // Nothing of a draft ships: no clip, no picture, and no note.
+    const text = JSON.stringify(published);
+    for (const name of ["mountain-pose", "childs-pose", "childs-pose__modified", "mountain-pose__wrong__shoulders-raised"]) {
+      for (const body of ["male", "female"]) {
+        expect(text).not.toContain(`${name}-${body}.bin`);
+        const response = await request.get(`/data/clips/${name}-${body}.bin`);
+        expect((await response.body()).subarray(0, 4).toString()).not.toBe("TTF1");
+      }
+    }
+    expect(text).not.toContain("head support must be firm");
+
     // The same check does see the 3D code when a pose needs it.
     await page.unrouteAll();
     const stage = page.waitForRequest(/\/assets\/stage-.*\.js$/);
@@ -120,6 +132,31 @@ test.describe("what is published", () => {
     await open(page).catch(() => {});
     await stage;
   });
+});
+
+test("the note of a clip is next to the pose, in 3D and with reduced motion", async ({ page }) => {
+  const [note, other] = ["Put the block on its low, wide side.", "Fold the blanket once."];
+  const add = ({ poses }: MediaFile) => {
+    const { male } = poses["bridge-pose"]!;
+    male!.note = note;
+    male!.modifications![0]!.note = other;
+  };
+  await open(page, add);
+  await expect(viewer(page).getByText(note)).toBeVisible();
+  await page.locator("details").evaluateAll((sections) => sections.forEach((section) => section.setAttribute("open", "")));
+  await button(page, /^View with /).first().click();
+  await expect(viewer(page).getByText(other)).toBeVisible();
+  await expect(viewer(page).getByText(note)).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await viewer(page).getByRole("button", { name: "Back to default pose" }).click();
+  await expect(viewer(page).getByText(note)).toBeVisible();
+});
+
+test("the note of a clip stays next to the still picture when 3D fails", async ({ page }) => {
+  await page.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null));
+  await open(page, ({ poses }) => void (poses["bridge-pose"]!.male!.note = "Fold the blanket once."));
+  await expect(page.getByText("3D view unavailable. Showing a still image.")).toBeVisible();
+  await expect(viewer(page).getByText("Fold the blanket once.")).toBeVisible();
 });
 
 test("shows the poster until the 3D view is ready, without moving the page", async ({ page }) => {
@@ -326,7 +363,14 @@ test("stretched muscles have their own view and pattern", async ({ page }) => {
 async function expectWarning(page: Page, correction: string) {
   const warning = viewer(page).locator(".wrong-form");
   await expect(warning).toBeVisible();
-  await expect(warning).toHaveText(WARNING + correction);
+  await expect(warning).toHaveText(`${WARNING}Mistake: ${LABELS[correction]}Correction: ${correction}`);
+  // The warning and the name of the stressed area never cover the figure.
+  // Both are measured at the same moment, because the warning can end between two calls.
+  const [end, start] = await viewer(page).evaluate((element) => [
+    element.querySelector(".stage-top:has(.wrong-form)")!.getBoundingClientRect().bottom,
+    element.querySelector(".stage-canvas, .stage > img")!.getBoundingClientRect().top,
+  ]);
+  expect(start).toBeGreaterThanOrEqual(end!);
 }
 
 test("wrong form always shows the warning and the correction", async ({ page }) => {
@@ -342,7 +386,7 @@ test("wrong form always shows the warning and the correction", async ({ page }) 
   });
   await button(page, "Wrong form").click();
   await expectWarning(page, HEAD);
-  await expect(page.locator("[role=status]", { hasText: `${WARNING}. ${HEAD}` })).toBeAttached();
+  await expect(page.locator("[role=status]", { hasText: `${WARNING}. Mistake: ${LABELS[HEAD]}. Correction: ${HEAD}` })).toBeAttached();
   release();
   await expect(legend(page)).toHaveText("Stressed area: neck");
   await expect(viewer(page).getByRole("img")).toHaveAccessibleName(
@@ -691,6 +735,14 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await expect(canvas).toBeVisible();
   await expect(card).not.toContainText("Bridge");
   await expect(card).toContainText("Working muscles");
+  // The body choice and the names of the muscles never cover the figure.
+  const uncovered = async () => {
+    const top = (await card.locator(".stage-top").boundingBox())!;
+    const picture = (await card.locator(".stage-canvas").boundingBox())!;
+    expect(picture.y).toBeGreaterThanOrEqual(top.y + top.height);
+    expect(picture.height).toBeGreaterThan(100);
+  };
+  await uncovered();
   await expect(card.getByText("Animation coming later")).toHaveCount(0);
   await expect(card.getByRole("slider")).toHaveCount(0);
   await expect(card.getByRole("button")).toHaveText(["Male", "Female"]);
@@ -710,6 +762,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();
   await expect(canvas).toBeVisible();
+  await expect(uncovered).toPass();
 });
 
 test("a flash card without 3D shows the still, and loads no clip", async ({ page }) => {

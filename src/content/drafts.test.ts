@@ -1,0 +1,262 @@
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import mediaJson from "../../content/media.json";
+import posesFile from "../../content/poses.md?raw";
+import { finished } from "../../fixtures/finished";
+import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talktofit/player/asset";
+import { availableClips } from "../viewer/clips";
+import { Skin } from "../vendor/talktofit/player/skin";
+import { checkClips } from "./clips";
+import { checkMotion, REQUIRED } from "./motion";
+import { clipRecords } from "./schema";
+import { buildContent, type MediaFile } from "./source";
+
+/** The real clips of content/media.json. `npm run check:clips` checks the movement of all of them. */
+
+/** With every pose finished, so that holding one back does not fail these tests. */
+const markdown = finished(posesFile);
+const FIRST = ["mountain-pose", "childs-pose"];
+const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
+const published = buildContent(markdown, mediaJson).poses;
+const bodies = ["male", "female"] as const;
+
+const read = (url: string) => {
+  const path = [`public${url}`, `review${url}`].find(existsSync);
+  if (!path) return undefined;
+  const bytes = new Uint8Array(readFileSync(path));
+  return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
+};
+
+describe("the first poses", () => {
+  it.each(FIRST)("%s has every clip for the safety review, on both bodies", (id) => {
+    const pose = drafts.find((pose) => pose.id === id)!;
+    for (const body of bodies) {
+      const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
+      expect(modifications.length).toBeGreaterThan(0);
+      expect(mistakes).toEqual(pose.mistakeVariants);
+      expect(mirrored).toBe(false);
+      const media = body === "male" ? pose.media : pose.media.female;
+      expect(media.clips).toHaveProperty("exit");
+      expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
+    }
+    expect(() => checkClips([pose], read)).not.toThrow();
+    expect(REQUIRED).toHaveProperty(id);
+  });
+
+  it("reach learners only with an approval", () => {
+    for (const pose of published) {
+      const source = drafts.find(({ id }) => id === pose.id)!;
+      const records = clipRecords(pose);
+      clipRecords(source).forEach(({ record }, i) => {
+        expect(Boolean(records[i]!.record.animationUrl), pose.id).toBe(record.animationStatus === "approved");
+      });
+    }
+    // No file of a draft is in public/, whose files all ship.
+    const approved = drafts.flatMap(clipRecords).filter(({ record }) => record.animationStatus === "approved");
+    const shipped = existsSync("public/data/clips") ? readdirSync("public/data/clips").map((name) => `/data/clips/${name}`) : [];
+    expect(shipped.sort()).toEqual(approved.map(({ record }) => record.animationUrl!).sort());
+  });
+
+  it("need an own approval for each form and body", () => {
+    const media = structuredClone(mediaJson) as unknown as MediaFile;
+    Object.assign(media.poses["mountain-pose"]!.male!, { animationStatus: "approved", reviewedBy: "Claude", stillsReviewedBy: "Claude" });
+    const pose = buildContent(markdown, media).poses.find(({ id }) => id === "mountain-pose")!;
+    expect(pose.media.animationUrl).toBeDefined();
+    expect(availableClips(pose, "male")).toEqual({ mirrored: false, modifications: [], mistakes: [] });
+    expect(pose.media.female.animationUrl).toBeUndefined();
+    expect(JSON.stringify(pose)).not.toMatch(/__modified|__wrong__|female\/\w+\.webp/);
+  });
+
+  const clipOf = (name: string) => readClip(read(`/data/clips/${name}.bin`)!.bytes.buffer);
+
+  it("have no working muscles in a rest pose", () => {
+    for (const body of bodies) {
+      const muscles = clipOf(`childs-pose-${body}`).header.muscles!;
+      expect(muscles.map(({ name, views }) => [name, views])).toEqual(["Lower Back", "Lats", "Glutes"].map((name) => [name, ["stretched"]]));
+    }
+  });
+
+  describe.each(bodies)("Child's Pose, %s", (body) => {
+    it.each(["", "__modified"])("rests the head on two stacked blocks on one thin blanket%s", (form) => {
+      const parts = clipOf(`childs-pose${form}-${body}`).header.parts!;
+      const [BLANKET, BLOCK] = [0xa6a6a6, 0x8c8c8c];
+      const blocks = parts.filter(([, , , color]) => color === BLOCK);
+      const [low, high] = blocks.sort((a, b) => a[5]! - b[5]!) as [number[], number[]];
+      expect(blocks).toHaveLength(2);
+      // The low, wide side: 23 × 15 cm on the floor and 10 cm high. On it, the medium side: 15 cm high.
+      expect([low[1], low[2], low[8]! - low[5]!]).toEqual([0.23, 0.15, expect.closeTo(0.1)]);
+      expect([high[1], high[2], high[8]! - high[5]!]).toEqual([0.23, 0.1, expect.closeTo(0.15)]);
+      expect([high[5], high[4], high[6]]).toEqual([low[8], low[4], low[6]]);
+      const below = parts.filter((part) => part[3] === BLANKET && part[6] === low[6]);
+      expect(below).toHaveLength(1);
+      expect([below[0]![5], below[0]![8]]).toEqual([0, low[5]]);
+      expect(low[5]).toBeLessThanOrEqual(0.04);
+
+      const pose = drafts.find(({ id }) => id === "childs-pose")!;
+      const media = body === "male" ? pose.media : pose.media.female;
+      const { note } = form ? media.modifications![0]! : media;
+      for (const words of ["block on its medium side", "second block", "low, wide side", "One thin folded blanket"]) expect(note).toContain(words);
+      expect(markdown).not.toContain(note);
+    });
+
+    it("has a real blanket between the hips and the heels in the modification", () => {
+      const parts = clipOf(`childs-pose__modified-${body}`).header.parts!;
+      const between = parts.filter((part) => part[5]! > 0.05 && part[3] === 0xa6a6a6);
+      expect(between).toHaveLength(1);
+      expect(between[0]![8]! - between[0]![5]!).toBeGreaterThan(0.02);
+    });
+  });
+
+  it.each(bodies)("mark only the lower ribs and the lower back for ribs pushed forward, %s", (body) => {
+    const clip = clipOf(`mountain-pose__wrong__ribs-pushed-forward-${body}`);
+    expect(Object.keys(clip.header.layout).sort()).toEqual(["depth", "ribsL", "ribsR", "wrong"]);
+    const rig = new Asset<RigHeader>(
+      JSON.parse(readFileSync(`public/data/rigs/${clip.header.rig}.json`, "utf8")),
+      read(`/data/rigs/${clip.header.rig}.bin`)!.bytes.buffer,
+    );
+    const skin = new Skin(clipOf(`mountain-pose-${body}`), rig);
+    skin.pose(0);
+    const { points } = skin;
+    const at = (v: number) => [points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!] as const;
+    const all = Array.from({ length: points.length / 3 }, (_, v) => at(v));
+    const height = Math.max(...all.map(([, y]) => y));
+    const marked = (["L", "R"] as const).flatMap((side) => [...clip.array(`ribs${side}`, Uint16Array)]).map(at);
+    const middle = (Math.min(...marked.map(([, , z]) => z)) + Math.max(...marked.map(([, , z]) => z))) / 2;
+    const [front, back] = [marked.filter(([, , z]) => z > middle), marked.filter(([, , z]) => z <= middle)];
+    // As shares of the height: the navel is at about 0.60, and the chest starts at about 0.70.
+    for (const [points, from, to] of [[front, 0.62, 0.7], [back, 0.56, 0.66]] as const) {
+      expect(points.length).toBeGreaterThan(50);
+      expect(Math.min(...points.map(([, y]) => y)) / height).toBeGreaterThan(from);
+      expect(Math.max(...points.map(([, y]) => y)) / height).toBeLessThan(to);
+    }
+  });
+});
+
+describe("the check of the movement", { timeout: 60_000 }, () => {
+  const pose = drafts.find(({ id }) => id === "mountain-pose")!;
+  const file = read(pose.media.animationUrl!)!.bytes;
+  const open = (change: (header: ClipHeader, matrices: Float32Array) => void = () => {}) => {
+    const bytes = file.slice().buffer;
+    const { header } = readClip(bytes);
+    const start = new DataView(bytes).getUint32(4, true);
+    const [offset, size] = header.layout.good!;
+    change(header, new Float32Array(bytes, start + offset, size / 4));
+    return new Asset(header, bytes, start);
+  };
+  const { rig: name } = open().header;
+  const rig = new Asset<RigHeader>(
+    JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
+    read(`/data/rigs/${name}.bin`)!.bytes.buffer,
+  );
+  const problems = (clip = open(), poseId = pose.id) =>
+    checkMotion({ poseId, clip, rig, clips: pose.media.clips! }).join("\n");
+  /** Moves the body, in metres. `from` is the first of the stored poses to move. */
+  const move = (axis: number, by: number, from = 0) =>
+    open(({ layout }, matrices) => {
+      const size = 12 * rig.header.joints.length;
+      const first = from * size * Math.floor(layout.good![1] / 4 / size);
+      for (let i = Math.floor(first / size) * size + 4 * axis + 3; i < matrices.length; i += 12) matrices[i]! += by;
+    });
+
+  /** Turns the feet about their ankles, so that only the ball or only the heel still touches the floor. */
+  const tilt = (degrees: number) =>
+    open((_, matrices) => {
+      const [sin, cos] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
+      const { joints } = rig.header;
+      for (const foot of ["footL", "footR"]) {
+        for (let i = 12 * joints.indexOf(foot); i < matrices.length; i += 12 * joints.length) {
+          // The ankle is 8.5 cm above the floor and 6.6 cm behind the middle, and it stays about there.
+          for (let column = 0; column < 4; column++) {
+            const [y, z] = [matrices[i + 4 + column]!, matrices[i + 8 + column]!];
+            const [up, front] = column === 3 ? [0.085, -0.066] : [0, 0];
+            matrices[i + 4 + column] = up + cos * (y - up) - sin * (z - front);
+            matrices[i + 8 + column] = front + sin * (y - up) + cos * (z - front);
+          }
+        }
+      }
+    });
+  const changed = (part: number[], values: Record<number, number>) => part.map((value, i) => values[i] ?? value);
+  /** Child's Pose, with a change to its header. */
+  const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>) => void) => {
+    const { media } = drafts.find(({ id }) => id === "childs-pose")!;
+    const clip = readClip(read(media.animationUrl!)!.bytes.slice().buffer);
+    change(clip.header, clip);
+    const { rig: name } = clip.header;
+    const rig = new Asset<RigHeader>(
+      JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
+      read(`/data/rigs/${name}.bin`)!.bytes.buffer,
+    );
+    return checkMotion({ poseId: "childs-pose", clip, rig, clips: media.clips! }).join("\n");
+  };
+  /** The wrong form with raised shoulders, with one joint moved to the side, in metres. */
+  const shrugged = (joint = "footR", shift = 0) => {
+    const wrong = readClip(read(pose.mistakeVariants[1]!.male.animationUrl!)!.bytes.slice().buffer);
+    const { joints } = rig.header;
+    const matrices = wrong.floats("wrong");
+    for (let i = 12 * joints.indexOf(joint) + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += shift;
+    return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong }).join("\n");
+  };
+  /** Takes the support of some parts away, outside of the hold. */
+  const unsupport = (parts: RegExp, [first, last] = [0, Infinity]) => (header: ClipHeader) => {
+    const [start, end] = header.segments!.hold;
+    for (const contact of header.contacts!) {
+      if (!parts.test(contact[0])) continue;
+      const frames = contact[3].flatMap(([from, to]) => Array.from({ length: to - from + 1 }, (_, i) => from + i));
+      contact[3] = frames.filter((frame) => (frame >= start && frame <= end) || frame < first || frame > last).map((frame) => [frame, frame]);
+    }
+  };
+
+  it("accepts the clips as they are", () => {
+    expect(problems()).toBe("");
+    expect(childs(() => {})).toBe("");
+    expect(shrugged()).toBe("");
+  });
+
+  it.each<[string, () => string, RegExp]>([
+    ["floats", () => problems(move(1, 0.02)), /(heel|ball)L floats above its support/],
+    ["sinks", () => problems(move(1, -0.02)), /sinks into the floor/],
+    ["jumps", () => problems(move(0, 0.1, 0.6)), /too fast|jumps/],
+    ["lacks a support", () => childs((header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handL"))), /handL must support the body/],
+    ["lacks the support of a foot on the way in and out", () => problems(open(unsupport(/L$/))), /heelL must support the body, but does not at frame 0/],
+    ["lacks it for a moment", () => problems(open(unsupport(/^ballR/, [40, 50]))), /ballR must support the body, but does not at frame 40/],
+    ["stands on the heels", () => problems(tilt(-8)), /ballL floats above its support/],
+    ["stands on the balls of the feet", () => problems(tilt(8)), /heelL floats above its support/],
+    ["does not reach a target", () => problems(open((header) => (header.measured!.reach = 0.005))), /does not reach its target \(5\.0 mm/],
+    ["has no measurements", () => problems(open((header) => delete header.measured)), /does not say how far the limbs reach/],
+    ["has a low chest in Child's Pose", () => childs((header) => (header.measured!.chest = [10, 11])), /chest rises 20–30°/],
+    ["tucks the head in Child's Pose", () => childs((header) => (header.measured!.neck = [39, 40])), /neck is in line with the spine/],
+    ["puts a foot elsewhere in the wrong form", () => shrugged("footR", 0.01), /R is not where it is in the correct form/],
+    ["moves too far in the wrong form", () => shrugged("head", 0.3), /the wrong form is not mild/],
+    ["is not the mirrored other side", () => checkMotion({ poseId: pose.id, clip: move(0, 0.05), rig, clips: pose.media.clips!, mirrorOf: open() }).join("\n"), /does not mirror/],
+    ["has no list of supports", () => problems(open(), "tree-pose"), /add tree-pose to REQUIRED/],
+    ["rests on nothing", () => problems(open((header) => header.contacts!.forEach((contact) => (contact[2] = 0.4)))), /invisible prop/],
+    ["has a prop in the body", () => problems(open((header) => (header.parts = [[1, 0.3, 0.3, 0, 0, 0, 0, 0, 0.5, 0]]))), /goes into a prop/],
+    [
+      "goes into a prop in only one frame",
+      () =>
+        childs((header, clip) => {
+          // Rests on the block in every frame before the hold but one, where it kneels upright, with its head in another prop.
+          const depth = clip.floats("depth");
+          const upright = depth[0]!;
+          depth.fill(depth[header.segments!.hold[0]]!, 0, header.segments!.hold[0]);
+          depth[187] = upright;
+          depth.fill(depth[header.segments!.hold[0]]!, header.segments!.hold[1]);
+          header.parts!.push([1, 0.4, 0.4, 0, 0, 1, 0, 0, 1.3, 0]);
+        }),
+      /the body goes into a prop at frame 187/,
+    ],
+    [
+      "rests the head on a block on soft blankets",
+      // The support of an earlier draft: a block on 14 cm of blankets.
+      () => childs((header) => (header.parts = header.parts!.filter(([, , depth, color]) => depth !== 0.15 || color !== 0x8c8c8c).map((part) => (part[1] === 0.27 ? changed(part, { 8: 0.14 }) : part)))),
+      /hard prop on 140\.0 mm of soft cloth, which can tip/,
+    ],
+    [
+      "has a block that sticks out over the one below it",
+      () => childs((header) => (header.parts = header.parts!.map((part) => (part[2] === 0.1 ? changed(part, { 4: 0.05, 7: 0.05 }) : part)))),
+      /sticks out 50\.0 mm over what it stands on/,
+    ],
+    ["has a prop in the air", () => problems(open((header) => (header.parts = [[1, 0.1, 0.1, 0, 1, 1, 0, 1, 1.1, 0]]))), /hangs in the air/],
+  ])("rejects a clip that %s", (_, result, message) => expect(result()).toMatch(message));
+});

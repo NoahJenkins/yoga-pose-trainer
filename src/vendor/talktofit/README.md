@@ -27,6 +27,7 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
   form is gone, so that the warning can stay as long.
 - **Camera:** no auto-rotation, zoom 0.6–1.8×, polar angle 30–100°, damping 0.08, and `orbit()`, `zoom()`, and `face()` for
   the keyboard and the review sheets. A new size keeps the learner's angle. A reset stops what is left of a drag.
+  The view comes to rest at the zoom limit.
 - **Look:** a neutral gray body, and matte gray props.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
   context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.

@@ -15,6 +15,8 @@ import {
 
 /** Add 1 whenever the disclaimer in content/poses.md changes, so that everyone sees the new text. */
 const DISCLAIMER_VERSION = 1;
+/** Who signs off clips and pictures, by Noah's decision of December 31, 2026. */
+const REVIEWER = "Claude";
 /** Emma's spec §11.5. */
 const SHORT_NOTE =
   "Educational use only, not medical advice. Never force a pose. Stop if you feel pain or dizziness.";
@@ -308,17 +310,21 @@ function parseSafety(markdown: string): SafetyContent {
   });
 }
 
-/** Leaves out the file, frames, and pictures of a clip that Wanda has not approved. */
+/** Leaves out the file, frames, and pictures of a clip that is not approved. */
 function publishClip<Clip extends VariantReview>(record: Clip): Clip {
   if (record.animationStatus === "approved") return record;
   const published: Record<string, unknown> = { ...record };
-  for (const key of ["animationUrl", "clips", "contentHash", "reviewHash", "reviewedBy", "stillUrl"]) delete published[key];
+  for (const key of ["animationUrl", "clips", "contentHash", "reviewHash", "reviewedBy", "stillUrl", "props", "note"]) delete published[key];
   return published as Clip;
 }
 
 function publishBody<Body extends Pose["media"]["female"]>(media: Body): Body {
   return {
     ...publishClip(media),
+    // Like clips, pictures wait for their approval.
+    ...(!media.stillsReviewedBy && {
+      posterUrl: PLACEHOLDER_STILL, thumbnailUrl: PLACEHOLDER_STILL, keyframeStillUrls: undefined,
+    }),
     ...(media.mirrored && { mirrored: publishClip(media.mirrored) }),
     ...(media.modifications && { modifications: media.modifications.map(publishClip) }),
   };
@@ -417,8 +423,8 @@ export function buildContent(
 }
 
 /**
- * The gate for the files that ship. Every approved clip is the file Wanda reviewed and TalktoFit's player can play it,
- * nothing else that she saw with it has changed, every picture can be shown, and no other clip or picture ships.
+ * The gate for the files that ship. Every approved clip is the reviewed file and TalktoFit's player can play it,
+ * nothing else that was reviewed with it has changed, every picture can be shown, and no other clip or picture ships.
  * `urls` are the public addresses of the clips and pictures. A review preview may hold drafts that no record names yet,
  * or that changed since the last review, so it only needs clips that play. Pass the same `findings` to every check of a
  * series, so that it looks inside a file again only when the file has changed.
@@ -440,23 +446,29 @@ export async function checkAssets(
 
   const problems: string[] = [];
   const known = new Set<string>([PLACEHOLDER_STILL]);
+  const checkReviewer = (what: string, reviewer: string | undefined) => {
+    if (fixtures || reviewer === undefined || reviewer === REVIEWER) return;
+    problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWER} signs off`);
+  };
   for (const pose of poses) {
     for (const { record } of clipRecords(pose)) {
       if (record.stillUrl) known.add(record.stillUrl);
+      checkReviewer(`${pose.id}: ${record.animationUrl}`, record.reviewedBy);
       if (!record.animationUrl) continue;
       known.add(record.animationUrl);
       if (read(record.animationUrl)?.hash !== record.contentHash) {
         problems.push(`${pose.id}: ${record.animationUrl} changed after its review`);
       }
     }
-    for (const { posterUrl, thumbnailUrl, keyframeStillUrls = [] } of [pose.media, pose.media.female]) {
+    for (const { posterUrl, thumbnailUrl, keyframeStillUrls = [], stillsReviewedBy } of [pose.media, pose.media.female]) {
+      checkReviewer(`${pose.id}: a set of pictures`, stillsReviewedBy);
       for (const url of [posterUrl, thumbnailUrl, ...keyframeStillUrls]) known.add(url);
     }
     for (const { what, field, expected, actual } of reviewHashes(pose, shared, read)) {
       if (actual === expected) continue;
       problems.push(
         `${pose.id}: the approval of ${what} does not cover its current text, muscles, frames, props, pictures, and ` +
-          `body and equipment files. After Wanda reviews them, set its ${field} to ${expected}`,
+          `body and equipment files. After a new safety review, set its ${field} to ${expected}`,
       );
     }
   }
@@ -469,7 +481,7 @@ export async function checkAssets(
 }
 
 /**
- * The hash that each approval of a pose needs: of everything that Wanda saw besides the clip file itself. `shared` has
+ * The hash that each approval of a pose needs: of everything that was reviewed besides the clip file itself. `shared` has
  * the body, skin, and equipment files of each clip, from `checkClips`.
  */
 export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, read: Read) {
@@ -487,8 +499,9 @@ export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, r
       covers.push(pose.commonMistakes[mistakeIndex], label, animation, correction, region);
       covers.push(base && [base.record.contentHash, expectedOf(base)]);
     } else {
-      const { clips, props, modificationIndex } = record as ClipRecord & { modificationIndex?: number };
+      const { clips, props, note, modificationIndex } = record as ClipRecord & { modificationIndex?: number };
       covers.push(correctForm, clips, props);
+      if (note) covers.push({ note });
       if (modificationIndex !== undefined) covers.push(pose.modifications[modificationIndex]!.text);
     }
     return hash(covers);

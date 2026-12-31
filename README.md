@@ -8,8 +8,10 @@ no accounts in v1.
 ## Status
 
 The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, the
-progress page, and settings with backups are built. Every pose shows a placeholder picture until Wanda has approved its pictures and animation; until
+progress page, and settings with backups are built. Every pose shows a placeholder picture until its pictures and animation have a safety sign-off; until
 then a flash card also shows Wanda's description of the pose as text.
+Draft animations of Mountain Pose and Child's Pose wait for the safety review in
+[review/](review/README.md): run `npm run review` to see them. [docs/ASSET-PIPELINE.md](docs/ASSET-PIPELINE.md) says how to make the others.
 The software factory builds the features from requests in
 [NoahJenkins/software-factory](https://github.com/NoahJenkins/software-factory).
 
@@ -42,5 +44,6 @@ To see Home and Progress with data, run `npm run sample-progress` and import the
 
 ## Animation review
 
-Clips that Wanda has not approved stay in [review/](review/README.md), and the site leaves them out. `npm run review`
+Claude signs off every clip against Wanda's checklist, in a separate session that Noah asks for. Clips without that approval stay in [review/](review/README.md), and the site leaves them out. `npm run review`
 shows the site with them, and `npm run review:render` draws the pictures for the review.
+`npm run review:pages` takes pictures of the pose page and the Study card in every state: every draft, loading, errors, and no clip.

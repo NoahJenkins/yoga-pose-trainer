@@ -1,7 +1,35 @@
 {
   "mistakeVariants": {
-    "mountain-pose__ribs-pushed-forward": { "region": "torso" },
-    "mountain-pose__shoulders-raised": { "region": "shoulders" },
+    "mountain-pose__ribs-pushed-forward": {
+      "region": "ribs",
+      "male": {
+        "stillUrl": "/poses/mountain-pose/male/wrong-ribs-pushed-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose__wrong__ribs-pushed-forward-male.bin",
+        "contentHash": "84089d9ae32d9f2233ae0f50df9e82363d9e001c6512c5a638d821faf40d56c0"
+      },
+      "female": {
+        "stillUrl": "/poses/mountain-pose/female/wrong-ribs-pushed-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose__wrong__ribs-pushed-forward-female.bin",
+        "contentHash": "6c4efc8390070c86f6bfbdf11f41aef8a26aef2a3a7dacc8e6006444702d9d20"
+      }
+    },
+    "mountain-pose__shoulders-raised": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/mountain-pose/male/wrong-shoulders-raised.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose__wrong__shoulders-raised-male.bin",
+        "contentHash": "a37533b7d87729c468114d74f2a359c51f34d5102e20432c8c798626e42adfbb"
+      },
+      "female": {
+        "stillUrl": "/poses/mountain-pose/female/wrong-shoulders-raised.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose__wrong__shoulders-raised-female.bin",
+        "contentHash": "67cea7f22aef0aeb8d4c68fbbe68ba611967fb1eb695d7696c7af3a3cde65f9b"
+      }
+    },
     "cat-cow__mostly-the-neck-moves": { "region": "neck" },
     "cat-cow__sagging-between-shoulders": { "region": "shoulders" },
     "downward-facing-dog__legs-too-straight-back-rounded": { "region": "back" },
@@ -57,5 +85,240 @@
     "reclined-figure-four__hand-pressing-on-knee": { "region": "knees" },
     "reclined-figure-four__head-lifted": { "region": "neck" }
   },
-  "poses": {}
+  "poses": {
+    "mountain-pose": {
+      "male": {
+        "posterUrl": "/poses/mountain-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/mountain-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/mountain-pose/male/keyframe-1.webp",
+          "/poses/mountain-pose/male/keyframe-2.webp",
+          "/poses/mountain-pose/male/keyframe-3.webp",
+          "/poses/mountain-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose-male.bin",
+        "contentHash": "be5ecccf792b84e9976e9b65230ae84065a791a62be14c467fb36c675a5b1ea9",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 119
+          },
+          "hold": {
+            "startFrame": 120,
+            "endFrame": 300
+          },
+          "exit": {
+            "startFrame": 301,
+            "endFrame": 360
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/mountain-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/mountain-pose__modified-male.bin",
+            "contentHash": "c036798595a303fe99aafc6d627472c16e27b1c93f51fc4cc68562a9db695e77",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 119
+              },
+              "hold": {
+                "startFrame": 120,
+                "endFrame": 300
+              },
+              "exit": {
+                "startFrame": 301,
+                "endFrame": 360
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/mountain-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/mountain-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/mountain-pose/female/keyframe-1.webp",
+          "/poses/mountain-pose/female/keyframe-2.webp",
+          "/poses/mountain-pose/female/keyframe-3.webp",
+          "/poses/mountain-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/mountain-pose-female.bin",
+        "contentHash": "bef328e40290d90b67a5f7513225255c8c6b7dc2e524870ab65e37abac7f7df5",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 119
+          },
+          "hold": {
+            "startFrame": 120,
+            "endFrame": 300
+          },
+          "exit": {
+            "startFrame": 301,
+            "endFrame": 360
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/mountain-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/mountain-pose__modified-female.bin",
+            "contentHash": "a0ed115bd8211ff55a2931227958a20a6d8c2892d5328839e6999dc703eec26f",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 119
+              },
+              "hold": {
+                "startFrame": 120,
+                "endFrame": 300
+              },
+              "exit": {
+                "startFrame": 301,
+                "endFrame": 360
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
+      }
+    },
+    "childs-pose": {
+      "male": {
+        "posterUrl": "/poses/childs-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/childs-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/childs-pose/male/keyframe-1.webp",
+          "/poses/childs-pose/male/keyframe-2.webp",
+          "/poses/childs-pose/male/keyframe-3.webp",
+          "/poses/childs-pose/male/keyframe-4.webp",
+          "/poses/childs-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/childs-pose-male.bin",
+        "contentHash": "57607d2fd0ff6eea40b7df48a916d617133241977020b2cf5a1d97da8f1b9cf6",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/childs-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/childs-pose__modified-male.bin",
+            "contentHash": "e3cfb75e88c535a9b938cd3a558baced75797003e857e7d73bc2f5211c8ed5cc",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/childs-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/childs-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/childs-pose/female/keyframe-1.webp",
+          "/poses/childs-pose/female/keyframe-2.webp",
+          "/poses/childs-pose/female/keyframe-3.webp",
+          "/poses/childs-pose/female/keyframe-4.webp",
+          "/poses/childs-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/childs-pose-female.bin",
+        "contentHash": "04304c23e18d6f68972d37586fe6080c68d9c2f53256a8f7d6d9bff43ee08184",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/childs-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/childs-pose__modified-female.bin",
+            "contentHash": "c4be5591229d740ebe07ec78be7dc446a7be95109b5aa02bc29af7aa5d1898d6",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters."
+          }
+        ]
+      }
+    }
+  }
 }

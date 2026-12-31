@@ -64,6 +64,8 @@ export function PoseViewer({ pose, viewer }: PoseViewerProps) {
             <WrittenMuscles pose={pose} />
           </>
         )}
+        {/* Also next to the still picture when 3D fails, because it shows the same props. */}
+        {mode !== "none" && viewer.record?.note && <p className="viewer-caption strong">{viewer.record.note}</p>}
         {interactive && (
           <div className="viewer-controls">
             {!mistake && (
@@ -98,7 +100,7 @@ export function PoseViewer({ pose, viewer }: PoseViewerProps) {
         )}
         {/* Says the warning once. The visible warning stays for as long as the wrong form shows. */}
         <p role="status" className="visually-hidden">
-          {mistake && `${WRONG_FORM}. ${mistake.correction}`}
+          {mistake && `${WRONG_FORM}. Mistake: ${mistake.label}. Correction: ${mistake.correction}`}
         </p>
       </section>
       {PREVIEW && interactive && (
@@ -317,16 +319,24 @@ function Warning({ mistake }: { mistake: NonNullable<Viewer["mistake"]> }) {
         <TriangleAlert size={20} strokeWidth={2} aria-hidden />
         {WRONG_FORM}
       </p>
-      <p>{mistake.correction}</p>
+      <p>
+        <strong>Mistake:</strong> {mistake.label}
+      </p>
+      <p>
+        <strong>Correction:</strong> {mistake.correction}
+      </p>
     </div>
   );
 }
+
+/** What to call the regions whose name does not say enough. */
+const AREAS: Record<string, string> = { ribs: "lower ribs and lower back" };
 
 function StressedArea({ region }: { region: string }) {
   return (
     <p className="legend">
       <span className="swatch swatch-working" aria-hidden />
-      <span>Stressed area: {region}</span>
+      <span>Stressed area: {AREAS[region] ?? region}</span>
     </p>
   );
 }
@@ -354,12 +364,16 @@ function Stills({ pose, viewer, legend }: { pose: Pose; viewer: Viewer; legend: 
     >
       <div className="stage">
         <PoseImage key={url ?? body} pose={pose} kind="poster" media={media} url={url} alt={altText(pose, mistake)} />
-        <div className="stage-top">{mistake ? <Warning mistake={mistake} /> : legend}</div>
-        {mistake && (
-          <div className="stage-bottom">
-            <StressedArea region={mistake.region} />
-          </div>
-        )}
+        <div className="stage-top">
+          {mistake ? (
+            <>
+              <Warning mistake={mistake} />
+              <StressedArea region={mistake.region} />
+            </>
+          ) : (
+            legend
+          )}
+        </div>
       </div>
       <Props props={modification ? modification.props : media.props} />
       {steps && (

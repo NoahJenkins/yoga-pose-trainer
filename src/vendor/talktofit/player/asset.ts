@@ -29,6 +29,14 @@ export interface ClipHeader extends Header {
   breath?: [frame: number, phase: 'inhale' | 'exhale'][]
   /** yoga: the muscle of each group after the first, and the views that show it. */
   muscles?: { name: string; views: MuscleView[] }[]
+  /** yoga: what touches which surface in which frames. The axis is "y" for the floor or the top of a prop, and "wall". */
+  contacts?: [part: string, axis: 'y' | 'wall', height: number, frames: Segment[]][]
+  /**
+   * yoga: what the solver measured on its joints. `reach`: how far a hand or foot stays from its target at most, in metres.
+   * During the hold, the least and the most of `chest`: degrees that the line from the hips to the neck rises above the floor;
+   * and `neck`: degrees that the head is turned from the chest.
+   */
+  measured?: { reach: number; chest: [number, number]; neck: [number, number] }
   /** yoga: names of the visible props, for example "block". */
   props?: string[]
   /** yoga: a clip for development and tests, which must never ship. */

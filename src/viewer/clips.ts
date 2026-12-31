@@ -6,7 +6,7 @@ export type MistakeVariant = Pose["mistakeVariants"][number];
 export type ClipChoice = "default" | "mirrored" | number;
 
 /**
- * The gate for everything that plays: Wanda approved this file, and its entrance and hold exist. `preview` also lets
+ * The gate for everything that plays: this file is approved, and its entrance and hold exist. `preview` also lets
  * drafts through, and is only set in a review preview.
  */
 export function playable(record: ClipRecord | undefined, preview = false): record is ClipRecord {

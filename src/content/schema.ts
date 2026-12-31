@@ -18,12 +18,12 @@ export const CAUTION_FLAGS = [
   "knee-load", "wrist-load", "shoulder-load", "hip-load", "backbend", "twist", "balance",
 ] as const;
 
-/** The areas TalktoFit can highlight on a wrong form. */
+/** The areas TalktoFit can highlight on a wrong form. `ribs` is ours: the lower ribs in front and the lower back. */
 export const REGIONS = [
-  "back", "torso", "elbows", "knees", "hips", "shoulders", "neck", "feet", "wrists", "chest", "arms",
+  "ribs", "back", "torso", "elbows", "knees", "hips", "shoulders", "neck", "feet", "wrists", "chest", "arms",
 ] as const;
 
-export const PROPS = ["mat", "block", "strap", "bolster", "chair", "wall"] as const;
+export const PROPS = ["mat", "block", "strap", "bolster", "blanket", "chair", "wall"] as const;
 
 /** These stay in the library, but no generated flow may use them. */
 export const NEVER_IN_FLOWS: readonly string[] = ["legs-up-the-wall", "garland-pose"];
@@ -92,7 +92,7 @@ const segments = z
     "clips must run in the order enter, hold, exit",
   );
 
-/** One TTF1 file for one body, with Wanda's approval of exactly that file. */
+/** One TTF1 file for one body, with the approval of exactly that file. */
 const approval = {
   animationStatus,
   animationUrl: z
@@ -103,7 +103,7 @@ const approval = {
   /** SHA-256 of the reviewed TTF1 file. The build compares it with the file that ships. */
   contentHash: sha256.optional(),
   /**
-   * SHA-256 of everything else that Wanda saw: the text, muscles, frames, props, and picture of the record, and the
+   * SHA-256 of everything else that the reviewer saw: the text, muscles, frames, props, and picture of the record, and the
    * body, skin, and equipment files of its clip. The build compares it, and prints the right value.
    */
   reviewHash: sha256.optional(),
@@ -130,7 +130,13 @@ const approvedClip = [...approvedFile, "clips"];
 const approvedStill = ["stillUrl"];
 const approvedStills = ["posterUrl", "thumbnailUrl", "keyframeStillUrls"];
 
-const clip = { ...approval, clips: segments.optional(), props: z.array(z.enum(PROPS)).optional() };
+const clip = {
+  ...approval,
+  clips: segments.optional(),
+  props: z.array(z.enum(PROPS)).optional(),
+  /** What the page says next to this clip, for example how to set up a prop. `reviewHash` covers it. */
+  note: text.optional(),
+};
 
 export const bodyMediaSchema = z
   .strictObject({
@@ -156,10 +162,11 @@ export const bodyMediaSchema = z
   })
   .superRefine(requireWhenApproved([...approvedClip, ...approvedStills]))
   .refine(
+    // The pictures of a draft wait in review/ for their reviewer, and `publishBody` leaves them out.
     (media) =>
       [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
         (url) => url === PLACEHOLDER_STILL,
-      ) || media.stillsReviewedBy,
+      ) || media.stillsReviewedBy || ["draft", "pending-review"].includes(media.animationStatus),
     { path: ["stillsReviewedBy"], message: "pictures of a pose need a reviewer" },
   );
 
@@ -239,6 +246,7 @@ export const poseSchema = z
       ...pose.benefits, ...pose.steps, ...pose.cues, ...pose.easier, ...pose.harder, ...pose.flashcardKeyInfo.back,
       ...pose.modifications.flatMap(({ title, text }) => [title, text]),
       ...pose.mistakeVariants.flatMap(({ label, animation, correction }) => [label, animation, correction]),
+      ...clipRecords(pose).flatMap(({ record }) => (record as ClipRecord).note ?? []),
     ];
     for (const value of taught) {
       const excluded = findExcluded(value);
@@ -307,7 +315,7 @@ export type Pose = z.infer<typeof poseSchema>;
 export type BodyMedia = z.infer<typeof bodyMediaSchema>;
 export type VariantReview = z.infer<typeof variantReviewSchema>;
 /** A default, mirrored, or modified clip. */
-export type ClipRecord = Pick<BodyMedia, "animationStatus" | "animationUrl" | "clips" | "contentHash" | "props">;
+export type ClipRecord = Pick<BodyMedia, "animationStatus" | "animationUrl" | "clips" | "contentHash" | "props" | "note">;
 
 /** Every clip record of a pose: default, mirrored, modified, and wrong form, for both bodies. */
 export function clipRecords(pose: Pick<Pose, "media" | "mistakeVariants">) {
@@ -353,6 +361,12 @@ export const publishedPosesSchema = reviewPosesSchema.superRefine((poses, contex
     for (const { path, record } of clipRecords(pose)) {
       if (record.animationStatus !== "approved" && record.animationUrl) {
         context.addIssue({ code: "custom", path: [i, ...path], message: "an unapproved clip must not be published" });
+      }
+    }
+    for (const media of [pose.media, pose.media.female]) {
+      const stills = [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])];
+      if (!media.stillsReviewedBy && stills.some((url) => url !== PLACEHOLDER_STILL)) {
+        context.addIssue({ code: "custom", path: [i, "media", "stillsReviewedBy"], message: "pictures of a pose need a reviewer" });
       }
     }
   });

@@ -1,0 +1,388 @@
+"""Turns key poses into motion on one body, with TalktoFit's solver (../motions/body.py).
+
+A clip is a list of moments. Each moment has a Key: the angles of the trunk, and what every foot and hand does. Between two
+moments the angles are eased, the hands and feet go from one task to the next, and the solver finds the limbs in every frame.
+
+Lengths are for a body of 1.82 m and scale with its height, except the sizes of props. y points up and the floor is y = 0.
+`L` is the side of negative x, which is the right hand and right foot of a figure that faces +z. This follows TalktoFit.
+"""
+import math
+import sys
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'tools/talktofit/motions'))
+import fast  # noqa: E402
+from body import V, X, Y, Z, Body, around, ease, pitch, roll, rot, unit, yaw  # noqa: E402
+
+SIDES = ((-1, 'L'), (1, 'R'))
+OTHER = dict(L='R', R='L')
+
+
+# --- What a foot does
+
+@dataclass(frozen=True)
+class Flat:
+    """The foot stands with its ball at (x, z). `turn` is where the toes point (0 is +z, -90 is -x), `heel` lifts the heel."""
+    x: float
+    z: float
+    turn: float = 0
+    heel: float = 0
+    knee: tuple | None = None  # where the knee points; the direction of the toes if not given
+    y: float = 0  # height of the surface, in metres
+
+@dataclass(frozen=True)
+class Kneel:
+    """The knee is on the ground at (x, z) and the shin points to -z. `foot` is the turn of the foot: 152 lays its top
+    down, 60 stands on its ball with the toes tucked under. The toes go `toe_in` to the middle."""
+    x: float
+    z: float
+    foot: float = 152
+    y: float = 0
+    toe_in: float = 0
+
+
+# --- What a hand does
+
+@dataclass(frozen=True)
+class Free:
+    """The arm from its angles, as (out, up, forward): `u` upper arm, `el` where the elbow points, `eb` bend of the elbow,
+    `tw` turn of the forearm (0 palm up or forwards, 90 thumb forwards, 180 palm down)."""
+    u: tuple
+    el: tuple = (.3, 0, -1)
+    eb: float = 9
+    tw: float = 88
+    chest: bool = False  # the axes of the chest instead of those of the room
+
+@dataclass(frozen=True)
+class Palm:
+    """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle."""
+    x: float
+    z: float
+    y: float = 0
+    inward: float = 0
+    el: tuple = (.5, 0, -1)
+
+@dataclass(frozen=True)
+class OnWall:
+    """The palm lies on a wall that the figure faces, at `out` from the middle and height `y`. The wall is `far` metres from the origin."""
+    out: float
+    y: float
+    far: float
+    el: tuple = (.9, -1, 0)
+
+
+@dataclass(frozen=True)
+class Key:
+    """A key pose. Angles in degrees: positive `lean` and `bend` go forwards, `nod` lowers the chin."""
+    feet: dict
+    hands: dict
+    hips: tuple | None = None  # with Kneel the height follows from the knees; None finds the hips from `knee` and `weight`
+    knee: float = 175  # inside angle of the straighter knee, when the hips are found
+    weight: float = .5  # share of the weight on foot R, when the hips are found
+    turn: float = 0  # where the pelvis looks, like Flat.turn
+    lean: float = 0
+    pside: float = 0
+    twist: float = 0
+    side: float = 0
+    bend: float = 0
+    look: float = 0
+    tilt: float = 0
+    nod: float = 0
+    shoulders: dict = field(default_factory=lambda: dict(L=(0, 0, 0), R=(0, 0, 0)))  # shift (out, up, forward) of each, in metres
+    knees_in: dict = field(default_factory=lambda: dict(L=0, R=0))  # metres that a knee moves to the inside of the leg
+    forehead: float | None = None  # height of the prop below the head: `lean` is found, so that the head rests on it
+    breath: tuple = (-1.6, 1.1)  # degrees that a full breath adds to `bend` and `nod`
+
+    def but(self, **changes): return replace(self, **changes)
+
+ANGLES = ('turn', 'lean', 'pside', 'twist', 'side', 'bend', 'look', 'tilt', 'nod')
+FLIPPED = ('turn', 'pside', 'twist', 'side', 'look', 'tilt')
+both = lambda task: dict(L=task(-1), R=task(1))
+
+def mirrored(key):
+    """The same pose on the other side."""
+    def flip(task):
+        if isinstance(task, Flat): return replace(task, x=-task.x, turn=-task.turn, knee=task.knee and (-task.knee[0], *task.knee[1:]))
+        if isinstance(task, (Kneel, Palm)): return replace(task, x=-task.x)
+        return task
+    swap = lambda d, f=lambda v: v: {OTHER[k]: f(v) for k, v in d.items()}
+    return key.but(feet=swap(key.feet, flip), hands=swap(key.hands, flip), shoulders=swap(key.shoulders), knees_in=swap(key.knees_in),
+                   hips=key.hips and (-key.hips[0], *key.hips[1:]), weight=1 - key.weight, **{n: -getattr(key, n) for n in FLIPPED})
+
+
+# --- Geometry
+
+def slerp(A, B, t):
+    """Between two rotations."""
+    if t <= 0: return A
+    if t >= 1: return B
+    R = B @ A.T; w = math.acos(max(-1, min(1, (np.trace(R) - 1) / 2)))
+    if w < 1e-6: return B
+    return rot(unit(V(R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1])), math.degrees(w) * t) @ A
+
+def aim(a, b, t):
+    v = a * (1 - t) + b * t
+    return unit(v) if np.linalg.norm(v) > 1e-3 else a
+
+def lerp(a, b, t): return a + (b - a) * t
+def angle(a, m, c): return math.degrees(math.acos(max(-1, min(1, unit(a - m) @ unit(c - m)))))
+
+
+class Skinned:
+    """Some vertices of the skin, posed quickly."""
+    def __init__(self, rig, vertices):
+        keep = np.isin(rig.owner, vertices); index = np.full(len(rig.spans), -1); index[vertices] = np.arange(len(vertices))
+        self.parts = index[rig.owner[keep]], rig.bones[keep], rig.bind[keep], len(vertices)
+    def __call__(self, M): return fast.skin(M, *self.parts)
+
+
+class Figure(Body):
+    """TalktoFit's body, with feet and hands that find the ground by themselves."""
+    def __init__(self, rig):
+        super().__init__(rig)
+        self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
+        near = lambda k, joint, r: np.linalg.norm(q - self.p[joint + k], axis=1) < r
+        self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
+        # The front of the knee and the shin, without the calf, which is on the other side.
+        self.shins = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & near(k, 'knee', .13 * self.S))[0]) for k in 'LR'}
+        self.head_skin = Skinned(rig, np.nonzero(own == J.index('head'))[0])
+        self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
+
+    def plant(self, task, k):
+        """Ankle and turn of a standing foot. The lowest part of the sole is on the ground, and the ball stays in place."""
+        F = yaw(task.turn) @ pitch(task.heel); S = self.S
+        ball = F @ V(0, 0, self.ball[2] - self.p['ankle' + k][2])
+        return V(task.x * S - ball[0], task.y - (self.foot[k] @ F.T)[:, 1].min(), task.z * S - ball[2]), F
+
+    def kneel(self, task, k, sd):
+        """Knee, ankle, and turn of the foot of a leg that kneels."""
+        F = yaw(sd * task.toe_in) @ pitch(task.foot); S = self.S
+        knee = V(task.x * S, task.y + self.knee_y, task.z * S)
+        ankle_y = task.y - (self.foot[k] @ F.T)[:, 1].min(); fall = ankle_y - knee[1]
+        back = math.sqrt(self.shin ** 2 - fall ** 2); d = yaw(sd * task.toe_in) @ V(0, 0, -back)
+        return knee, knee + d + V(0, fall, 0), F
+
+    def as_flat(self, task, k, sd):
+        """The standing foot that has the same place as the foot of a kneeling leg with its toes tucked under."""
+        _, ankle, F = self.kneel(task, k, sd); ball = ankle + F @ V(0, 0, self.ball[2] - self.p['ankle' + k][2])
+        return Flat(ball[0] / self.S, ball[2] / self.S, sd * task.toe_in, task.foot, (0, 0, 1), task.y)
+
+    def free(self, task, k, sd, shoulder, A):
+        """The hand at the end of an arm that is given by its angles."""
+        m = lambda v: unit(A @ V(sd * v[0], v[1], v[2])); u, el = m(task.u), m(task.el)
+        el = unit(el - u * (el @ u)); e = math.radians(max(task.eb, 3)); d = math.cos(e) * u - math.sin(e) * el; f = -math.sin(e) * u - math.cos(e) * el
+        fore = self.p['wrist' + k] - self.p['elbow' + k]; F0 = fast.turn(fore, Z, d, f); Q = F0 @ rot(unit(fore), task.tw * sd)
+        return shoulder + u * self.upper + d * self.fore + Q @ self.grip[k], Q, el
+
+
+# --- Motion
+
+@dataclass
+class Moment:
+    """`seconds` to get from the moment before into `key`. `when` gives a hand or foot its own part of that time, from 0 to 1,
+    so that it steps before or after another one: {'footL': (0, .5)}."""
+    seconds: float
+    key: Key
+    when: dict = field(default_factory=dict)
+
+@dataclass
+class Clip:
+    """`enter` starts with the time spent in the first key. `hold` is the seconds of one breath in the last key of the
+    entrance, or the moments of a loop that ends where it starts. The exit starts from the held pose."""
+    enter: list
+    hold: object
+    exit: list
+    breath: list  # (seconds from the start, 'inhale' or 'exhale')
+    props: list = field(default_factory=list)  # (name, parts) from props.py
+    camera: tuple = (35, 12)  # azimuth and elevation in degrees
+    rig: str = 'palm'
+    sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
+    lift: float = .07  # how high a foot goes when it takes a step
+    note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+
+
+class Motion:
+    """One clip on one body, solved for every frame."""
+    FPS = 30
+
+    def __init__(self, figure, clip):
+        self.b, self.clip = figure, clip
+        hold = clip.hold if isinstance(clip.hold, list) else [Moment(clip.hold, clip.enter[-1].key)]
+        count = lambda moments: round(sum(m.seconds for m in moments) * self.FPS)
+        E, H, X_ = count(clip.enter), count(hold), count(clip.exit)
+        # The hold starts where the entrance ends, and its last frame is its first one again.
+        self.segments = dict(enter=[0, E - 1], hold=[E, E + H], exit=[E + H + 1, E + H + X_])
+        self.steps = []; at = 0; last = clip.enter[0].key
+        for m in clip.enter + hold + clip.exit:
+            self.steps.append((at, at + m.seconds, last, m)); at += m.seconds; last = m.key
+        self.seconds = at; self.keys = {}; self.breaths = self.lungs(E / self.FPS, (E + H) / self.FPS)
+        self.frames = [self.solve(f / self.FPS) for f in list(range(E + H + 1)) + [E + H + 1 + f for f in range(X_)]]
+        self.M = np.array([M for M, _ in self.frames]); self.M[E + H] = self.M[E]; self.W = [w for _, w in self.frames]
+
+    def full(self, t):
+        """How full the lungs are, from 0 to 1."""
+        i = max(i for i, (at, _) in enumerate(self.breaths) if at <= t + 1e-9); at, start, end, stop = self.breaths[i][0], *self.breaths[i][1]
+        return lerp(start, stop, .5 - .5 * math.cos(math.pi * min(1, (t - at) / (end - at))))
+
+    def lungs(self, begin, last):
+        """[(start, (level at the start, end, level at the end))] of each breath. The loop of the hold must end as full as it starts."""
+        breath = self.clip.breath; ends = [at for at, _ in breath[1:]] + [self.seconds]; stops = [1. if phase == 'inhale' else 0. for _, phase in breath]
+        for i, end in enumerate(ends[:-1]):
+            # The loop goes from an inhale into an inhale, as in Cat-Cow: that breath is half done at the seam.
+            if (abs(end - begin) < 1e-6 or abs(end - last) < 1e-6) and self.phase(last - 1e-3) == self.phase(begin): stops[i] = .5
+        starts = [1 - round(stops[0])] + stops[:-1]; return [(at, (start, end, stop)) for (at, _), start, end, stop in zip(breath, starts, ends, stops)]
+
+    def phase(self, t): return [phase for at, phase in self.clip.breath if at <= t + 1e-9][-1]
+
+    def found(self, key):
+        """The key with the hips and lean that it asks to find, once."""
+        if id(key) not in self.keys: self.keys[id(key)] = key, found(self.b, key)
+        return self.keys[id(key)][1]
+
+    def solve(self, t):
+        s0, s1, a, moment = next((q for q in self.steps if t <= q[1] + 1e-9), self.steps[-1]); x = (t - s0) / (s1 - s0)
+        if x > 1 - 1e-6: a = moment.key
+        return pose(self.b, self.found(a), self.found(moment.key), x, self.full(t), moment.when, self.clip.lift)
+
+
+# --- One pose
+
+def found(b, key):
+    """Hips over the feet for a figure that stands, and the lean that puts the head on its prop."""
+    if key.forehead is not None:
+        key = key.but(lean=pose(b, key, key)[1]['lean'])
+    if any(isinstance(task, Kneel) for task in key.feet.values()): return key.but(hips=tuple(pose(b, key, key)[1]['hips'] / b.S))
+    if key.hips is not None: return key
+    hips = b.p['hips'].copy()
+    for _ in range(60):
+        now = key.but(hips=tuple(hips / b.S)); _, w = solved(b, now, now); feet = {k: b.plant(key.feet[k], k) for k in 'LR'}
+        target = sum(share * (feet[k][0] + feet[k][1] @ V(0, 0, .5 * (b.toe + b.heel) - b.p['ankle' + k][2])) for k, share in (('L', 1 - key.weight), ('R', key.weight)))
+        error = (b.com(w) - target) * V(1, 0, 1); P = trunk(key)[0]; top = []
+        reach = math.sqrt(b.thigh ** 2 + b.shin ** 2 - 2 * b.thigh * b.shin * math.cos(math.radians(key.knee)))
+        for k in 'LR':
+            d = hips + P @ (b.p['hip' + k] - b.p['hips']) - feet[k][0]; top.append(math.sqrt(max(.01, reach ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1])
+        hips = hips - .8 * error + V(0, min(top), 0)
+        if np.abs(error).max() < 2e-4 and abs(min(top)) < 1e-4: break
+    return key.but(hips=tuple(hips / b.S))
+
+def angles(w):
+    """The inside angles that Wanda's keyframes name: 180 is straight. `trunk` is how far the trunk rises from the floor to the head."""
+    line = dict(knee=('hip', 'knee', 'ankle'), elbow=('shoulder', 'elbow', 'wrist'), hip=('shoulder', 'hip', 'knee'), arm=('elbow', 'shoulder', 'hip'))
+    t = w['neck'] - w['hips']; out = {n + k: angle(*(w[j + k] for j in joints)) for n, joints in line.items() for k in 'LR'}
+    return dict(out, trunk=math.degrees(math.atan2(t[1], math.hypot(t[0], t[2]))))
+
+def fit(b, make, start, goals):
+    """Finds the numbers for `make(*numbers)` that give a key with these goals: {name in angles() or function of the joints: value}."""
+    def off(x): w = pose(b, k := found(b, make(*x)), k)[1]; now = angles(w); return np.array([(n(w) if callable(n) else now[n]) - v for n, v in goals.items()])
+    start = np.array(start, float); best = np.inf, start; tries = np.random.default_rng(1)
+    for attempt in range(8):      # a limb that is stretched out has no slope to follow, so start again nearby
+        x = start + (tries.uniform(-1, 1, len(start)) * np.where(np.abs(start) > 5, 12, .10) if attempt else 0); e = off(x)
+        for _ in range(25):
+            if np.abs(e).max() < best[0]: best = np.abs(e).max(), x
+            if best[0] < .05: return make(*best[1])
+            steps = np.where(np.abs(x) > 5, .5, .005); J = np.array([(off(x + np.eye(len(x))[i] * steps[i]) - e) / steps[i] for i in range(len(x))]).T * steps
+            x = x - np.linalg.solve(J.T @ J + .02 * np.eye(len(x)), J.T @ e) * steps * .8; e = off(x)
+            if not np.isfinite(e).all(): break
+    if best[0] > 1: print(f'fit is {best[0]:.1f} off its goals')
+    return make(*best[1])
+
+def trunk(p):
+    P = yaw(p.turn) @ pitch(p.lean) @ roll(p.pside); C = P @ yaw(p.twist) @ roll(p.side) @ pitch(p.bend)
+    return P, C, C @ yaw(p.look) @ roll(p.tilt) @ pitch(p.nod)
+
+SOFT = .998      # how long a limb may get, as a share of its full length: about 173 degrees
+
+def pose(f, a, b, t=1., full=0., when={}, lift=.07):
+    """The pose `t` of the way from key a to key b. Knees that kneel, and a head that rests on a prop, find it.
+    The body moves towards hands that rest somewhere, so that they stay there and the elbows stay soft."""
+    lean = 0.; pull = V(0, 0, 0)
+    for _ in range(40):
+        M, w = solved(f, a, b, t, full, when, lift, lean, pull); off = 0
+        for shoulder, wrist in w['arms']:
+            d = wrist - shoulder; far = np.linalg.norm(d) - SOFT * f.arm
+            if far <= 0: continue
+            off = max(off, far); move = unit(d) * far * .5
+            # The thighs hold the hips of a figure that kneels, so its chest comes down instead.
+            if all(isinstance(q.feet[k], Kneel) for q in (a, b) for k in 'LR'): lean += math.degrees(-move[1] / (.5 * f.S)); move[1] = 0
+            pull = pull + move
+        lows = [f.shins[k](M)[:, 1].min() - b.feet[k].y for k in 'LR' if isinstance(a.feet[k], Kneel) and isinstance(b.feet[k], Kneel)]
+        if lows: off = max(off, abs(np.mean(lows))); f.knee_y -= np.mean(lows)      # the same for both, because one pair of hips has to fit them
+        if a.forehead is not None and b.forehead is not None:
+            low = f.head_skin(M)[:, 1].min() - b.forehead; off = max(off, abs(low)); lean += math.degrees(low / (.62 * f.S)); w['on']['head'] = b.forehead
+        if off < 4e-4: break
+    w['lean'] = b.lean + lean
+    return M, w
+
+def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
+    S = f.S; x = float(ease(t)); air = lerp(V(*a.breath), V(*b.breath), x) * full
+    def own(limb):
+        from_, to = when.get(limb, (0, 1)); return float(ease((t - from_) / (to - from_)))
+    p = b.but(**{n: lerp(getattr(a, n), getattr(b, n), x) for n in ANGLES}); p = p.but(lean=p.lean + lean, bend=p.bend + air[0], nod=p.nod + air[1])
+    P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees = {}
+    for sd, k in SIDES:
+        A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
+        if isinstance(A, Kneel) and isinstance(B, Kneel):
+            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in')})
+            knees[k], ankle, F = f.kneel(task, k, sd); feet[k] = ankle, F, None
+            still = abs(A.x - B.x) + abs(A.z - B.z) < 1e-6
+            if still: on['knee' + k] = task.y
+            if still: on['foot' + k] = task.y      # also while it turns: its lowest part stays on the ground
+            continue
+        A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
+        step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
+        task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'turn', 'heel', 'y')}); ankle, F = f.plant(task, k)
+        if moves and 0 < x_ < 1:
+            ankle = ankle + V(0, lift * S * math.sin(math.pi * x_) ** 1.2, 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
+            ankle = ankle - d * max(0, 1 - SOFT * (f.thigh + f.shin) / np.linalg.norm(d))      # no straight knee on the way
+        else:
+            on['ball' + k] = task.y
+            if abs(task.heel) < .5: on['heel' + k] = task.y
+        ahead = lambda q: V(*q.knee) if q.knee else yaw(q.turn) @ Z
+        feet[k] = ankle, F, aim(unit(ahead(A)), unit(ahead(B)), x_)
+    for sd, k in SIDES:
+        if k not in knees: continue
+        # The hips are as high as the thighs hold them.
+        for _ in range(4):
+            h = P @ (f.p['hip' + k] - f.p['hips']); d = hips + h - knees[k]; hips = hips + V(0, math.sqrt(max(1e-4, f.thigh ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1], 0)
+    for sd, k in SIDES:
+        if k in knees:
+            hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; line = unit(ankle - hip); out = knees[k] - hip
+            feet[k] = ankle, F, unit(out - line * (out @ line))
+        inward = lerp(a.knees_in[k], b.knees_in[k], x)
+        if inward:
+            hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, pole = feet[k]; line = unit(ankle - hip); knee, _ = fast.two_bone(hip, ankle, f.thigh, f.shin, pole)
+            middle = hip + line * ((knee - hip) @ line); r = knee - middle; side = unit(np.cross(line, r)); toes = F @ (X * -sd); side = side * (1 if side @ toes > 0 else -1)
+            feet[k] = ankle, F, unit(rot(np.cross(r, side), math.degrees(inward / np.linalg.norm(r))) @ r)
+    waist = hips + P @ (f.p['waist'] - f.p['hips']); shifts, hands = {}, {}; arms = []
+    for sd, k in SIDES:
+        x_ = own('hand' + k); extra = lerp(V(*a.shoulders[k]), V(*b.shoulders[k]), x); spots = []
+        def girdle(task):
+            """A raised arm takes the shoulder along, as in TalktoFit."""
+            if not isinstance(task, Free): return V(0, 0, 0)
+            c = C.T @ (C if task.chest else yaw(p.turn)) @ unit(V(sd * task.u[0], *task.u[1:])); up = float(ease((math.degrees(math.acos(max(-1, min(1, -c[1])))) - 50) / 115))
+            return V(-sd * .020 * up, .040 * up, .012 * max(0, c[2]) * (1 - up) - .024 * max(0, -c[2]))
+        shift = lerp(girdle(a.hands[k]), girdle(b.hands[k]), x_) + V(sd * extra[0], extra[1] + .005 * full, extra[2]); shifts[k] = shift
+        shoulder = waist + C @ (f.p['shoulder' + k] - f.p['waist'] + shift)
+        for q, turn in ((a.hands[k], a.turn), (b.hands[k], b.turn)):
+            if isinstance(q, Free): spots.append(f.free(q, k, sd, shoulder, C if q.chest else yaw(p.turn))); continue
+            T = yaw(turn); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ around(k, V(-sd, 0, 0), f)(Z); low = f.lay(k, around(k, V(-sd, 0, 0), f)(Z), 0, 0)[1]
+            el = unit(T @ V(sd * q.el[0], *q.el[1:]))
+            if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
+            else: spots.append((T @ V(sd * q.out * S, q.y * S, q.far - low), T @ pitch(-90) @ T.T @ Q, el))
+        (g0, Q0, e0), (g1, Q1, e1) = spots; far = [min(1, np.linalg.norm(g - q @ f.grip[k] - shoulder) / f.arm) for g, q, _ in spots]; rests = b.hands[k] if x_ == 1 or a.hands[k] == b.hands[k] else a.hands[k] if x_ == 0 else None
+        if rests is not None and not isinstance(rests, Free): on['hand' + k] = rests
+        # A hand that moves on the floor is lifted a little.
+        up = .03 * S * math.sin(math.pi * x_) if type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k] else 0
+        at = lerp(g0, g1, x_) + V(0, up, 0)
+        # A hand comes to a wall, and leaves it, from the front.
+        if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall): at = at - yaw(b.turn) @ Z * .10 * S * math.sin(math.pi * x_) ** .8
+        Q = slerp(Q0, Q1, x_)
+        if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
+        if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
+        hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)
+    M, w = f.solve(dict(hips=hips, pelvis=P, chest=C, head=H, feet=feet, hands=hands, shoulders=shifts))
+    w['on'] = on; w['arms'] = arms; w['com'] = f.com(w); w['chest'], w['pelvis'], w['turns'] = C, P, {k: feet[k][1] for k in 'LR'}; w['bent'] = math.degrees(math.acos(max(-1, min(1, (np.trace(C.T @ H) - 1) / 2))))
+    return M, w

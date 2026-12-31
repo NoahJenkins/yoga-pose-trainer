@@ -1,6 +1,8 @@
 # Yoga Pose Trainer: UX & Visual Design Spec (v1, pre-factory)
 
-**Changelog:** v1.2, 2026-12-30 — switched the 3D viewer to the TalktoFit-style male and female anatomical mannequins, added muscle highlights, wrong-form views, props, and `/licenses`; applied Wanda's updated safety, content fields, difficulty labels, starter set, and streak rules.
+**Changelog:** 2026-12-31 — Claude takes over Wanda's safety sign-off, by Noah's decision (§13.5).
+
+v1.2, 2026-12-30 — switched the 3D viewer to the TalktoFit-style male and female anatomical mannequins, added muscle highlights, wrong-form views, props, and `/licenses`; applied Wanda's updated safety, content fields, difficulty labels, starter set, and streak rules.
 
 v1.1, 2026-12-30 — applied Jarvis's engineering decisions, added the no-clip state and single-level undo, applied Noah's product decisions, and aligned pose detail with Wanda's `poses.md` fields.
 
@@ -8,7 +10,7 @@ v1.1, 2026-12-30 — applied Jarvis's engineering decisions, added the no-clip s
 |---|---|
 | **Owner (design)** | Emma · Creative Director |
 | **Engineering lead** | Jarvis · Lead Engineer (hands off to the software factory) |
-| **Pose content & safety** | Wanda · Health & Fitness |
+| **Pose content & safety** | Wanda · Health & Fitness, an AI role. Claude signs off clips and pictures (§13.5) |
 | **Status** | v1.2 for review, Dec 30, 2026 |
 | **Stack (v1)** | React + Vite + TypeScript, three.js with TalktoFit's vendored player, static hosting on Vercel Hobby. Working name: "Yoga Pose Trainer". **No accounts.** All progress lives in the browser. |
 
@@ -75,7 +77,7 @@ v1.1, 2026-12-30 — applied Jarvis's engineering decisions, added the no-clip s
 | Content | Pose content is static JSON shipped with the build (`/content/poses.json`; `/content/flows.json` in product v1.1), validated against the schema in §14 at build time. |
 | Fonts | Self-hosted via `@fontsource` packages (Fraunces, Nunito Sans). No runtime calls to Google Fonts. |
 | Icons | `lucide-react`. |
-| Animation production | **Decided:** generate clips from Wanda's keyframes and hold times on TalktoFit's male and female bodies, using TalktoFit's Python motion solver. No video or motion capture. Every clip and mistake variant needs Wanda's separate approval for both bodies (§13.5). |
+| Animation production | **Decided:** generate clips from Wanda's keyframes and hold times on TalktoFit's male and female bodies, using TalktoFit's Python motion solver. No video or motion capture. Every clip and mistake variant needs its own approval by Claude for both bodies (§13.5). |
 | SRS algorithm | **Decided: SM-2**, with four grades (Again / Hard / Good / Easy), specified in §15. Undo is v1 and covers the last rating only (§5.4). |
 | Analytics | None in v1 (keeps it free and private). |
 | Offline | **Decided: no PWA or offline mode in v1.** A service worker is a follow-up. |
@@ -905,7 +907,7 @@ Desktop: same sections in a single centered column, max-width 640px.
 
 ### 5.8 No safety-approved clip (v1 launch state)
 
-Only Wanda's finished poses, up to 36, ship as flash cards at launch. Availability is checked **for the selected body**. A published pose is **playable in 3D** only when that body's approved clip set exists: Wanda approved it against the animation safety checklist in `poses.md` §6, and both the **enter** and **hold** clips exist (Cat–Cow: **enter** and **alternate**). If the status is `none`, `draft`, or `pending-review`, or the clip data is missing, show the **no-clip state**. Do not load or render unapproved clips in production.
+Only Wanda's finished poses, up to 36, ship as flash cards at launch. Availability is checked **for the selected body**. A published pose is **playable in 3D** only when that body's approved clip set exists: Claude approved it against the animation safety checklist in `poses.md` §6, and both the **enter** and **hold** clips exist (Cat–Cow: **enter** and **alternate**). If the status is `none`, `draft`, or `pending-review`, or the clip data is missing, show the **no-clip state**. Do not load or render unapproved clips in production.
 
 This is a normal content state, not an error: no retry button, no warning color, no loading label.
 
@@ -1538,7 +1540,7 @@ The viewer follows the look of [TalktoFit 3D Exercises](https://cihataykas.githu
 **Props**
 - v1 models at least a **block** and a **strap**; add a **cushion/bolster** (also reused for folded blankets), a stable **chair**, and a **wall** where possible (`poses.md` §4, "Props for 3D views").
 - Render props as simple matte shapes in neutral mid-gray (`#8C8C8C` to `#A6A6A6`), distinct from the light-gray body and from red muscle highlights. The wall is a plain light-gray plane with a subtle edge; the strap is a flat band.
-- Props appear in the default animation or in a modified view when Wanda's content uses them. List visible props under the canvas ("Props: Block"). Props stay stable and must not intersect the body.
+- Props appear in the default animation or in a modified view when Wanda's content uses them. List visible props under the canvas ("Props: Block"). If a prop needs a safe setup that Wanda's text does not describe, a short note next to the viewer says how, such as the stacked blocks in Child's Pose. Props stay stable and must not intersect the body.
 - **Always keep the written modification**, whether or not a prop is modeled. If a prop or modification isn't modeled, show the full written modification and don't animate a body resting on an invisible prop.
 
 ### 13.2 Camera defaults
@@ -1578,7 +1580,7 @@ Concept: [character-concept.png](character-concept.png) (SVG illustration, direc
 **Production pipeline (decided):**
 1. **A TalktoFit-format fixture may be used in development and tests**, stored outside production assets. Production only plays safety-approved clips; poses without one show the no-clip state (§5.8).
 2. **Generate each pose from Wanda's `keyframes` and hold times on TalktoFit's male and female bodies**, using TalktoFit's Python motion solver. No video or motion capture is used.
-3. **Approval is per body:** Wanda must sign off separately on every correct-form clip, every modified clip, and every wrong-form variant, for both the male and female bodies, before learners can see it.
+3. **Approval is per body:** Claude, who took over the safety sign-off from the AI role Wanda on December 31, 2026, must sign off separately, in a session that Noah asks for and against `poses.md` §6, on every correct-form clip, every modified clip, and every wrong-form variant, for both the male and female bodies, before learners can see it.
 
 **Playback approach (decided): entrance, then breathing hold.** Each pose plays its **enter** clip once to move into the pose, then seamlessly switches to a looping **hold** clip with subtle, continuous breathing.
 
@@ -1600,7 +1602,7 @@ Store male and female versions separately in `<poseId>-male.bin` and `<poseId>-f
 - **Pose detail:** auto-play **enter** once, then repeat **hold** until the user pauses or leaves. Never show breath-retention cues.
 - **Cat–Cow exception:** Cat–Cow alternates between Cow (inhale) and Cat (exhale) and has no static hold. It plays the short entrance/start into tabletop, then loops `pose__cat-cow__alternate`: Cow → Cat → neutral, with continuous breathing. In the media schema, store this alternating loop in the `hold` field and set `media.playback = "alternate"`. Flash cards for Cat–Cow play the same alternating loop; its still images show one representative frame, and reduced motion steps through the keyframes.
 - **Pause / speed / timeline:** pause and speed (1×, 0.5×) apply to all clips. Add a small **Replay** control to restart the entrance; previous/next keyframe navigation is also available through the Keyframes list and keyboard shortcuts (§9). The timeline shows **enter** followed by one **hold** (or **alternate**) cycle; the playhead repeats within the looping segment. Restarting from the beginning plays **enter** again. Frame counter: `current frame / total frames` at 30 fps.
-- **Wrong form:** default to correct form. Choosing **Wrong form** shows a pill for each approved `wrong_form_variants` item, labeled with its `label`, and selects the first one. Selecting any pill shows that one variant only; the selected pill has a check mark and `aria-pressed="true"`. Transition slowly from the correct held pose over 2–3 seconds, keeping breathing continuous. Highlight only the relevant stressed area in red, with the text legend **"Stressed area: {area}"**. The warning **"Don't do this — wrong form"** and Wanda's `correction` appear before the transition starts and remain visible the entire time wrong form is shown, including while paused or scrubbing. Switching back to correct form removes the warning. Leaving the page or opening another pose resets to correct form.
+- **Wrong form:** default to correct form. Choosing **Wrong form** shows a pill for each approved `wrong_form_variants` item, labeled with its `label`, and selects the first one. Selecting any pill shows that one variant only; the selected pill has a check mark and `aria-pressed="true"`. Transition slowly from the correct held pose over 2–3 seconds, keeping breathing continuous. Highlight only the relevant stressed area in red, with the text legend **"Stressed area: {area}"**. The area says what is marked, such as "lower ribs and lower back". The warning **"Don't do this — wrong form"** and Wanda's `correction` appear before the transition starts and remain visible the entire time wrong form is shown, including while paused or scrubbing. Switching back to correct form removes the warning. Leaving the page or opening another pose resets to correct form.
 - **Text-only mistakes:** `text_only_mistakes` are listed as text only and never generate a 3D view.
 - **Flash cards and thumbnails:** **correct form only**. No wrong-form toggle, no wrong-form stills. Flash cards show the held pose with the **hold** loop on both sides (Cat–Cow: alternating loop).
 - **Reduced motion:** do not play clips; show still frames (§10.4).
@@ -1617,7 +1619,7 @@ Store male and female versions separately in `<poseId>-male.bin` and `<poseId>-f
 This TalktoFit art direction replaces the previous Quaternius character. Don't use the TalktoFit name or logo as site branding.
 
 ### 13.7 Still images
-Each published pose needs, for each body, stills for thumbnails and posters: `thumbnailUrl` (square, 512²) and `posterUrl` (held pose, 1024²). Poses with approved clips also need one still per keyframe for reduced motion, plus a still for each approved wrong-form variant and modified view used in reduced motion. **Thumbnails and all flash-card images show correct form only.** Render them with the same camera and lighting on white, with the default working-muscle highlight, to WebP. Store under `/public/poses/<poseId>/<male|female>/`. **Every published pose ships with a poster and thumbnail at launch**, including poses without a clip; render those from Wanda's held-pose keyframe and have Wanda review the still.
+Each published pose needs, for each body, stills for thumbnails and posters: `thumbnailUrl` (square, 512²) and `posterUrl` (held pose, 1024²). Poses with approved clips also need one still per keyframe for reduced motion, plus a still for each approved wrong-form variant and modified view used in reduced motion. **Thumbnails and all flash-card images show correct form only.** Render them with the same camera and lighting on white, with the default working-muscle highlight, to WebP. Store under `/public/poses/<poseId>/<male|female>/`. **Every published pose ships with a poster and thumbnail at launch**, including poses without a clip; render those from Wanda's held-pose keyframe and have Claude review the still.
 
 ---
 
@@ -1691,7 +1693,7 @@ export interface ClipRange {
 
 /** Media for one body. Every approval below is specific to this body. */
 export interface BodyMedia {
-  animationStatus: AnimationStatus; // A + W approval
+  animationStatus: AnimationStatus; // A + Claude's approval
   animationUrl?: string;         // A TTF1: <poseId>-male.bin or <poseId>-female.bin
   fps?: 30;
   playback?: "hold" | "alternate"; // A alternate only for cat-cow
