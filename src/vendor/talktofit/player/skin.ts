@@ -14,6 +14,23 @@ interface Joint {
   origin: Vector3
 }
 
+/** yoga: one leg whose thigh and calf press on each other when the knee bends far. Centres are places on the body at rest. */
+interface Leg {
+  thigh: number
+  shin: number
+  hip: Vector3
+  knee: Vector3
+  ankle: Vector3
+  /** Vertices of the thigh and of the shin, each with its share of the joint. */
+  flesh: [vertex: number, side: 1 | -1, share: number][]
+}
+
+/** yoga: the joint centres of one leg at rest, from motions/body.py. x points to the side of the leg. */
+export const legCentres = (rig: string) =>
+  rig.endsWith('-female')
+    ? { hip: [0.082, 0.9, -0.022], knee: [0.089, 0.505, -0.038], ankle: [0.105, 0.08, -0.048] }
+    : { hip: [0.092, 0.955, -0.015], knee: [0.126, 0.53, -0.045], ankle: [0.145, 0.085, -0.066] }
+
 interface Path {
   samples: Float32Array
   keys: number
@@ -27,6 +44,8 @@ const qa = new Quaternion()
 const qb = new Quaternion()
 const va = new Vector3()
 const vb = new Vector3()
+const vc = new Vector3()
+const vd = new Vector3()
 
 function rotation(m: ArrayLike<number>, k: number, out: Quaternion) {
   matrix.set(m[k], m[k + 1], m[k + 2], 0, m[k + 4], m[k + 5], m[k + 6], 0, m[k + 8], m[k + 9], m[k + 10], 0, 0, 0, 0, 1)
@@ -123,6 +142,7 @@ export class Skin {
   readonly rest: Float32Array
   /** yoga: the vertices to mark for each region, from the clips of the wrong forms. */
   readonly spots = new Map<string, Uint16Array>()
+  private readonly legs: Leg[]
   private readonly real: Float64Array
   private readonly dual: Float64Array
 
@@ -190,6 +210,8 @@ export class Skin {
       }
       va.toArray(this.rest, 3 * i)
     }
+
+    this.legs = this.findLegs(names, h.rig)
 
     const source = rig.array('indices', Uint16Array)
     const faces = clip.array('faces', Uint16Array)
@@ -292,6 +314,7 @@ export class Skin {
       }
     }
     this.bend()
+    this.press()
     this.shade()
   }
 
@@ -363,6 +386,56 @@ export class Skin {
       points[3 * i] = x
       points[3 * i + 1] = y
       points[3 * i + 2] = z
+    }
+  }
+
+  private findLegs(names: string[], rig: string): Leg[] {
+    const { hip, knee, ankle } = legCentres(rig)
+    return ([[-1, 'L'], [1, 'R']] as const).flatMap(([s, side]) => {
+      const [thigh, shin] = [names.indexOf('thigh' + side), names.indexOf('shin' + side)]
+      if (thigh < 0 || shin < 0) return []
+      const flesh: Leg['flesh'] = []
+      for (let i = 0, c = 0; i < this.spans.length; i++) {
+        let [above, below] = [0, 0]
+        for (let j = 0; j < this.spans[i]; j++, c++) {
+          if (this.bones[c] === thigh) above += this.bind[4 * c + 3]
+          if (this.bones[c] === shin) below += this.bind[4 * c + 3]
+        }
+        if (above + below > 0) flesh.push(above >= below ? [i, 1, above] : [i, -1, below])
+      }
+      const at = ([x, y, z]: number[]) => new Vector3(s * x, y, z)
+      return [{ thigh, shin, hip: at(hip), knee: at(knee), ankle: at(ankle), flesh }]
+    })
+  }
+
+  /**
+   * yoga: behind a knee that bends far, the thigh and the calf flatten where they meet, as soft flesh does. Without this
+   * the two would go into each other. They meet on the plane through the knee that halves its angle.
+   */
+  private press() {
+    const { now, points } = this
+    for (const { thigh, shin, hip, knee, ankle, flesh } of this.legs) {
+      apply(now, 12 * thigh, knee, va)
+      const up = apply(now, 12 * thigh, hip, vb).sub(va).normalize()
+      const down = apply(now, 12 * shin, ankle, vc).sub(va).normalize()
+      // From 0 at 120 degrees to 1 at 95 degrees, so that nothing jumps.
+      const strength = Math.min(1, Math.max(0, (120 - (up.angleTo(down) * 180) / Math.PI) / 25))
+      if (strength === 0) continue
+      const back = vd.copy(up).add(down).normalize()
+      const normal = up.sub(down).normalize()
+      for (const [vertex, side, share] of flesh) {
+        const [x, y, z] = [points[3 * vertex] - va.x, points[3 * vertex + 1] - va.y, points[3 * vertex + 2] - va.z]
+        const above = side * (x * normal.x + y * normal.y + z * normal.z)
+        if (above > 0.03) continue
+        // Up to the plane, with a round edge.
+        const over = (Math.sqrt(above * above + 0.01 ** 2) - above) / 2
+        // Only behind the knee, with a soft start.
+        const behind = Math.min(1, Math.max(0, (x * back.x + y * back.y + z * back.z) / 0.02))
+        const by = side * over * strength * behind * Math.min(1, 2 * share)
+        points[3 * vertex] += by * normal.x
+        points[3 * vertex + 1] += by * normal.y
+        points[3 * vertex + 2] += by * normal.z
+      }
     }
   }
 

@@ -33,7 +33,9 @@ const { keyframeFrame, heldKeyframe } = await server.ssrLoadModule("/src/viewer/
 const json = (path) => JSON.parse(readFileSync(join(root, path), "utf8"));
 let media = json("content/media.json");
 if (fixture) media = withFixtures(media, json("fixtures/media.json"));
-const { poses } = buildContent(readFileSync(join(root, "content/poses.md"), "utf8"), media, { review: true });
+// Also the drafts of a pose that content/poses.md holds back from the site.
+const { finished } = await server.ssrLoadModule("/fixtures/finished.ts");
+const { poses } = buildContent(finished(readFileSync(join(root, "content/poses.md"), "utf8")), media, { review: true });
 
 /** [path, name of the function in src/review/sheet.ts, its values] */
 const jobs = [];

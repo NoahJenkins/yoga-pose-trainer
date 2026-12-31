@@ -22,12 +22,13 @@ The clips follow Wanda's keyframes and times. Please also decide these points, w
 1. **Child's Pose, head support:** the chest is about 22° above the floor, and the head is about 10° from the line of the chest, so the neck
    stays in line with the spine. The forehead is then 29 cm above the floor. So the medium block of 15 cm stands on a second block on its low,
    wide side (10 cm), on one folded blanket of 4 cm. A note next to the pose says so. It is not Wanda's text.
-2. **Child's Pose, knees and hips:** the knees are wide, and the heels are under the hips with a small gap. The thighs and calves of the same
-   leg press into each other behind the knee, where a real leg is soft. The check does not measure that.
+2. **Child's Pose, legs:** the knees are wide, and the heels are under the hips with a small gap. The kneecaps and shins rest on the blanket, and the
+   feet go over its back edge to the floor. Behind the knee, the thigh and calf flatten where they meet, as soft flesh does.
 3. **Child's Pose, modification:** a folded blanket of about 3 cm also fills the gap between the hips and the heels. The head support is the same,
    the chest is about 21° above the floor, and the head is about 12° from its line.
-4. **Mountain Pose, ribs pushed forward:** the red mark covers the lower ribs in front and the lower back. The sheet of a wrong form also has
-   a view from the back.
+4. **Mountain Pose:** the crown rises 2.4–3 cm. The figure has no spine that straightens, so its trunk and neck get longer by 3 cm in all, and
+   it starts a little rounded. In "Ribs pushed forward", the lower ribs go 2.4 cm forward and the shoulders 1.5 cm. The red mark covers
+   the lower ribs in front and the lower back. The sheet of a wrong form also has a view from the back.
 5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing.
 
 ## For developers

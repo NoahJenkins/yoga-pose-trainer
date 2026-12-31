@@ -6,13 +6,13 @@
         "stillUrl": "/poses/mountain-pose/male/wrong-ribs-pushed-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose__wrong__ribs-pushed-forward-male.bin",
-        "contentHash": "84089d9ae32d9f2233ae0f50df9e82363d9e001c6512c5a638d821faf40d56c0"
+        "contentHash": "564161444d0ed7c58c3826753ad30048ef98c23bc4630e28bb103e4d614004b1"
       },
       "female": {
         "stillUrl": "/poses/mountain-pose/female/wrong-ribs-pushed-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose__wrong__ribs-pushed-forward-female.bin",
-        "contentHash": "6c4efc8390070c86f6bfbdf11f41aef8a26aef2a3a7dacc8e6006444702d9d20"
+        "contentHash": "2c35adf23215595be0a851c325ee59c210dd53b0ffbde0c9e496b23919cf1cd9"
       }
     },
     "mountain-pose__shoulders-raised": {
@@ -21,13 +21,13 @@
         "stillUrl": "/poses/mountain-pose/male/wrong-shoulders-raised.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose__wrong__shoulders-raised-male.bin",
-        "contentHash": "a37533b7d87729c468114d74f2a359c51f34d5102e20432c8c798626e42adfbb"
+        "contentHash": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe"
       },
       "female": {
         "stillUrl": "/poses/mountain-pose/female/wrong-shoulders-raised.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose__wrong__shoulders-raised-female.bin",
-        "contentHash": "67cea7f22aef0aeb8d4c68fbbe68ba611967fb1eb695d7696c7af3a3cde65f9b"
+        "contentHash": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae"
       }
     },
     "cat-cow__mostly-the-neck-moves": { "region": "neck" },
@@ -98,7 +98,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose-male.bin",
-        "contentHash": "be5ecccf792b84e9976e9b65230ae84065a791a62be14c467fb36c675a5b1ea9",
+        "contentHash": "9f65dc72c3c1cbf4f61c049f965be9562c309f37db9d31e9ff9d64c312e18dfa",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -120,7 +120,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/mountain-pose__modified-male.bin",
-            "contentHash": "c036798595a303fe99aafc6d627472c16e27b1c93f51fc4cc68562a9db695e77",
+            "contentHash": "c2c6038d3c1c8d17b2a42ee4a75a62c86ebce66668784aebd148e5f7ec048e27",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -152,7 +152,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/mountain-pose-female.bin",
-        "contentHash": "bef328e40290d90b67a5f7513225255c8c6b7dc2e524870ab65e37abac7f7df5",
+        "contentHash": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -174,7 +174,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/mountain-pose__modified-female.bin",
-            "contentHash": "a0ed115bd8211ff55a2931227958a20a6d8c2892d5328839e6999dc703eec26f",
+            "contentHash": "e41a627cee7f3eb62871adcc0023e7cdc00869b795e5b3e0f71c3c76f5d6a52f",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -209,7 +209,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-male.bin",
-        "contentHash": "57607d2fd0ff6eea40b7df48a916d617133241977020b2cf5a1d97da8f1b9cf6",
+        "contentHash": "ab2ebf4e88b489b83941ebb341a4b491807e09d9fc8436e0cde401915b7e8ea3",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -235,7 +235,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-male.bin",
-            "contentHash": "e3cfb75e88c535a9b938cd3a558baced75797003e857e7d73bc2f5211c8ed5cc",
+            "contentHash": "48d6796562048b03ad8524f084f9ed3aa89405ad5de89a6dcc258a4bfc225a7f",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -270,7 +270,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-female.bin",
-        "contentHash": "04304c23e18d6f68972d37586fe6080c68d9c2f53256a8f7d6d9bff43ee08184",
+        "contentHash": "7b40b8f1224f0d9fd7ffc6bd35c2f6e754aea89f7ab224198cc4934da5051c4e",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -296,7 +296,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-female.bin",
-            "contentHash": "c4be5591229d740ebe07ec78be7dc446a7be95109b5aa02bc29af7aa5d1898d6",
+            "contentHash": "9b2bfee196afb88c27329f8bcc1e59a4887fc6baebc00227b4a300442cdd1dcc",
             "clips": {
               "enter": {
                 "startFrame": 0,

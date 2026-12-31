@@ -29,6 +29,8 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
   the keyboard and the review sheets. A new size keeps the learner's angle. A reset stops what is left of a drag.
   The view comes to rest at the zoom limit.
 - **Look:** a neutral gray body, and matte gray props.
+- **Soft legs:** behind a knee that bends far, the thigh and calf flatten where they meet (`press()` in `skin.ts`). The upstream skin
+  lets them go into each other by up to 7 cm. It starts below an angle of 120°, so a leg that is almost straight stays as it was.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
   context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.
 - **Types:** `!` for this project's stricter TypeScript settings; `paint.ts` and `skin.ts` are left out of the type check

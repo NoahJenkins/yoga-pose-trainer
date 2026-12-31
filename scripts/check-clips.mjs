@@ -18,11 +18,13 @@ const { buildContent } = await load("/src/content/source.ts");
 const { clipRecords } = await load("/src/content/schema.ts");
 const { checkClips } = await load("/src/content/clips.ts");
 const { BUDGET, gzipped, kb } = await load("/src/content/budgets.ts");
-const { checkMotion } = await load("/src/content/motion.ts");
+const { checkMotion, lacksMeasure } = await load("/src/content/motion.ts");
 const { Asset, readClip } = await load("/src/vendor/talktofit/player/asset.ts");
 
 const media = JSON.parse(readFileSync(join(root, "content/media.json"), "utf8"));
-const { poses } = buildContent(readFileSync(join(root, "content/poses.md"), "utf8"), media, { review: true });
+// Also the drafts of a pose that content/poses.md holds back from the site.
+const { finished } = await load("/fixtures/finished.ts");
+const { poses } = buildContent(finished(readFileSync(join(root, "content/poses.md"), "utf8")), media, { review: true });
 const path = (url) => ["public", "review"].map((folder) => join(root, folder, url)).find(existsSync);
 const read = (url) => {
   const file = path(url);
@@ -39,7 +41,7 @@ else parentPort.on("message", (job) => parentPort.postMessage(move(job)));
 function move({ poseId, body, url }) {
   const pose = poses.find(({ id }) => id === poseId);
   const base = body === "male" ? pose.media : pose.media.female;
-  const { record } = clipRecords(pose).find(({ record }) => record.animationUrl === url);
+  const { record, path: at } = clipRecords(pose).find(({ record }) => record.animationUrl === url);
   const isWrong = !record.clips;
   const clip = readClip(buffer(isWrong ? base.animationUrl : url));
   const rigName = clip.header.rig;
@@ -48,6 +50,7 @@ function move({ poseId, body, url }) {
     poseId, clip, rig,
     clips: isWrong ? base.clips : record.clips,
     wrong: isWrong ? readClip(buffer(url)) : undefined,
+    wrongId: isWrong ? pose.mistakeVariants[at[1]].id : undefined,
     mirrorOf: record === base.mirrored ? readClip(buffer(base.animationUrl)) : undefined,
   });
   return problems.map((problem) => `${url} ${problem}`);
@@ -81,6 +84,8 @@ async function main() {
         if (!signOff.includes(file.hash.slice(0, 12)) || !existsSync(join(root, sheet))) {
           problems.push(`/poses/${pose.id}: the review has no picture of ${url} as it is now: npm run review:render -- ${pose.id}`);
         }
+        const variant = at[0] === "mistakeVariants" && pose.mistakeVariants[at[1]];
+        if (variant && lacksMeasure(variant.id, variant.animation)) problems.push(`${url} moves by a number that nothing measures: add ${variant.id} to MOVES in src/content/motion.ts`);
         const folder = existsSync(join(root, "public", url)) ? "public" : "review";
         if ((folder === "public") !== (status === "approved")) problems.push(`${url} is ${status} but in ${folder}/`);
         if (at.length === (body === "male" ? 1 : 2) || at[0] === "mistakeVariants") size += gzipped(path(url));

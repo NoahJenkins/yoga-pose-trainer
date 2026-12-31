@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import { finished } from "../../fixtures/finished";
@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, REQUIRED } from "./motion";
+import { checkMotion, lacksMeasure, LIMITS, REQUIRED } from "./motion";
 import { clipRecords } from "./schema";
 import { buildContent, type MediaFile } from "./source";
 
@@ -177,26 +177,52 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       }
     });
   const changed = (part: number[], values: Record<number, number>) => part.map((value, i) => values[i] ?? value);
-  /** Child's Pose, with a change to its header. */
-  const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>) => void) => {
+  /** Child's Pose, with a change to its header or arrays. */
+  const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>, rig: Asset<RigHeader>) => void, body: "male" | "female" = "male") => {
     const { media } = drafts.find(({ id }) => id === "childs-pose")!;
-    const clip = readClip(read(media.animationUrl!)!.bytes.slice().buffer);
-    change(clip.header, clip);
+    const record = body === "male" ? media : media.female;
+    const clip = readClip(read(record.animationUrl!)!.bytes.slice().buffer);
     const { rig: name } = clip.header;
     const rig = new Asset<RigHeader>(
       JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
       read(`/data/rigs/${name}.bin`)!.bytes.buffer,
     );
-    return checkMotion({ poseId: "childs-pose", clip, rig, clips: media.clips! }).join("\n");
+    change(clip.header, clip, rig);
+    return checkMotion({ poseId: "childs-pose", clip, rig, clips: record.clips! }).join("\n");
   };
-  /** The wrong form with raised shoulders, with one joint moved to the side, in metres. */
-  const shrugged = (joint = "footR", shift = 0) => {
-    const wrong = readClip(read(pose.mistakeVariants[1]!.male.animationUrl!)!.bytes.slice().buffer);
+  /** Lifts the ankles of a figure that kneels, by a turn of the shins about the knees. */
+  const liftShins = (degrees: number) => childs((_, clip, rig) => {
+    const { joints } = rig.header;
+    const matrices = clip.floats("good");
+    const [sin, cos] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)];
+    // The knee centre of the male body at rest.
+    for (const [side, x] of [["L", -0.126], ["R", 0.126]] as const) {
+      for (let i = 12 * joints.indexOf(`shin${side}`); i < matrices.length; i += 12 * joints.length) {
+        const row = (r: number) => matrices[i + 4 * r]! * x + matrices[i + 4 * r + 1]! * 0.53 - matrices[i + 4 * r + 2]! * 0.045 + matrices[i + 4 * r + 3]!;
+        const [y0, z0] = [row(1), row(2)];
+        for (let c = 0; c < 4; c++) {
+          const [y, z] = [matrices[i + 4 + c]! - (c === 3 ? y0 : 0), matrices[i + 8 + c]! - (c === 3 ? z0 : 0)];
+          matrices[i + 4 + c] = cos * y - sin * z + (c === 3 ? y0 : 0);
+          matrices[i + 8 + c] = sin * y + cos * z + (c === 3 ? z0 : 0);
+        }
+      }
+    }
+  });
+  /** A wrong form, with some joints moved along an axis (0 to the side, 1 up, 2 forward), in metres. */
+  const wrongForm = (index: number, moved = /^$/, axis = 0, by = 0) => {
+    const { id, male } = pose.mistakeVariants[index]!;
+    const wrong = readClip(read(male.animationUrl!)!.bytes.slice().buffer);
     const { joints } = rig.header;
     const matrices = wrong.floats("wrong");
-    for (let i = 12 * joints.indexOf(joint) + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += shift;
-    return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong }).join("\n");
+    joints.forEach((joint, j) => {
+      if (moved.test(joint)) for (let i = 12 * j + 4 * axis + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += by;
+    });
+    return checkMotion({ poseId: pose.id, clip: open(), rig, clips: pose.media.clips!, wrong, wrongId: id }).join("\n");
   };
+  const withClips = (clips: object) =>
+    checkMotion({ poseId: pose.id, clip: open(), rig, clips: { ...pose.media.clips!, ...clips } }).join("\n");
+  /** All joints but those of the legs. */
+  const UPPER_BODY = /^(?!pelvis|thigh|shin|foot)/;
   /** Takes the support of some parts away, outside of the hold. */
   const unsupport = (parts: RegExp, [first, last] = [0, Infinity]) => (header: ClipHeader) => {
     const [start, end] = header.segments!.hold;
@@ -210,7 +236,29 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
   it("accepts the clips as they are", () => {
     expect(problems()).toBe("");
     expect(childs(() => {})).toBe("");
-    expect(shrugged()).toBe("");
+    expect(wrongForm(0)).toBe("");
+    expect(wrongForm(1)).toBe("");
+  });
+
+  describe("a leg that folds", () => {
+    afterEach(() => vi.restoreAllMocks());
+    // `npm run check:clips` shows that no clip has this problem with the player as it is.
+    it.each(bodies)("needs the thigh and calf that flatten in the player, %s", (body) => {
+      vi.spyOn(Skin.prototype as unknown as { press: () => void }, "press").mockImplementation(() => {});
+      expect(childs(() => {}, body)).toMatch(/a thigh goes into its own calf at frame \d+ \([3-9]\d\.\d mm, limit 12\.0 mm\)/);
+    });
+  });
+
+  it("asks for a measurement when Wanda gives a number for a wrong form", () => {
+    for (const { id, animation } of pose.mistakeVariants) {
+      expect(lacksMeasure(id, animation)).toBe(false);
+      expect(lacksMeasure("another-pose__mistake", animation)).toBe(true);
+    }
+    expect(lacksMeasure("another-pose__mistake", "Turn the head slightly.")).toBe(false);
+  });
+
+  it("allows at most 12 mm between any two parts of the body", () => {
+    expect(Math.max(...Object.values(LIMITS.inside))).toBeLessThanOrEqual(0.012);
   });
 
   it.each<[string, () => string, RegExp]>([
@@ -222,12 +270,20 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["lacks it for a moment", () => problems(open(unsupport(/^ballR/, [40, 50]))), /ballR must support the body, but does not at frame 40/],
     ["stands on the heels", () => problems(tilt(-8)), /ballL floats above its support/],
     ["stands on the balls of the feet", () => problems(tilt(8)), /heelL floats above its support/],
+    ["lacks the support of a shin on the way in", () => childs(unsupport(/^shinL$/, [60, 60])), /shinL must support the body, but does not at frame 60/],
+    ["kneels on the knees and feet with the shins in the air", () => liftShins(4), /shinL floats above its support/],
+    ["does not grow taller on the way into Mountain Pose", () => problems(open((_, matrices) => matrices.copyWithin(0, 12 * rig.header.joints.length * 14, 12 * rig.header.joints.length * 15))), /the crown of the head rises/],
+    ["keeps the ribs where they are", () => wrongForm(0, UPPER_BODY, 2, -0.012), /the lower ribs go 2–3 cm forward, but it is 1\d\.\d mm/],
+    ["leaves the shoulders behind the ribs", () => wrongForm(0, /^(upper|fore|grip)/, 2, -0.02), /the chest goes forward too/],
+    ["hardly raises the shoulders", () => wrongForm(1, /^(upper|fore|grip)/, 1, -0.015), /the shoulders rise by about 3 cm/],
+    ["has no exit", () => withClips({ exit: undefined }), /has no exit/],
+    ["has frames after its exit", () => withClips({ exit: { startFrame: 301, endFrame: 350 } }), /has 361 frames, but its exit ends at frame 350/],
     ["does not reach a target", () => problems(open((header) => (header.measured!.reach = 0.005))), /does not reach its target \(5\.0 mm/],
     ["has no measurements", () => problems(open((header) => delete header.measured)), /does not say how far the limbs reach/],
     ["has a low chest in Child's Pose", () => childs((header) => (header.measured!.chest = [10, 11])), /chest rises 20–30°/],
     ["tucks the head in Child's Pose", () => childs((header) => (header.measured!.neck = [39, 40])), /neck is in line with the spine/],
-    ["puts a foot elsewhere in the wrong form", () => shrugged("footR", 0.01), /R is not where it is in the correct form/],
-    ["moves too far in the wrong form", () => shrugged("head", 0.3), /the wrong form is not mild/],
+    ["puts a foot elsewhere in the wrong form", () => wrongForm(1, /^footR$/, 0, 0.01), /R is not where it is in the correct form/],
+    ["moves too far in the wrong form", () => wrongForm(1, /^head$/, 0, 0.3), /the wrong form is not mild/],
     ["is not the mirrored other side", () => checkMotion({ poseId: pose.id, clip: move(0, 0.05), rig, clips: pose.media.clips!, mirrorOf: open() }).join("\n"), /does not mirror/],
     ["has no list of supports", () => problems(open(), "tree-pose"), /add tree-pose to REQUIRED/],
     ["rests on nothing", () => problems(open((header) => header.contacts!.forEach((contact) => (contact[2] = 0.4)))), /invisible prop/],

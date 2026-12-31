@@ -36,12 +36,14 @@ class Flat:
 @dataclass(frozen=True)
 class Kneel:
     """The knee is on the ground at (x, z) and the shin points to -z. `foot` is the turn of the foot: 152 lays its top
-    down, 60 stands on its ball with the toes tucked under. The toes go `toe_in` to the middle."""
+    down, 60 stands on its ball with the toes tucked under. The toes go `toe_in` to the middle. `y` is the height of what is
+    under the knee and shin, and the foot rests `drop` lower, for example over the edge of a blanket."""
     x: float
     z: float
     foot: float = 152
     y: float = 0
     toe_in: float = 0
+    drop: float = 0
 
 
 # --- What a hand does
@@ -94,6 +96,7 @@ class Key:
     shoulders: dict = field(default_factory=lambda: dict(L=(0, 0, 0), R=(0, 0, 0)))  # shift (out, up, forward) of each, in metres
     knees_in: dict = field(default_factory=lambda: dict(L=0, R=0))  # metres that a knee moves to the inside of the leg
     forehead: float | None = None  # height of the prop below the head: `lean` is found, so that the head rests on it
+    long: tuple = (0, 0)  # metres that the trunk and the neck get longer, because the figure has no spine that straightens. Only with free hands
     breath: tuple = (-1.6, 1.1)  # degrees that a full breath adds to `bend` and `nod`
 
     def but(self, **changes): return replace(self, **changes)
@@ -148,6 +151,11 @@ class Figure(Body):
         self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
         # The front of the knee and the shin, without the calf, which is on the other side.
         self.shins = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & near(k, 'knee', .13 * self.S))[0]) for k in 'LR'}
+        # The middle 60% of the shin, which rests on the ground too.
+        self.mid_shins = {}
+        for k in 'LR':
+            a, d = self.p['knee' + k], self.p['ankle' + k] - self.p['knee' + k]; t = (q - a) @ d / (d @ d)
+            self.mid_shins[k] = Skinned(rig, np.nonzero((own == J.index('shin' + k)) & (t > .2) & (t < .8))[0])
         self.head_skin = Skinned(rig, np.nonzero(own == J.index('head'))[0])
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
 
@@ -161,14 +169,14 @@ class Figure(Body):
         """Knee, ankle, and turn of the foot of a leg that kneels."""
         F = yaw(sd * task.toe_in) @ pitch(task.foot); S = self.S
         knee = V(task.x * S, task.y + self.knee_y, task.z * S)
-        ankle_y = task.y - (self.foot[k] @ F.T)[:, 1].min(); fall = ankle_y - knee[1]
+        ankle_y = task.y - task.drop - (self.foot[k] @ F.T)[:, 1].min(); fall = ankle_y - knee[1]
         back = math.sqrt(self.shin ** 2 - fall ** 2); d = yaw(sd * task.toe_in) @ V(0, 0, -back)
         return knee, knee + d + V(0, fall, 0), F
 
     def as_flat(self, task, k, sd):
         """The standing foot that has the same place as the foot of a kneeling leg with its toes tucked under."""
         _, ankle, F = self.kneel(task, k, sd); ball = ankle + F @ V(0, 0, self.ball[2] - self.p['ankle' + k][2])
-        return Flat(ball[0] / self.S, ball[2] / self.S, sd * task.toe_in, task.foot, (0, 0, 1), task.y)
+        return Flat(ball[0] / self.S, ball[2] / self.S, sd * task.toe_in, task.foot, (0, 0, 1), task.y - task.drop)
 
     def free(self, task, k, sd, shoulder, A):
         """The hand at the end of an arm that is given by its angles."""
@@ -325,11 +333,11 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
     for sd, k in SIDES:
         A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
         if isinstance(A, Kneel) and isinstance(B, Kneel):
-            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in')})
+            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in', 'drop')})
             knees[k], ankle, F = f.kneel(task, k, sd); feet[k] = ankle, F, None
             still = abs(A.x - B.x) + abs(A.z - B.z) < 1e-6
-            if still: on['knee' + k] = task.y
-            if still: on['foot' + k] = task.y      # also while it turns: its lowest part stays on the ground
+            if still: on['knee' + k] = on['shin' + k] = task.y
+            if still: on['foot' + k] = task.y - task.drop      # also while it turns: its lowest part stays on the ground
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
@@ -384,5 +392,12 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
         hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)
     M, w = f.solve(dict(hips=hips, pelvis=P, chest=C, head=H, feet=feet, hands=hands, shoulders=shifts))
+    trunk_, neck = lerp(V(*a.long), V(*b.long), x) * S
+    if trunk_ or neck:
+        assert not arms, 'a trunk that gets longer would take the resting hands along'
+        up = C @ V(0, trunk_, 0); legs = ('pelvis', 'thigh', 'shin', 'foot')
+        for i, name in enumerate(f.rig.joints):
+            if not name.startswith(legs): M[i][:, 3] += up + (H @ V(0, neck, 0) if name == 'head' else 0)
+        for name in ('waist', 'neck', *(j + k for j in ('shoulder', 'elbow', 'wrist', 'grip') for k in 'LR')): w[name] = w[name] + up
     w['on'] = on; w['arms'] = arms; w['com'] = f.com(w); w['chest'], w['pelvis'], w['turns'] = C, P, {k: feet[k][1] for k in 'LR'}; w['bent'] = math.degrees(math.acos(max(-1, min(1, (np.trace(C.T @ H) - 1) / 2))))
     return M, w

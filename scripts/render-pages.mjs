@@ -183,7 +183,7 @@ for (const size of Object.keys(SIZES)) {
     jobs.push(() => withoutClip(size));
     for (const [name, before, words, after] of STATES) {
       jobs.push(async () => {
-        const page = await visit(size, "poses/mountain-pose", before);
+        const page = await visit(size, `poses/${poses[0].id}`, before);
         await after?.(page);
         await note(page, words);
         await shoot(page, size, `state-${name}`);

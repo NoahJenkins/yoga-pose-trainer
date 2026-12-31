@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Proves that holding back poses with `status: draft` passes the checks that a release needs: it marks some poses in a
-# copy of the project and runs the unit tests, the build, and the browser tests of the published poses there.
+# copy of the project and runs the unit tests, the check of the clips, the build, and the browser tests of the published poses there.
 #   scripts/check-draft.sh                   the poses that the tests open most
 #   scripts/check-draft.sh tree-pose         only these poses
 #   ALL=1 scripts/check-draft.sh             every browser test, not only those of the published poses
@@ -18,6 +18,7 @@ for id; do
   sed -i.bak "s/^- \*\*id\*\*: \`$id\`\$/&\n- **status**: draft/" content/poses.md
 done
 npm test
+npm run check:clips
 npm run build
 if [[ ${ALL:-} ]]; then npm run test:e2e -- --project=desktop
 else npm run test:e2e -- --project=desktop -g "what is published"; fi

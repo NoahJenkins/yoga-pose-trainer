@@ -330,8 +330,8 @@ skin textures are 662 KB (female) and 741 KB (male). A male palm-bend rig has ab
 | 3D chunk (three + TalktoFit player) | <= 250 KB gzip, loaded lazily |
 
 Measured: initial JS 149 KB gzip, 3D chunk 149 KB gzip, rig plus skin 1.97 MB (male) and 1.95 MB (female) before
-compression. The first clips, gzip, correct form with all its mistakes, male / female: Mountain Pose 38 / 40 KB, Child's Pose
-73 / 82 KB. A learner loads the correct form first, and a mistake only when they choose it. `npm run check:clips` measures
+compression. The first clips, gzip, correct form with all its mistakes, male / female: Mountain Pose 40 / 41 KB, Child's Pose
+75 / 80 KB. A learner loads the correct form first, and a mistake only when they choose it. `npm run check:clips` measures
 the clips again, and `npm run check:budgets` everything that the build ships. Both fail above a budget.
 
 Longer yoga entrances plus mistakes can make clips larger than upstream exercise loops. Prefer merging duplicate
