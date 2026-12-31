@@ -1,7 +1,9 @@
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { build } from "vite";
+import mediaJson from "../../content/media.json";
 import { finished } from "../../fixtures/finished";
 import { contentPlugin } from "./plugin";
 import * as source from "./source";
@@ -16,6 +18,15 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
   root = mkdtempSync(join(tmpdir(), "yoga-content-"));
   for (const folder of ["content", "fixtures", "public", "review"]) cpSync(folder, join(root, folder), { recursive: true });
   const text = finished(readFileSync("content/poses.md", "utf8"));
+  // `finished` publishes every pose, so the approved files of a pose that content/poses.md holds back go from review/ to public/.
+  for (const id of Object.keys(mediaJson.poses)) {
+    const [from, to] = [join(root, "review"), join(root, "public")];
+    if (heldBack.includes(id) || existsSync(join(to, "poses", id)) || !existsSync(join(from, "poses", id))) continue;
+    if (!JSON.stringify(mediaJson.poses[id as keyof typeof mediaJson.poses]).includes('"animationStatus":"approved"')) continue;
+    cpSync(join(from, "poses", id), join(to, "poses", id), { recursive: true });
+    for (const name of readdirSync(join(from, "data/clips")).filter((name) => name.startsWith(`${id}-`) || name.startsWith(`${id}__`)))
+      cpSync(join(from, "data/clips", name), join(to, "data/clips", name));
+  }
   const lines = text.split("\n").flatMap((line) => (heldBack.some((id) => line === `- **id**: \`${id}\``) ? [line, "- **status**: draft"] : [line]));
   expect(lines.length - text.split("\n").length).toBe(heldBack.length);
   writeFileSync(join(root, "content/poses.md"), lines.join("\n"));
@@ -32,6 +43,12 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
 }
 type Poses = { id: string; name: string; media: { animationUrl?: string } }[];
 const preview = async (...args: Parameters<typeof serve>) => serve(...args)<Poses>("/content/poses.json");
+/** The female poster of a pose as the project is now: the placeholder while a new picture waits for its approval. */
+const femalePoster = async (mode: "fixture" | "development", pose: string) => {
+  const { media } = (await preview(mode, [])).find(({ id }) => id === pose)! as unknown as { media: { female: { posterUrl: string } } };
+  rmSync(root, { recursive: true, force: true });
+  return media.female.posterUrl;
+};
 
 describe("the previews", { timeout: 120_000 }, () => {
   it.each([[[]], [["savasana"]], [["bridge-pose"]], [["savasana", "bridge-pose"]], [["tree-pose"]]])(
@@ -40,7 +57,7 @@ describe("the previews", { timeout: 120_000 }, () => {
       const poses = await preview("fixture", heldBack);
       expect(poses).toHaveLength(36 - heldBack.length);
       const withClip = poses.filter(({ media }) => media.animationUrl).map(({ id }) => id);
-      expect(withClip).toEqual(["bridge-pose", "savasana"].filter((id) => !heldBack.includes(id)));
+      expect(withClip.filter((id) => !(id in mediaJson.poses))).toEqual(["bridge-pose", "savasana"].filter((id) => !heldBack.includes(id)));
     },
   );
 
@@ -57,6 +74,53 @@ describe("the previews", { timeout: 120_000 }, () => {
   it("never let the files of a held-back pose into the site", async () => {
     const add = () => cpSync("fixtures/poses/savasana", join(root, "public/poses/savasana"), { recursive: true });
     await expect(preview("development", ["savasana"], add)).rejects.toThrow(/poses\/savasana\/male\/poster.webp is not an approved/);
+  });
+
+  it("show the placeholder for a picture that changed after its approval, and the build leaves its file out", async () => {
+    type Body = { posterUrl: string; keyframeStillUrls?: string[]; animationUrl?: string };
+    const poster = "/poses/mountain-pose/male/poster.webp";
+    const change = () => cpSync(join(root, "public/poses/mountain-pose/male/keyframe-1.webp"), join(root, `public${poster}`));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const female = await femalePoster("development", "mountain-pose");
+    const mountain = (poses: Poses) => poses.find(({ id }) => id === "mountain-pose")!.media as unknown as Body & { female: Body };
+    const check = (media: ReturnType<typeof mountain>) => {
+      expect(media).toMatchObject({ posterUrl: "/poses/placeholder.svg", animationUrl: "/data/clips/mountain-pose-male.bin" });
+      expect(media.keyframeStillUrls).toBeUndefined();
+      expect(media.female.posterUrl).toBe(female);
+    };
+    check(mountain(await preview("development", [], change)));
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/mountain-pose: the male pictures show the placeholder/));
+
+    // The same project, built: with a script in place of the app, because only the content matters here.
+    writeFileSync(join(root, "index.html"), "<p>Test</p>");
+    await build({ root, configFile: false, logLevel: "silent", plugins: [contentPlugin()] });
+    const dist = (path: string) => join(root, "dist", path);
+    check(mountain(JSON.parse(readFileSync(dist("content/poses.json"), "utf8")) as Poses));
+    expect(existsSync(dist(poster))).toBe(false);
+    expect(existsSync(dist("poses/mountain-pose/male/keyframe-1.webp"))).toBe(false);
+    expect(existsSync(dist("poses/mountain-pose/male/modification-1.webp"))).toBe(true);
+    expect(existsSync(dist("poses/mountain-pose/female/poster.webp"))).toBe(female !== "/poses/placeholder.svg");
+    warn.mockRestore();
+  });
+
+  it("show the placeholder for a real picture without an approval of its current files, next to the test clips", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const forget = (file: string, id: string) => () => {
+      const path = join(root, file);
+      const media = JSON.parse(readFileSync(path, "utf8")) as { poses: Record<string, { male: { stillsReviewHash?: string } }> };
+      delete media.poses[id]!.male.stillsReviewHash;
+      writeFileSync(path, JSON.stringify(media));
+    };
+    const female = await femalePoster("fixture", "childs-pose");
+    const poses = await preview("fixture", [], forget("content/media.json", "childs-pose"));
+    const urls = (id: string) => poses.find((pose) => pose.id === id)!.media as unknown as { posterUrl: string; female: { posterUrl: string } };
+    expect(urls("childs-pose").posterUrl).toBe("/poses/placeholder.svg");
+    expect(urls("childs-pose").female.posterUrl).toBe(female);
+    expect(urls("savasana").posterUrl).toBe("/poses/savasana/male/poster.webp");
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/childs-pose: the male pictures show the placeholder/));
+    warn.mockRestore();
+    rmSync(root, { recursive: true, force: true });
+    await expect(preview("fixture", [], forget("fixtures/media.json", "savasana"))).rejects.toThrow(/savasana.*stillsReviewHash/s);
   });
 
   it("check the content once for both files, and again after every change of a text or an asset", async () => {

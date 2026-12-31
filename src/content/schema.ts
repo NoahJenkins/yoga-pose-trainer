@@ -156,6 +156,11 @@ const clip = {
   note: text.optional(),
 };
 
+/** The poster, thumbnail, and keyframe stills of a body, which have one approval together. */
+export const picturesOf = (media: { posterUrl: string; thumbnailUrl: string; keyframeStillUrls?: string[] }) => [
+  media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? []),
+];
+
 export const bodyMediaSchema = z
   .strictObject({
     ...clip,
@@ -166,6 +171,11 @@ export const bodyMediaSchema = z
     stillsReviewedBy: text.optional(),
     /** SHA-256 of those pictures and what they show. The build compares it, and prints the right value. */
     stillsReviewHash: sha256.optional(),
+    /**
+     * Only the build sets this, on what it publishes: the pictures changed after their approval, so the placeholder is in
+     * their place until the next one. The clip keeps its own approval.
+     */
+    stillsHeldBack: z.literal(true).optional(),
     /** One per keyframe, for reduced motion. An approved clip needs them. */
     keyframeStillUrls: z.array(still).optional(),
     /** The left side of a one-sided pose. */
@@ -178,13 +188,15 @@ export const bodyMediaSchema = z
       )
       .optional(),
   })
-  .superRefine(requireWhenApproved([...approvedClip, ...approvedStills]))
+  .superRefine((media, context) => requireWhenApproved(media.stillsHeldBack ? approvedClip : [...approvedClip, ...approvedStills])(media, context))
+  .refine(
+    (media) => !media.stillsHeldBack || (!media.stillsReviewedBy && picturesOf(media).every((url) => url === PLACEHOLDER_STILL)),
+    { path: ["stillsHeldBack"], message: "pictures that are held back must not be published" },
+  )
   .refine(
     // The pictures of a draft wait in review/ for their reviewer, and `publishBody` leaves them out.
     (media) =>
-      [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])].every(
-        (url) => url === PLACEHOLDER_STILL,
-      ) || media.stillsReviewedBy || ["draft", "pending-review"].includes(media.animationStatus),
+      picturesOf(media).every((url) => url === PLACEHOLDER_STILL) || media.stillsReviewedBy || ["draft", "pending-review"].includes(media.animationStatus),
     { path: ["stillsReviewedBy"], message: "pictures of a pose need a reviewer" },
   );
 
@@ -382,8 +394,7 @@ export const publishedPosesSchema = reviewPosesSchema.superRefine((poses, contex
       }
     }
     for (const media of [pose.media, pose.media.female]) {
-      const stills = [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])];
-      if (!media.stillsReviewedBy && stills.some((url) => url !== PLACEHOLDER_STILL)) {
+      if (!media.stillsReviewedBy && picturesOf(media).some((url) => url !== PLACEHOLDER_STILL)) {
         context.addIssue({ code: "custom", path: [i, "media", "stillsReviewedBy"], message: "pictures of a pose need a reviewer" });
       }
     }

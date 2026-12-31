@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
-import type { Pose } from "../src/content/schema";
+import { expect, type Locator, type Page } from "@playwright/test";
+import { PLACEHOLDER_STILL, type Pose } from "../src/content/schema";
 import { readStore } from "./storage";
 import { test } from "./test";
 
@@ -218,7 +218,10 @@ test.describe("what is published", () => {
       const note = card.getByText("Animation coming later. Showing a still image.");
       const safety = button(page, "Read safety notes ›");
       await expect(question(page)).toBeVisible();
-      await expect(note).toBeVisible();
+      // The learner starts with the male body.
+      const { animationUrl, posterUrl } = pose.media;
+      if (animationUrl) await expect(note).toHaveCount(0);
+      else await expect(note).toBeVisible();
       await expect(safety).toBeVisible();
       // Nothing on the front has the name: not the text, the picture, or the tab.
       const front = await page.locator("main").innerHTML();
@@ -226,10 +229,12 @@ test.describe("what is published", () => {
         expect(front, pose.id).not.toContain(name);
         expect(await page.title()).not.toContain(name);
       }
-      await expect(card).toContainText(pose.altText);
+      if (animationUrl || posterUrl !== PLACEHOLDER_STILL) await expect(card.getByRole("img", { name: pose.altText })).toBeVisible();
+      else await expect(card).toContainText(pose.altText);
 
       await button(page, "Show answer for this card").click();
-      await expect(note).toBeVisible();
+      if (animationUrl) await expect(note).toHaveCount(0);
+      else await expect(note).toBeVisible();
       await expect(safety).toBeVisible();
       await expect(card.getByRole("heading", { level: 2 })).toHaveText(pose.flashcardKeyInfo.front);
       const back = (await card.textContent())!;
@@ -240,8 +245,48 @@ test.describe("what is published", () => {
   });
 });
 
+test.describe("what is published", () => {
+  test.use({ published: true, reducedMotion: "reduce" });
+
+  test("approved pictures show in the library, on the pose page, and on both sides of the card, for both bodies", async ({ page, request }) => {
+    const all: Pose[] = await (await request.get("/content/poses.json")).json();
+    const loaded = (image: Locator) => expect.poll(() => image.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBeGreaterThan(0);
+    await study(page, "/study");
+    for (const body of ["male", "female"] as const) {
+      await page.evaluate((body) => localStorage.setItem("ypt.settings", JSON.stringify({ body })), body);
+      await page.goto("/poses");
+      for (const pose of all) {
+        const { thumbnailUrl } = body === "male" ? pose.media : pose.media.female;
+        await expect(page.locator(`.pose-grid a[href="/poses/${pose.id}"] img`), pose.id).toHaveAttribute("src", thumbnailUrl);
+      }
+      for (const { id, altText, media, name, sanskritName, sanskritSimple } of all) {
+        const { posterUrl, keyframeStillUrls } = body === "male" ? media : media.female;
+        if (posterUrl === PLACEHOLDER_STILL) continue;
+        await page.goto(`/poses/${id}`);
+        const still = page.locator(".viewer img");
+        await expect(still).toHaveAttribute("alt", altText);
+        expect([posterUrl, ...(keyframeStillUrls ?? [])]).toContain(await still.getAttribute("src"));
+        await loaded(still);
+
+        await page.goto(`/study?pose=${id}`);
+        const picture = page.locator(".flash-card img");
+        for (const side of ["front", "back"]) {
+          await expect(picture, side).toHaveAttribute("src", posterUrl);
+          await expect(picture).toHaveAttribute("alt", altText);
+          await loaded(picture);
+          if (side === "back") break;
+          const front = await page.locator("main").innerHTML();
+          for (const word of [name, sanskritName, sanskritSimple]) expect(front.toLowerCase()).not.toContain(word.toLowerCase());
+          await button(page, "Show answer for this card").click();
+          await expect(heading(page, new RegExp(`^${name}`), 2)).toBeVisible();
+        }
+      }
+    }
+  });
+});
+
 test("the safety notes open over a card without turning it", async ({ page }) => {
-  await study(page, "/study");
+  await study(page, "/study?pose=tree-pose");
   await button(page, "Read safety notes ›").focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("dialog", { name: "Safety notes" })).toBeVisible();
@@ -249,7 +294,7 @@ test("the safety notes open over a card without turning it", async ({ page }) =>
   await expect(question(page)).toBeVisible();
   // A tap on the picture turns the card.
   await page.locator(".flash-card img").click();
-  await expect(heading(page, /^Mountain Pose/, 2)).toBeVisible();
+  await expect(heading(page, /^Tree Pose/, 2)).toBeVisible();
 });
 
 test("an unknown pose says so", async ({ page }) => {

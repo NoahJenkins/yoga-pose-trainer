@@ -42,7 +42,9 @@ const { poses } = buildContent(finished(readFileSync(join(root, "content/poses.m
 const { forms, pictures } = reviewPictures(poses);
 const isSheet = ({ key }) => key.startsWith("sheets/");
 const jobs = pictures.filter((picture) => (isSheet(picture) ? sheets : stills) && (only.length === 0 || only.includes(picture.poseId)));
-const place = (key) => join(root, fixture ? key.replace(/^sheets/, "review/renders").replace(/^poses/, "fixtures/poses") : `review/${key}`);
+/** An approved picture is in public/. When it changes there, the site shows the placeholder until the next review. */
+const folder = (key) => (existsSync(join(root, "public", key)) ? "public" : "review");
+const place = (key) => join(root, fixture ? key.replace(/^sheets/, "review/renders").replace(/^poses/, "fixtures/poses") : `${folder(key)}/${key}`);
 const drawn = {};
 
 const total = jobs.length;

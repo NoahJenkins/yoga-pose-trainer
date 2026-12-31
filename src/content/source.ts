@@ -3,7 +3,7 @@ import { z } from "zod";
 import { checkClips, noFindings, type Read } from "./clips.ts";
 import { checkPictures } from "./pictures.ts";
 import {
-  EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
+  EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords, picturesOf,
   findExcluded, poseSchema, publishedPosesSchema, reviewPosesSchema, safetySchema, variantReviewSchema,
   type ClipRecord, type Pose, type SafetyContent, type VariantReview,
 } from "./schema.ts";
@@ -29,6 +29,10 @@ const POSE_FIELDS = [
 ];
 
 /** content/media.json: what the animation pipeline and its reviews add to Wanda's text. */
+/** A record cannot say that its own pictures are held back: only the build finds that out. */
+const recordedMedia = bodyMediaSchema.refine((media) => !media.stillsHeldBack, {
+  path: ["stillsHeldBack"], message: "only the build sets this",
+});
 const mediaFileSchema = z.strictObject({
   mistakeVariants: z.record(
     z.string(),
@@ -40,7 +44,7 @@ const mediaFileSchema = z.strictObject({
   ),
   poses: z.record(
     z.string(),
-    z.strictObject({ male: bodyMediaSchema.optional(), female: bodyMediaSchema.optional() }),
+    z.strictObject({ male: recordedMedia.optional(), female: recordedMedia.optional() }),
   ),
 });
 export type MediaFile = z.input<typeof mediaFileSchema>;
@@ -460,9 +464,9 @@ export async function checkAssets(
         problems.push(`${pose.id}: ${record.animationUrl} changed after its review`);
       }
     }
-    for (const { posterUrl, thumbnailUrl, keyframeStillUrls = [], stillsReviewedBy } of [pose.media, pose.media.female]) {
-      checkReviewer(`${pose.id}: a set of pictures`, stillsReviewedBy);
-      for (const url of [posterUrl, thumbnailUrl, ...keyframeStillUrls]) known.add(url);
+    for (const media of [pose.media, pose.media.female]) {
+      checkReviewer(`${pose.id}: a set of pictures`, media.stillsReviewedBy);
+      for (const url of picturesOf(media)) known.add(url);
     }
     for (const { what, field, expected, actual } of reviewHashes(pose, shared, read)) {
       if (actual === expected) continue;
@@ -480,18 +484,18 @@ export async function checkAssets(
   if (problems.length) throw new Error(`The files in public/ do not match the content:\n${problems.join("\n")}`);
 }
 
+const fileHashes = (urls: string[], read: Read) => urls.map((url) => [url, read(url)?.hash]);
+const hashOf = (covers: unknown[]) => createHash("sha256").update(JSON.stringify(covers)).digest("hex");
+const correctFormOf = (pose: Pose) => [pose.altText, pose.steps, pose.media.keyframes, pose.targetMuscles];
+
 /**
  * The hash that each approval of a pose needs: of everything that was reviewed besides the clip file itself. `shared` has
  * the body, skin, and equipment files of each clip, from `checkClips`.
  */
 export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, read: Read) {
-  const fileHashes = (urls: string[]) => urls.map((url) => [url, read(url)?.hash]);
-  const hash = (covers: unknown[]) => createHash("sha256").update(JSON.stringify(covers)).digest("hex");
-  const correctForm = [pose.altText, pose.steps, pose.media.keyframes, pose.targetMuscles];
-
   const clips = clipRecords(pose).filter(({ record }) => record.animationStatus === "approved");
   const expectedOf = ({ body, path, record }: (typeof clips)[number]): string => {
-    const covers: unknown[] = [fileHashes([...(shared.get(record) ?? []), ...(record.stillUrl ? [record.stillUrl] : [])])];
+    const covers: unknown[] = [fileHashes([...(shared.get(record) ?? []), ...(record.stillUrl ? [record.stillUrl] : [])], read)];
     if (path[0] === "mistakeVariants") {
       const { mistakeIndex, label, animation, correction, region } = pose.mistakeVariants[path[1] as number]!;
       // The player shows a wrong form as a change of the correct one, so its approval needs the same review of that form.
@@ -500,27 +504,58 @@ export function reviewHashes(pose: Pose, shared: Map<VariantReview, string[]>, r
       covers.push(base && [base.record.contentHash, expectedOf(base)]);
     } else {
       const { clips, props, note, modificationIndex } = record as ClipRecord & { modificationIndex?: number };
-      covers.push(correctForm, clips, props);
+      covers.push(correctFormOf(pose), clips, props);
       if (note) covers.push({ note });
       if (modificationIndex !== undefined) covers.push(pose.modifications[modificationIndex]!.text);
     }
-    return hash(covers);
+    return hashOf(covers);
   };
   const hashes = clips.map((clip) => {
     const { record } = clip;
     return { what: record.animationUrl!, field: "reviewHash" as const, record, expected: expectedOf(clip), actual: record.reviewHash };
   });
 
-  const pictures = ([["male", pose.media], ["female", pose.media.female]] as const).flatMap(([body, record]) => {
-    const { posterUrl, thumbnailUrl, keyframeStillUrls = [] } = record;
-    const urls = [posterUrl, thumbnailUrl, ...keyframeStillUrls];
+  return [...hashes, ...pictureHashes(pose, read)];
+}
+
+/** The hash that the approval of the poster, thumbnail, and keyframe stills of each body needs. */
+function pictureHashes(pose: Pose, read: Read) {
+  return ([["male", pose.media], ["female", pose.media.female]] as const).flatMap(([body, record]) => {
+    const urls = picturesOf(record);
     // The placeholder shows no pose, so it needs no review.
     if (urls.every((url) => url === PLACEHOLDER_STILL)) return [];
     // The pictures show frames of the clip, and the props are named below them.
     const clip = record.animationStatus === "approved" && [record.contentHash, record.clips, record.props];
-    const expected = hash([correctForm, fileHashes(urls), clip]);
+    const expected = hashOf([correctFormOf(pose), fileHashes(urls, read), clip]);
     const what = `the ${body} pictures`;
     return [{ what, field: "stillsReviewHash" as const, record, expected, actual: record.stillsReviewHash }];
   });
-  return [...hashes, ...pictures];
+}
+
+/**
+ * Puts the placeholder in place of pictures that are not the approved ones any more, or that have no hash yet, until their next
+ * safety review. So a new picture never ships unseen, and does not stop the site or the approved clip. Changes `poses`, and
+ * gives the files to leave out of the site and what to tell the developer. `checkAssets` still refuses such a picture.
+ */
+export function holdBackStills(poses: Pose[], open: Read): { heldBack: string[]; notes: string[] } {
+  const heldBack = new Set<string>();
+  const notes: string[] = [];
+  for (const pose of poses) {
+    for (const { what, record, expected, actual } of pictureHashes(pose, open)) {
+      if (actual === expected) continue;
+      notes.push(
+        `${pose.id}: ${what} show the placeholder, because their approval does not cover the current pictures, text, and clip. ` +
+          `After a new safety review, set their stillsReviewHash to ${expected}`,
+      );
+      for (const url of picturesOf(record)) heldBack.add(url);
+      Object.assign(record, { posterUrl: PLACEHOLDER_STILL, thumbnailUrl: PLACEHOLDER_STILL, stillsHeldBack: true });
+      for (const key of ["keyframeStillUrls", "stillsReviewedBy", "stillsReviewHash"] as const) delete record[key];
+    }
+  }
+  // Another record may use the same file with an approval that still covers it.
+  for (const pose of poses) {
+    for (const url of [pose.media, pose.media.female].flatMap(picturesOf)) heldBack.delete(url);
+    for (const { record } of clipRecords(pose)) if (record.stillUrl) heldBack.delete(record.stillUrl);
+  }
+  return { heldBack: [...heldBack], notes };
 }

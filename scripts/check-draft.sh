@@ -16,6 +16,10 @@ cd "$copy"
 for id; do
   grep -q "^- \*\*id\*\*: \`$id\`\$" content/poses.md || { echo "There is no pose $id" >&2; exit 1; }
   sed -i.bak "s/^- \*\*id\*\*: \`$id\`\$/&\n- **status**: draft/" content/poses.md
+  # Nothing of a held-back pose may ship, so its approved files wait in review/, as docs/ARCHITECTURE.md says.
+  mkdir -p review/data/clips review/poses
+  find public/data/clips \( -name "$id-*.bin" -o -name "${id}__*.bin" \) -exec mv {} review/data/clips/ \;
+  [[ ! -d public/poses/$id ]] || mv "public/poses/$id" review/poses/
 done
 npm test
 npm run check:clips  # measures only what the check before it has not
