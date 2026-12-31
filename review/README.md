@@ -11,4 +11,6 @@ Clips and pictures that Wanda has not approved go here, never in `public/`: `rev
   poster, keyframes, and other pictures that the records name.
 
 To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` and
-`contentHash` (SHA-256 of the file). Every clip, body, and wrong form has its own approval. A changed file needs a new one.
+`contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures.
+Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, pictures, or equipment
+change, the build fails until Wanda has reviewed the change and the record has the new hash.

@@ -42,9 +42,34 @@ const EXCLUDED_POSES: Record<string, RegExp> = {
   "full wheel": /\bwheel\b|urdhva dhanurasana|\bchakrasana|upward bow/,
 };
 
+/** Breathing in or out, as an instruction. "Breathe in and out" has no place for a pause. */
+const BREATH = String.raw`\b(?:breath(?:e|es|ing)? (?:in|out)\b(?! and (?:in|out)\b)|(?:inhal|exhal)(?:e|es|ed|ing|ation)\b)`;
+/** "Pause without straining" and "pause for three breaths" keep the breath moving. */
+const WAIT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:(?:wait|paus|count|linger)(?:e|es|s|ing)?|hold(?:ing)?(?= (?:it|for|there|here|\d+)\b|[.,;:!]|$))\b(?! (?:\w+ )?for (?:\w+ ){1,3}breaths)`;
+/**
+ * Ways to tell someone to hold the breath. This catches the usual wordings, not every possible one: Wanda's review of
+ * the text stays the real safeguard.
+ */
+const BREATH_RETENTION = [
+  String.raw`breath retention|kumbhaka|\bbreath ?hold`,
+  // "pause your breathing" and "hold each breath", but not "stop if breathing hurts" or "hold for five breaths"
+  String.raw`\b(?:hold|paus|stop|retain|suspend|restrain|lock|trap|ceas|halt)(?:p?ing|e|s)? (?:(?:the|your|a|an|each|every|this|that|any) )?(?:(?!(?:for|if|when|while|and|with|between|to|as|or|once|until|before|after) )\w+ )?(?:breath|breathing|inhale|exhale|inhalation|exhalation)\b`,
+  String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your) )?(?:breath|air) in\b(?! (?:the|your|mind)\b)`,
+  String.raw`\b(?:do not|don['’]t|without) breath(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|in|out)\b|$)|\b(?:full|empty) lungs\b|\blungs (?:full|empty)\b`,
+  // "breathe in, then wait", but not "inhale and hold the strap"
+  String.raw`${BREATH}(?: \w+){0,3},?(?: and| then)* (?!count)${WAIT}`,
+  // "breathe in for four, hold for four, breathe out", "inhale, stay still for five seconds, exhale"
+  String.raw`${BREATH}.{0,60}(?:${WAIT}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}\b(?:seconds?|counts?)\b).{0,60}${BREATH}`,
+  // "wait five seconds before breathing out", "pause for a moment, then exhale"
+  String.raw`\b(?:wait|paus|hold|stop|linger|delay)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|let(?:ting)? (?:it|the air|the breath|your breath) (?:out|go))`,
+  String.raw`\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}${BREATH}`,
+  String.raw`\b(?:delay|postpone)(?:ing)? (?:(?:the|your|each|every) )?(?:next )?(?:breath|inhal|exhal)`,
+  String.raw`\b(?:hold|paus)(?:e|ing)? (?:\w+ ){0,4}(?:after|at the (?:top|end|bottom) of) (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
+].join("|");
+
 /** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
 const EXCLUDED_PRACTICES: Record<string, RegExp> = {
-  "breath retention (kumbhaka)": /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+  "breath retention (kumbhaka)": new RegExp(BREATH_RETENTION),
   "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/,
   "jumping transitions": /\bjump/,
   "hot yoga": /\bhot[ -]yoga|\bheated room/,
@@ -75,6 +100,7 @@ const poseId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be a kebab-cas
 const index = z.int().min(0);
 const still = z.string().regex(/^\/poses\/[a-z0-9_/-]+\.(webp|svg)$/, "must be a picture under /poses/");
 const titled = z.strictObject({ title: text, text });
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 in lowercase hex");
 
 export const animationStatus = z.enum(["none", "draft", "pending-review", "approved"]);
 
@@ -100,7 +126,12 @@ const approval = {
     .optional(),
   reviewedBy: text.optional(),
   /** SHA-256 of the reviewed TTF1 file. The build compares it with the file that ships. */
-  contentHash: z.string().regex(/^[0-9a-f]{64}$/, "must be a SHA-256 in lowercase hex").optional(),
+  contentHash: sha256.optional(),
+  /**
+   * SHA-256 of everything else that Wanda saw: the text, muscles, frames, props, and picture of the record, and the
+   * body, skin, and equipment files of its clip. The build compares it, and prints the right value.
+   */
+  reviewHash: sha256.optional(),
 };
 
 /** An approved record must say what was approved and by whom. */
@@ -127,6 +158,8 @@ export const bodyMediaSchema = z
     thumbnailUrl: still,
     /** Who approved the pictures. Not needed for the placeholder, which shows no pose. */
     stillsReviewedBy: text.optional(),
+    /** SHA-256 of those pictures and what they show. The build compares it, and prints the right value. */
+    stillsReviewHash: sha256.optional(),
     /** One per keyframe, for reduced motion. */
     keyframeStillUrls: z.array(still).optional(),
     /** The left side of a one-sided pose. */
@@ -348,16 +381,23 @@ export const safetySchema = z
   .strictObject({
     disclaimerVersion: z.int().min(1),
     disclaimer: z.array(text).min(1),
+    /** Where the disclaimer must appear. */
+    disclaimerRules: z.array(text).min(1),
     shortNote: text,
     rules: z.array(titled).min(1),
     /** Badge text for every caution flag. */
     cautionFlags: z.record(z.enum(CAUTION_FLAGS), text),
+    /** How to apply the flags, also to modified versions of a pose. */
+    cautionFlagRules: z.array(text).min(1),
     excludedPoses: z.array(text).min(1),
     excludedPractices: z.array(text).min(1),
     starterDeck: z.array(poseId),
+    starterDeckRules: z.array(text).min(1),
     flows: z.strictObject({
       allowedPoseIds: z.array(poseId),
       excludedPoseIds: z.array(poseId),
+      /** Rules about the lists here: medical status, and what goes before what. */
+      rules: z.array(text).min(1),
       sequencingRules: z.array(titled).min(1),
       /** Directional: from a pose id to the poses that may follow it. */
       allowedTransitions: z.record(poseId, z.array(poseId)),

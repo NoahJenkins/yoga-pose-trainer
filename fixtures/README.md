@@ -15,4 +15,5 @@ their headers say `fixture`, and the build refuses them.
 - `npm run fixture` starts the site with them, at `/poses/bridge-pose`.
 - `e2e/viewer.spec.ts` gives them to the browser on top of the production build.
 - `node fixtures/build.mjs <TalktoFit checkout>` makes them again, and `npm run review:render -- --fixture --stills`
-  their pictures.
+  their pictures. Then `node fixtures/hashes.mjs` writes the review hashes. Run only that one after a change of Wanda's text for
+  Bridge Pose or of the rigs and skins. It never touches `content/media.json`.

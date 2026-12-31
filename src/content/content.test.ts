@@ -1,9 +1,18 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import sharp from "sharp";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import mediaJson from "../../content/media.json";
-import markdown from "../../content/poses.md?raw";
-import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, findExcluded, poseSchema, publishedPosesSchema } from "./schema";
-import { buildContent, checkAssets, type MediaFile } from "./source";
+import posesFile from "../../content/poses.md?raw";
+import fixtureJson from "../../fixtures/media.json";
+import { readClip } from "../vendor/talktofit/player/asset";
+import { checkClips } from "./clips";
+import { withFixtures } from "./plugin";
+import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
+import { buildContent, checkAssets, reviewHashes, type MediaFile } from "./source";
 
+/** Wanda's text with every pose finished, so that a draft in the real file does not fail the tests of all 36. */
+const markdown = posesFile.replace(/^- \*\*status\*\*: draft\n/gm, "");
 const media = mediaJson as MediaFile;
 const { poses, safety } = buildContent(markdown, media);
 
@@ -277,19 +286,308 @@ describe("media", () => {
     expect(male({ posterUrl: "/poses/tree-pose/male/poster.webp" })).toThrow(/pictures of a pose need a reviewer/);
     expect(build(markdown, { ...media, poses: { "tree-poze": {} } })).toThrow(/no pose tree-poze/);
   });
+});
 
-  it("accepts only the reviewed clip files in public/", () => {
-    const url = "/data/clips/tree-pose-male.bin";
-    const built = [tree({ male: { ...record("tree-pose-male"), ...stills } })];
-    const files = (entries: [string, string][]) => new Map([[PLACEHOLDER_STILL, "b"], ...entries] as [string, string][]);
-    expect(() => checkAssets(built, files([[url, hash]]))).not.toThrow();
-    expect(() => checkAssets(built, files([]))).toThrow(/tree-pose-male.bin is missing/);
-    expect(() => checkAssets(built, files([[url, "c"]]))).toThrow(/changed after its review/);
-    expect(() => checkAssets(built, files([[url, hash], ["/data/clips/draft-male.bin", "d"]]))).toThrow(/not an approved/);
-    expect(() => checkAssets(built, new Map([[url, hash]]))).toThrow(/placeholder.svg is missing/);
-    // Such as the still of a wrong form that is not approved.
-    const leftover = files([[url, hash], ["/poses/tree-pose/male/hip-pushed-sideways.webp", "e"]]);
-    expect(() => checkAssets(built, leftover)).toThrow(/hip-pushed-sideways.webp is not/);
+// Each check decodes 20 pictures and loads 10 clips, which takes long on a slow machine.
+describe("the gate for clips and pictures", { timeout: 20_000 }, () => {
+  type Files = Record<string, Uint8Array | undefined>;
+  type Header = Record<string, unknown>;
+  type Sections = Record<string, Uint8Array>;
+  const good = "/data/clips/bridge-pose-male.bin";
+  const wrong = "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin";
+  const poster = "/poses/bridge-pose/male/poster.webp";
+  const thumbnail = "/poses/bridge-pose/male/thumbnail.webp";
+  const KEYS = 10;
+
+  const file = (bytes: Uint8Array) => ({ bytes, hash: createHash("sha256").update(bytes).digest("hex") });
+  /** Files that stay the same for all tests. */
+  const cache = new Map<string, ReturnType<typeof file> | undefined>();
+  const fileOnDisk = (url: string) => {
+    const path = [`fixtures${url}`, `public${url}`].find(existsSync);
+    if (!cache.has(url)) cache.set(url, path === undefined ? undefined : file(new Uint8Array(readFileSync(path))));
+    return cache.get(url);
+  };
+  const onDisk = (url: string) => fileOnDisk(url)?.bytes.slice();
+  /** Reads fixtures/ and public/, with some files changed, added, or (undefined) removed. */
+  const reader = (changed: Files) => (url: string) => {
+    if (!(url in changed)) return fileOnDisk(url);
+    return changed[url] && file(changed[url]);
+  };
+  const fixtures = withFixtures(media, fixtureJson as unknown as MediaFile);
+  const bridge = (change: (media: MediaFile) => void = () => {}, text = markdown) => {
+    const changed = structuredClone(fixtures);
+    change(changed);
+    return pose("bridge-pose", buildContent(text, changed).poses);
+  };
+  const urls = ["fixtures/data/clips", "fixtures/poses/bridge-pose/male", "fixtures/poses/bridge-pose/female", "public/poses"].flatMap(
+    (folder) => readdirSync(folder).map((name) => `${folder}/${name}`.replace(/^(fixtures|public)/, "")),
+  );
+  const gate = (changed: Files = {}, checked: Pose = bridge(), extra: string[] = []) =>
+    checkAssets([checked], [...urls, ...extra], reader(changed), { fixtures: true });
+  /** The pose after a new review, on the male body, of the files and text as they are. */
+  function reviewed(changed: Files, checked = bridge()): Pose {
+    const read = reader(changed);
+    for (const record of [checked.media, ...checked.mistakeVariants.map(({ male }) => male)]) {
+      if (record.animationUrl) record.contentHash = read(record.animationUrl)!.hash;
+    }
+    const shared = checkClips([checked], read, { fixtures: true });
+    for (const { record, field, expected } of reviewHashes(checked, shared, read)) Object.assign(record, { [field]: expected });
+    return checked;
+  }
+
+  const bytesOf = (numbers: Float32Array | Uint16Array) => new Uint8Array(numbers.buffer.slice(0) as ArrayBuffer, 0, numbers.byteLength);
+  const floats = (length: number, value: (i: number) => number = () => 0) => bytesOf(Float32Array.from({ length }, (_, i) => value(i)));
+  const pack = (sections: Sections) => {
+    const layout: Record<string, [number, number]> = {};
+    let size = 0;
+    for (const [name, { length }] of Object.entries(sections)) {
+      layout[name] = [size, length];
+      size += Math.ceil(length / 4) * 4;
+    }
+    const payload = new Uint8Array(size);
+    for (const [name, bytes] of Object.entries(sections)) payload.set(bytes, layout[name]![0]);
+    return { layout, payload };
+  };
+  /** A real test clip with another header or other arrays. */
+  function clip(url: string, change: (header: Header, sections: Sections) => void): Uint8Array {
+    const asset = readClip(onDisk(url)!.buffer as ArrayBuffer);
+    const header = asset.header as unknown as Header;
+    const sections = Object.fromEntries(Object.keys(asset.header.layout).map((name) => [name, asset.array(name, Uint8Array).slice()]));
+    change(header, sections);
+    const { layout, payload } = pack(sections);
+    const text = new TextEncoder().encode(JSON.stringify({ ...header, layout }));
+    const start = Math.ceil((8 + text.length) / 16) * 16;
+    const file = new Uint8Array(start + payload.length).fill(32, 0, start);
+    file.set(new TextEncoder().encode("TTF1"));
+    new DataView(file.buffer).setUint32(4, start, true);
+    file.set(text, 8);
+    file.set(payload, start);
+    return file;
+  }
+  /** One triangle, as a chair of this height. */
+  const chair = (height: number, color = 0x999999): Files => {
+    const { layout, payload } = pack({
+      positions: floats(9, (i) => [0, height, 0, 1, height, 0, 0, height, 1][i]!),
+      normals: floats(9, (i) => (i % 3 === 1 ? 1 : 0)),
+      indices: bytesOf(Uint16Array.from([0, 1, 2])),
+    });
+    const header = new TextEncoder().encode(JSON.stringify({ layout, counts: [3], colors: [color] }));
+    return { "/data/equipment/chair.bin": payload, "/data/equipment/chair.json": header };
+  };
+  /** A place without a turn, for every pose. */
+  const places = floats(7 * KEYS, (i) => (i % 7 === 6 ? 1 : 0));
+  const depthWith = (value: number) => (_: Header, sections: Sections) =>
+    void (sections.depth = floats(331, (i) => (i === 100 ? value : 0)));
+  const picture = async (size: number, format: "webp" | "jpeg" | "png" = "webp") =>
+    new Uint8Array(await sharp({ create: { width: size, height: size, channels: 3, background: "#fff" } }).toFormat(format).toBuffer());
+
+  it("accepts the test clips with their pictures, and nothing else in the folders", async () => {
+    await expect(gate()).resolves.toBeUndefined();
+    await expect(gate({}, bridge(), ["/data/clips/draft-male.bin"])).rejects.toThrow(/draft-male.bin is not an approved/);
+    await expect(gate({}, bridge(), ["/poses/tree-pose/male/still.webp"])).rejects.toThrow(/still.webp is not an approved/);
+    await expect(gate({ [good]: undefined })).rejects.toThrow(/bridge-pose-male.bin is missing/);
+    await expect(gate({ [poster]: undefined })).rejects.toThrow(/poster.webp is missing/);
+    await expect(gate({ [PLACEHOLDER_STILL]: undefined })).rejects.toThrow(/placeholder.svg is missing/);
+    await expect(gate({ [good]: clip(good, (header) => (header.fps = 60)) })).rejects.toThrow(/changed after its review/);
+  });
+
+  it("accepts what is published now", async () => {
+    await expect(checkAssets(poses, ["/poses/placeholder.svg"], reader({}))).resolves.toBeUndefined();
+  });
+
+  describe("what the TalktoFit player needs", () => {
+    const rejected: [string, string, (header: Header, sections: Sections) => void, RegExp][] = [
+      ["rigid parts without their track", good, (h) => (h.rigid = ["chair"]), /Missing section "goodRigid"/],
+      ["no rigid parts, but also no track", good, (h) => (h.rigid = []), /Missing section "goodRigid"/],
+      ["a rigid track that is too short", good, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = floats(7, () => 1))), /7 numbers per pose/],
+      ["a rigid part without a direction", good, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = floats(7 * KEYS))), /without a direction/],
+      ["a wrong form without its rigid track", wrong, (h) => (h.rigid = []), /Missing section "wrongRigid"/],
+      ["a held prop without its track", good, (h) => (h.prop = "chair"), /Missing section "goodBar"/],
+      ["moving parts without their track", good, (h) => (h.parts = [[1, 1, 1, 0]]), /Missing section "goodParts"/],
+      ["a hand that the rig does not have", good, (h) => Object.assign(h, { prop: "chair", propJoints: ["gripL", "tail"] }), /Unknown joint "tail"/],
+      ["a hand that the rig does not have, and no prop", good, (h) => (h.propJoints = ["spine"]), /Unknown joint "spine"/],
+      ["no timing", good, (_, s) => delete s.depth, /Missing section "depth"/],
+      ["a negative timing", good, depthWith(-0.5), /frame outside its path/],
+      ["a wrong form with a negative timing", wrong, depthWith(-0.5), /frame outside its path/],
+      ["a wrong form with a timing after the end", wrong, depthWith(1.01), /frame outside its path/],
+      ["a wrong form with a timing that is no number", wrong, depthWith(NaN), /frame outside its path/],
+      ["a second timing", wrong, (h, s) => ((h.timings = { wrong: "slow" }), (s.slow = floats(331, () => -0.5))), /wrong as its only form/],
+      ["one pose", good, (_, s) => (s.good = s.good!.slice(0, s.good!.length / KEYS)), /two or more whole poses/],
+      ["joints that are bent out of shape", good, (_, s) => (s.good = floats(s.good!.length / 4)), /bent out of shape/],
+      ["no camera", good, (h) => delete h.camera, /camera/],
+      ["a mark outside the body", wrong, (_, s) => (s.kneesL = bytesOf(Uint16Array.of(65535))), /marks no place/],
+      ["an empty mark", wrong, (_, s) => (s.kneesL = new Uint8Array()), /marks no place/],
+    ];
+    it.each(rejected)("rejects a clip with %s", async (_, url, change, message) => {
+      const files = { ...chair(0.5), [url]: clip(url, change) };
+      await expect(gate(files)).rejects.toThrow(message);
+    });
+
+    it("accepts complete equipment", async () => {
+      const changes: ((header: Header, sections: Sections) => void)[] = [
+        (h, s) => ((h.rigid = []), (s.goodRigid = new Uint8Array())),
+        (h) => Object.assign(h, { prop: "chair", propJoints: ["gripL", "gripR"] }),
+        (h) => Object.assign(h, { stationary: "chair", pieces: [["chair", 1, 0, 0, 0, 0, 0, 1]] }),
+      ];
+      for (const change of changes) {
+        const files = { ...chair(0.5), [good]: clip(good, change) };
+        await expect(gate(files, reviewed(files))).resolves.toBeUndefined();
+      }
+      const url = "/data/clips/bridge-pose__modified-male.bin";
+      const files = { ...chair(0.5), [url]: clip(url, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = places))) };
+      expect(() => checkClips([bridge()], reader(files), { fixtures: true })).not.toThrow();
+    });
+
+    it("rejects a wrong form of a clip whose equipment the player would lose", async () => {
+      const files = { ...chair(0.5), [good]: clip(good, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = places))) };
+      await expect(gate(files)).rejects.toThrow(/cannot move in a wrong form/);
+    });
+
+    it("rejects missing or damaged body and equipment files", async () => {
+      await expect(gate({ "/data/rigs/body-palm-male.json": undefined })).rejects.toThrow(/needs .*body-palm-male.json/);
+      await expect(gate({ "/data/skins/male.jpg": undefined })).rejects.toThrow(/needs .*male.jpg/);
+      const holding = clip(good, (h) => (h.stationary = "chair"));
+      await expect(gate({ [good]: holding })).rejects.toThrow(/needs .*chair.json/);
+      const damaged = { ...chair(0.5), "/data/equipment/chair.bin": new Uint8Array(8) };
+      await expect(gate({ [good]: holding, ...damaged })).rejects.toThrow(/Damaged section/);
+    });
+  });
+
+  describe("what an approval covers", () => {
+    const withChair = { ...chair(0.5), [good]: clip(good, (h) => (h.stationary = "chair")) };
+
+    it("ends when the equipment changes at the same address, until the next review", async () => {
+      const approved = reviewed(withChair);
+      await expect(gate(withChair, approved)).resolves.toBeUndefined();
+      for (const change of [chair(2), chair(0.5, 0x8c8c8c)]) {
+        const changed = { ...withChair, ...change };
+        const result = gate(changed, approved);
+        await expect(result).rejects.toThrow(/approval of \/data\/clips\/bridge-pose-male.bin does not cover/);
+        // The wrong form shows the same chair.
+        await expect(result).rejects.toThrow(/approval of \S+knees-slightly-apart-male.bin does not cover/);
+        await expect(result).rejects.not.toThrow(/approval of \S+female.bin/);
+        await expect(gate(changed, reviewed(changed, structuredClone(approved)))).resolves.toBeUndefined();
+      }
+    });
+
+    it("ends when the skin or the description of the rig changes", async () => {
+      const rig = "/data/rigs/body-palm-male.json";
+      const spaced = new Uint8Array([...onDisk(rig)!, 32]);
+      await expect(gate({ [rig]: spaced })).rejects.toThrow(/bridge-pose-male.bin does not cover/);
+      await expect(gate({ "/data/skins/male.jpg": await picture(64, "jpeg") })).rejects.toThrow(/bridge-pose-male.bin does not cover/);
+    });
+
+    it.each([
+      ["the correction of a mistake", "Keep your knees in line with your hips and above your ankles.", "Move your knees.", /knees-slightly-apart-male.bin/],
+      ["a keyframe", "2. 4 s — Entry (inhale): press", "2. 5 s — Entry (inhale): press", /bridge-pose-male.bin/],
+      ["the alt text", "A figure lies", "Someone lies", /the male pictures/],
+    ])("ends when Wanda's text of %s changes", async (_, from, to, message) => {
+      const at = markdown.indexOf("- **id**: `bridge-pose`");
+      const [before, block] = [markdown.slice(0, at), markdown.slice(at)];
+      expect(block.slice(0, block.indexOf("### "))).toContain(from);
+      const end = block.indexOf("### ");
+      const text = before + block.slice(0, end).replaceAll(from, to) + block.slice(end);
+      await expect(gate({}, bridge(() => {}, text))).rejects.toThrow(message);
+    });
+
+    it("ends when a picture changes at the same address, and never starts without a hash", async () => {
+      await expect(gate({ [poster]: await picture(1024) })).rejects.toThrow(/the male pictures does not cover/);
+      const still = "/poses/bridge-pose/male/knees-slightly-apart.webp";
+      await expect(gate({ [still]: await picture(1024) })).rejects.toThrow(/knees-slightly-apart-male.bin does not cover/);
+      const none = bridge(({ poses }) => {
+        delete poses["bridge-pose"]!.male!.reviewHash;
+        delete poses["bridge-pose"]!.male!.stillsReviewHash;
+      });
+      await expect(gate({}, none)).rejects.toThrow(/set its reviewHash to [0-9a-f]{64}\n.*set its stillsReviewHash to [0-9a-f]{64}/);
+    });
+  });
+
+  describe("a rest pose", () => {
+    /** The test clip on another pose, whose muscles are none. */
+    const url = "/data/clips/savasana-male.bin";
+    const rest = (change: (header: Header, sections: Sections) => void = () => {}) => {
+      const file = clip(good, (header, sections) => {
+        const total = (header.counts as number[]).reduce((sum, count) => sum + count, 0);
+        Object.assign(header, { counts: [total], colors: [0xdddddd], muscles: [] });
+        sections.faces = new Uint8Array();
+        change(header, sections);
+      });
+      const { clips } = fixtures.poses["bridge-pose"]!.male!;
+      const record = { animationStatus: "approved" as const, animationUrl: url, reviewedBy: "Test", contentHash: "0".repeat(64), clips };
+      const stills = { posterUrl: PLACEHOLDER_STILL, thumbnailUrl: PLACEHOLDER_STILL };
+      const changed = { ...media, poses: { savasana: { male: { ...record, ...stills } } } };
+      const files = { [url]: file };
+      return { files, savasana: () => pose("savasana", buildContent(markdown, changed).poses) };
+    };
+    const check = async ({ files, savasana }: ReturnType<typeof rest>) =>
+      checkAssets([reviewed(files, savasana())], [url, PLACEHOLDER_STILL], reader(files), { fixtures: true });
+
+    it("may have one group without a color and no faces", async () => {
+      await expect(check(rest())).resolves.toBeUndefined();
+    });
+
+    it("still needs groups that fit the body", async () => {
+      await expect(check(rest((_, s) => delete s.faces))).rejects.toThrow(/Missing section "faces"/);
+      await expect(check(rest((_, s) => (s.faces = bytesOf(Uint16Array.of(1)))))).rejects.toThrow(/do not fit the body/);
+      await expect(check(rest((h) => (h.counts = [3])))).rejects.toThrow(/do not fit the body/);
+    });
+
+    it("does not allow empty faces for a pose with working muscles", async () => {
+      const files = { [good]: clip(good, (_, sections) => (sections.faces = new Uint8Array())) };
+      await expect(gate(files)).rejects.toThrow(/do not fit the body/);
+    });
+  });
+
+  describe("pictures", () => {
+    /** Changes what the male pictures are, and reviews them. */
+    const withPictures = (files: Files, change: (male: NonNullable<MediaFile["poses"][string]["male"]>) => void = () => {}) => {
+      const checked = bridge(({ poses }) => change(poses["bridge-pose"]!.male!));
+      const used = [checked.media.posterUrl, checked.media.thumbnailUrl, ...checked.media.keyframeStillUrls!];
+      const inUse = urls.filter((url) => !/male\/(poster|thumbnail|keyframe-\d)/.test(url) || url.includes("/female/"));
+      return checkAssets([reviewed(files, checked)], [...inUse, ...used], reader(files), { fixtures: true });
+    };
+
+    it("checks one address for every place that uses it", async () => {
+      const small = { [poster]: await picture(512) };
+      const large = { [poster]: await picture(1024) };
+      await expect(withPictures(large)).resolves.toBeUndefined();
+      await expect(withPictures(small)).rejects.toThrow(/512 × 512 pixels, but a poster must be 1024 × 1024/);
+      await expect(withPictures(small, (male) => (male.thumbnailUrl = poster))).rejects.toThrow(/a poster must be 1024/);
+      await expect(withPictures(large, (male) => (male.thumbnailUrl = poster))).rejects.toThrow(/a thumbnail must be 512/);
+      const everywhere = (male: { thumbnailUrl: string; keyframeStillUrls?: string[] }) => {
+        male.thumbnailUrl = poster;
+        male.keyframeStillUrls = male.keyframeStillUrls!.map(() => poster);
+      };
+      await expect(withPictures(small, everywhere)).rejects.toThrow(/a poster must be 1024/);
+      const asKeyframe = (male: { keyframeStillUrls?: string[] }) => (male.keyframeStillUrls![0] = poster);
+      await expect(withPictures(small, asKeyframe)).rejects.toThrow(/a poster must be 1024/);
+      await expect(withPictures(large, asKeyframe)).resolves.toBeUndefined();
+    });
+
+    const places = ["poster", "thumbnail", "keyframe-2", "head-turned-slightly"].map((name) => `/poses/bridge-pose/male/${name}.webp`);
+    const text = new TextEncoder().encode("not a picture");
+    it.each<[string, (real: Uint8Array) => Uint8Array]>([
+      ["text", () => text],
+      ["one byte", () => Uint8Array.of(0)],
+      ["half of the file", (real) => real.slice(0, real.length / 2)],
+      ["nothing", () => new Uint8Array()],
+    ])("rejects %s in place of a picture", async (_, broken) => {
+      const result = withPictures(Object.fromEntries([...places, "/data/skins/male.jpg"].map((url) => [url, broken(onDisk(url)!)])));
+      for (const url of [...places, "/data/skins/male.jpg"]) await expect(result).rejects.toThrow(`${url} cannot be decoded`);
+    });
+
+    it("rejects another format", async () => {
+      const png = await picture(1024, "png");
+      const result = withPictures(Object.fromEntries(places.map((url) => [url, png])));
+      for (const url of places) await expect(result).rejects.toThrow(`${url} is png, but a `);
+    });
+
+    it("rejects an animated picture", async () => {
+      const frames = await sharp(Buffer.alloc(512 * 1024 * 3, Buffer.from([255, 0, 0, 0, 255, 0, 9])), {
+        raw: { width: 512, height: 1024, channels: 3, pageHeight: 512 },
+      }).webp({ loop: 0 }).toBuffer();
+      await expect(withPictures({ [thumbnail]: new Uint8Array(frames) })).rejects.toThrow(/thumbnail.webp is animated/);
+    });
   });
 });
 
@@ -367,6 +665,38 @@ describe("excluded content", () => {
     },
   );
 
+  it.each([
+    "Breathe in, then wait five seconds before breathing out",
+    "Pause your breathing for five seconds.",
+    "Breathe in. Wait five seconds. Breathe out.",
+    "Inhale, pause, and exhale.",
+    "Breathe in for four, hold for four, breathe out for four.",
+    "Exhale, then wait for a moment before you inhale.",
+    "Inhale and hold for five seconds.",
+    "Breathe in, stay still for five seconds, then breathe out.",
+    "Fill your lungs, then wait five seconds before letting the air out.",
+    "Wait five seconds, then breathe out.",
+    "Pause at the top of your inhale.",
+    "Delay your next breath.",
+    "Do not breathe for five seconds.",
+  ])("rejects holding the breath in other words: %j", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).toThrow(/breath retention/);
+  });
+
+  it.each([
+    "Breathe in and, without pausing, breathe out.",
+    "Do not wait before breathing out.",
+    "Do not pause your breathing.",
+    "Inhale and hold the strap.",
+    "Exhale, then hold for three breaths.",
+    "Pause for three breaths, then exhale and fold.",
+    "Breathe in and out while you wait.",
+    "Stop if breathing becomes strained.",
+    "Hold the pose and breathe continuously.",
+  ])("allows %j", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).not.toThrow();
+  });
+
   it("allows advice against an excluded practice", () => {
     expect(findExcluded("Step back; do not jump.")).toBeUndefined();
     expect(findExcluded("Do not lift high or hold your breath.")).toBeUndefined();
@@ -391,6 +721,20 @@ describe("safety content", () => {
     for (const { title, text } of safety.rules) expect(markdown).toContain(`- **${title}:** ${text}\n`);
     expect(Object.keys(safety.cautionFlags)).toEqual([...CAUTION_FLAGS]);
     for (const [flag, badge] of Object.entries(safety.cautionFlags)) expect(markdown).toContain(`| ${flag} | ${badge} |`);
+  });
+
+  it("keeps the directives that Wanda wrote as paragraphs", () => {
+    const { disclaimerRules, cautionFlagRules, starterDeckRules, flows } = safety;
+    expect(disclaimerRules.join()).toContain("before the first practice");
+    expect(cautionFlagRules.join()).toContain("even when a user selects a higher modification");
+    expect(starterDeckRules.join()).toContain("a generated flow must still follow");
+    expect(flows.rules.join()).toContain("If a user's medical status is unknown, do not infer medical clearance.");
+    expect(flows.rules.join()).toContain("The safety rules below override the allowed-transitions table.");
+    expect(flows.rules.join()).toContain("must also enforce overall phase order");
+    for (const rule of [...disclaimerRules, ...cautionFlagRules, ...starterDeckRules, ...flows.rules]) {
+      expect(markdown).toContain(`\n${rule}\n`);
+    }
+    expect(build(edited("### Caution flag vocabulary", "Never skip this.\n\n### Caution flag vocabulary"))).toThrow(/must be a list/);
   });
 
   it("lists every pose that Wanda's rule excludes", () => {

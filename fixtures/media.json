@@ -6,14 +6,16 @@
         "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-male.bin",
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "d23b39b733a660c9b17ea5c577959c11de0e9a1fe5511d4d3f6110505f9cf9ae",
-        "stillUrl": "/poses/bridge-pose/male/head-turned-slightly.webp"
+        "stillUrl": "/poses/bridge-pose/male/head-turned-slightly.webp",
+        "reviewHash": "3b45b38cbe25a4a49bfe24f4708aa4c5a3d00957b027813e43f4b2a36d876ad6"
       },
       "female": {
         "animationStatus": "approved",
         "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-female.bin",
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "65f7e7a83c7dce2dfcead91fc8673c2c53c6ec3017a2429971519e30868bda4a",
-        "stillUrl": "/poses/bridge-pose/female/head-turned-slightly.webp"
+        "stillUrl": "/poses/bridge-pose/female/head-turned-slightly.webp",
+        "reviewHash": "eb1747c0d1cc4113584c15b23da607c7ad43f5e6881fdefb507999c8423d44a6"
       }
     },
     "bridge-pose__knees-slightly-apart": {
@@ -22,14 +24,16 @@
         "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin",
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "0e5e13bc2821d5fc30ec1582b17e458d762e3b995e66306a4aea97eb3bf8a685",
-        "stillUrl": "/poses/bridge-pose/male/knees-slightly-apart.webp"
+        "stillUrl": "/poses/bridge-pose/male/knees-slightly-apart.webp",
+        "reviewHash": "e72fb0bc0324308c73f47b80fe2267703e578b375a1cf3773f9544315fef0f3a"
       },
       "female": {
         "animationStatus": "approved",
         "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-female.bin",
         "reviewedBy": "Fixture, not reviewed",
         "contentHash": "744fa97ed31fb5a41ca837cf91e1c125ef4a9ec6dc70d08b4078cd80f8a8339a",
-        "stillUrl": "/poses/bridge-pose/female/knees-slightly-apart.webp"
+        "stillUrl": "/poses/bridge-pose/female/knees-slightly-apart.webp",
+        "reviewHash": "dddbcfd3c486aa6a0f0616fccd406d55819837e07029a7c3a17089b637b9765f"
       }
     }
   },
@@ -55,7 +59,7 @@
           }
         },
         "posterUrl": "/poses/bridge-pose/male/poster.webp",
-        "thumbnailUrl": "/poses/bridge-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/male/thumbnail.webp",
         "stillsReviewedBy": "Fixture, not reviewed",
         "keyframeStillUrls": [
           "/poses/bridge-pose/male/keyframe-1.webp",
@@ -81,7 +85,8 @@
               "startFrame": 211,
               "endFrame": 330
             }
-          }
+          },
+          "reviewHash": "0629ab31a7691422b6e181293250dda174b062464ae445976b404ff7512d53b6"
         },
         "modifications": [
           {
@@ -111,9 +116,12 @@
               "chair",
               "wall"
             ],
-            "stillUrl": "/poses/bridge-pose/male/modification-2.webp"
+            "stillUrl": "/poses/bridge-pose/male/modification-2.webp",
+            "reviewHash": "e355a4c7ccdef47c4f92a569bccb99c7cc9345cf013870ae057b69be9969a2fa"
           }
-        ]
+        ],
+        "reviewHash": "0629ab31a7691422b6e181293250dda174b062464ae445976b404ff7512d53b6",
+        "stillsReviewHash": "8062ea5a2edd39d0600a35d7c0f6ce324d645b52870523dc340e8b3c82786083"
       },
       "female": {
         "animationStatus": "approved",
@@ -135,7 +143,7 @@
           }
         },
         "posterUrl": "/poses/bridge-pose/female/poster.webp",
-        "thumbnailUrl": "/poses/bridge-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/female/thumbnail.webp",
         "stillsReviewedBy": "Fixture, not reviewed",
         "keyframeStillUrls": [
           "/poses/bridge-pose/female/keyframe-1.webp",
@@ -161,7 +169,8 @@
               "startFrame": 211,
               "endFrame": 330
             }
-          }
+          },
+          "reviewHash": "db6ef0d44d519af09b88217635ba9da1ab7bd0540b8eccf5e0991c0bcc46bd1c"
         },
         "modifications": [
           {
@@ -191,9 +200,12 @@
               "chair",
               "wall"
             ],
-            "stillUrl": "/poses/bridge-pose/female/modification-2.webp"
+            "stillUrl": "/poses/bridge-pose/female/modification-2.webp",
+            "reviewHash": "3948566df8e75d0a81dbee1e85ecdfc5d069cb91dfdf326b00f91565eedb5838"
           }
-        ]
+        ],
+        "reviewHash": "db6ef0d44d519af09b88217635ba9da1ab7bd0540b8eccf5e0991c0bcc46bd1c",
+        "stillsReviewHash": "376aca5548ee923c594ff6d463e11b4e34d33eae61480c926380e1c0a0b3f76d"
       }
     }
   }

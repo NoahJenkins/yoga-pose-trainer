@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import type { Plugin } from "vite";
-import { checkClips } from "./clips.ts";
 import { buildContent, checkAssets, type MediaFile } from "./source.ts";
 
 const TYPES: Record<string, string> = { ".webp": "image/webp", ".json": "application/json" };
@@ -36,7 +35,7 @@ export function contentPlugin(): Plugin {
     mode === "review" || mode === "fixture"
       ? listFiles(join(root, mode === "review" ? "review" : "fixtures"), ["data", "poses"])
       : new Map<string, string>();
-  const build = (): Record<string, string> => {
+  const build = async (): Promise<Record<string, string>> => {
     const read = (name: string) => readFileSync(join(root, name), "utf8");
     let media: MediaFile = JSON.parse(read("content/media.json"));
     if (mode === "fixture") media = withFixtures(media, JSON.parse(read("fixtures/media.json")));
@@ -50,9 +49,7 @@ export function contentPlugin(): Plugin {
       return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
     };
     const reviewed = [...files.keys()].filter((url) => /^\/(poses|data\/clips)\//.test(url));
-    // A review preview may hold drafts that no record names yet, or that changed since the last review.
-    if (mode !== "review") checkAssets(poses, new Map(reviewed.map((url) => [url, open(url)!.hash])));
-    checkClips(poses, open, { fixtures: mode === "fixture" });
+    await checkAssets(poses, reviewed, open, { fixtures: mode === "fixture", review: mode === "review" });
     return { "content/poses.json": JSON.stringify(poses), "content/safety.json": JSON.stringify(safety) };
   };
   return {
@@ -61,14 +58,14 @@ export function contentPlugin(): Plugin {
       ({ root, publicDir, mode } = config);
       if (mode === "fixture" && config.command === "build") throw new Error("The test clips are never built");
     },
-    generateBundle() {
-      for (const [fileName, source] of Object.entries(build())) this.emitFile({ type: "asset", fileName, source });
+    async generateBundle() {
+      for (const [fileName, source] of Object.entries(await build())) this.emitFile({ type: "asset", fileName, source });
       for (const [url, path] of extra()) {
         this.emitFile({ type: "asset", fileName: url.slice(1), source: readFileSync(path) });
       }
     },
     configureServer(server) {
-      server.middlewares.use((request, response, next) => {
+      server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split("?")[0] ?? "";
         const file = extra().get(path);
         if (file) {
@@ -78,7 +75,7 @@ export function contentPlugin(): Plugin {
         }
         if (path !== "/content/poses.json" && path !== "/content/safety.json") return next();
         try {
-          const json = build()[path.slice(1)];
+          const json = (await build())[path.slice(1)];
           response.setHeader("Content-Type", "application/json");
           response.end(json);
         } catch (error) {

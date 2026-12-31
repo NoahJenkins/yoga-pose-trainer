@@ -243,7 +243,7 @@ for (const sex of ["male", "female"]) {
   media.poses["bridge-pose"][sex] = {
     ...pose,
     posterUrl: `${stills}/poster.webp`,
-    thumbnailUrl: `${stills}/poster.webp`,
+    thumbnailUrl: `${stills}/thumbnail.webp`,
     stillsReviewedBy: "Fixture, not reviewed",
     keyframeStillUrls: [1, 2, 3, 4].map((step) => `${stills}/keyframe-${step}.webp`),
     mirrored: make("bridge-pose__left", { depth }),

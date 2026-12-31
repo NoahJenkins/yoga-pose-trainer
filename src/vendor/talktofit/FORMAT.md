@@ -106,4 +106,5 @@ Each file has one form, because Wanda approves each form on its own:
 
 - a correct, mirrored, or modified clip has the one path `good`;
 - a wrong form has the one path `wrong`, on the same rig and with as many frames as the correct form, and the
-  arrays `<region>L` and `<region>R` for the place to mark.
+  arrays `<region>L` and `<region>R` for the place to mark. The player moves only the `parts` of the correct form with it, so
+  a correct form with a `prop` that follows `goodBar`, or with `rigid` parts, can have no wrong forms.

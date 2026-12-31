@@ -84,7 +84,8 @@ The JSON is not committed, so Wanda's text has one home:
 
 `src/content/schema.ts` has the zod schema and types, and screens read the content with `loadPoses()` and
 `loadSafety()` from `src/content/load.ts`. To hold back an unfinished pose, add `- **status**: draft` below its `id` in
-`content/poses.md`: the pose and all links to it are left out.
+`content/poses.md`: the pose and all links to it are left out, and `npm test` still passes. The browser tests in `e2e/` open some
+poses by name and count all 36, so change those counts and names too.
 
 `/content/poses.json` is an array of `Pose`, following section 14 of [docs/design/ux.md](design/ux.md), except that it uses the
 app field names below instead of Wanda's. `/content/flows.json` will hold flows. Wanda's fields map to it like this:
@@ -111,17 +112,31 @@ Add `targetMuscles` and `mistakeVariants` as described under [3D asset pipeline]
 Each media clip records its body (`male` or `female`), TTF1 file, and entrance, hold, and optional exit frame ranges.
 
 Each default, mirrored, modified, and wrong-form clip has its own `animationStatus` (`none`, `draft`, `pending-review`, or
-`approved`, per §5.8), `reviewedBy`, and `contentHash` (SHA-256 of the reviewed TTF1 file) for each body. The top level of `media` is
+`approved`, per §5.8), `reviewedBy`, `contentHash` (SHA-256 of the reviewed TTF1 file), and `reviewHash` for each body. The top level of `media` is
 the male body and `media.female` the female body; a mistake variant has `male` and `female`. The published JSON keeps
 only the status of a clip that is not approved. The build fails if an approved clip is incomplete, missing, or changed
-since its review, or if `public/data/clips/` or `public/poses/` holds any other file. It also opens every published
-clip (`src/content/clips.ts`): the file may hold only the one form that its record names, with the same segments,
-muscles, and props. A clip record has `props`, the props to name under the canvas. Until a pose has pictures, its poster and
+since its review, or if `public/data/clips/` or `public/poses/` holds any other file. All of this is `checkAssets` in
+`src/content/source.ts`, which also checks:
+
+- **Clips** (`src/content/clips.ts`): TalktoFit's own `Skin` must load the file and put the body in the held pose. The file may
+  hold only the one form that its record names, with the same segments, muscles, and props, and with a track for all moving
+  equipment. Every frame must be on the path (0 to 1). A pose without muscles has one group and an empty `faces` array.
+  The player cannot move a machine or a bar in a wrong form, so a clip with those can have no wrong forms.
+- **What an approval covers:** `reviewHash` covers all that Wanda saw besides the clip file: the text, muscles, frames, props, and
+  still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form. The
+  poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body. When any of it changes, the build
+  fails and prints the new hash. Set it only after Wanda has reviewed the change.
+- **Pictures** (`src/content/pictures.ts`): every still must be a WebP file that decodes completely (with `sharp`, only at build time), a poster
+  1024² and a thumbnail 512². A picture with two uses must fit both. The skin of an approved clip must decode too.
+
+A clip record has `props`, the props to name under the canvas. Until a pose has pictures, its poster and
 thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
 
 Site-wide text (Wanda's disclaimer, safety rules, excluded poses, flow allowlist, sequencing rules, and allowed
-transitions) and the badge text of each caution flag live in `/content/safety.json`.
+transitions) and the badge text of each caution flag live in `/content/safety.json`. Its `disclaimerRules`,
+`cautionFlagRules`, `starterDeckRules`, and `flows.rules` hold the directives that Wanda wrote as paragraphs, such as the
+precedence of the sequencing rules over the transitions. A flow generator must follow them too.
 The zod schema validates all content in a Vitest test and during `vite build`, so bad content fails `./check`.
 
 Seed content: every pose Wanda has finished, up to 36, in [content/poses.md](../content/poses.md), the main source. If some poses are not included, hide links to them.
@@ -229,7 +244,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    modification, and exit, plus a recording or several consecutive frames to check transitions.
    Wanda checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
    bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
-   mistake variant with the reviewed content hash. Only approved clips load for learners; every other pose shows
+   mistake variant with the reviewed hashes. Only approved clips load for learners; every other pose shows
    the still-image state in §5.8 of Emma's spec. Because a TTF1 file bundles all forms, publish only files that
    contain approved forms: every form has its own file. Drafts stay in [review/](../review/README.md), outside `public/`
    and the production build. `npm run review` and `npm run review:build` show the site with them, and

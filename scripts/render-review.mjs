@@ -54,11 +54,12 @@ for (const pose of poses) {
         text: [`Don't do this — wrong form: ${variant.label}`, variant.correction],
       }));
     if (process.argv.includes("--stills")) {
-      const still = async (url, shot, frame) => {
-        if (url?.endsWith(".webp")) save(join(root, fixture ? "fixtures" : "review", url), await call("still", shot, frame, 1024));
+      const still = async (url, shot, frame, size = 1024) => {
+        if (url?.endsWith(".webp")) save(join(root, fixture ? "fixtures" : "review", url), await call("still", shot, frame, size));
       };
       const held = keyframeFrame(pose, bodyMedia, heldKeyframe(pose));
       await still(bodyMedia.posterUrl, base, held);
+      await still(bodyMedia.thumbnailUrl, base, held, 512);
       for (const [i, url] of (bodyMedia.keyframeStillUrls ?? []).entries()) await still(url, base, keyframeFrame(pose, bodyMedia, i));
       for (const { record, shot } of wrongs) await still(record.stillUrl, shot, held);
       for (const record of bodyMedia.modifications ?? []) {

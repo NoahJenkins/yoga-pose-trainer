@@ -1,0 +1,58 @@
+import sharp from "sharp";
+import type { Read } from "./clips.ts";
+import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
+
+/** What a picture must be in one of its places. Emma's spec §13.7 sets the side of the square for two of them. */
+interface Role {
+  name: string;
+  format: "webp" | "jpeg";
+  size?: number;
+}
+
+/**
+ * Finds the pictures that a browser could not show, or not at the right size: every still, and the skin of every body
+ * with an approved clip. One picture can have many roles and must fit them all.
+ */
+export async function checkPictures(poses: Pose[], read: Read): Promise<string[]> {
+  const roles = new Map<string, Map<string, Role>>();
+  const add = (url: string, role: Role) => {
+    if (url !== PLACEHOLDER_STILL) roles.set(url, (roles.get(url) ?? new Map()).set(role.name, role));
+  };
+  for (const pose of poses) {
+    for (const { body, record } of clipRecords(pose)) {
+      if (record.stillUrl) add(record.stillUrl, { name: "still", format: "webp" });
+      if (record.animationUrl) add(`/data/skins/${body}.jpg`, { name: "skin", format: "jpeg" });
+    }
+    for (const media of [pose.media, pose.media.female]) {
+      add(media.posterUrl, { name: "poster", format: "webp", size: 1024 });
+      add(media.thumbnailUrl, { name: "thumbnail", format: "webp", size: 512 });
+      for (const url of media.keyframeStillUrls ?? []) add(url, { name: "keyframe still", format: "webp" });
+    }
+  }
+
+  const problems = await Promise.all(
+    [...roles].map(async ([url, uses]) => {
+      const file = read(url);
+      // checkAssets and checkClips report a missing file.
+      return file ? checkPicture(url, file.bytes, [...uses.values()]) : [];
+    }),
+  );
+  return problems.flat();
+}
+
+async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Promise<string[]> {
+  try {
+    const picture = sharp(bytes, { animated: true, failOn: "warning" });
+    const { format, width, height, pages = 1 } = await picture.metadata();
+    // The header alone does not show whether the rest of the file is there.
+    await picture.raw().toBuffer();
+    if (pages > 1) return [`${url} is animated`];
+    return roles.flatMap(({ name, format: wanted, size }) => {
+      if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];
+      if (!size || (width === size && height === size)) return [];
+      return [`${url} is ${width} × ${height} pixels, but a ${name} must be ${size} × ${size}`];
+    });
+  } catch (error) {
+    return [`${url} cannot be decoded: ${(error as Error).message}`];
+  }
+}

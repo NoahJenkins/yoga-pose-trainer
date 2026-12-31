@@ -4,7 +4,8 @@ import posesMd from "../../content/poses.md?raw";
 import { buildContent } from "../content/source";
 import { ALIASES, filterPoses, type Filters } from "./search";
 
-const { poses } = buildContent(posesMd, mediaFile);
+// With every pose finished, so that a draft does not fail these tests.
+const { poses } = buildContent(posesMd.replace(/^- \*\*status\*\*: draft\n/gm, ""), mediaFile);
 const find = (filters: Partial<Filters>) => filterPoses(poses, { query: "", ...filters }).map(({ id }) => id);
 
 it.each([
