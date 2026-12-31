@@ -15,7 +15,7 @@ import muscles
 import poses
 from rig import Rig
 
-OUT, RIGS, MEDIA = ROOT / 'review/data/clips', ROOT / 'public/data/rigs', ROOT / 'content/media.json'
+OUT, SITE, RIGS, MEDIA = ROOT / 'review/data/clips', ROOT / 'public/data/clips', ROOT / 'public/data/rigs', ROOT / 'content/media.json'
 SKIN, RED = 12437191, 0xD7262F
 FIGURES = {}
 
@@ -66,7 +66,7 @@ def groups(rig, areas, working, stretched, sides):
 # The skin to mark for a wrong form: points near a joint, and how far from it. From upstream.
 SPOTS = dict(knees=(('knee',), .075), elbows=(('elbow',), .06), wrists=(('wrist',), .055), shoulders=(('shoulder',), .085), hips=(('hip',), .11), feet=(('ankle',), .10), arms=(('elbow', 'wrist'), .055),
              back=(('waist', 'spine_'), .15), ribs=((), 0), torso=(('waist', 'spine_'), .15), chest=(('spine_',), .15), neck=(('neck',), .085))
-def spots(f, region):
+def spots(f, region, mark='LR'):
     q, p = f.rig.rest, f.p; at = {**p, 'spine_': (p['waist'] + p['neck']) / 2 + np.array([0, .04, 0])}; points, r = SPOTS[region]; out = {}
     for sd, k in ((-1, 'L'), (1, 'R')):
         m = np.zeros(len(q), bool)
@@ -74,6 +74,8 @@ def spots(f, region):
         axes = [0, 1] if region in ('torso', 'chest') else [0, 1, 2]
         for n in points: m |= np.linalg.norm((q - at.get(n + k, at.get(n)))[:, axes], axis=1) < r
         m &= q[:, 0] * sd >= -.002
+        # The arms of the resting figure hang close to the trunk, and a mark on the trunk leaves them out.
+        if region in ('back', 'torso', 'chest'): m &= ~np.isin(f.rig.weight.argmax(1), [i for i, n in enumerate(f.rig.joints) if n.startswith(('upper', 'fore', 'grip', 'carp'))])
         if region == 'back': m &= q[:, 2] < p['waist'][2] - .02
         if region == 'chest': m &= q[:, 2] > p['waist'][2] + .02
         # Only the lower ribs in front and the lower back, in shares of the height as in motions/muscles.py. The player adds a soft edge.
@@ -81,7 +83,8 @@ def spots(f, region):
             trunk = f.rig.weight[:, [f.rig.joints.index(j) for j in ('chest', 'pelvis')]].sum(1) > .5; u, v, z = abs(q[:, 0]) / f.rig.h, q[:, 1] / f.rig.h, q[:, 2] - p['waist'][2]
             m = trunk & (q[:, 0] * sd >= -.002) & ((z > .02) & (v > .645) & (v < .685) & (u < .07) | (z < -.02) & (v > .585) & (v < .635) & (u < .045))
         out[region + k] = np.nonzero(m)[0].astype('<u2')
-    return out
+    # The player joins both sides, and the gate wants a place in each. So a mark on one side only names that place twice.
+    return {region + k: out[region + (k if k in mark else mark)] for k in 'LR'}
 
 def corners(rig):
     """Six far points of the skin of each joint, in the axes of the joint."""
@@ -103,15 +106,40 @@ def thin(p, tolerance=.001, most=15):
         keep.append(best)
     return keep
 
+def compact(p, M, q, tolerance=.00098):
+    """Like thin(), with about a third fewer poses. thin() keeps poses of the movement itself, so the blend is always on the inner side
+    of a curve. Here the stored poses go a little to the outer side, so the blend is off by half as much and the steps can be longer.
+    The first and last pose stay. Returns the frames, and the poses to store for them."""
+    X = M.reshape(len(M), -1); middle = q.mean(1)
+    for loose in np.arange(2.2, 1, -.1):
+        keep = thin(p, tolerance * loose); B = np.array([np.interp(np.arange(len(p)), keep, e) for e in np.eye(len(keep))]).T; weight = np.ones(len(p))
+        if len(keep) < 3: break
+        for _ in range(12):
+            rest = X - B[:, [0, -1]] @ X[[0, -1]]; K = np.vstack([X[:1], np.linalg.lstsq(B[:, 1:-1] * weight[:, None], rest * weight[:, None], rcond=None)[0], X[-1:]])
+            K = np.round(turns(K.reshape(-1, *M.shape[1:]), middle) * 2 ** 13) / 2 ** 13; off = np.linalg.norm(points(q, (B @ K.reshape(len(K), -1)).reshape(M.shape)) - p, axis=2).max(1)
+            if off.max() < tolerance: return keep, K
+            weight = np.sqrt(weight ** 2 * (off / off.max() + .02)); weight /= weight.max()      # more weight where it is off the most
+    keep = thin(p, tolerance); return keep, M[keep]
+
+def turns(M, middle):
+    """The nearest poses in which no joint changes its size. The middle of each joint stays in place."""
+    U, _, V = np.linalg.svd(M[:, :, :, :3]); R = U @ V
+    return np.concatenate([R, (M[:, :, :, 3] + np.einsum('fjab,jb->fja', M[:, :, :, :3] - R, middle))[..., None]], 3)
+
+def points(q, M):
+    """The points q of each joint in every frame."""
+    return (np.einsum('fjab,jkb->fjka', M[:, :, :, :3], q) + M[:, :, None, :, 3]).reshape(len(M), -1, 3)
+
 def path(motion):
     """The poses to store and where every frame is on them. The transition from the hold to the exit is a cut, so each side keeps its own.
     The start of the hold is a stored pose, because the hold ends on the same one."""
     keys, at = [], np.zeros(len(motion.M)); cut = motion.segments['exit'][0]; q = corners(motion.b.rig)
-    skin = (np.einsum('fjab,jkb->fjka', motion.M[:, :, :, :3], q) + motion.M[:, :, None, :, 3]).reshape(len(motion.M), -1, 3)
+    skin = points(q, motion.M); stored = np.zeros((0, *motion.M.shape[1:]))
     E = motion.segments['hold'][0]
     for first, last in ((0, E + 1), (E, cut), (cut, len(motion.M))):
-        keep = thin(skin[first:last]); start = len(keys) - (first == E); at[first:last] = start + np.interp(np.arange(last - first), keep, np.arange(len(keep))); keys = keys[:start] + [first + k for k in keep]
-    M = np.round(motion.M[keys] * 2 ** 15) / 2 ** 15        # 0.03 mm, which compresses better
+        p, M = skin[first:last], motion.M[first:last]; keep, K = compact(p, M, q) if motion.clip.compact else (k := thin(p), M[k])
+        start = len(keys) - (first == E); at[first:last] = start + np.interp(np.arange(last - first), keep, np.arange(len(keep))); keys = keys[:start] + [first + k for k in keep]; stored = np.concatenate([stored[:start], K])
+    M = np.round(stored * 2 ** 15) / 2 ** 15        # 0.03 mm, which compresses better
     return (at / (len(keys) - 1)).astype('<f4'), M.astype('<f4')
 
 def contacts(motion):
@@ -124,10 +152,38 @@ def contacts(motion):
             else: r.append([i, i])
     return [[*where, r] for where, r in runs.items()]
 
-def measured(motion):
+# Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+           'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+
+def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
-    E, H = motion.segments['hold']; held = motion.W[E:H + 1]; span = lambda values, digits: [round(float(f(values)), digits) for f in (min, max)]
-    return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1))
+    b, (E, H) = motion.b, motion.segments['hold']; held = motion.W[E:H + 1]; heads = motion.M[E:H + 1, b.rig.joints.index('head'), :, :3]
+    span = lambda values, digits: [round(float(f(values)), digits) for f in (min, max)]; both = lambda name: [angles(w)[name + k] for w in held for k in 'LR']
+    tilt = lambda A, B: np.degrees(np.arctan2(*(A.T @ B)[[2, 1], [1, 1]]))      # how far B is pitched forwards from A
+    front = [min('LR', key=lambda k: angles(w)['knee' + k]) for w in held]; flat = lambda v: v * np.array([1, 0, 1])
+    def knee(w, k, axis):
+        """The front knee from its ankle, along the foot or to the inside of it."""
+        F = w['turns'][k]; toes = flat(F @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); inside = np.array([toes[2], 0, -toes[0]]) * (1 if k == 'L' else -1)
+        return (w['knee' + k] - w['ankle' + k]) @ (toes if axis == 0 else inside)
+    def to_arms(w, H):
+        """The head from the upper arms, seen from the side."""
+        up = (H @ np.array([0, 1., 0]))[1:]; arm = sum(w['elbow' + k] - w['shoulder' + k] for k in 'LR')[1:]
+        return np.degrees(np.arccos(up @ arm / np.linalg.norm(up) / np.linalg.norm(arm)))
+    def over(w, k):
+        """How far the trunk leans towards the front foot."""
+        t = w['neck'] - w['hips']; ahead = flat(w['ankle' + k] - w['hips']); return np.degrees(np.arctan2(t @ ahead / np.linalg.norm(ahead), t[1]))
+    nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
+    numbers = dict(
+        knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
+        bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
+        belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
+        headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
+        ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
+        kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
+        overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
+    return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1),
+                **{name: numbers[name]() for name in NUMBERS.get(id, ())})
 
 def scene(rig, motion, parts):
     """Bounds, shadows, and camera, as in upstream. The shadows are those of the held pose."""
@@ -163,16 +219,18 @@ def build(job):
             f, sha, areas = figure(rig, sex); motion = Motion(f, clip); parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
             wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
             header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
-            shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion))
+            shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
             if wrong:
                 region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-                write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region)))
+                write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark)))
             else:
                 g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
                 header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
                                breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
                 write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
             data = (OUT / f'{name}.bin').read_bytes()
+            # An approved clip is in public/ already, and review/ holds only what still needs its approval.
+            if (SITE / f'{name}.bin').exists() and (SITE / f'{name}.bin').read_bytes() == data: (OUT / f'{name}.bin').unlink()
             record[form] = dict(animationUrl=f'/data/clips/{name}.bin', contentHash=hashlib.sha256(data).hexdigest())
             if not wrong: record[form] |= dict(clips={n: dict(startFrame=s[0], endFrame=s[1]) for n, s in motion.segments.items()}, props=[n for n, _ in clip.props], **({'note': clip.note} if clip.note else {}))
             lines.append(f'{name:62}{len(data) // 1024:4} KB {len(M):4} poses  {measure(motion)}')

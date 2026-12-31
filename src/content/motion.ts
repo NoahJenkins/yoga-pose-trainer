@@ -18,21 +18,112 @@ const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, 
 interface Support {
   /** What rests on the floor or a prop in the first and the last frame. */
   ends: Part[];
-  /** What rests there for the whole hold. A part that is also in `ends` must rest in every frame. */
+  /** What rests there for the whole hold. A part that is also in `ends` must rest in every frame, if its foot takes no step. */
   hold: Part[];
+  /**
+   * For feet that take a step on the way in and out: what of a foot rests while it stands, any one part of each group. Only one foot
+   * may be in the air at a time, and only while it moves.
+   */
+  steps?: Limb[][];
 }
 
 /** What must rest on the floor or a prop. A pose without an entry cannot have a clip. */
-export const REQUIRED: Record<string, Support> = {
+export const REQUIRED: Record<string, Support & {
+  /** For a beginner modification that rests on something else. */
+  modified?: Support;
+}> = {
   "mountain-pose": { ends: pair("heel", "ball"), hold: pair("heel", "ball") },
   "childs-pose": { ends: pair("knee", "shin", "foot"), hold: [...pair("knee", "shin", "foot", "hand"), "head"] },
+  "cat-cow": { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand") },
+  "downward-facing-dog": {
+    ends: pair("knee", "shin", "foot", "hand"),
+    hold: pair("ball", "hand"),
+    steps: [["foot", "ball"]],
+    modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
+  },
+  "warrior-ii": { ends: pair("heel", "ball"), hold: pair("heel", "ball"), steps: [["heel"], ["ball"]] },
 };
 
-/** Wanda's numbers for the hold that the solver measures, by the id of a pose. */
-export const MEASURES: Record<string, { what: "chest" | "neck"; from: number; to: number; text: string }[]> = {
+interface Measure {
+  /** A number of `measured` in tools/talktofit/yoga/build.py: angles in degrees, and lengths in metres. */
+  what: string;
+  from: number;
+  to: number;
+  text: string;
+  /**
+   * Compares a wrong form with the correct form: how much more its number is. The solver gives only the least and the most of the hold,
+   * so LIMITS.together makes sure that both forms breathe together, and that these belong to the same frames.
+   */
+  more?: true;
+}
+
+/** Wanda's numbers for the hold that the solver measures, by the id of a pose, of a modification with other numbers, or of a wrong form. */
+export const MEASURES: Record<string, Measure[]> = {
   "childs-pose": [
     { what: "chest", from: 20, to: 30, text: "the chest rises 20–30° above the floor" },
     { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine, so the head turns at most 15° from the chest" },
+  ],
+  "cat-cow": [
+    { what: "elbow", from: 140, to: 177, text: "the elbows are soft" },
+    { what: "belly", from: 0.03, to: 0.05, text: "the belly lowers by 3–5 cm in Cow" },
+    { what: "headLift", from: 0, to: 15, text: "the neck bends back by at most 15°" },
+  ],
+  "cat-cow__mostly-the-neck-moves": [
+    { what: "headLift", from: 8, to: 12, text: "the head lifts by about 10°" },
+    { what: "belly", from: -0.01, to: 0.01, text: "the pelvis and back stay near neutral in Cow" },
+  ],
+  "downward-facing-dog": [
+    { what: "knee", from: 135, to: 145, text: "the knees are bent to about 140°" },
+    { what: "hip", from: 80, to: 90, text: "the hip angle is 80–90°" },
+    { what: "elbow", from: 150, to: 173, text: "the elbows are soft" },
+    { what: "headToArms", from: 0, to: 10, text: "the head is in line with the upper arms" },
+    { what: "neck", from: 0, to: 20, text: "the neck is in line with the spine" },
+  ],
+  "downward-facing-dog__modified": [
+    { what: "chest", from: 5, to: 60, text: "the head stays above the heart" },
+    { what: "elbow", from: 150, to: 173, text: "the elbows are soft" },
+    { what: "knee", from: 140, to: 173, text: "the knees are soft" },
+  ],
+  "downward-facing-dog__legs-too-straight-back-rounded": [
+    { what: "knee", from: 160, to: 168, text: "the knees straighten to about 165° and stay soft" },
+    { what: "round", more: true, from: 5, to: 10, text: "the upper and middle back are 5–10° rounder" },
+    { what: "elbow", from: 150, to: 173, text: "the elbows are soft" },
+  ],
+  "downward-facing-dog__weight-shifted-toward-hands": [
+    { what: "ahead", more: true, from: 0.04, to: 0.05, text: "the shoulders shift 4–5 cm forward" },
+    { what: "knee", more: true, from: -5, to: 5, text: "the knees stay as they are" },
+    { what: "hip", more: true, from: -5, to: 5, text: "the hips stay as they are" },
+    { what: "elbow", from: 150, to: 173, text: "the elbows are soft" },
+  ],
+  "warrior-ii": [
+    { what: "stance", from: 0.9, to: 1.1, text: "the stance is 90–110 cm wide" },
+    { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
+    { what: "straightKnee", from: 165, to: 176, text: "the back knee is softly straight" },
+    { what: "kneeAhead", from: -0.02, to: 0.02, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 90, text: "the torso is upright" },
+    { what: "elbow", from: 160, to: 176, text: "the elbows are soft" },
+  ],
+  "warrior-ii__modified": [
+    { what: "bentKnee", from: 130, to: 155, text: "the bend is shallower" },
+    { what: "straightKnee", from: 165, to: 176, text: "the back knee is softly straight" },
+    { what: "stance", from: 0.6, to: 0.9, text: "the stance is shorter" },
+    { what: "kneeAhead", from: -0.04, to: 0.02, text: "the front knee is not past the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 90, text: "the torso is upright" },
+  ],
+  "warrior-ii__front-knee-slightly-inward": [
+    { what: "kneeIn", more: true, from: 0.02, to: 0.03, text: "the front knee is 2–3 cm inward" },
+    { what: "bentKnee", more: true, from: -3, to: 3, text: "the bend of the front knee stays" },
+    { what: "chest", from: 85, to: 90, text: "the torso is upright" },
+  ],
+  "warrior-ii__torso-leaning-forward": [
+    { what: "overFront", more: true, from: 8, to: 12, text: "the torso tilts about 10° toward the front thigh" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee stays in line" },
+  ],
+  "warrior-ii__shoulders-shrugged": [
+    { what: "chest", from: 85, to: 90, text: "the torso is upright" },
+    { what: "elbow", from: 160, to: 176, text: "the elbows are soft" },
   ],
 };
 
@@ -47,7 +138,7 @@ const crown = (points: Points) => points.reduce((top, value, i) => (i % 3 === 1 
  * Wanda's movements in metres, measured on the skin, by the id of a pose or of a wrong form. A pose is compared with its first
  * frame, and a wrong form with the correct form in the same frame.
  */
-export const MOVES: Record<string, { from: number; to: number; text: string; by: (before: Points, now: Points, places: Places) => number }[]> = {
+export const MOVES: Record<string, { from: number; to: number; text: string; /** Seconds of the hold, for a wrong form that is not there all the time. */ at?: number[]; by: (before: Points, now: Points, places: Places) => number }[]> = {
   "mountain-pose": [
     { from: 0.02, to: 0.04, text: "the crown of the head rises by a few centimeters", by: (before, now) => crown(now) - crown(before) },
   ],
@@ -59,10 +150,31 @@ export const MOVES: Record<string, { from: number; to: number; text: string; by:
   "mountain-pose__shoulders-raised": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
   ],
+  "cat-cow__sagging-between-shoulders": [
+    // On hands and knees and in Cow, but not in Cat.
+    { from: 0.02, to: 0.03, at: [0, 4], text: "the chest sinks 2–3 cm between the shoulder blades", by: (before, now, { chest }) => -shift(before, now, chest.flat(), 1) },
+  ],
+  "warrior-ii__shoulders-shrugged": [
+    { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
+  ],
 };
 
-/** Whether Wanda gives a number for what a wrong form moves, which then needs a measurement in MOVES. */
-export const lacksMeasure = (id: string, animation: string) => /\d\s*(cm|°|degrees)/.test(animation) && !MOVES[id]?.length;
+/** Numbers with a unit in a text, such as "2–3 cm", and whether each is where the movement starts ("from about 140°"). */
+const numbersIn = (text: string) =>
+  [...text.matchAll(/(from (?:about )?)?(\d+(?:\.\d+)?(?:[–-]\d+(?:\.\d+)?)?)\s*(cm|°|degrees)/g)].map(([, start, number, unit]) => ({
+    start: Boolean(start),
+    number: `${number!.replace("-", "–")} ${unit === "cm" ? "cm" : "°"}`,
+  }));
+
+/**
+ * Whether Wanda gives a number for what a wrong form moves that nothing measures. Each of her numbers needs an entry of that wrong form
+ * in MOVES or MEASURES whose `text` names the same number. A number where the movement starts is one of the correct form.
+ */
+export const lacksMeasure = (id: string, animation: string) =>
+  numbersIn(animation).some(({ start, number }) => {
+    const owner = start ? id.split("__")[0]! : id;
+    return ![...(MOVES[owner] ?? []), ...(MEASURES[owner] ?? [])].some(({ text }) => numbersIn(text).some((measured) => measured.number === number));
+  });
 
 /** Lengths in metres. */
 export const LIMITS = {
@@ -88,6 +200,13 @@ export const LIMITS = {
   slide: 0.004,
   /** The skin of a kneecap rolls a little when the shin tilts. */
   slideKnee: 0.008,
+  /** A foot that takes a step must be this far from where it stood after `ease` frames, because a step starts and ends slowly. */
+  still: 0.002,
+  ease: 6,
+  /** How much the way from the correct form to a wrong form may change during the hold, when the check compares their numbers. */
+  together: 0.0015,
+  /** How high the lowest skin of a foot must be in the middle of its step, so that it does not drag. */
+  lift: 0.015,
   /** Fastest skin, in metres per second. */
   speed: 2,
   /** Entrance to hold, and hold to exit. */
@@ -363,6 +482,8 @@ export interface MotionInput {
   wrong?: Asset<ClipHeader>;
   /** The id of the wrong form in content/media.json. */
   wrongId?: string;
+  /** Whether the clip is a beginner modification, which may rest on something else. */
+  modified?: boolean;
   /** The clip that this one mirrors. */
   mirrorOf?: Asset<ClipHeader>;
 }
@@ -371,8 +492,9 @@ export interface MotionInput {
  * Everything that is wrong with the movement of one form on one body, as readable lines. `look` is only for tests of one
  * problem, which would take minutes with every frame. It says in which frames to measure the skin, and must include one of the hold.
  */
-export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf }: MotionInput, look: (frame: number) => boolean = () => true): string[] {
-  const required = REQUIRED[poseId];
+export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified, mirrorOf }: MotionInput, look: (frame: number) => boolean = () => true): string[] {
+  const entry = REQUIRED[poseId];
+  const required = (modified && entry?.modified) || entry;
   if (!required) return [`has no required contact points: add ${poseId} to REQUIRED in src/content/motion.ts`];
   const { enter, hold, exit } = clips;
   // Without this, the frames after the hold would ship unchecked.
@@ -397,16 +519,26 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
 
   if (skin.frames !== last + 1) problems.push(`has ${skin.frames} frames, but its exit ends at frame ${last}`);
   if (!(measured.reach <= LIMITS.reach)) problems.push(`a hand or foot does not reach its target (${mm(measured.reach)}, limit ${mm(LIMITS.reach)})`);
-  for (const { what, from, to, text } of MEASURES[poseId] ?? []) {
-    const [least, most] = measured[what];
-    if (!(least >= from && most <= to)) problems.push(`is not what Wanda wrote: ${text} (${least} to ${most})`);
+  const numbers = (header: ClipHeader) => (header.measured ?? {}) as Record<string, [number, number] | undefined>;
+  const wanted = wrong ? MEASURES[wrongId ?? ""] : ((modified && MEASURES[`${poseId}__modified`]) || MEASURES[poseId]);
+  for (const { what, from, to, text, more } of wanted ?? []) {
+    const [now, correct] = [numbers((wrong ?? clip).header)[what], more ? numbers(clip.header)[what] : [0, 0]];
+    if (!now || !correct) {
+      problems.push(`does not say its ${what} (measured): add it to NUMBERS in tools/talktofit/yoga/build.py`);
+      continue;
+    }
+    const [least, most] = [now[0] - correct[0]!, now[1] - correct[1]!].sort((a, b) => a - b) as [number, number];
+    const digits = to < 1 ? 4 : 1;
+    if (!(least >= from - 1e-9 && most <= to + 1e-9)) problems.push(`is not what Wanda wrote: ${text} (${least.toFixed(digits)} to ${most.toFixed(digits)})`);
   }
 
   const rests = (part: Part, frame: number) =>
     contacts.some(([name, , , ranges]) => name === part && ranges.some(([from, to]) => from <= frame && frame <= to));
+  const steps = (["L", "R"] as const).map((side) => (required.steps ?? []).map((limbs) => limbs.map((limb): Part => `${limb}${side}`)));
+  const stepping = new Set(steps.flat(2));
   for (const part of new Set([...required.ends, ...required.hold])) {
     const [ends, held] = [required.ends.includes(part), required.hold.includes(part)];
-    const always = ends && held;
+    const always = ends && held && !stepping.has(part);
     for (let frame = 0; frame <= last; frame++) {
       const needed = always || (ends && (frame === 0 || frame === last)) || (held && frame >= hold.startFrame && frame <= hold.endFrame);
       if (!needed || rests(part, frame)) continue;
@@ -418,6 +550,38 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
   if (unknown) problems.push(`has an unknown contact ${unknown[0]}`);
   // The rest measures the skin, which takes seconds and needs the right contacts.
   if (problems.length) return problems;
+
+  // A foot that takes a step is the only one in the air, and it is there only for the step. This looks at every frame.
+  const lifts = steps.map((side) => side.map((group) => Array.from({ length: last + 1 }, (_, frame) => !group.some((part) => rests(part, frame)))));
+  for (let frame = 0; frame <= last && stepping.size > 0; frame++) {
+    if (lifts.every((side) => side.some((up) => up[frame]))) note("both feet are in the air", 1, 0, frame);
+  }
+  steps.forEach((side, i) =>
+    side.forEach((group, j) => {
+      const up = lifts[i]![j]!;
+      const name = group.at(-1)!;
+      const list = parts.contact[name];
+      const place = (frame: number) => {
+        skin.pose(frame, weights);
+        return middle(points, list);
+      };
+      for (let from = 0; from <= last; from++) {
+        if (!up[from]) continue;
+        let to = from;
+        while (up[to + 1]) to++;
+        // Where it stood before the step, and where it stands after it.
+        const [first, end] = [place(Math.max(0, from - 1)), place(Math.min(last, to + 1))];
+        const near = (frame: number, spot: number[]) => apart(place(frame), spot) < LIMITS.still;
+        if (near(Math.min(to, from + LIMITS.ease), first)) note(`${name} rests on nothing and does not move`, 1, 0, from);
+        if (near(Math.max(from, to - LIMITS.ease), end)) note(`${name} rests on nothing and does not move`, 1, 0, to);
+        const middleFrame = Math.round((from + to) / 2);
+        skin.pose(middleFrame, weights);
+        const low = Math.min(...list.map((v) => points[3 * v + 1]!));
+        if (low < LIMITS.lift) note(`${name} drags over the floor in a step`, 1, 0, middleFrame);
+        from = to;
+      }
+    }),
+  );
 
   const used = boxes.map(() => Infinity);
   /** The last frames, the newest first. */
@@ -525,7 +689,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
   // A wrong form is there for the whole hold. The pose is measured where its entrance ends, before the breath moves it.
   for (let frame = hold.startFrame; frame <= (wrong ? hold.endFrame : hold.startFrame); frame += 15) {
     const [before, now] = [at(wrong ? frame : 0, { good: 1 }), at(frame)];
-    for (const { from, to, text, by } of moves) {
+    for (const { from, to, text, by, at: seconds } of moves) {
+      if (seconds && !seconds.includes((frame - hold.startFrame) / clip.header.fps)) continue;
       const value = by(before, now, places);
       if (value >= from && value <= to) continue;
       note(`is not what Wanda wrote: ${text}, but it is ${mm(value)}`, 1, 0, frame);
@@ -534,13 +699,27 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, mirrorOf
 
   if (wrong) {
     let most = 0;
+    const compared = MEASURES[wrongId ?? ""]?.some(({ more }) => more);
+    /** The way of each part from the correct form to the wrong form where the hold starts. */
+    let first: number[][] | undefined;
     // The page blends from one form to the other, so a hand or foot that rests in both must have one place.
     const planted = contacts.filter(([name, kind, height]) =>
       required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
     );
-    for (let frame = hold.startFrame; frame <= hold.endFrame; frame += 15) {
+    // Every frame when numbers are compared, so that nothing hides between two of them.
+    for (let frame = hold.startFrame; frame <= hold.endFrame; frame += compared ? 1 : 15) {
       const [correct, now] = [at(frame, { good: 1 }), at(frame)];
       most = Math.max(most, farthest(correct, now));
+      if (compared) {
+        // Every number that is compared belongs to the trunk or the legs. An elbow may bend more in the wrong form.
+        const ways = parts.joints.filter(([name]) => /^(pelvis|chest|thigh|shin)/.test(name)).map(([, list]) => {
+          const [from, to] = [middle(correct, list), middle(now, list)];
+          return to.map((value, axis) => value - from[axis]!);
+        });
+        first ??= ways;
+        const change = Math.max(...ways.map((way, i) => apart(way, first![i]!)));
+        note("the wrong form does not breathe together with the correct form", change, LIMITS.together, frame);
+      }
       for (const [name] of planted) {
         // The skin above it may move with the wrong form, so look at the part that touches in the correct form.
         const list = parts.contact[name as Part];

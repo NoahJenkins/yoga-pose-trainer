@@ -48,8 +48,9 @@ describe("the pictures of the safety review", () => {
   it("fit the clips right after they are drawn, two sheets for every form", () => {
     expect(check(fresh(), first)).toEqual([]);
     const { forms, pictures } = reviewPictures(fresh());
-    expect(forms).toHaveLength(12);
-    expect(pictures.filter(({ key }) => key.startsWith("sheets/"))).toHaveLength(24);
+    // Mountain Pose 8, Child's Pose 4, Cat-Cow 8, Downward-Facing Dog 8, and Warrior II 12, which has a left side.
+    expect(forms).toHaveLength(40);
+    expect(pictures.filter(({ key }) => key.startsWith("sheets/"))).toHaveLength(80);
     expect(new Set(pictures.map(({ key }) => key)).size).toBe(pictures.length);
   });
 

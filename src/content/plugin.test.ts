@@ -156,12 +156,14 @@ describe("the previews", { timeout: 120_000 }, () => {
     const stray = "public/poses/stray.webp";
     for (const error of await after(() => cpSync(at("fixtures/poses/bridge-pose/male/poster.webp"), at(stray)))) expect(error).toMatch(/stray.webp is not/);
     expect(await after(() => rmSync(at(stray)))).toEqual(["", ""]);
-    for (const [path, from, to] of [
-      ["content/poses.md", "Mountain Pose", "Hill Pose"],
-      ["content/media.json", "{", "{ "],
-      ["fixtures/media.json", "{", "{ "],
+    const spaced = (text: string) => text.replaceAll("{", "{ ");
+    for (const [path, edit] of [
+      // Only in its own section: other poses mention it in text that their approvals cover.
+      ["content/poses.md", (text: string) => text.replace(/^### Mountain Pose$.*?(?=^### )/ms, (section) => section.replaceAll("Mountain Pose", "Hill Pose"))],
+      ["content/media.json", spaced],
+      ["fixtures/media.json", spaced],
     ] as const) {
-      expect(await after(() => writeFileSync(at(path), readFileSync(at(path), "utf8").replaceAll(from, to)))).toEqual(["", ""]);
+      expect(await after(() => writeFileSync(at(path), edit(readFileSync(at(path), "utf8"))))).toEqual(["", ""]);
     }
     expect((await ask<Poses>("/content/poses.json"))[0]!.name).toBe("Hill Pose");
     check.mockRestore();

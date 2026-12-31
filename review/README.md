@@ -13,7 +13,8 @@ never Wanda's name, and the build refuses any other name.
 
 ## For the reviewer
 
-Signed off by Claude on December 31, 2026, at commit 936cb69, all forms and pictures on both bodies: Mountain Pose and Child's Pose.
+Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose and Child's Pose at commit 936cb69; Downward-Facing Dog
+and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3; and Cat–Cow at f0cdfb3.
 Their files are in `public/`, and their sheets stay here. Nothing waits for review.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -32,6 +33,15 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    it starts a little rounded. In "Ribs pushed forward", the lower ribs and the whole chest go about 2.5 cm forward. The red mark covers
    the lower ribs in front and the lower back. The sheet of a wrong form also has a view from the back.
 5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing.
+6. **Cat–Cow:** the figure has one joint at the waist, so Cat is one bend there. On the female body, a dip of about 1 cm stays at that joint, although the
+   waist rises almost 10 cm from the flat back. At the start the trunk slopes about 9° up to the shoulders. In Cow the belly comes down 4.0 cm (male)
+   and 3.7 cm (female), and the neck bends back about 13°.
+7. **Downward-Facing Dog:** the feet step back one after the other before the hips rise. The toes of the figure are rigid, so the whole foot turns, and
+   a note in Wanda's words says to tuck the toes.
+   In "Weight shifted toward hands", the shoulders are 4–5 cm further forward than in the correct pose, not past the wrists: that would be close to a plank.
+   In the modification at the wall, the head stays above the heart.
+8. **Warrior II:** the feet step out one after the other. The head turns about 62°, short of the front hand, and the pelvis turns 12° to the front foot.
+   The modification has a shorter stance and a front knee of about 142°. The skin at the armpit has a jagged edge when the arms are up, which hides nothing.
 
 ## For developers
 

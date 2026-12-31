@@ -37,13 +37,15 @@ class Flat:
 class Kneel:
     """The knee is on the ground at (x, z) and the shin points to -z. `foot` is the turn of the foot: 152 lays its top
     down, 60 stands on its ball with the toes tucked under. The toes go `toe_in` to the middle. `y` is the height of what is
-    under the knee and shin, and the foot rests `drop` lower, for example over the edge of a blanket."""
+    under the knee and shin, and the foot rests `drop` lower, for example over the edge of a blanket. `press` is how far the
+    skin of the knee and foot gives way, some millimetres, so that a shin that is thinner than both rests too."""
     x: float
     z: float
     foot: float = 152
     y: float = 0
     toe_in: float = 0
     drop: float = 0
+    press: float = 0
 
 
 # --- What a hand does
@@ -170,8 +172,8 @@ class Figure(Body):
     def kneel(self, task, k, sd):
         """Knee, ankle, and turn of the foot of a leg that kneels."""
         F = yaw(sd * task.toe_in) @ pitch(task.foot); S = self.S
-        knee = V(task.x * S, task.y + self.knee_y, task.z * S)
-        ankle_y = task.y - task.drop - (self.foot[k] @ F.T)[:, 1].min(); fall = ankle_y - knee[1]
+        knee = V(task.x * S, task.y - task.press + self.knee_y, task.z * S)
+        ankle_y = task.y - task.drop - task.press - (self.foot[k] @ F.T)[:, 1].min(); fall = ankle_y - knee[1]
         back = math.sqrt(self.shin ** 2 - fall ** 2); d = yaw(sd * task.toe_in) @ V(0, 0, -back)
         return knee, knee + d + V(0, fall, 0), F
 
@@ -210,8 +212,10 @@ class Clip:
     camera: tuple = (35, 12)  # azimuth and elevation in degrees
     rig: str = 'palm'
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
+    mark: str = 'LR'  # which sides a wrong form marks in red, when only one is wrong
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+    compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
 
 class Motion:
@@ -318,7 +322,7 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
             # The thighs hold the hips of a figure that kneels, so its chest comes down instead.
             if all(isinstance(q.feet[k], Kneel) for q in (a, b) for k in 'LR'): lean += math.degrees(-move[1] / (.5 * f.S)); move[1] = 0
             pull = pull + move
-        lows = [f.shins[k](M)[:, 1].min() - b.feet[k].y for k in 'LR' if isinstance(a.feet[k], Kneel) and isinstance(b.feet[k], Kneel)]
+        lows = [f.shins[k](M)[:, 1].min() - b.feet[k].y + lerp(a.feet[k].press, b.feet[k].press, float(ease(t))) for k in 'LR' if isinstance(a.feet[k], Kneel) and isinstance(b.feet[k], Kneel)]
         if lows: off = max(off, abs(np.mean(lows))); f.knee_y -= np.mean(lows)      # the same for both, because one pair of hips has to fit them
         if a.forehead is not None and b.forehead is not None:
             low = f.head_skin(M)[:, 1].min() - b.forehead; off = max(off, abs(low)); lean += math.degrees(low / (.62 * f.S)); w['on']['head'] = b.forehead
@@ -335,10 +339,11 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
     for sd, k in SIDES:
         A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
         if isinstance(A, Kneel) and isinstance(B, Kneel):
-            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in', 'drop')})
+            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in', 'drop', 'press')})
             knees[k], ankle, F = f.kneel(task, k, sd); feet[k] = ankle, F, None
             still = abs(A.x - B.x) + abs(A.z - B.z) < 1e-6
-            if still: on['knee' + k] = on['shin' + k] = task.y
+            if still: on['knee' + k] = task.y
+            if still and min(A.foot, B.foot) > 120: on['shin' + k] = task.y      # tucked toes lift the ankle and the shin
             if still: on['foot' + k] = task.y - task.drop      # also while it turns: its lowest part stays on the ground
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
@@ -388,8 +393,10 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         slides = type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k]
         up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
         at = lerp(g0, g1, x_) + V(sd * out, up, 0)
-        # A hand comes to a wall, and leaves it, from the front.
-        if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall): at = at - yaw(b.turn) @ Z * .10 * S * math.sin(math.pi * x_) ** .8
+        # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.
+        if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall):
+            away = .10 * S * math.sin(math.pi * x_) ** .5; at = at - yaw(b.turn) @ Z * away; near = b.hands[k] if x_ > .5 else a.hands[k]
+            if away < .002 and isinstance(near, OnWall): on['hand' + k] = near
         Q = slerp(Q0, Q1, x_)
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))

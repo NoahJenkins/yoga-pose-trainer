@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, lacksMeasure, LIMITS, REQUIRED } from "./motion";
+import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords } from "./schema";
 import { buildContent, type MediaFile } from "./source";
 
@@ -16,7 +16,7 @@ import { buildContent, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "downward-facing-dog", "warrior-ii"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(false);
+      expect(mirrored).toBe(id === "warrior-ii");
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -276,12 +276,130 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
   });
 
+  /** A form of another pose on the male body: "" for the correct one, "modified", or the id of a wrong form. `change` gets the clip of that form. */
+  const formOf = (poseId: string, form = "", change: (header: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => void = () => {}, frames: number[] = []) => {
+    const { media, mistakeVariants } = drafts.find(({ id }) => id === poseId)!;
+    const load = (url: string) => readClip(read(url)!.bytes.slice().buffer);
+    const variant = mistakeVariants.find(({ id }) => id === form);
+    const record = form === "modified" ? media.modifications![0]! : media;
+    const [clip, wrong] = [load(record.animationUrl!), variant && load(variant.male.animationUrl!)];
+    const rig = clip.header.rig === name ? kneelingOrStanding.standing : kneelingOrStanding.kneeling;
+    change((wrong ?? clip).header, wrong ?? clip, rig.header.joints);
+    const { hold } = record.clips!;
+    return checkMotion(
+      { poseId, clip, rig, clips: record.clips!, wrong, wrongId: variant?.id, modified: form === "modified" },
+      some(hold.startFrame, [hold.endFrame, ...frames]),
+    ).join("\n");
+  };
+  const kneelingOrStanding = { standing: rig, kneeling: kneeling.male };
+  const NEW = ["cat-cow", "downward-facing-dog", "warrior-ii"];
+  const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
+
+  it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
+
+  it("compares every number of Wanda with what the solver measured", () => {
+    for (const [id, form] of forms) {
+      const wanted = MEASURES[form === "modified" ? `${id}__modified` : form || id] ?? [];
+      for (const { what, from, to, text, more } of wanted) {
+        const set = (value: (now: number) => number[] | undefined) =>
+          formOf(id, form, (header) => {
+            const measured = header.measured as unknown as Record<string, number[] | undefined>;
+            measured[what] = value(measured[what]![0]!);
+          });
+        // More than the whole range away from a number inside it.
+        const off = 1.5 * (to - from);
+        expect(set((now) => [now - off, now - off]), `${form || id} ${what}`).toContain(text);
+        expect(set((now) => [now + off, now + off]), `${form || id} ${what}`).toContain(text);
+        expect(set(() => undefined), `${form || id} ${what}${more ? " more" : ""}`).toContain(`does not say its ${what}`);
+      }
+    }
+  });
+
+  it("compares a wrong form with the correct form only when both breathe together", () => {
+    // The least and the most of the hold stay as they are, but one form breathes in while the other breathes out.
+    const against = formOf("downward-facing-dog", "downward-facing-dog__weight-shifted-toward-hands", (header, clip) => {
+      const depth = clip.floats("depth");
+      const [start, end] = header.segments!.hold;
+      const held = depth.slice(start, end + 1);
+      const half = (end - start) / 2;
+      held.forEach((_, i) => (depth[start + i] = held[(i + half) % (end - start)]!));
+    }, [360]);
+    expect(against).toMatch(/does not breathe together with the correct form at frame \d+ \(\d+\.\d mm, limit 1\.5 mm\)/);
+    expect(against).not.toContain("is not what Wanda wrote");
+
+    // Also for less than half a second, between two frames of a coarse look: the chest is where it is at the other end of the breath.
+    const short = formOf("downward-facing-dog", "downward-facing-dog__weight-shifted-toward-hands", (header, clip) => {
+      const depth = clip.floats("depth");
+      const [start, end] = header.segments!.hold;
+      depth.fill(depth[start + (end - start) / 2]!, start + 1, start + 15);
+    });
+    expect(short).toMatch(/does not breathe together with the correct form at frame 24\d/);
+  });
+
+  describe("a foot that steps", () => {
+    const FEET = /^(heel|ball)/;
+    it.each<[string, () => string, RegExp]>([
+      ["leaves the floor together with the other foot", () => formOf("warrior-ii", "", unsupport(FEET, [30, 60])), /both feet are in the air at frame 3\d/],
+      ["is said to be in the air while it stands", () => formOf("warrior-ii", "", unsupport(/^ballL/, [2, 20])), /ballL rests on nothing and does not move/],
+      ["does not come back for the hold", () => formOf("warrior-ii", "", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "heelR"))), /heelR must support the body/],
+      [
+        "drags over the floor",
+        () =>
+          formOf("warrior-ii", "", (_, clip, joints) => {
+            const matrices = clip.floats("good");
+            for (const foot of ["footL", "footR"]) {
+              const heights: number[] = [];
+              for (let i = 12 * joints.indexOf(foot) + 7; i < matrices.length; i += 12 * joints.length) heights.push(i);
+              const low = Math.min(...heights.map((i) => matrices[i]!));
+              for (const i of heights) matrices[i] = low;
+            }
+          }),
+        /(heel|ball)[LR] drags over the floor in a step/,
+      ],
+      ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
+    ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
+  });
+
   it("asks for a measurement when Wanda gives a number for a wrong form", () => {
     for (const { id, animation } of pose.mistakeVariants) {
       expect(lacksMeasure(id, animation)).toBe(false);
       expect(lacksMeasure("another-pose__mistake", animation)).toBe(true);
     }
     expect(lacksMeasure("another-pose__mistake", "Turn the head slightly.")).toBe(false);
+  });
+
+  // Written out, so that a measurement cannot leave together with its test.
+  it.each([
+    ["mountain-pose__ribs-pushed-forward", "2–3 cm"],
+    ["mountain-pose__shoulders-raised", "3 cm"],
+    ["cat-cow__mostly-the-neck-moves", "10°"],
+    ["cat-cow__sagging-between-shoulders", "2–3 cm"],
+    ["downward-facing-dog__legs-too-straight-back-rounded", "165°"],
+    ["downward-facing-dog__legs-too-straight-back-rounded", "5–10°"],
+    ["downward-facing-dog__weight-shifted-toward-hands", "4–5 cm"],
+    ["warrior-ii__front-knee-slightly-inward", "2–3 cm"],
+    ["warrior-ii__torso-leaning-forward", "10°"],
+    ["warrior-ii__shoulders-shrugged", "3 cm"],
+  ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
+    const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
+    expect(animation).toContain(number);
+    expect(lacksMeasure(id, animation)).toBe(false);
+    const [moves, measures] = [MOVES[id], MEASURES[id]];
+    const others = <T extends { text: string }>(list?: T[]) => (list ?? []).filter(({ text }) => !text.includes(number));
+    try {
+      [MOVES[id], MEASURES[id]] = [others(moves), [...others(measures), { what: "chest", from: 0, to: 90, text: "the torso is upright" }]];
+      expect(lacksMeasure(id, animation)).toBe(true);
+    } finally {
+      for (const [table, before] of [[MOVES, moves], [MEASURES, measures]] as const) {
+        if (before) Object.assign(table, { [id]: before });
+        else delete table[id];
+      }
+    }
+  });
+
+  it("covers every wrong form with a number in the tests above", () => {
+    const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
+    expect(withNumber).toHaveLength(9);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

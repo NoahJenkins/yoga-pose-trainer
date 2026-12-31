@@ -1,4 +1,94 @@
 {
+  "poses/cat-cow/female/keyframe-1.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "22c87f43e5073c126003f9d97a5a7e14d868712219b077821c3febce4f7af85d",
+    "file": "013a3621bc8a6d54f7a7e3c869d04848c410cd1e4959a572ed72b552a3504616"
+  },
+  "poses/cat-cow/female/keyframe-2.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "919e646c53793d5944c73ac837a9f6b223a03ea09da62f7a2dac630b41979b62",
+    "file": "c37a56c5c7ffd8245aff0cf314d2cd984e327057019604a7228e0f0642d90304"
+  },
+  "poses/cat-cow/female/keyframe-3.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "1f12e913f2d7e86b5271a6ba86365fbd158fbe086c0dcc5d2b9183087e3a3d00",
+    "file": "545ddc8f7d5bf4bf4662e9cb4792d3164b9fd9de1e3883699f38981aced06a90"
+  },
+  "poses/cat-cow/female/keyframe-4.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "58470efe4e5a1b6281c1186b8ab217ced82c8518a08c3d475f8f7f251022f5db",
+    "file": "ca01433ec34bc1610901b93a032864862b956f9d65b4dfef8519b41923559f95"
+  },
+  "poses/cat-cow/female/modification-1.webp": {
+    "clip": "0959e2936209620a439bc9a4828e24f30b873476613f72fbf44ff1ec10109514",
+    "from": "44021d6142c1f5a553b51af8050379d76f61ae85b5f2e78c9912bb513d81bd61",
+    "file": "4aacfee8e6676277cdbd700e6aa2ce79ab27542c9bb6de0aa44a8a30376fd50d"
+  },
+  "poses/cat-cow/female/poster.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "919e646c53793d5944c73ac837a9f6b223a03ea09da62f7a2dac630b41979b62",
+    "file": "c37a56c5c7ffd8245aff0cf314d2cd984e327057019604a7228e0f0642d90304"
+  },
+  "poses/cat-cow/female/thumbnail.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "52f0a4db0839db778d8428332f9e4fe533cdbb2bd60a48aa00d1fa8cb2dcbaad",
+    "file": "d6edfbf0e0e5f9dbe8e2065de7fd01f28989a4d60bf16254f8ad22b16f5d5414"
+  },
+  "poses/cat-cow/female/wrong-mostly-the-neck-moves.webp": {
+    "clip": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615",
+    "from": "c5c4c1bf00812c9c49289ac0f42b5883b1eca8b68ffbc998468080c3205c2fcf",
+    "file": "b632930a2de705d716507eed2b3ab489d4f37d243c7e56ef402a2c21fb8e3f2b"
+  },
+  "poses/cat-cow/female/wrong-sagging-between-shoulders.webp": {
+    "clip": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013",
+    "from": "489f277bb9319b9f03127e9fbde1b380ff2e22087e07df8436479b39e44f87e6",
+    "file": "48c1b5cfce79988cbcb9ac356ecdb9dde24dae5c85b24521aa22911aa03ba576"
+  },
+  "poses/cat-cow/male/keyframe-1.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "3baf4579e7307beb1c9f923123bb8f499daa34a321eff828dc4a52bc0aa55581",
+    "file": "286098ab106c01e34d7de4fc1ed330018438d8ccf067faf205d67dc9a52552ff"
+  },
+  "poses/cat-cow/male/keyframe-2.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "ba72f7c8b7300aa01e38bb5058fcdd2c46ea14f97deef4a30a637194e685b0b8",
+    "file": "415b7301978b3729646e08622f3db4203a75b263ca136b7b99d338b490625e52"
+  },
+  "poses/cat-cow/male/keyframe-3.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "8605e65bdcc664409103cacef30a1e2c887176cf11664c067916ff564e886dcd",
+    "file": "65c3801449226f5b917e803f1d2b46b3db5868d6e9bd6988d4873bb5f200885d"
+  },
+  "poses/cat-cow/male/keyframe-4.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "ef1660dece0036bb36aa140f8784294830a8a45ccdb032c5b8397e03c6e6a887",
+    "file": "88b2b8f389146f448c042b97407c1151a9c8106b57cf3d1187443907f983b6ba"
+  },
+  "poses/cat-cow/male/modification-1.webp": {
+    "clip": "b0e8e34e7b1097f9f7fa06f6bca1f2a408eb2c4aa146e451bf4fe0417b1efd6e",
+    "from": "d7f9d4ed61fa25308524ccef14feb29b7725a5c827c1af2a6d52f4602ed88e36",
+    "file": "c035bd0892a82f215e07f08d8d8db7bcccf8377a974871ed9395846d8ca40882"
+  },
+  "poses/cat-cow/male/poster.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "ba72f7c8b7300aa01e38bb5058fcdd2c46ea14f97deef4a30a637194e685b0b8",
+    "file": "415b7301978b3729646e08622f3db4203a75b263ca136b7b99d338b490625e52"
+  },
+  "poses/cat-cow/male/thumbnail.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "8a2bdf2e1095331ec9246352922b131ed1074bf99a0d22568f95bfa492cea00b",
+    "file": "28c8cc410d0cb0224b2009be1d8910ec1ff4d75ed90550f19d95351011a64252"
+  },
+  "poses/cat-cow/male/wrong-mostly-the-neck-moves.webp": {
+    "clip": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94",
+    "from": "fc40a9175a0d8b89370eb8514ff9e3831a4ea165dfc3dd984eaf6df51b9ab220",
+    "file": "4a72e3474eeee70c7909542f5b62cb9a693f1fe8623a1a00eda5c71395c4a22b"
+  },
+  "poses/cat-cow/male/wrong-sagging-between-shoulders.webp": {
+    "clip": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642",
+    "from": "5b2ceed6be076999b1f9cbe51ea62679003db38a74324d2d435e25f22cd28169",
+    "file": "c45d44e7e6343ec235956378a829de76ff1775f6df0faba042dae3e0c5cfaf53"
+  },
   "poses/childs-pose/female/keyframe-1.webp": {
     "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
     "from": "98b42e27674b6c7bae7cbaf70e462e53931b2d3500b50c35ab148ced23a6a490",
@@ -78,6 +168,106 @@
     "clip": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
     "from": "5b70bdd7f08e85e16b02c9feb0895892e1192dbf02edb3aa3a0566f5c3da8dd9",
     "file": "ed409e9d6377490d634688f22d3139774a9aedaa4ed91f7af65cec1f716572bf"
+  },
+  "poses/downward-facing-dog/female/keyframe-1.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "067548ed541ba941f59b8aa67a79f1f3c2745874c986df224c9fcf27d2ccf1b9",
+    "file": "1b4bc51a284f90b633be478f5b117be17a5e54f4f99f7454bfcbbb087291bdca"
+  },
+  "poses/downward-facing-dog/female/keyframe-2.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "1de5b80a1b4905af630e71678def38727af9ac973ae0a0dbdbcf4ada8d9920f5",
+    "file": "d7c53f2a5a7856b5f6a798ad8f592b5c0860d09eb49a05521765de4edd4eeaf6"
+  },
+  "poses/downward-facing-dog/female/keyframe-3.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "ca68544afc04be61f667193a14950d4c1de689ca6a4741dbca5d949ee01064f8",
+    "file": "65fbec72a6ad62df5a7c1a7e57f64dc42a5b21a65c30fcfa9d09e96042c3f5a1"
+  },
+  "poses/downward-facing-dog/female/keyframe-4.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "0a18dfc9fd33233831c96741dc6e4b44be6bc66102d795c0427bdc3bbfd4817b",
+    "file": "aa92a23750f76665492453f4580d574d3a2d67f66e430cf992f53f705fd962d8"
+  },
+  "poses/downward-facing-dog/female/keyframe-5.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "9a3957cb52563873635109b99076c63946b3b68242013a16116d3efed2a5fdf8",
+    "file": "a454e343fe0f57b4128bd0c9846dbc0f98cbcc5d21c222da11ba1750417e37f1"
+  },
+  "poses/downward-facing-dog/female/modification-1.webp": {
+    "clip": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
+    "from": "08f65861dbbe525a6f757ab0eabf30c8f6555ed042c39d5af40d174a091ad57b",
+    "file": "fe41cf3205749d312ed5de30487636d7601be79cdaa1819504cbf80da26db88d"
+  },
+  "poses/downward-facing-dog/female/poster.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "0a18dfc9fd33233831c96741dc6e4b44be6bc66102d795c0427bdc3bbfd4817b",
+    "file": "aa92a23750f76665492453f4580d574d3a2d67f66e430cf992f53f705fd962d8"
+  },
+  "poses/downward-facing-dog/female/thumbnail.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "f6ee902f83dcf4354d8269837c9058adb40ddf9f6470ea99c93b4c21efede3d9",
+    "file": "33c9d2fa5647dbf4d7046709e1b543cda97eef4a01ef2835717a5b073682cb02"
+  },
+  "poses/downward-facing-dog/female/wrong-legs-too-straight-back-rounded.webp": {
+    "clip": "325188b31bb56a1a4bf7ac80f432ef772b7ff07ae4ae11d3f61ce269f8b3a87c",
+    "from": "a0365d195acc8510424f3f3f3b5791721fa20aff7e35b3fb4ad790847d862493",
+    "file": "5976ec1690457b851db61e678b6dd65349c9d15ec9f3104c45436d2cd7aad392"
+  },
+  "poses/downward-facing-dog/female/wrong-weight-shifted-toward-hands.webp": {
+    "clip": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e",
+    "from": "a4f29b78d9c272f500c3787dc8c5c6108e98560454bee2b92e56e9959f0936a8",
+    "file": "e1d16cfafac7bc6d78b97e26859c8be51232b195d69e304c645e50779b95221d"
+  },
+  "poses/downward-facing-dog/male/keyframe-1.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "77d2f78f98b00e05dd140b8e561656da6da5b3baeac97e7b94dba5381c1bacd3",
+    "file": "f0f5fc7b29fc250f0187bc55022bcd702895f9202cce8b95b0dad2bb6ec378b6"
+  },
+  "poses/downward-facing-dog/male/keyframe-2.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "04b4c12d498616df9b16cf256a3b342ca576d88d8a3ac95c368b7c1212f47e61",
+    "file": "3cc35015ca7f8d975b1f2d0d560458c44bebd66e77edb3f39b50e651cb59d6ca"
+  },
+  "poses/downward-facing-dog/male/keyframe-3.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "06626d90f0848ad0bc9bd1bb34fbffd5fc904df39034b001244349550e2be6b0",
+    "file": "27b0cc12be54fe78c56cb5d22fe4ba31c661034e78c28e0d0e0bdca3b76b023e"
+  },
+  "poses/downward-facing-dog/male/keyframe-4.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "5ba61dbd5dda57eec067a6a4969f394455fd3ea0e5492f879455811f47a0a0f2",
+    "file": "f447664c508bb85211b7bdda64a2f75cc25e0dd6c5add3afce3bb1a195f3c1ea"
+  },
+  "poses/downward-facing-dog/male/keyframe-5.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "1e9920d7a8af4e53674839c5b2835678e4122c80264eae643fa1023ae9ee73d0",
+    "file": "681deb4f048dd2f5c103618a6296f5bc1bdb055043e72362e916850fef004e4f"
+  },
+  "poses/downward-facing-dog/male/modification-1.webp": {
+    "clip": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
+    "from": "b223ad392405619cbb3c1a41e08a54ff6058ff2ef8ac4dcd7fc67dd1517b0cf8",
+    "file": "effd00a48015446bd1258f8585491f577d0ff1b3d40682fcca114cbf29d62f74"
+  },
+  "poses/downward-facing-dog/male/poster.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "5ba61dbd5dda57eec067a6a4969f394455fd3ea0e5492f879455811f47a0a0f2",
+    "file": "f447664c508bb85211b7bdda64a2f75cc25e0dd6c5add3afce3bb1a195f3c1ea"
+  },
+  "poses/downward-facing-dog/male/thumbnail.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "72ca04eb9b02dfb634fa0a6a1a2c4a83b7f202464f325a05100451266661690c",
+    "file": "5c1c63114819916f847cdf655199ffc16f7b8adfb34500378fc3ef197ce9b5b6"
+  },
+  "poses/downward-facing-dog/male/wrong-legs-too-straight-back-rounded.webp": {
+    "clip": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb",
+    "from": "f55971d1faf41a4d0d2f38dd4fa87970bfddfc16b8c3c848c9675f9d7df0ae4f",
+    "file": "739d5deaee4e5413f3f987b2e0e0bfdc0a856e04cac264ac1fa481eb0f2d4bc3"
+  },
+  "poses/downward-facing-dog/male/wrong-weight-shifted-toward-hands.webp": {
+    "clip": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c",
+    "from": "8b51a1c1789be0fd1cfb8dd0100b165cbdcb7f351368fa7eaabebf9daad6ef61",
+    "file": "817b7f5003db7e7daa19a084b8e1a1a80d54d1238447d8af397ac3ef858f0ec7"
   },
   "poses/mountain-pose/female/keyframe-1.webp": {
     "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
@@ -169,6 +359,196 @@
     "from": "f43f216212581d36a48b6c4a139bbdbc9a606ae1ea9ee0aa9304e7cae3f5ad81",
     "file": "c888ab867bb324c63615ce85eaf16f103431bfe986d52b9aba6133df628f9915"
   },
+  "poses/warrior-ii/female/keyframe-1.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "27b16a3ed9f98cfeafa703c18068d60b4ae91d6ebae049de459450b2c2890abd",
+    "file": "7c51d3ffd58c5da1f145b4325131c2cf128dc4e27647cba744faf29cdb59eebc"
+  },
+  "poses/warrior-ii/female/keyframe-2.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "e0a841cc1201053979f17db2769d930161634e4628f28834fad0f344dea2c5e1",
+    "file": "af959695250c39631ebf2d451f11033055a45853ac91a15862e3e1e7cc83fffc"
+  },
+  "poses/warrior-ii/female/keyframe-3.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "bacc2a332b8655d7a43237dc64955fe2e64967e62ac18ab52bbfef3e1a2f2e39",
+    "file": "eb72c479ed4d008f04c31df7c867fc341fa1bd4bf63fdc88af89508f97eb4d93"
+  },
+  "poses/warrior-ii/female/keyframe-4.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "6079e64c5c9beaf13803e103f1c130876f0b919090548dc1008ee8aa3db3b62f",
+    "file": "7465f1dc90232198b8ccafbceebf609bc04fecfb3d5a11e3932305c8c7d9f659"
+  },
+  "poses/warrior-ii/female/keyframe-5.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "4ddf5ca380fc199c33555c6357eb35fdfd9acfa7526b537e2441ab4146329ad5",
+    "file": "05af81c331c6e71a12fe8b2deab5341a4b488bfd3bebfea24d0c093d9e868562"
+  },
+  "poses/warrior-ii/female/modification-1.webp": {
+    "clip": "e4ee2928b872bfb9b42107c1caa0909d491acf312e8cdece28a87b9232852c9b",
+    "from": "82ef1bb6a979d4ddb31d4212ce1fc2f42ccca5af361d642cde03fc7ca9c99862",
+    "file": "8653b2087ebec687bc1590a25616ac86017caa1201f62b0716ecc161f152df8d"
+  },
+  "poses/warrior-ii/female/poster.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "6079e64c5c9beaf13803e103f1c130876f0b919090548dc1008ee8aa3db3b62f",
+    "file": "7465f1dc90232198b8ccafbceebf609bc04fecfb3d5a11e3932305c8c7d9f659"
+  },
+  "poses/warrior-ii/female/thumbnail.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "2ea4efd6c0d2917f4ef1a0e68d9475f106a697a34d0076ae6e226e93f2c809ba",
+    "file": "d422162e8bf4e097d5cde9c87b3dd73b400d73c06b54f26372e8ff8461c3a7e2"
+  },
+  "poses/warrior-ii/female/wrong-front-knee-slightly-inward.webp": {
+    "clip": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981",
+    "from": "9efd7ff7fb6a9178f4701a73c302e7ee003ca41a8cea75e9130cf8f19dd7fe9e",
+    "file": "769ae04ec097fae2b59e4d0e2631f354ccbdb582757e97e332ef8ea1c84b70f6"
+  },
+  "poses/warrior-ii/female/wrong-shoulders-shrugged.webp": {
+    "clip": "e115a47b39b67bd6e744294526ed822bc00ef09c0431ed57fa19c502cfa91d71",
+    "from": "452deb3f726fa27d3d3135150cf38f7d2bd26258c71b040db844ae1ee4dabef1",
+    "file": "259c32d7358df51427a551204e1d9c5fed4cc75e33e91d90ab607d9b3ad1f7eb"
+  },
+  "poses/warrior-ii/female/wrong-torso-leaning-forward.webp": {
+    "clip": "2ba3e451fc8aad8d4dce1fb38a1f57159cada61c5bebc9725228f6561e75d0ad",
+    "from": "383d4a19a1adc98da34e15e0862ad19dd1a4545e2830d10c8bad1a902bc82a0e",
+    "file": "d63997e4c1476933a84ffef52aee69e396133afdb3bb71dec45a9a0e34d86bfe"
+  },
+  "poses/warrior-ii/male/keyframe-1.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "d84dc6184002d8b07cc9979f7b27d79fd15336a9ba26e9075c1cf683c636cd3a",
+    "file": "b31eb5d49c3be4b87cbaaaee622290452417a21602d8188910b9484e011a6d5c"
+  },
+  "poses/warrior-ii/male/keyframe-2.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "91053cce6c566aa87865989b8d4be7f01e7a77f5d5000dbbe7b3480cdab5f89c",
+    "file": "cdd0b6c4ac8470b3e5ea384c43ca323fdeb1b7d5a9fb72048a8a223f86ba846f"
+  },
+  "poses/warrior-ii/male/keyframe-3.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "33626f1d99d86cdf68f1793820448a826ce93a1e64297d3ff9949d42834807a0",
+    "file": "b5feb76dcfd2b4a48a5224ebe76bed9c9a66bb526ecc6786c1a2127adbd52659"
+  },
+  "poses/warrior-ii/male/keyframe-4.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "91644ddf20b657e8f4d3fab02e77f25ff646503da38e2b8aed3a75a519d07ee6",
+    "file": "5bfc5c30baa33db75a2d8970961f949cadb13ad71a7579fd5a7230e125478dbf"
+  },
+  "poses/warrior-ii/male/keyframe-5.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "532b38d9163d8354d1f11e34b5d061ce4f723dfe7c76f9bb693fb6f03978c410",
+    "file": "46dab7ea3168814f28641cabe24f535b8a6f1676aa9409c71970c24a461accfe"
+  },
+  "poses/warrior-ii/male/modification-1.webp": {
+    "clip": "5ec37448b5c2cabcc40fc7f95807025a0d9fa215aa38fd89b03e91a39bcd997a",
+    "from": "ec46dfdac7c346a56098d155d7d97ee8556ef0f04d8fea361ad48b90490404b8",
+    "file": "8a2e51227ab3f13d5d30d8bceafb41d1dc55c1cdce362616c4b8f906ebba3c5a"
+  },
+  "poses/warrior-ii/male/poster.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "91644ddf20b657e8f4d3fab02e77f25ff646503da38e2b8aed3a75a519d07ee6",
+    "file": "5bfc5c30baa33db75a2d8970961f949cadb13ad71a7579fd5a7230e125478dbf"
+  },
+  "poses/warrior-ii/male/thumbnail.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "eac71653c6ff38ce4c49878237a37514336805dce3b7113dc00b9090a116fe17",
+    "file": "581d217e1caadd43aee5918647f36a2a659f766c8576030a577a346c5f68cd70"
+  },
+  "poses/warrior-ii/male/wrong-front-knee-slightly-inward.webp": {
+    "clip": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3",
+    "from": "eb47254779e905ad180176ce802e230e1c76a355493124daeb41e91f31d365ed",
+    "file": "438b6264487c1f6123951bd787cdd05aa7c56274f542bcdbb3c8b6a3093f6091"
+  },
+  "poses/warrior-ii/male/wrong-shoulders-shrugged.webp": {
+    "clip": "c275266d4fe64ec7ecc281c374e778b4b00de9e977c99c4eb8092e88d5e88851",
+    "from": "b35c4cd655148467e8f63fd34f5c324fbf07da341a76644600fe7742bb6f8cfe",
+    "file": "6c3e382745fdfc6c961db71eda1ff3693c71262b4d9d13bbe6a007562a8b5592"
+  },
+  "poses/warrior-ii/male/wrong-torso-leaning-forward.webp": {
+    "clip": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b",
+    "from": "f91b02449a976f84948a72158cf496eb900312f570bb3972345c22643ef88a77",
+    "file": "5d5b2b1da314caa8dd8b03a362eaef0d425537acce5c5ab4d5716cc4748a4f2f"
+  },
+  "sheets/cat-cow-female-loop.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "fd6a8921644aa7d6520efd36f007aa302944731481e843ff9f8740cfde431a05",
+    "file": "0a6caa6206843400fcc74f3c5dc2fbd7e097ba87eb3573b3fee161f3660b4ea7"
+  },
+  "sheets/cat-cow-female.webp": {
+    "clip": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+    "from": "27414258ce2807873ef253686c439a5a9dfcc92dc8fc6d060e67013d5c19e0c3",
+    "file": "6e510efe291f3d0219e1d5172b78ca63c09bdad7bd2e8919d0d110ae76bee07a"
+  },
+  "sheets/cat-cow-male-loop.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "efba41629177cf828f40cada3d064fd2216cbd8e1aecd280ce55bcf056b460d6",
+    "file": "18d373967ac9f6492cd2e215c791af33dcd196ac93b9746ad528f869dc3e9b42"
+  },
+  "sheets/cat-cow-male.webp": {
+    "clip": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+    "from": "0a8bb51d516d1a601d88d2c62e7962bea02caa43417638f233a2e9360897d9b0",
+    "file": "a99a903ad598d218db222838caa05b867b2b16a0b0d95ff3ebc20d0e272be124"
+  },
+  "sheets/cat-cow__modified-female-loop.webp": {
+    "clip": "0959e2936209620a439bc9a4828e24f30b873476613f72fbf44ff1ec10109514",
+    "from": "1913b218613cc5dd0e3847b18fd4217a050b4f5b2d67122101049aa591b7d74a",
+    "file": "5b8a718bd582520db383c6e55baaf167352d7e7d87fe3cd20b57dc3f32fc5137"
+  },
+  "sheets/cat-cow__modified-female.webp": {
+    "clip": "0959e2936209620a439bc9a4828e24f30b873476613f72fbf44ff1ec10109514",
+    "from": "946b0543d9be10074b40e300562e063b8a405634eb8a824dbf4eb7abd32dd938",
+    "file": "9f4df39d81ad8f638bad36b7c31e28436d27d841b1e4c0ffcbca0a1b168e1e91"
+  },
+  "sheets/cat-cow__modified-male-loop.webp": {
+    "clip": "b0e8e34e7b1097f9f7fa06f6bca1f2a408eb2c4aa146e451bf4fe0417b1efd6e",
+    "from": "7d2669b768e3266c4b4ac0f6ad02ef0a650ab836c333b4b42dc82df964b5143d",
+    "file": "1ab526db680373820494b7888bcf8dfba79985c60ed78a1a0c372d155651b8e4"
+  },
+  "sheets/cat-cow__modified-male.webp": {
+    "clip": "b0e8e34e7b1097f9f7fa06f6bca1f2a408eb2c4aa146e451bf4fe0417b1efd6e",
+    "from": "5d141e1c35f06809acde536cd69445876310df44ffe5bfc8db9f71b5eeb27070",
+    "file": "c64fbae7846e9680b80f04a92722e97fdcbb5eb9a6137466539ba8939a763c41"
+  },
+  "sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp": {
+    "clip": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615",
+    "from": "b04fa3dd6327e8f0114c2a5ced5b8b5627d4477cbbe51268d2087eb1b7748024",
+    "file": "ecb0fc7be7ab3c62beff2a2b8f4007607a1f7894cc1b6c069d549ce102a7431c"
+  },
+  "sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp": {
+    "clip": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615",
+    "from": "37b9d295bbe7c87e99b29e65c9a05b249ecb543633ee48a5f328110a9c45fa70",
+    "file": "5ebc561ba9d187c6fc2c73928f51b732c84308622aad3813371690f4a655e704"
+  },
+  "sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp": {
+    "clip": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94",
+    "from": "43baf927712d6724efd5370eed4296131b580b5a27dc0258186a39240482d9a3",
+    "file": "ec4c61bb286047f10f251687bac5d6e024d4b7f29247a4e24447a19c50dd7e8a"
+  },
+  "sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp": {
+    "clip": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94",
+    "from": "202c87a517e7d7af7ce5313cd8a79e2da3f1dda55ac8fd9e4ff52a67b0bca64f",
+    "file": "01e6e2b41adcc8161ccef2258097e5fe6ac548f516ac120ff76916acfe460476"
+  },
+  "sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp": {
+    "clip": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013",
+    "from": "2e34afcecdc26a900165513c75b8afcd028699026ad78890ac7aa75e8a56e5c3",
+    "file": "2c69b180ed55afe0bf05d40103e15d9754c09bd081b422a78e404979d6b57df6"
+  },
+  "sheets/cat-cow__wrong__sagging-between-shoulders-female.webp": {
+    "clip": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013",
+    "from": "03e47929b1be7aecfd5a50444fe013ef1969145a5c7d27b30ac9a0c22e966234",
+    "file": "f8394e230db45fd3d0929eca91f2482d9831d6ec979cc5ad36215214f2c20f9d"
+  },
+  "sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp": {
+    "clip": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642",
+    "from": "7a23755272cb5bdff1e1637862c26e9e0b7bf27e25e79ccdc92a46fd58a6fbfd",
+    "file": "cb60b1c3036a474dd0d1e87f23ec88b4fbc4f6bbc2346c9b998ad497a11eb7bb"
+  },
+  "sheets/cat-cow__wrong__sagging-between-shoulders-male.webp": {
+    "clip": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642",
+    "from": "863c79dd418a3507a6e3cda6e5e0d1a9c8e3d34b49c1ef61c4964978351998fe",
+    "file": "ef112783cfb36e6d864276148e92bf67d6ae3d6893a93b6bde13068b0cf71818"
+  },
   "sheets/childs-pose-female-loop.webp": {
     "clip": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
     "from": "3a6c06d214bf80b16a44018614cee0a4fa8ff8aa4db310370c44cfe4cc602745",
@@ -208,6 +588,86 @@
     "clip": "054180c226544180e196fda949f3a2b617ce02f381dd6a5cfa6366a7fca63b92",
     "from": "4df0df0ff113b63bdd31612d1c340a8cc323abe612d8ca9b83a2633235744a51",
     "file": "9ca36b17adca8d9fc38af92bcdac62b2ef51279a9d78890db952bca6a2f327f0"
+  },
+  "sheets/downward-facing-dog-female-loop.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "a65f0ab1a6f96ea1b8c100176b2aa935b025d87e9eb4beb0db91c98a83cfaa8e",
+    "file": "c8be74727487103f2bf89f894518db306134344dfb1d7481def5ed5891dffe64"
+  },
+  "sheets/downward-facing-dog-female.webp": {
+    "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+    "from": "c8892a0f863b973392229f28aa77d1e9c4f4962d7d78f22912378bccc41d4ba8",
+    "file": "2986b9f43bd7cba803c410c08a1cf1592b0f5cfa8e4ec96cf25954a2e3f6682a"
+  },
+  "sheets/downward-facing-dog-male-loop.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "0308e4206a19c063c4041a7828a3e7d724dc0500e4ac4728ba0dd69ecd614fc3",
+    "file": "53aa1dd6a3532e2803a1f99f0741f90aa01b480cd4c53aae6dfa6abf716edd6e"
+  },
+  "sheets/downward-facing-dog-male.webp": {
+    "clip": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+    "from": "3aa3750fdad768c36ca70a920c61d3315e48353f3e2afb86fb41e986ec6683cb",
+    "file": "d75d03ed2e2165cc2ca5841d57abfe9b32d06c7699ea1298beaea7336da964cb"
+  },
+  "sheets/downward-facing-dog__modified-female-loop.webp": {
+    "clip": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
+    "from": "8fee3a751891d202db91301ff0d905159c81900deb3e8b9bbcf7b92a31451652",
+    "file": "46541b2df3174fb7abcb9d6337d7da56586bca63899559e38222cf51280c4c74"
+  },
+  "sheets/downward-facing-dog__modified-female.webp": {
+    "clip": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
+    "from": "981c6c6fa8904047eec640b1a0f7e776308efc833b5b32a5fe68d6ddcee809ab",
+    "file": "d7b853197a63376a25171e769fcc108e9124ff73db6d7610f8338cb1be157f92"
+  },
+  "sheets/downward-facing-dog__modified-male-loop.webp": {
+    "clip": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
+    "from": "24f211f50b96321790cd33c4e6c954d26a7defa26847654d476bcc197cbb081f",
+    "file": "c315b75a6a514714ea746459ee46da4506aaf63893741dbeecafd33555e5a66f"
+  },
+  "sheets/downward-facing-dog__modified-male.webp": {
+    "clip": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
+    "from": "536a1e2930c440bc7cc08ff8e441126885d8650d10a243d8885e3c112f10f852",
+    "file": "74384b2a46ce8461b4092a0d18dae620a4e86a4d358a2e0abffe4f81bdc388d5"
+  },
+  "sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female-loop.webp": {
+    "clip": "325188b31bb56a1a4bf7ac80f432ef772b7ff07ae4ae11d3f61ce269f8b3a87c",
+    "from": "29421c8869a5ae8f054d78eb1c02aad9573df09aa294862c7f3b28fb08c40c9b",
+    "file": "49552455bb2fcfdb87af8ce4b0e44751a53c54514c9de059e9b7f46e01199d03"
+  },
+  "sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.webp": {
+    "clip": "325188b31bb56a1a4bf7ac80f432ef772b7ff07ae4ae11d3f61ce269f8b3a87c",
+    "from": "a1021d48956a7647ea1163ca649b684fba96cce52e95c0db955cbcfed66151b0",
+    "file": "a52ac041a48287f018d2f2ea881f88cf821c5caf747a6752fb2bd14c4536b771"
+  },
+  "sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-male-loop.webp": {
+    "clip": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb",
+    "from": "c895b3fffe302a0fc6288d1cf83a7314cadc926724c452d7345a233ab37625d0",
+    "file": "8a12fd67fffa5eadceb0fa8a0ef6fecd6a53709cd75916307b9bcd3463bb8a4e"
+  },
+  "sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-male.webp": {
+    "clip": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb",
+    "from": "029fd77216b44802527b936bc699bf8e818bc3a167aa8e69d53e985c0245eb16",
+    "file": "9c98252ff0b6164a542052e1f2bfbf54feae0e85415498794dd4582da3247c2a"
+  },
+  "sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female-loop.webp": {
+    "clip": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e",
+    "from": "0817a3b815696f03ad3ac79fa0ddd316246e555d7ecfdcf7152357ff630c97ba",
+    "file": "92396a161d3698ed6e5d6e3b8d8cd96e4cc82b2f83c1fce1677a62d96d80010a"
+  },
+  "sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female.webp": {
+    "clip": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e",
+    "from": "ad23ebfff4616ab5446a919b9bf86541541661ea74213db6d4eae44ad29f372b",
+    "file": "3d424c517fb8d261613f3d0b1ef632dfd8dfd288322f0b88952828b29109d91b"
+  },
+  "sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male-loop.webp": {
+    "clip": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c",
+    "from": "a4059503970f1b5c92f7025de37b5523e8207699b535d6848bdaf5d7a30c6ca1",
+    "file": "31ea4925f47dcc85c3b7f038525f5e482a89e1bc7b14c0dc4948a7994439633a"
+  },
+  "sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male.webp": {
+    "clip": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c",
+    "from": "519868b1cc0d3a7baaf66325d4be002f8e4989f8ba7890c303e98ef0f6ac699f",
+    "file": "2ba2e35c06a509718fe438c6611d21714ebb56d797a8d4cc4f62ac08d93a0cac"
   },
   "sheets/mountain-pose-female-loop.webp": {
     "clip": "39502a5604d174caa744b0e21fe823dabb2015f572add94cd00e664214b10dc5",
@@ -288,5 +748,125 @@
     "clip": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe",
     "from": "a63d24c63283067f96d8baf97a6908644e289582514d415d0ad82b9b62c92f6d",
     "file": "b3b0b1b1b9ced359ca393a95bf934664d6cc499c283d6af6f9ccd7a7eaf8ba69"
+  },
+  "sheets/warrior-ii-female-loop.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "1a8c4b3993f5bad96ffc9fafad29769de6cd966173651c754f7b89416f6d80fe",
+    "file": "52e95e8b1adc4c02e57c1ed6c2515a7d35a9e2593dc110c7f5223ddf4be121ff"
+  },
+  "sheets/warrior-ii-female.webp": {
+    "clip": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
+    "from": "d0016d0ba7b761c39cbae75d71c55492fef1959f20f2c88ea0742d9d938dab6d",
+    "file": "7b3f3f4e7741d98bb824c3c2d143625d30f048b9bc8190af98de05271dfc64eb"
+  },
+  "sheets/warrior-ii-male-loop.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "55ac375cb371fcf56e24c0c601cba1265584eaf351de337cf49c33aa23ec484e",
+    "file": "bb63fc0499b3a2b20886bc04ca6831d6fb66a0d248cbb95c64e92597a63b0a10"
+  },
+  "sheets/warrior-ii-male.webp": {
+    "clip": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
+    "from": "5c4e538f8a32c955e6dcb7d8b720e2b91a913671941c671237eb8a7e113e8fca",
+    "file": "e372035bdb9ea6a8307ed23fbbb1ac6e06fa47c1f66279b9a448c15001382a9c"
+  },
+  "sheets/warrior-ii__left-female-loop.webp": {
+    "clip": "13cd3acb6b4ccc66841555d39ecc17424d9c479e09a4abf0a43e9ae9e9748514",
+    "from": "e5fe81defb3c4f0a2594543a12505bfe2f43a9b952505ef498d5c0fd7f3537d9",
+    "file": "5b24388248d3ac9b1e10ec8c5c2392813b0e3ed273ce8482a0eb2a5361530019"
+  },
+  "sheets/warrior-ii__left-female.webp": {
+    "clip": "13cd3acb6b4ccc66841555d39ecc17424d9c479e09a4abf0a43e9ae9e9748514",
+    "from": "d489dcfcab762ad49a3011dd1c73cd0e74d6df92a41fac650720814345fe90df",
+    "file": "fbf0db1f955709ea92b2659d6a98ec7dcca1ba4a256e55beb8284331e4fde490"
+  },
+  "sheets/warrior-ii__left-male-loop.webp": {
+    "clip": "26d8430562987fdf53f542fe56deb776203950436ea948d5592d28497d7122d3",
+    "from": "2d0fc08e38114bfedcab6d60ef343e653bd692363f627b89b6be03df4221165b",
+    "file": "2d126ff241f2d957abb60aff15e3b89b6b6a4c5770db1fcb891a315e7106865e"
+  },
+  "sheets/warrior-ii__left-male.webp": {
+    "clip": "26d8430562987fdf53f542fe56deb776203950436ea948d5592d28497d7122d3",
+    "from": "2ca7919d8bb718fc43118334846bad5b0e5e06265e97675c7e1e738712bc664b",
+    "file": "0b3f4aae38843a067fa9f4caee08c9d3010837d95a39f17c49ad47f2351e4dbc"
+  },
+  "sheets/warrior-ii__modified-female-loop.webp": {
+    "clip": "e4ee2928b872bfb9b42107c1caa0909d491acf312e8cdece28a87b9232852c9b",
+    "from": "8b810e730a63c81a92d788f11f57a37507f1a4720926d03f691f1c636718f4db",
+    "file": "bc5fa3563c4d23af0b8b34c0f6c80cc0f6357f8275ec3350cd2fab3e3b36a06b"
+  },
+  "sheets/warrior-ii__modified-female.webp": {
+    "clip": "e4ee2928b872bfb9b42107c1caa0909d491acf312e8cdece28a87b9232852c9b",
+    "from": "def510c540876b7ad38755af77ada2828f33439cc1bed3adfd8f2f528d6a841a",
+    "file": "90324563a4b623fef037801525602d49f8b06125bccb890097cabaacdc3c7b84"
+  },
+  "sheets/warrior-ii__modified-male-loop.webp": {
+    "clip": "5ec37448b5c2cabcc40fc7f95807025a0d9fa215aa38fd89b03e91a39bcd997a",
+    "from": "9999431b98a777d15ddd657e965c92cf6ddc598e115f48dacc26bd772d325542",
+    "file": "36f4c69e2656bc6931d7418f0d87e535696525a4bea4e5b6a0b5482adf80eea6"
+  },
+  "sheets/warrior-ii__modified-male.webp": {
+    "clip": "5ec37448b5c2cabcc40fc7f95807025a0d9fa215aa38fd89b03e91a39bcd997a",
+    "from": "029c4f5e6dc7926d0500b2695797beb77cf0bd62088b62e07a806bd411dbbb07",
+    "file": "c609d7a0407842c44b0a811f1f983a6a782e65a54ef562b05e25423b6220e1ab"
+  },
+  "sheets/warrior-ii__wrong__front-knee-slightly-inward-female-loop.webp": {
+    "clip": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981",
+    "from": "24571239941344bfdc3aa64247a83bff0943fcaa5cf84965cce3ca1651bea769",
+    "file": "411be82fe559cd9024c4e3948d82724c6f52e2a4a6824c9a8e504e7fdaa85598"
+  },
+  "sheets/warrior-ii__wrong__front-knee-slightly-inward-female.webp": {
+    "clip": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981",
+    "from": "e32ee57c3725287dda37189a0de5c4b580c03eeb92fbbff630cc3934ea03e5eb",
+    "file": "4948da52074f04a2c3fe1aefc13e48de27b05a0a4c815a8283f56b184947087c"
+  },
+  "sheets/warrior-ii__wrong__front-knee-slightly-inward-male-loop.webp": {
+    "clip": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3",
+    "from": "1b248f6090ce79372f9f3bd388d8298361f7f9232ab6872fd2955d085bb95698",
+    "file": "7c3234ead51089fa313665967e83f92268b2ca2fb5f34a355075f4904f559218"
+  },
+  "sheets/warrior-ii__wrong__front-knee-slightly-inward-male.webp": {
+    "clip": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3",
+    "from": "b40a1373e88fc2c14e4664934d834d060d0e81c8b29314550a9a55c919887c13",
+    "file": "7f54bd3cf9126f2b362046d4c2cbd4c500d181440e83049c68598d000b1f99ba"
+  },
+  "sheets/warrior-ii__wrong__shoulders-shrugged-female-loop.webp": {
+    "clip": "e115a47b39b67bd6e744294526ed822bc00ef09c0431ed57fa19c502cfa91d71",
+    "from": "a1073ad040be63556b25f3ddd7330a9fd245e6c3c6c43370a53bc46842fb624e",
+    "file": "bd48a3a39b660a141c04b61e6c95b1d5cc25f125ac9613bddfc01919f7ee1741"
+  },
+  "sheets/warrior-ii__wrong__shoulders-shrugged-female.webp": {
+    "clip": "e115a47b39b67bd6e744294526ed822bc00ef09c0431ed57fa19c502cfa91d71",
+    "from": "5cc1d549ff8704650e3a2671f1e7c9a0eabe15fa8a6877195e52d220041429f5",
+    "file": "53fb6b4fb5a752fd832bd93a5384bc982c4e9018c7b3226334db90bb23d5c880"
+  },
+  "sheets/warrior-ii__wrong__shoulders-shrugged-male-loop.webp": {
+    "clip": "c275266d4fe64ec7ecc281c374e778b4b00de9e977c99c4eb8092e88d5e88851",
+    "from": "0f9f523203accf1b2b9301da223b9cb5081e02d5e90477ec3fd41d5dc0452376",
+    "file": "e73250dd228e4ff8b696f4c2e3a3e9da570cca0cd64f9cd132d8bbf098c75805"
+  },
+  "sheets/warrior-ii__wrong__shoulders-shrugged-male.webp": {
+    "clip": "c275266d4fe64ec7ecc281c374e778b4b00de9e977c99c4eb8092e88d5e88851",
+    "from": "fb35c61b54fdec7c816e6f5d0cc74a0c631c117819949997381f2eb3cc1c2d5b",
+    "file": "25ba5ebf38a530e0ce578a2e2b63ebce199aec9b2afe3fdd7f368743720827cc"
+  },
+  "sheets/warrior-ii__wrong__torso-leaning-forward-female-loop.webp": {
+    "clip": "2ba3e451fc8aad8d4dce1fb38a1f57159cada61c5bebc9725228f6561e75d0ad",
+    "from": "0e9eda25e8943df910107aa44afec3be27b9674241b0679133652662ea269234",
+    "file": "d851c30e419204645da66485eedbfbc05b42bc983d8eba3f17ddfbc0e2ec093a"
+  },
+  "sheets/warrior-ii__wrong__torso-leaning-forward-female.webp": {
+    "clip": "2ba3e451fc8aad8d4dce1fb38a1f57159cada61c5bebc9725228f6561e75d0ad",
+    "from": "555c75b73e9c8cad631a4dbe73c2303db9d5205eab21fd8b0ae9cf492ebd63a3",
+    "file": "488a94fd4d55b55f5642480285541399dc4b9ae11548ac3cef6a2a55c6b8b846"
+  },
+  "sheets/warrior-ii__wrong__torso-leaning-forward-male-loop.webp": {
+    "clip": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b",
+    "from": "20f43534c28dd9ebdc52d8a3b9ca588658a6c06525f0faa1eaea3df02fc5bf41",
+    "file": "f64a4fa2a63025c133c7bb3d2ec8a80d1cead536af7d7654fb6d0d95fd9fb062"
+  },
+  "sheets/warrior-ii__wrong__torso-leaning-forward-male.webp": {
+    "clip": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b",
+    "from": "77eb7501e4eaff9001791daee7f4e0b33e43115380670c40e00d5b19a4cc860d",
+    "file": "a4ea8a0034dfe3538e2ba0d2f193b16a4bd46871d63f47239a31ad6530b68aa4"
   }
 }
