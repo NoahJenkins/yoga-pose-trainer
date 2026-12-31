@@ -30,10 +30,66 @@
         "contentHash": "5e992ff44fdaf334803ebcffa87606272b45059bd65c0ab8da2459656f3968ae"
       }
     },
-    "cat-cow__mostly-the-neck-moves": { "region": "neck" },
-    "cat-cow__sagging-between-shoulders": { "region": "shoulders" },
-    "downward-facing-dog__legs-too-straight-back-rounded": { "region": "back" },
-    "downward-facing-dog__weight-shifted-toward-hands": { "region": "wrists" },
+    "cat-cow__mostly-the-neck-moves": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/cat-cow/male/wrong-mostly-the-neck-moves.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-male.bin",
+        "contentHash": "fd127083e16d96e843aa50f7103ba3a6d503d8aa7ae33e3efd792f3a8e2602cd"
+      },
+      "female": {
+        "stillUrl": "/poses/cat-cow/female/wrong-mostly-the-neck-moves.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-female.bin",
+        "contentHash": "73b916ffddc797034e72ef94e4324fc8e99d2664a6da02c5f74290d713eb8f03"
+      }
+    },
+    "cat-cow__sagging-between-shoulders": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/cat-cow/male/wrong-sagging-between-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-male.bin",
+        "contentHash": "ff4df6a8346ec4dfd0256126b5bcf9b775ba29a0c0f06979d8116cb4fe7dc5e2"
+      },
+      "female": {
+        "stillUrl": "/poses/cat-cow/female/wrong-sagging-between-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-female.bin",
+        "contentHash": "2571808e159543ce1e7135bf215e34f7e1580b9376979563ca07664011d255c6"
+      }
+    },
+    "downward-facing-dog__legs-too-straight-back-rounded": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/downward-facing-dog/male/wrong-legs-too-straight-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-male.bin",
+        "contentHash": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb"
+      },
+      "female": {
+        "stillUrl": "/poses/downward-facing-dog/female/wrong-legs-too-straight-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.bin",
+        "contentHash": "eac9ed2c7f142f9f56b29335c5540508a85c8a54fdfdae6f50e0bac4cd1cb5d9"
+      }
+    },
+    "downward-facing-dog__weight-shifted-toward-hands": {
+      "region": "wrists",
+      "male": {
+        "stillUrl": "/poses/downward-facing-dog/male/wrong-weight-shifted-toward-hands.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-male.bin",
+        "contentHash": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c"
+      },
+      "female": {
+        "stillUrl": "/poses/downward-facing-dog/female/wrong-weight-shifted-toward-hands.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-female.bin",
+        "contentHash": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e"
+      }
+    },
     "cobra-pose__elbows-too-far-straightened": { "region": "elbows" },
     "warrior-i__front-knee-forward": { "region": "knees" },
     "warrior-i__hips-turned-farther-forward": { "region": "hips" },
@@ -44,13 +100,13 @@
         "stillUrl": "/poses/warrior-ii/male/wrong-front-knee-slightly-inward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-ii__wrong__front-knee-slightly-inward-male.bin",
-        "contentHash": "30cd8554cdd25f6363c224985cb3733316164d1856a4e0f90eedaf5e38a6525f"
+        "contentHash": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3"
       },
       "female": {
         "stillUrl": "/poses/warrior-ii/female/wrong-front-knee-slightly-inward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-ii__wrong__front-knee-slightly-inward-female.bin",
-        "contentHash": "982e2bd336b7f969b91bd3664d977a5047cb9370ad39d72f854004154bc5c0a9"
+        "contentHash": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981"
       }
     },
     "warrior-ii__torso-leaning-forward": {
@@ -506,6 +562,230 @@
               }
             },
             "props": []
+          }
+        ]
+      }
+    },
+    "cat-cow": {
+      "male": {
+        "posterUrl": "/poses/cat-cow/male/poster.webp",
+        "thumbnailUrl": "/poses/cat-cow/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cat-cow/male/keyframe-1.webp",
+          "/poses/cat-cow/male/keyframe-2.webp",
+          "/poses/cat-cow/male/keyframe-3.webp",
+          "/poses/cat-cow/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow-male.bin",
+        "contentHash": "893b3e41d12f40b142849338f88c469174e0ed49556415146f2cfbed8f6c38d0",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 59
+          },
+          "hold": {
+            "startFrame": 60,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 420
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/cat-cow/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cat-cow__modified-male.bin",
+            "contentHash": "5598467dc74002ff00183dca181adda079f580dd4d3b0c9793a4f553bfdaca1e",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 59
+              },
+              "hold": {
+                "startFrame": 60,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 420
+              }
+            },
+            "props": [
+              "blanket"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/cat-cow/female/poster.webp",
+        "thumbnailUrl": "/poses/cat-cow/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cat-cow/female/keyframe-1.webp",
+          "/poses/cat-cow/female/keyframe-2.webp",
+          "/poses/cat-cow/female/keyframe-3.webp",
+          "/poses/cat-cow/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/cat-cow-female.bin",
+        "contentHash": "f85be72f734898087f3ece4fde51e1fa94b9d91f645167887922a3d29ede238f",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 59
+          },
+          "hold": {
+            "startFrame": 60,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 420
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/cat-cow/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cat-cow__modified-female.bin",
+            "contentHash": "3e829d3bbc1aea5469c7459c81392bcf11b5f322e974f63447fc23d65bdf689c",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 59
+              },
+              "hold": {
+                "startFrame": 60,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 420
+              }
+            },
+            "props": [
+              "blanket"
+            ]
+          }
+        ]
+      }
+    },
+    "downward-facing-dog": {
+      "male": {
+        "posterUrl": "/poses/downward-facing-dog/male/poster.webp",
+        "thumbnailUrl": "/poses/downward-facing-dog/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/downward-facing-dog/male/keyframe-1.webp",
+          "/poses/downward-facing-dog/male/keyframe-2.webp",
+          "/poses/downward-facing-dog/male/keyframe-3.webp",
+          "/poses/downward-facing-dog/male/keyframe-4.webp",
+          "/poses/downward-facing-dog/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog-male.bin",
+        "contentHash": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [],
+        "note": "Tuck your toes under before lifting your hips.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/downward-facing-dog/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/downward-facing-dog__modified-male.bin",
+            "contentHash": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/downward-facing-dog/female/poster.webp",
+        "thumbnailUrl": "/poses/downward-facing-dog/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/downward-facing-dog/female/keyframe-1.webp",
+          "/poses/downward-facing-dog/female/keyframe-2.webp",
+          "/poses/downward-facing-dog/female/keyframe-3.webp",
+          "/poses/downward-facing-dog/female/keyframe-4.webp",
+          "/poses/downward-facing-dog/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/downward-facing-dog-female.bin",
+        "contentHash": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [],
+        "note": "Tuck your toes under before lifting your hips.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/downward-facing-dog/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/downward-facing-dog__modified-female.bin",
+            "contentHash": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "wall"
+            ]
           }
         ]
       }

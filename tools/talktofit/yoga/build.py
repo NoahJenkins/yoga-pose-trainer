@@ -66,7 +66,7 @@ def groups(rig, areas, working, stretched, sides):
 # The skin to mark for a wrong form: points near a joint, and how far from it. From upstream.
 SPOTS = dict(knees=(('knee',), .075), elbows=(('elbow',), .06), wrists=(('wrist',), .055), shoulders=(('shoulder',), .085), hips=(('hip',), .11), feet=(('ankle',), .10), arms=(('elbow', 'wrist'), .055),
              back=(('waist', 'spine_'), .15), ribs=((), 0), torso=(('waist', 'spine_'), .15), chest=(('spine_',), .15), neck=(('neck',), .085))
-def spots(f, region):
+def spots(f, region, mark='LR'):
     q, p = f.rig.rest, f.p; at = {**p, 'spine_': (p['waist'] + p['neck']) / 2 + np.array([0, .04, 0])}; points, r = SPOTS[region]; out = {}
     for sd, k in ((-1, 'L'), (1, 'R')):
         m = np.zeros(len(q), bool)
@@ -81,7 +81,8 @@ def spots(f, region):
             trunk = f.rig.weight[:, [f.rig.joints.index(j) for j in ('chest', 'pelvis')]].sum(1) > .5; u, v, z = abs(q[:, 0]) / f.rig.h, q[:, 1] / f.rig.h, q[:, 2] - p['waist'][2]
             m = trunk & (q[:, 0] * sd >= -.002) & ((z > .02) & (v > .645) & (v < .685) & (u < .07) | (z < -.02) & (v > .585) & (v < .635) & (u < .045))
         out[region + k] = np.nonzero(m)[0].astype('<u2')
-    return out
+    # The player joins both sides, and the gate wants a place in each. So a mark on one side only names that place twice.
+    return {region + k: out[region + (k if k in mark else mark)] for k in 'LR'}
 
 def corners(rig):
     """Six far points of the skin of each joint, in the axes of the joint."""
@@ -219,7 +220,7 @@ def build(job):
             shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
             if wrong:
                 region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-                write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region)))
+                write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark)))
             else:
                 g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
                 header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
