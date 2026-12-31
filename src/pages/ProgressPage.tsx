@@ -1,9 +1,9 @@
 import { Check, Flame, Sprout } from "lucide-react";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
+import { loadPoses } from "../content/load";
 import type { Pose } from "../content/schema";
 import { Page } from "../Page";
-import { ProgressSkeleton, usePoseContent } from "../poses/content";
 import { FilterChip } from "../poses/FilterChip";
 import { PoseImage } from "../poses/PoseImage";
 import { localDate } from "../progress/dates";
@@ -22,25 +22,39 @@ const STATES: Mastery[] = ["learning", "learned", "mastered", "new"];
 export function ProgressPage() {
   const progress = useProgress();
   const readFailed = useReadFailed();
-  if (!progress) return <ProgressSkeleton />;
   return (
     <Page heading="Progress" className="progress">
       {readFailed && (
         <div role="alert" className="card empty">
           <p>
             We couldn't read your saved progress.
-            {hasProgress(progress) && " This page shows only what was saved since then."}
+            {progress && hasProgress(progress) && " This page shows only what was saved since then."}
           </p>
           <button type="button" className="button" onClick={() => void retryRead()}>
             Try again
           </button>
         </div>
       )}
-      {hasProgress(progress) ? <Overview progress={progress} /> : !readFailed && <Empty />}
+      {!progress ? (
+        <Skeleton />
+      ) : hasProgress(progress) ? (
+        <Overview progress={progress} />
+      ) : (
+        !readFailed && <Empty />
+      )}
       <Link to="/settings" className="data-link">
         Export or import progress ›
       </Link>
     </Page>
+  );
+}
+
+function Skeleton() {
+  return (
+    <div className="page skeleton" aria-hidden>
+      <div className="skeleton-tile" />
+      <div className="skeleton-tile" />
+    </div>
   );
 }
 
@@ -58,10 +72,28 @@ function Empty() {
   );
 }
 
+/** The poses, for the parts that need them. The other parts do not wait. */
+function usePoses() {
+  // Without waiting when they are there, so that going back can restore the scroll position.
+  const [poses, setPoses] = useState(loadPoses.loaded);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(() => {
+    loadPoses().then(
+      (all) => {
+        setPoses(all);
+        setFailed(false);
+      },
+      () => setFailed(true),
+    );
+  }, []);
+  useEffect(load, [load]);
+  return { poses, failed, load };
+}
+
 function Overview({ progress }: { progress: ProgressData }) {
-  const { poses } = usePoseContent();
+  const { poses, failed, load } = usePoses();
   const now = new Date();
-  const counts = countPoses(progress, poses.map(({ id }) => id), now);
+  const counts = poses && countPoses(progress, poses.map(({ id }) => id), now);
   const weeks = calendar(progress.dailyStats, WEEKS, now);
   return (
     <>
@@ -69,21 +101,40 @@ function Overview({ progress }: { progress: ProgressData }) {
         <StreakCard {...streaks(progress.dailyStats, now)} week={weeks.at(-1)!} today={localDate(now)} />
         <Stats
           stats={[
-            { label: "Due", value: counts.due },
-            { label: "New", value: counts.new },
-            { label: "Learned", value: counts.learned },
-            { label: "Mastered", value: counts.mastered },
+            { label: "Due", value: counts?.due },
+            { label: "New", value: counts?.new },
+            { label: "Learned", value: counts?.learned },
+            { label: "Mastered", value: counts?.mastered },
           ]}
         />
       </div>
       <Heatmap weeks={weeks} />
-      <PoseMastery progress={progress} poses={poses} now={now} />
+      {poses ? (
+        <PoseMastery progress={progress} poses={poses} now={now} />
+      ) : failed ? (
+        <div role="alert" className="card empty">
+          <p>We couldn't load the poses.</p>
+          <button type="button" className="button" onClick={load}>
+            Try again
+          </button>
+        </div>
+      ) : (
+        <Skeleton />
+      )}
     </>
   );
 }
 
-const format = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Date(`${date}T00:00`).toLocaleDateString("en-US", options);
+/** Making a formatter is slow and the heatmap has many days, so each one is made once. A date has no time zone, so UTC does. */
+const formatter = (options: Intl.DateTimeFormatOptions) => {
+  const { format } = new Intl.DateTimeFormat("en-US", { ...options, timeZone: "UTC" });
+  return (date: string) => format(Date.parse(date));
+};
+const formatInitial = formatter({ weekday: "narrow" });
+const formatWeekday = formatter({ weekday: "long" });
+const formatMonth = formatter({ month: "short" });
+const formatWeek = formatter({ month: "long", day: "numeric" });
+const formatDay = formatter({ weekday: "short", month: "short", day: "numeric" });
 
 function StreakCard({ current, longest, week, today }: { current: number; longest: number; week: Day[]; today: string }) {
   return (
@@ -106,12 +157,12 @@ function StreakCard({ current, longest, week, today }: { current: number; longes
       <ul className="week" aria-label="This week">
         {week.map(({ date, practiced, isFuture }) => (
           <li key={date} aria-current={date === today ? "date" : undefined}>
-            <span aria-hidden>{format(date, { weekday: "narrow" })}</span>
+            <span aria-hidden>{formatInitial(date)}</span>
             <i className={practiced ? "practiced" : isFuture ? "future" : ""} aria-hidden>
               {practiced && <Check size={16} strokeWidth={3} />}
             </i>
             <span className="visually-hidden">
-              {format(date, { weekday: "long" })}:{" "}
+              {formatWeekday(date)}:{" "}
               {practiced ? "practiced" : isFuture ? "still to come" : "no practice recorded"}
             </span>
           </li>
@@ -129,8 +180,7 @@ const reviewCount = (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`;
 const dayCount = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
 
 function dayLabel({ date, practiced, reviews }: Day) {
-  const day = format(date, { weekday: "short", month: "short", day: "numeric" });
-  return `${day}: ${practiced ? `practiced${reviews ? `, ${reviewCount(reviews)}` : ""}` : "no practice recorded"}`;
+  return `${formatDay(date)}: ${practiced ? `practiced${reviews ? `, ${reviewCount(reviews)}` : ""}` : "no practice recorded"}`;
 }
 
 /** How many days each key moves. A column is a week. */
@@ -180,7 +230,7 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
         <div className="heat">
           <div className="heat-weekdays" aria-hidden>
             {weeks[0]!.map(({ date }) => (
-              <span key={date}>{format(date, { weekday: "narrow" })}</span>
+              <span key={date}>{formatInitial(date)}</span>
             ))}
           </div>
           <div
@@ -193,23 +243,23 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
             <div className="heat-grid">
               {weeks.map((week, i) => (
                 <div key={week[0]!.date} className="heat-week">
-                  <span className="heat-month" aria-hidden>{hasLabel(i) && format(week[0]!.date, { month: "short" })}</span>
-                  {week.map((day) =>
-                    day.isFuture ? (
-                      <i key={day.date} />
-                    ) : (
+                  <span className="heat-month" aria-hidden>{hasLabel(i) && formatMonth(week[0]!.date)}</span>
+                  {week.map((day) => {
+                    if (day.isFuture) return <i key={day.date} />;
+                    const label = dayLabel(day);
+                    return (
                       <i
                         key={day.date}
                         role="img"
                         className={`heat-${day.level}`}
-                        title={dayLabel(day)}
-                        aria-label={dayLabel(day)}
+                        title={label}
+                        aria-label={label}
                         data-date={day.date}
                         tabIndex={day.date === tabStop ? 0 : -1}
                         onFocus={() => setChosen(day.date)}
                       />
-                    ),
-                  )}
+                    );
+                  })}
                 </div>
               ))}
             </div>
@@ -226,12 +276,12 @@ function Heatmap({ weeks }: { weeks: Day[][] }) {
                 <tbody>
                   {weeks.map((week) => (
                     <tr key={week[0]!.date}>
-                      <th scope="row">{format(week[0]!.date, { month: "long", day: "numeric" })}</th>
+                      <th scope="row">{formatWeek(week[0]!.date)}</th>
                       <td>
                         {week
                           .filter(({ practiced }) => practiced)
                           .map(({ date, reviews }) =>
-                            format(date, { weekday: "long" }) + (reviews ? ` (${reviewCount(reviews)})` : ""),
+                            formatWeekday(date) + (reviews ? ` (${reviewCount(reviews)})` : ""),
                           )
                           .join(", ") || "No practice recorded"}
                       </td>

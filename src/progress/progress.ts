@@ -9,6 +9,11 @@ import { newCard, sm2 } from "./scheduler";
 
 const findCard = (data: ProgressData, poseId: string) => data.cards.find((card) => card.poseId === poseId);
 export const cardFor = (data: ProgressData, poseId: string, now: Date) => findCard(data, poseId) ?? newCard(poseId, now);
+/** The same for many poses. A backup can hold any number of cards, so it looks at each of them only once. */
+export function cardsFor(data: ProgressData, poseIds: string[], now: Date): SrsCard[] {
+  const cards = new Map(data.cards.map((card) => [card.poseId, card]));
+  return poseIds.map((id) => cards.get(id) ?? newCard(id, now));
+}
 export const isNew = (card: SrsCard | undefined) => !card || card.state === "new";
 export const isSuspended = (data: ProgressData, poseId: string) => findCard(data, poseId)?.suspended ?? false;
 
@@ -223,7 +228,7 @@ export function masteryPercent(card: SrsCard): number {
 /** How many of these poses are in each state. Due is a separate count, because a due pose also has a state. */
 export function countPoses(data: ProgressData, poseIds: string[], now: Date): Record<Mastery | "due", number> {
   const counts = { new: 0, learning: 0, learned: 0, mastered: 0, due: 0 };
-  for (const card of poseIds.map((id) => cardFor(data, id, now))) {
+  for (const card of cardsFor(data, poseIds, now)) {
     counts[mastery(card)]++;
     if (isDue(card, now)) counts.due++;
   }

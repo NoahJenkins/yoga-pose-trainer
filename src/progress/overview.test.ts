@@ -41,6 +41,15 @@ it("counts due, new, learned, and mastered poses of this site", () => {
   });
 });
 
+it("copes with a backup that has very many cards", () => {
+  const cards = Array.from({ length: 120_000 }, (_, i) => card(`unknown-${i}`, {}));
+  const ids = cards.map(({ poseId }) => poseId);
+  const start = performance.now();
+  expect(countPoses({ ...EMPTY, cards }, ids, now).new).toBe(120_000);
+  // Looking through all cards for each pose took half a minute.
+  expect(performance.now() - start).toBeLessThan(3000);
+});
+
 it("lists poses by what is due, by name, and by mastery, and filters by state", () => {
   const poses = ["f", "e", "d", "c", "b", "a"].map((id) => ({ id, name: id.toUpperCase() }) as Pose);
   const ids = (sort: Sort, state?: Mastery) => masteryRows(poses, data, { sort, state }, now).map(({ pose }) => pose.id).join("");

@@ -1,6 +1,6 @@
 import type { Pose } from "../content/schema";
 import { addDays, localDate, mondayOf } from "./dates";
-import { cardFor, isDue, isNew, mastery, masteryPercent, wasPracticed, type Mastery } from "./progress";
+import { cardsFor, isDue, isNew, mastery, masteryPercent, wasPracticed, type Mastery } from "./progress";
 import type { DailyStats, ProgressData, SrsCard } from "./schema";
 
 /** What the progress page shows, worked out from someone's progress. */
@@ -60,8 +60,9 @@ export function masteryRows(
     name: (a, b) => a.pose.name.localeCompare(b.pose.name),
     mastery: (a, b) => masteryPercent(b.card) - masteryPercent(a.card),
   };
+  const cards = cardsFor(data, poses.map(({ id }) => id), now);
   return poses
-    .map((pose) => ({ pose, card: cardFor(data, pose.id, now) }))
+    .map((pose, i) => ({ pose, card: cards[i]! }))
     .filter(({ card }) => !state || mastery(card) === state)
     .sort(compare[sort]);
 }

@@ -4,7 +4,8 @@ export const poseCount = (n: number) => `${n} ${n === 1 ? "pose" : "poses"}`;
 
 interface Stat {
   label: string;
-  value: number;
+  /** Nothing while it loads. */
+  value: number | undefined;
 }
 
 export function Stats({ stats }: { stats: Stat[] }) {
@@ -13,7 +14,7 @@ export function Stats({ stats }: { stats: Stat[] }) {
       {stats.map(({ label, value }) => (
         <div key={label} className="card">
           <dt>{label}</dt>
-          <dd>{value}</dd>
+          <dd>{value ?? "–"}</dd>
         </div>
       ))}
     </dl>

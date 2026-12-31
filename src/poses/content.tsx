@@ -57,18 +57,7 @@ function DetailSkeleton() {
   );
 }
 
-export function ProgressSkeleton() {
-  return (
-    <div className="page skeleton" aria-hidden>
-      <div className="skeleton-line" />
-      <div className="skeleton-tile" />
-      <div className="skeleton-tile" />
-    </div>
-  );
-}
-
 // The content cannot change during a visit, so only a first load or "Try again" needs the loader.
 const route = { loader, ErrorBoundary: ContentError, shouldRevalidate: () => false };
 export const libraryRoute = { ...route, HydrateFallback: LibrarySkeleton };
-export const progressRoute = { ...route, HydrateFallback: ProgressSkeleton };
 export const detailRoute = { ...route, HydrateFallback: DetailSkeleton };

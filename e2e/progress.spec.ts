@@ -240,7 +240,12 @@ test("progress that cannot be read says so and offers another try", async ({ pag
     };
   });
   await page.goto("/settings");
+  let downloads = 0;
+  page.on("download", () => downloads++);
+  await button(page, "Export progress").click();
+  await expect(page.getByRole("alert")).toHaveText("We couldn't read your saved progress.");
   await expect(button(page, "Export progress")).toBeDisabled();
+  expect(downloads).toBe(0);
   await page.goto("/progress");
   await expect(page.getByText("We couldn't read your saved progress.")).toBeVisible();
   await expect(page.getByText("Your progress will show up here.")).toHaveCount(0);
@@ -304,6 +309,91 @@ test("each day of the heatmap has its details by tap, keyboard, and screen reade
   await expect(page.getByLabel("Sort by")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(detail).toHaveText(/^Mon, Nov 17: /);
+});
+
+test("an empty Progress page needs no poses, and the other parts do not wait for them", async ({ page }) => {
+  let requests = 0;
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/content/*.json", async (route) => {
+    requests++;
+    await released;
+    await route.fulfill({ status: 500 });
+  });
+  await page.goto("/progress");
+  await expect(heading(page, "Progress")).toBeVisible();
+  await expect(page.getByText("Your progress will show up here.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Export or import progress ›" })).toBeVisible();
+  expect(requests).toBe(0);
+
+  await importSample(page);
+  await page.goto("/progress");
+  await expect(heading(page, "4 day streak", 2)).toBeVisible();
+  await expect(stat(page, "Due")).toHaveText("–");
+  await expect(page.locator(".heat-week .heat-4").first()).toBeAttached();
+  release();
+  await expect(page.getByRole("alert")).toContainText("We couldn't load the poses.");
+  await page.unroute("**/content/*.json");
+  await button(page, "Try again").click();
+  await expect(rows(page)).toHaveCount(36);
+  await expect(stat(page, "Due")).toHaveText("5");
+});
+
+test("Settings reads no progress until it is needed, and Progress reads it once", async ({ page }) => {
+  await importSample(page);
+  await page.addInitScript(() => {
+    const { getAll } = IDBObjectStore.prototype;
+    Object.assign(window, { reads: 0 });
+    IDBObjectStore.prototype.getAll = function (...args) {
+      (window as unknown as { reads: number }).reads++;
+      return getAll.apply(this, args);
+    };
+  });
+  const reads = () => page.evaluate(() => (window as unknown as { reads: number }).reads);
+  await page.goto("/settings");
+  await expect(button(page, "Export progress")).toBeEnabled();
+  await page.waitForTimeout(500);
+  expect(await reads()).toBe(0);
+  await page.goto("/progress");
+  await expect(rows(page)).toHaveCount(36);
+  // One for each of the five stores.
+  expect(await reads()).toBe(5);
+});
+
+test("moving through the heatmap makes no new date formatters", async ({ page }) => {
+  await importSample(page);
+  await page.goto("/progress");
+  await page.locator(".heat-week i[tabindex='0']").focus();
+  await page.evaluate(() => {
+    Object.assign(window, { made: 0 });
+    const count = () => (window as unknown as { made: number }).made++;
+    const { toLocaleDateString } = Date.prototype;
+    Date.prototype.toLocaleDateString = function (...args) {
+      count();
+      return toLocaleDateString.apply(this, args as []);
+    };
+    Intl.DateTimeFormat = new Proxy(Intl.DateTimeFormat, {
+      construct(target, args) {
+        count();
+        return Reflect.construct(target, args);
+      },
+    });
+  });
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator(".heat-detail")).toHaveText("Wed, May 13: practiced, 3 reviews");
+  expect(await page.evaluate(() => (window as unknown as { made: number }).made)).toBe(0);
+});
+
+test("going back to Progress restores the scroll position", async ({ page }) => {
+  await open(page, "/poses/tree-pose");
+  await importSample(page);
+  await page.goto("/progress");
+  await rows(page).nth(30).scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(300);
+  await rows(page).nth(30).click();
+  await page.getByRole("link", { name: "Back to progress" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
 });
 
 test("a backup from a time zone further ahead shows the same days everywhere", async ({ browser, baseURL }) => {

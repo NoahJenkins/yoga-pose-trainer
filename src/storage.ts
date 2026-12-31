@@ -82,15 +82,17 @@ async function indexedDatabase(): Promise<Store> {
     return data;
   }
 
+  /** What the check below read, so that the first read of a screen does not read everything again. */
+  let first: ProgressData | undefined;
   try {
-    await update().catch((error: unknown) => {
+    first = await update().catch((error: unknown) => {
       readFailed = true;
       throw error;
     });
     const fallback = readFallback();
     if (fallback) {
       // IndexedDB did not work on an earlier visit. Merging twice changes nothing, so a crash in between is harmless.
-      await update((data) => {
+      first = await update((data) => {
         const merged = mergeProgress(data, fallback);
         return { ...merged, meta: { ...merged.meta, ...fallback.meta } };
       });
@@ -100,7 +102,13 @@ async function indexedDatabase(): Promise<Store> {
     db.close();
     throw error;
   }
-  return { update };
+  return {
+    update(change) {
+      const known = first;
+      first = undefined;
+      return known && !change ? Promise.resolve(known) : update(change);
+    },
+  };
 }
 
 function readFallback(): ProgressData | undefined {
@@ -208,7 +216,8 @@ export function useProgress(): ProgressData | undefined {
 /** Whether progress lasts only for this visit, as in some private windows. */
 export const useOnlyMemory = () => useSyncExternalStore(subscribe, () => onlyMemory);
 
-export const useReadFailed = () => useSyncExternalStore(subscribe, () => readFailed);
+export const hasReadFailed = () => readFailed;
+export const useReadFailed = () => useSyncExternalStore(subscribe, hasReadFailed);
 
 /** Opens the database again, after it could not be read. */
 export function retryRead() {

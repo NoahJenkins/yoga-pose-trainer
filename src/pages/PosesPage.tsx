@@ -9,7 +9,7 @@ import { categoryLabel, DIFFICULTY_LABELS, DIFFICULTY_NOTE } from "../poses/labe
 import { PoseImage } from "../poses/PoseImage";
 import { filterPoses } from "../poses/search";
 import { MasteryBadge } from "../progress/Mastery";
-import { cardFor } from "../progress/progress";
+import { cardsFor } from "../progress/progress";
 import { useProgress } from "../storage";
 
 const DIFFICULTIES = [1, 2, 3] as const;
@@ -17,7 +17,6 @@ const DIFFICULTIES = [1, 2, 3] as const;
 export function PosesPage() {
   const { poses } = usePoseContent();
   const progress = useProgress();
-  const now = new Date();
   const [params, setParams] = useSearchParams();
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -28,6 +27,7 @@ export function PosesPage() {
   const difficulty = DIFFICULTIES.find((level) => String(level) === params.get("difficulty"));
   const category = CATEGORIES.find((name) => name === params.get("category"));
   const shown = filterPoses(poses, { query, difficulty, category });
+  const cards = progress && cardsFor(progress, shown.map(({ id }) => id), new Date());
 
   // The browser owns the text while someone types. A link to this page, such as the Poses tab, changes it here.
   useEffect(() => {
@@ -95,7 +95,7 @@ export function PosesPage() {
       </p>
       {shown.length > 0 ? (
         <ul className="pose-grid">
-          {shown.map((pose) => (
+          {shown.map((pose, i) => (
             <li key={pose.id}>
               <Link
                 to={`/poses/${pose.id}`}
@@ -109,7 +109,7 @@ export function PosesPage() {
                     {pose.sanskritName}
                   </span>
                   <span className="chip">{DIFFICULTY_LABELS[pose.difficulty]}</span>
-                  <MasteryBadge card={progress && cardFor(progress, pose.id, now)} />
+                  <MasteryBadge card={cards?.[i]} />
                 </span>
               </Link>
             </li>

@@ -11,7 +11,7 @@ import {
 import { poseCount } from "../progress/Streak";
 import { saveSettings, useSettings } from "../settings";
 import { clearRecentPoses } from "../recent";
-import { loadProgress, updateProgress, useProgress, useReadFailed } from "../storage";
+import { hasReadFailed, loadProgress, updateProgress, useReadFailed } from "../storage";
 import { forgetSession } from "../study/session";
 
 const ABOUT = [
@@ -142,13 +142,19 @@ function YourData() {
   const [error, setError] = useState("");
   const [backup, setBackup] = useState<ProgressExport | null>(null);
   const [asking, setAsking] = useState(false);
-  // Opens the database, to know whether it can be read. A backup without the saved progress would mislead.
-  useProgress();
   const readFailed = useReadFailed();
 
   async function download() {
+    setMessage("");
+    setError("");
     const now = new Date();
-    const text = JSON.stringify(toExport(await loadProgress(), settings, now), null, 2);
+    const progress = await loadProgress();
+    // A backup without the saved progress would mislead.
+    if (hasReadFailed()) {
+      setError("We couldn't read your saved progress.");
+      return;
+    }
+    const text = JSON.stringify(toExport(progress, settings, now), null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const link = document.createElement("a");
     link.href = url;
