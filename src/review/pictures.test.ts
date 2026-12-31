@@ -108,10 +108,15 @@ describe("the pictures of the safety review", () => {
     expect(check(poses, { ...first, list })).toEqual([expect.stringContaining(`${MODIFIED} has no pictures for the review`)]);
   });
 
-  it("are not a placeholder", () => {
+  it.each<[string, (pose: Pose, url: string) => void]>([
+    ["thumbnail", ({ media }, url) => (media.female.thumbnailUrl = url)],
+    ["still of a modification", ({ media }, url) => (media.female.modifications![0]!.stillUrl = url)],
+    ["still of a wrong form", ({ mistakeVariants }, url) => (mistakeVariants[0]!.female.stillUrl = url)],
+  ])("are not a placeholder: %s", (_, change) => {
     const poses = fresh();
-    poses.find(({ id }) => id === "childs-pose")!.media.female.thumbnailUrl = "/poses/childs-pose/female/thumbnail.svg";
-    expect(check(poses, first)).toEqual(["/poses/childs-pose/female/thumbnail.svg is not a picture of the clip of childs-pose: npm run review:render -- childs-pose"]);
+    const url = "/poses/mountain-pose/female/placeholder.svg";
+    change(poses.find(({ id }) => id === "mountain-pose")!, url);
+    expect(check(poses, first)).toEqual([`${url} is not a picture of the clip of mountain-pose: npm run review:render -- mountain-pose`]);
   });
 
   it("are missing, or changed by hand", () => {

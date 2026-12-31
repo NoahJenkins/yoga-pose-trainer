@@ -108,10 +108,14 @@ export function checkReview(poses: Pose[], drawn: Drawn, list: string, read: Rea
     if (record.animationUrl && !listed.has(record)) problems.push(`${record.animationUrl} has no pictures for the review, because its pose has no default clip on this body`);
   }
   for (const pose of poses) {
-    for (const media of [pose.media, pose.media.female].filter(({ animationUrl }) => animationUrl)) {
-      const stills = [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])];
-      for (const url of stills) if (url && !url.endsWith(".webp")) problems.push(`${url} is not a picture of the clip of ${pose.id}: npm run review:render -- ${pose.id}`);
-    }
+    const stills = [
+      ...[pose.media, pose.media.female]
+        .filter(({ animationUrl }) => animationUrl)
+        .flatMap((media) => [media.posterUrl, media.thumbnailUrl, ...(media.keyframeStillUrls ?? [])]),
+      // Those of the modifications and the wrong forms.
+      ...clipRecords(pose).map(({ record }) => (record.animationUrl ? record.stillUrl : undefined)),
+    ];
+    for (const url of stills) if (url && !url.endsWith(".webp")) problems.push(`${url} is not a picture of the clip of ${pose.id}: npm run review:render -- ${pose.id}`);
   }
   for (const picture of pictures) {
     const { key, poseId } = picture;
