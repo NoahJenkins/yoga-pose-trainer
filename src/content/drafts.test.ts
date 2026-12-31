@@ -326,6 +326,14 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     }, [360]);
     expect(against).toMatch(/does not breathe together with the correct form at frame \d+ \(\d+\.\d mm, limit 1\.5 mm\)/);
     expect(against).not.toContain("is not what Wanda wrote");
+
+    // Also for less than half a second, between two frames of a coarse look: the chest is where it is at the other end of the breath.
+    const short = formOf("downward-facing-dog", "downward-facing-dog__weight-shifted-toward-hands", (header, clip) => {
+      const depth = clip.floats("depth");
+      const [start, end] = header.segments!.hold;
+      depth.fill(depth[start + (end - start) / 2]!, start + 1, start + 15);
+    });
+    expect(short).toMatch(/does not breathe together with the correct form at frame 24\d/);
   });
 
   describe("a foot that steps", () => {

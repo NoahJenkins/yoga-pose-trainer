@@ -706,7 +706,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     const planted = contacts.filter(([name, kind, height]) =>
       required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
     );
-    for (let frame = hold.startFrame; frame <= hold.endFrame; frame += 15) {
+    // Every frame when numbers are compared, so that nothing hides between two of them.
+    for (let frame = hold.startFrame; frame <= hold.endFrame; frame += compared ? 1 : 15) {
       const [correct, now] = [at(frame, { good: 1 }), at(frame)];
       most = Math.max(most, farthest(correct, now));
       if (compared) {
