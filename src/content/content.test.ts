@@ -802,6 +802,9 @@ describe("excluded content", () => {
     texts.push(
       "Breathe in, then breathe out in four counts.", "Take a breath, then let it out.", "Inhale, count your breaths, and exhale.", "Inhale, lift your arms, and exhale to lower them.",
       "Inhale and lift your arms for five seconds, then exhale.", "Take a breath, then release the strap.",
+      "Inhale for a slow count of five, then exhale for the same count.", "Inhale as you count a little, then exhale.",
+      "Inhale, lift your arms, stay here, then exhale to lower them.", "Inhale, rest a little weight on your hands, then exhale.",
+      "Inhale, count each breath, and exhale.", "Inhale, and stop if you feel pain. Exhale to lower.",
     );
     expect(texts.filter((text) => findExcluded(text))).toEqual([]);
   });
@@ -842,6 +845,64 @@ describe("excluded content", () => {
     "Hold the pose and breathe continuously.",
   ])("allows %j", (cue) => {
     expect(build(edited("Keep your chin level and look straight ahead.", cue))).not.toThrow();
+  });
+
+  it("rejects a count or a stop between two parts of a breath, however long it is", () => {
+    const starts = ["Inhale", "Breathe in", "Take a breath", "Fill your lungs slowly", "Exhale", "She inhales"];
+    const pauses = [
+      "count a little", "count", "count silently", "count a bit", "count a few", "count for a while", "count softly to yourself",
+      "slowly count to five", "count some numbers", "count twelve seconds", "start to count", "counts to five", "stay a little",
+      "stay there for a bit", "rest briefly", "stop", "stop briefly", "remain still awhile",
+    ];
+    const joins = [[", ", ", then "], [", then ", ", then "], [". ", ". "], [" and ", ", then "], ["; ", "; "], [", ", " before you "]];
+    const texts = starts.flatMap((start) =>
+      pauses.flatMap((pause) =>
+        ["exhale", "breathe out"].flatMap((end) => joins.map(([a, b]) => `${start}${a}${pause}${b}${end}.`)),
+      ),
+    );
+    texts.push("Count a little, then exhale.", "Inhale and count a little.");
+    expect(texts.filter((text) => !findExcluded(text)?.startsWith("breath retention"))).toEqual([]);
+  });
+
+  it("allows any time in which the learner is told to keep breathing", () => {
+    const going = [
+      "keep breathing", "keep breathing normally", "continue breathing", "continue to breathe", "breathe normally", "breathe slowly and evenly",
+      "keep on breathing", "keep your breath moving", "let your breath flow", "stay here and keep breathing", "stay here while breathing normally",
+      "pause here and keep breathing", "wait while you keep breathing",
+    ];
+    const times = ["", " for five seconds", " for a moment", " for a count of five", " as you count to five", " and count to five", ", count a little"];
+    const texts = ["Inhale", "Breathe in", "Take a breath"].flatMap((start) =>
+      going.flatMap((go) => times.flatMap((time) => [", then exhale", ". Exhale", " before you exhale"].map((end) => `${start}, ${go}${time}${end}.`))),
+    );
+    texts.push("Inhale, stay for five seconds without holding your breath, then exhale.",
+      "Inhale and keep breathing normally for five seconds, then exhale.");
+    expect(texts.filter((text) => findExcluded(text))).toEqual([]);
+  });
+
+  it.each([
+    "Inhale, do not keep breathing for five seconds, then exhale.",
+    "Inhale, stop breathing normally for five seconds, then exhale.",
+    "Inhale, wait five seconds, then keep breathing normally.",
+    "Inhale, wait five seconds before breathing normally.",
+    "Inhale, hold for five seconds and breathe normally.",
+    "Inhale, wait five seconds and continue breathing.",
+    "Inhale, pause and continue breathing.",
+    "Keep breathing normally, then inhale, count to five, and exhale.",
+    "Keep breathing normally. Inhale, wait five seconds, exhale.",
+    "Inhale while breathing slowly, then count to five, then exhale.",
+    "Inhale, keep breathing normally, then hold for five seconds, then exhale.",
+    "Keep breathing, then hold your breath.",
+  ])("still rejects a pause next to breathing that goes on: %j", (cue) => {
+    expect(build(edited("Keep your chin level and look straight ahead.", cue))).toThrow(/breath retention/);
+  });
+
+  it.each([
+    "Inhale, count a little, then exhale.",
+    "Inhale, keep breathing normally for five seconds, then exhale.",
+  ])("the build decides the same about a published cue: %j", (cue) => {
+    const change = build(edited("Keep your chin level and look straight ahead.", cue));
+    if (cue.includes("keep breathing")) expect(change).not.toThrow();
+    else expect(change).toThrow(/breath retention/);
   });
 
   it("allows advice against an excluded practice", () => {

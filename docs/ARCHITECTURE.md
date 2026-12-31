@@ -369,4 +369,6 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
 - Playwright: library and detail pages, a study session with ratings, reload keeps progress,
   export then import, reduced-motion shows the poster, viewer canvas renders (or falls back),
   desktop and phone sizes.
+- A browser test that needs the 3D view at rest waits until the page asks for no more frames (`still()` in
+  `e2e/viewer.spec.ts`). Do not compare pictures until two are equal: that depends on how fast the machine draws.
 - `./check` runs typecheck, lint, Vitest, build, Playwright (`e2e/`, against the build), and `npm audit`.

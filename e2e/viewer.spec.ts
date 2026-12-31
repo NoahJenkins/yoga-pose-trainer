@@ -456,50 +456,85 @@ test("a body without an approved clip shows the still image, and the other body 
   await expect(button(page, "Pause animation")).toBeVisible();
 });
 
-/** The 3D picture when the camera has come to rest. */
-async function still(page: Page) {
-  let last = await picture(page);
-  await expect
-    .poll(async () => {
-      const next = await picture(page);
-      const same = next.equals(last);
-      last = next;
-      return same;
-    }, { timeout: 60_000 })
-    .toBe(true);
-  return last;
+/** Counts the animation frames that the page has asked for and not yet got. `delay` makes every frame that much slower. */
+async function countPendingFrames(page: Page, delay = 0) {
+  await page.addInitScript((delay) => {
+    const [request, cancel] = [window.requestAnimationFrame.bind(window), window.cancelAnimationFrame.bind(window)];
+    const pending = new Set<number>();
+    Object.assign(window, { pendingFrames: pending });
+    window.requestAnimationFrame = (callback) => {
+      const id = request((time) => {
+        const run = (time: number) => {
+          // A frame that was cancelled during the delay does not run.
+          if (pending.delete(id)) callback(time);
+        };
+        if (delay) setTimeout(() => run(performance.now()), delay);
+        else run(time);
+      });
+      pending.add(id);
+      return id;
+    };
+    window.cancelAnimationFrame = (id) => {
+      pending.delete(id);
+      cancel(id);
+    };
+  }, delay);
 }
 
+/**
+ * The 3D picture when the camera has come to rest. The player asks for a next frame until then. After a drag that takes
+ * some 50 frames, so on a slow machine wait for the frames, and take no pictures that slow them down.
+ */
+async function still(page: Page) {
+  await page.waitForFunction(
+    () => (window as unknown as { pendingFrames: Set<number> }).pendingFrames.size === 0,
+    undefined,
+    { polling: 100, timeout: 300_000 },
+  );
+  return picture(page);
+}
+
+async function drag(page: Page, button: "left" | "right") {
+  const box = (await viewer(page).locator("canvas").boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down({ button });
+  await page.mouse.move(x + 60, y + 20, { steps: 4 });
+  await page.mouse.up({ button });
+}
+
+test("a picture of the camera at rest waits for the last frame, also when frames are slow", async ({ page }) => {
+  await countPendingFrames(page, 400);
+  await openPaused(page);
+  await viewer(page).locator("canvas").scrollIntoViewIfNeeded();
+  await drag(page, "left");
+  const rest = await still(page);
+  await page.waitForTimeout(2000);
+  expect((await picture(page)).equals(rest)).toBe(true);
+});
+
 test("the camera turns by pointer, never pans or turns by itself, and resets", async ({ page }) => {
+  await countPendingFrames(page);
   await openPaused(page);
   const canvas = viewer(page).locator("canvas");
   await canvas.scrollIntoViewIfNeeded();
-  const shot = () => picture(page);
   const settled = () => still(page);
   const home = await settled();
   // Nothing turns by itself.
   await page.waitForTimeout(300);
-  expect((await shot()).equals(home)).toBe(true);
+  expect((await picture(page)).equals(home)).toBe(true);
 
-  const box = (await canvas.boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  const drag = async (which: "left" | "right") => {
-    await page.mouse.move(x, y);
-    await page.mouse.down({ button: which });
-    await page.mouse.move(x + 60, y + 20, { steps: 4 });
-    await page.mouse.up({ button: which });
-  };
-  await drag("right");
+  await drag(page, "right");
   expect((await settled()).equals(home)).toBe(true);
-  await drag("left");
+  await drag(page, "left");
   expect((await settled()).equals(home)).toBe(false);
   await button(page, "Reset view").click();
-  await expect.poll(async () => (await shot()).equals(home)).toBe(true);
+  expect((await settled()).equals(home)).toBe(true);
 });
 
 test("the camera turns, zooms within limits, and resets by keyboard", async ({ page }) => {
+  await countPendingFrames(page);
   await openPaused(page);
-  const shot = () => picture(page);
   const settled = () => still(page);
   const home = await settled();
   await viewer(page).getByRole("group", { name: /^3D view/ }).focus();
@@ -507,7 +542,7 @@ test("the camera turns, zooms within limits, and resets by keyboard", async ({ p
     for (const key of keys) await page.keyboard.press(key);
     expect((await settled()).equals(home), keys[0]).toBe(false);
     await page.keyboard.press("r");
-    await expect.poll(async () => (await shot()).equals(home)).toBe(true);
+    expect((await settled()).equals(home)).toBe(true);
   }
   // The zoom has an end.
   for (let i = 0; i < 12; i++) await page.keyboard.press("+");
@@ -545,7 +580,7 @@ test("draws only while it can be seen, and not after leaving the page", async ({
   const draws = await countDraws(page);
   await open(page);
   await expect(button(page, "Pause animation")).toBeVisible();
-  expect(await draws()).toBeGreaterThan(0);
+  await expect.poll(draws).toBeGreaterThan(0);
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.locator(".viewer").evaluate((element) => (element.style.marginTop = "-5000px"));
