@@ -156,10 +156,13 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     return new Asset(header, bytes, start);
   };
   const { rig: name } = open().header;
-  const rig = new Asset<RigHeader>(
+  const rigs: Record<string, Asset<RigHeader>> = {};
+  /** Kept, because the check sorts all points of a rig once. */
+  const rigOf = (name: string) => (rigs[name] ??= new Asset<RigHeader>(
     JSON.parse(readFileSync(`public/data/rigs/${name}.json`, "utf8")),
     read(`/data/rigs/${name}.bin`)!.bytes.buffer,
-  );
+  ));
+  const rig = rigOf(name);
   /**
    * The frames to measure in a test of one problem: the start and the hold, and what the test names. All frames of every clip take
    * seconds, and `npm run check:clips` measures them.
@@ -193,17 +196,12 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       }
     });
   const changed = (part: number[], values: Record<number, number>) => part.map((value, i) => values[i] ?? value);
-  /** Kept, because the check sorts all points of a rig once. */
-  const kneeling = Object.fromEntries(bodies.map((body) => [body, new Asset<RigHeader>(
-    JSON.parse(readFileSync(`public/data/rigs/body-palm-bend-${body}.json`, "utf8")),
-    read(`/data/rigs/body-palm-bend-${body}.bin`)!.bytes.buffer,
-  )])) as Record<"male" | "female", Asset<RigHeader>>;
   /** Child's Pose, with a change to its header or arrays. */
   const childs = (change: (header: ClipHeader, clip: Asset<ClipHeader>, rig: Asset<RigHeader>) => void, body: "male" | "female" = "male", frames: number[] = []) => {
     const { media } = drafts.find(({ id }) => id === "childs-pose")!;
     const record = body === "male" ? media : media.female;
     const clip = readClip(read(record.animationUrl!)!.bytes.slice().buffer);
-    const rig = kneeling[body];
+    const rig = rigOf(clip.header.rig);
     change(clip.header, clip, rig);
     return checkMotion({ poseId: "childs-pose", clip, rig, clips: record.clips! }, some(240, frames)).join("\n");
   };
@@ -276,14 +274,15 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
   });
 
-  /** A form of another pose on the male body: "" for the correct one, "modified", or the id of a wrong form. `change` gets the clip of that form. */
-  const formOf = (poseId: string, form = "", change: (header: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => void = () => {}, frames: number[] = []) => {
-    const { media, mistakeVariants } = drafts.find(({ id }) => id === poseId)!;
+  /** A form of another pose: "" for the correct one, "modified", or the id of a wrong form. `change` gets the clip of that form. */
+  const formOf = (poseId: string, form = "", change: (header: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => void = () => {}, frames: number[] = [], body: "male" | "female" = "male") => {
+    const { media: male, mistakeVariants } = drafts.find(({ id }) => id === poseId)!;
+    const media = body === "male" ? male : male.female;
     const load = (url: string) => readClip(read(url)!.bytes.slice().buffer);
     const variant = mistakeVariants.find(({ id }) => id === form);
     const record = form === "modified" ? media.modifications![0]! : media;
-    const [clip, wrong] = [load(record.animationUrl!), variant && load(variant.male.animationUrl!)];
-    const rig = clip.header.rig === name ? kneelingOrStanding.standing : kneelingOrStanding.kneeling;
+    const [clip, wrong] = [load(record.animationUrl!), variant && load(variant[body].animationUrl!)];
+    const rig = rigOf(clip.header.rig);
     change((wrong ?? clip).header, wrong ?? clip, rig.header.joints);
     const { hold } = record.clips!;
     return checkMotion(
@@ -291,7 +290,6 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const kneelingOrStanding = { standing: rig, kneeling: kneeling.male };
   const NEW = ["cat-cow", "downward-facing-dog", "warrior-ii"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
@@ -315,7 +313,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     }
   });
 
-  it("compares a wrong form with the correct form only when both breathe together", () => {
+  it.each(bodies)("compares a wrong form with the correct form only when both breathe together, %s", (body) => {
     // The least and the most of the hold stay as they are, but one form breathes in while the other breathes out.
     const against = formOf("downward-facing-dog", "downward-facing-dog__weight-shifted-toward-hands", (header, clip) => {
       const depth = clip.floats("depth");
@@ -323,7 +321,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       const held = depth.slice(start, end + 1);
       const half = (end - start) / 2;
       held.forEach((_, i) => (depth[start + i] = held[(i + half) % (end - start)]!));
-    }, [360]);
+    }, [360], body);
     expect(against).toMatch(/does not breathe together with the correct form at frame \d+ \(\d+\.\d mm, limit 1\.5 mm\)/);
     expect(against).not.toContain("is not what Wanda wrote");
 
@@ -332,7 +330,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       const depth = clip.floats("depth");
       const [start, end] = header.segments!.hold;
       depth.fill(depth[start + (end - start) / 2]!, start + 1, start + 15);
-    });
+    }, [], body);
     expect(short).toMatch(/does not breathe together with the correct form at frame 24\d/);
   });
 
