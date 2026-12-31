@@ -50,7 +50,10 @@ interface Measure {
   from: number;
   to: number;
   text: string;
-  /** Compares a wrong form with the correct form: how much more its number is. */
+  /**
+   * Compares a wrong form with the correct form: how much more its number is. The solver gives only the least and the most of the hold,
+   * so LIMITS.together makes sure that both forms breathe together, and that these belong to the same frames.
+   */
   more?: true;
 }
 
@@ -156,8 +159,22 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   ],
 };
 
-/** Whether Wanda gives a number for what a wrong form moves, which then needs a measurement in MOVES or MEASURES. */
-export const lacksMeasure = (id: string, animation: string) => /\d\s*(cm|°|degrees)/.test(animation) && !MOVES[id]?.length && !MEASURES[id]?.length;
+/** Numbers with a unit in a text, such as "2–3 cm", and whether each is where the movement starts ("from about 140°"). */
+const numbersIn = (text: string) =>
+  [...text.matchAll(/(from (?:about )?)?(\d+(?:\.\d+)?(?:[–-]\d+(?:\.\d+)?)?)\s*(cm|°|degrees)/g)].map(([, start, number, unit]) => ({
+    start: Boolean(start),
+    number: `${number!.replace("-", "–")} ${unit === "cm" ? "cm" : "°"}`,
+  }));
+
+/**
+ * Whether Wanda gives a number for what a wrong form moves that nothing measures. Each of her numbers needs an entry of that wrong form
+ * in MOVES or MEASURES whose `text` names the same number. A number where the movement starts is one of the correct form.
+ */
+export const lacksMeasure = (id: string, animation: string) =>
+  numbersIn(animation).some(({ start, number }) => {
+    const owner = start ? id.split("__")[0]! : id;
+    return ![...(MOVES[owner] ?? []), ...(MEASURES[owner] ?? [])].some(({ text }) => numbersIn(text).some((measured) => measured.number === number));
+  });
 
 /** Lengths in metres. */
 export const LIMITS = {
@@ -186,6 +203,8 @@ export const LIMITS = {
   /** A foot that takes a step must be this far from where it stood after `ease` frames, because a step starts and ends slowly. */
   still: 0.002,
   ease: 6,
+  /** How much the way from the correct form to a wrong form may change during the hold, when the check compares their numbers. */
+  together: 0.0015,
   /** How high the lowest skin of a foot must be in the middle of its step, so that it does not drag. */
   lift: 0.015,
   /** Fastest skin, in metres per second. */
@@ -680,6 +699,9 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
   if (wrong) {
     let most = 0;
+    const compared = MEASURES[wrongId ?? ""]?.some(({ more }) => more);
+    /** The way of each part from the correct form to the wrong form where the hold starts. */
+    let first: number[][] | undefined;
     // The page blends from one form to the other, so a hand or foot that rests in both must have one place.
     const planted = contacts.filter(([name, kind, height]) =>
       required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
@@ -687,6 +709,16 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     for (let frame = hold.startFrame; frame <= hold.endFrame; frame += 15) {
       const [correct, now] = [at(frame, { good: 1 }), at(frame)];
       most = Math.max(most, farthest(correct, now));
+      if (compared) {
+        // Every number that is compared belongs to the trunk or the legs. An elbow may bend more in the wrong form.
+        const ways = parts.joints.filter(([name]) => /^(pelvis|chest|thigh|shin)/.test(name)).map(([, list]) => {
+          const [from, to] = [middle(correct, list), middle(now, list)];
+          return to.map((value, axis) => value - from[axis]!);
+        });
+        first ??= ways;
+        const change = Math.max(...ways.map((way, i) => apart(way, first![i]!)));
+        note("the wrong form does not breathe together with the correct form", change, LIMITS.together, frame);
+      }
       for (const [name] of planted) {
         // The skin above it may move with the wrong form, so look at the part that touches in the correct form.
         const list = parts.contact[name as Part];

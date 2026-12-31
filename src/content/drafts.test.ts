@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, lacksMeasure, LIMITS, MEASURES, REQUIRED } from "./motion";
+import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords } from "./schema";
 import { buildContent, type MediaFile } from "./source";
 
@@ -315,6 +315,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     }
   });
 
+  it("compares a wrong form with the correct form only when both breathe together", () => {
+    // The least and the most of the hold stay as they are, but one form breathes in while the other breathes out.
+    const against = formOf("downward-facing-dog", "downward-facing-dog__weight-shifted-toward-hands", (header, clip) => {
+      const depth = clip.floats("depth");
+      const [start, end] = header.segments!.hold;
+      const held = depth.slice(start, end + 1);
+      const half = (end - start) / 2;
+      held.forEach((_, i) => (depth[start + i] = held[(i + half) % (end - start)]!));
+    }, [360]);
+    expect(against).toMatch(/does not breathe together with the correct form at frame \d+ \(\d+\.\d mm, limit 1\.5 mm\)/);
+    expect(against).not.toContain("is not what Wanda wrote");
+  });
+
   describe("a foot that steps", () => {
     const FEET = /^(heel|ball)/;
     it.each<[string, () => string, RegExp]>([
@@ -345,6 +358,40 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       expect(lacksMeasure("another-pose__mistake", animation)).toBe(true);
     }
     expect(lacksMeasure("another-pose__mistake", "Turn the head slightly.")).toBe(false);
+  });
+
+  // Written out, so that a measurement cannot leave together with its test.
+  it.each([
+    ["mountain-pose__ribs-pushed-forward", "2–3 cm"],
+    ["mountain-pose__shoulders-raised", "3 cm"],
+    ["cat-cow__mostly-the-neck-moves", "10°"],
+    ["cat-cow__sagging-between-shoulders", "2–3 cm"],
+    ["downward-facing-dog__legs-too-straight-back-rounded", "165°"],
+    ["downward-facing-dog__legs-too-straight-back-rounded", "5–10°"],
+    ["downward-facing-dog__weight-shifted-toward-hands", "4–5 cm"],
+    ["warrior-ii__front-knee-slightly-inward", "2–3 cm"],
+    ["warrior-ii__torso-leaning-forward", "10°"],
+    ["warrior-ii__shoulders-shrugged", "3 cm"],
+  ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
+    const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
+    expect(animation).toContain(number);
+    expect(lacksMeasure(id, animation)).toBe(false);
+    const [moves, measures] = [MOVES[id], MEASURES[id]];
+    const others = <T extends { text: string }>(list?: T[]) => (list ?? []).filter(({ text }) => !text.includes(number));
+    try {
+      [MOVES[id], MEASURES[id]] = [others(moves), [...others(measures), { what: "chest", from: 0, to: 90, text: "the torso is upright" }]];
+      expect(lacksMeasure(id, animation)).toBe(true);
+    } finally {
+      for (const [table, before] of [[MOVES, moves], [MEASURES, measures]] as const) {
+        if (before) Object.assign(table, { [id]: before });
+        else delete table[id];
+      }
+    }
+  });
+
+  it("covers every wrong form with a number in the tests above", () => {
+    const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
+    expect(withNumber).toHaveLength(9);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

@@ -57,7 +57,8 @@ python3 -m venv .venv
    every frame. If the feet step on the way in and out, `steps` lists what of a foot rests while it stands. Then only one foot may be in the air at a time,
    only while it moves, and at least 1.5 cm up in the middle of its step. `modified` is for a modification that rests on something else, such as a wall.
    If Wanda gives a number, the check must measure it: add an angle or a distance of the hold that the solver knows to `MEASURES` there and to `NUMBERS` in
-   `build.py`, with `more` to compare a wrong form with the correct one, and a distance that the skin moves to `MOVES`. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show
+   `build.py`, with `more` to compare a wrong form with the correct one, and a distance that the skin moves to `MOVES`. Its `text` names Wanda's number, because the
+   check looks for each number of a wrong form there. With `more`, both forms must also breathe together. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show
    something that Wanda wants as text, such as tucked toes, use her words as the `note`.
 6. **Build, check, and look**: `build.py <pose>`, `npm run check:clips -- <pose>`, `npm run review`. Compare the angles
    that `build.py` prints with Wanda's text. `REACH` means that a hand or foot does not get to its target, and the check then refuses the clip.
