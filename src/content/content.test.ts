@@ -800,7 +800,7 @@ describe("excluded content", () => {
       parts(start).flatMap((a) => ["breathe out", "exhale", "let it out"].flatMap((end) => parts(end).map((b) => `${a}, then ${b}.`))),
     );
     texts.push(
-      "Take a breath, then let it out.", "Inhale, count your breaths, and exhale.", "Inhale, lift your arms, and exhale to lower them.",
+      "Breathe in, then breathe out in four counts.", "Take a breath, then let it out.", "Inhale, count your breaths, and exhale.", "Inhale, lift your arms, and exhale to lower them.",
       "Inhale and lift your arms for five seconds, then exhale.", "Take a breath, then release the strap.",
     );
     expect(texts.filter((text) => findExcluded(text))).toEqual([]);

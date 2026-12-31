@@ -78,7 +78,7 @@ const BREATH_RETENTION = [
   // "take a breath, count to five, and let it out", "inhale. After five seconds, exhale", but not "inhale for four, exhale"
   String.raw`${INHALE}(?:.{0,60}${COUNT}|[^.,;:!]{0,40}(?:[.,;:!]|\bthen\b|\band (?=(?:stay|remain|rest|be|do|keep|stand|sit|lie|after)\b))(?:(?!${BREATH}).){0,40}${TIME}).{0,40}${RELEASE}`,
   // "exhale after five seconds"
-  String.raw`${RELEASE} (?:only )?(?:after|in) (?:\w+ ){0,3}${TIME}`,
+  String.raw`${RELEASE} (?:only )?after (?:\w+ ){0,3}${TIME}`,
   // "wait five seconds before breathing out", "pause for a moment, then exhale"
   String.raw`\b(?:wait|paus|hold|stop|linger|delay|count)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|${RELEASE})`,
   String.raw`\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}${RELEASE}`,
