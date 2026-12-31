@@ -32,7 +32,7 @@ test("the build accepts a placeholder when the browser can draw it, and only the
       image.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
       return image.decode().then(() => image.naturalWidth > 0, () => false);
     }, svg);
-    const problems = await checkPictures([], () => ({ bytes: new TextEncoder().encode(svg), hash: "" }));
+    const problems = await checkPictures([], () => ({ bytes: new TextEncoder().encode(svg), hash: svg }));
     expect.soft(drawn, `the browser, ${name}`).toBe(works);
     expect.soft(problems.length === 0, `the build, ${name}: ${problems}`).toBe(works);
   }

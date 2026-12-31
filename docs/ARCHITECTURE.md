@@ -139,6 +139,10 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   poster, a thumbnail, and one still for each keyframe, and an approved modification or wrong form needs its `stillUrl`. The placeholder does
   not count there. It is only for a body without an approved clip.
 
+Loading bodies and decoding pictures is slow. So a check opens each file once, and checks that share a `findings` map look
+inside a file again only after it changed: every finding is kept under the hashes of all files that it depends on. The
+development server checks the content once for `poses.json` and `safety.json`, and again only after a text or asset changed.
+
 A clip record has `props`, the props to name under the canvas. Until a pose has pictures and an approved clip, its poster and
 thumbnail are `/poses/placeholder.svg`, which shows no pose: do not label it with the pose's alt text. Do not invent health claims for fields Wanda
 did not write; hide empty optional sections.
@@ -374,4 +378,6 @@ Target WCAG 2.2 AA, following sections 8–12 of [docs/design/ux.md](design/ux.m
 - A test that a change ends an approval starts from a review that the gate accepts, made by the test itself, and names every
   approval that must end (`endedBy()` in `src/content/content.test.ts`). With the stored hashes of the test clips, such a test
   passes even when the hash no longer covers that change.
+- Tests that run the gate share one `findings` map, so that they do not decode the same pictures again. All unit tests together
+  take a few seconds, and `./check` runs them twice: look at the time of `npm test` before and after you add tests of the gate.
 - `./check` runs typecheck, lint, Vitest, build, Playwright (`e2e/`, against the build), and `npm audit`.

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import { checkClips, type Read } from "./clips.ts";
+import { checkClips, once, type Findings, type Read } from "./clips.ts";
 import { checkPictures } from "./pictures.ts";
 import {
   EXCLUDED_POSE_NAMES, EXCLUDED_PRACTICE_NAMES, PLACEHOLDER_STILL, REGIONS, bodyMediaSchema, clipRecords,
@@ -420,15 +420,19 @@ export function buildContent(
  * The gate for the files that ship. Every approved clip is the file Wanda reviewed and TalktoFit's player can play it,
  * nothing else that she saw with it has changed, every picture can be shown, and no other clip or picture ships.
  * `urls` are the public addresses of the clips and pictures. A review preview may hold drafts that no record names yet,
- * or that changed since the last review, so it only needs clips that play.
+ * or that changed since the last review, so it only needs clips that play. Pass the same `findings` to every check of a
+ * series, so that it looks inside a file again only when the file has changed.
  */
 export async function checkAssets(
   poses: Pose[],
   urls: Iterable<string>,
-  read: Read,
-  { fixtures = false, review = false } = {},
+  open: Read,
+  { fixtures = false, review = false, findings = new Map() as Findings } = {},
 ): Promise<void> {
-  const shared = checkClips(poses, read, { fixtures });
+  // Many clips share the big rig, skin, and equipment files, so this opens each file once.
+  const files = new Map();
+  const read: Read = (url) => once(files, url, () => open(url));
+  const shared = checkClips(poses, read, { fixtures, findings });
   if (review) return;
 
   const problems: string[] = [];
@@ -457,7 +461,7 @@ export async function checkAssets(
   for (const url of urls) {
     if (!known.has(url)) problems.push(`${url} is not an approved clip or a picture that is in use`);
   }
-  problems.push(...(await checkPictures(poses, read)));
+  problems.push(...(await checkPictures(poses, read, findings)));
   if (problems.length) throw new Error(`The files in public/ do not match the content:\n${problems.join("\n")}`);
 }
 

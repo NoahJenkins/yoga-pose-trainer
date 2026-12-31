@@ -5,7 +5,7 @@ import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import fixtureJson from "../../fixtures/media.json";
 import { finished } from "../../fixtures/finished";
-import { checkClips } from "../content/clips";
+import { checkClips, type Findings } from "../content/clips";
 import { withFixtures } from "../content/plugin";
 import type { Pose } from "../content/schema";
 import { buildContent, type MediaFile } from "../content/source";
@@ -19,15 +19,17 @@ const markdown = finished(posesFile);
 const media = withFixtures(mediaJson as MediaFile, fixtureJson as unknown as MediaFile);
 type Files = Record<string, Uint8Array>;
 
-function read(url: string) {
+const file = (bytes: Uint8Array) => ({ bytes, hash: createHash("sha256").update(bytes).digest("hex") });
+/** Files that stay the same for all tests. */
+const cache = new Map<string, ReturnType<typeof file> | undefined>();
+function fileOnDisk(url: string) {
   const path = [`fixtures${url}`, `public${url}`].find(existsSync);
-  return path ? new Uint8Array(readFileSync(path)) : undefined;
+  if (!cache.has(url)) cache.set(url, path === undefined ? undefined : file(new Uint8Array(readFileSync(path))));
+  return cache.get(url);
 }
+const read = (url: string) => fileOnDisk(url)?.bytes.slice();
 /** Reads fixtures/ and public/, with some files changed. */
-const files = (changed: Files = {}) => (url: string) => {
-  const bytes = changed[url] ?? read(url);
-  return bytes && { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
-};
+const files = (changed: Files = {}) => (url: string) => (changed[url] ? file(changed[url]) : fileOnDisk(url));
 const bridge = (change: (media: MediaFile) => void = () => {}, options = {}) => {
   const changed = structuredClone(media);
   change(changed);
@@ -105,7 +107,8 @@ describe("what may play", () => {
 describe("what may be published", () => {
   const url = "/data/clips/bridge-pose-male.bin";
   const wrong = "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin";
-  const check = (changed: Files = {}, pose: Pose = bridge()) => () => checkClips([pose], files(changed), { fixtures: true });
+  const findings: Findings = new Map();
+  const check = (changed: Files = {}, pose: Pose = bridge()) => () => checkClips([pose], files(changed), { fixtures: true, findings });
 
   it("accepts the test clips in development, and never in the site", () => {
     expect(check()).not.toThrow();

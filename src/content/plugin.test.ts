@@ -1,17 +1,18 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { finished } from "../../fixtures/finished";
 import { contentPlugin } from "./plugin";
+import * as source from "./source";
 
 type Handler = (request: { url: string }, response: object, next: (error?: Error) => void) => Promise<void>;
 
 let root = "";
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-/** What the development server answers for the poses, in a copy of the project where some poses are held back. */
-async function preview(mode: "fixture" | "review" | "development", heldBack: string[], change: () => void = () => {}) {
+/** The development server for a copy of the project where some poses are held back. It answers with the JSON of a file. */
+function serve(mode: "fixture" | "review" | "development", heldBack: string[], change: () => void = () => {}) {
   root = mkdtempSync(join(tmpdir(), "yoga-content-"));
   for (const folder of ["content", "fixtures", "public", "review"]) cpSync(folder, join(root, folder), { recursive: true });
   const text = finished(readFileSync("content/poses.md", "utf8"));
@@ -23,11 +24,14 @@ async function preview(mode: "fixture" | "review" | "development", heldBack: str
   let handler: Handler | undefined;
   plugin.configResolved({ root, publicDir: join(root, "public"), mode, command: "serve" });
   plugin.configureServer({ middlewares: { use: (use: Handler) => (handler = use) } });
-  return new Promise<{ id: string; media: { animationUrl?: string } }[]>((resolve, reject) => {
-    const response = { setHeader: () => {}, end: (body: string) => resolve(JSON.parse(body)) };
-    void handler!({ url: "/content/poses.json" }, response, (error) => reject(error ?? new Error("not found")));
-  });
+  return <T>(url: string) =>
+    new Promise<T>((resolve, reject) => {
+      const response = { setHeader: () => {}, end: (body: string) => resolve(JSON.parse(body)) };
+      void handler!({ url }, response, (error) => reject(error ?? new Error("not found")));
+    });
 }
+type Poses = { id: string; name: string; media: { animationUrl?: string } }[];
+const preview = async (...args: Parameters<typeof serve>) => serve(...args)<Poses>("/content/poses.json");
 
 describe("the previews", { timeout: 120_000 }, () => {
   it.each([[[]], [["savasana"]], [["bridge-pose"]], [["savasana", "bridge-pose"]], [["tree-pose"]]])(
@@ -53,5 +57,49 @@ describe("the previews", { timeout: 120_000 }, () => {
   it("never let the files of a held-back pose into the site", async () => {
     const add = () => cpSync("fixtures/poses/savasana", join(root, "public/poses/savasana"), { recursive: true });
     await expect(preview("development", ["savasana"], add)).rejects.toThrow(/poses\/savasana\/male\/poster.webp is not an approved/);
+  });
+
+  it("check the content once for both files, and again after every change of a text or an asset", async () => {
+    const ask = serve("fixture", []);
+    const check = vi.spyOn(source, "checkAssets");
+    const both = () => Promise.all([ask<Poses>("/content/poses.json"), ask<{ disclaimer: string[] }>("/content/safety.json")]);
+    const [poses, safety] = await both();
+    expect([poses.length, safety.disclaimer.length > 0]).toEqual([36, true]);
+    await both();
+    expect(check).toHaveBeenCalledTimes(1);
+
+    /** What both files answer after a change, which needs exactly one new check. */
+    const after = async (change: () => void) => {
+      check.mockClear();
+      change();
+      const answers = await Promise.allSettled([ask<Poses>("/content/poses.json"), ask("/content/safety.json")]);
+      expect(check).toHaveBeenCalledTimes(1);
+      return answers.map((answer) => (answer.status === "fulfilled" ? "" : (answer.reason as Error).message));
+    };
+    const at = (path: string) => join(root, path);
+    /** Damages a file without changing its size, sees that both answers fail, and puts it back. */
+    const damaged = async (path: string, message: RegExp) => {
+      const bytes = readFileSync(at(path));
+      for (const error of await after(() => writeFileSync(at(path), Buffer.alloc(bytes.length)))) expect(error).toMatch(message);
+      expect(await after(() => writeFileSync(at(path), bytes))).toEqual(["", ""]);
+    };
+    await damaged("fixtures/poses/bridge-pose/male/poster.webp", /poster.webp cannot be decoded/);
+    await damaged("fixtures/data/clips/bridge-pose-male.bin", /bridge-pose-male.bin Not a TTF1 clip/);
+    await damaged("public/data/rigs/body-palm-male.bin", /rig/);
+    await damaged("public/data/skins/male.jpg", /male.jpg cannot be decoded/);
+    await damaged("public/poses/placeholder.svg", /placeholder.svg cannot be decoded/);
+
+    const stray = "public/poses/stray.webp";
+    for (const error of await after(() => cpSync(at("fixtures/poses/bridge-pose/male/poster.webp"), at(stray)))) expect(error).toMatch(/stray.webp is not/);
+    expect(await after(() => rmSync(at(stray)))).toEqual(["", ""]);
+    for (const [path, from, to] of [
+      ["content/poses.md", "Mountain Pose", "Hill Pose"],
+      ["content/media.json", "{", "{ "],
+      ["fixtures/media.json", "{", "{ "],
+    ] as const) {
+      expect(await after(() => writeFileSync(at(path), readFileSync(at(path), "utf8").replaceAll(from, to)))).toEqual(["", ""]);
+    }
+    expect((await ask<Poses>("/content/poses.json"))[0]!.name).toBe("Hill Pose");
+    check.mockRestore();
   });
 });

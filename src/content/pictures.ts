@@ -1,6 +1,6 @@
 import { SaxesParser } from "saxes";
 import sharp from "sharp";
-import type { Read } from "./clips.ts";
+import { once, type Findings, type Read } from "./clips.ts";
 import { PLACEHOLDER_STILL, clipRecords, type Pose } from "./schema.ts";
 
 /** The end of the address decides how the web server names a picture to the browser, so it must fit the format. */
@@ -18,7 +18,7 @@ interface Role {
  * an approved clip, and the placeholder. One picture can have many roles and must fit them all. The placeholder is a
  * drawing that fits any size, so it may stand in for every still.
  */
-export async function checkPictures(poses: Pose[], read: Read): Promise<string[]> {
+export async function checkPictures(poses: Pose[], read: Read, findings: Findings = new Map()): Promise<string[]> {
   const roles = new Map([[PLACEHOLDER_STILL, new Map<string, Role>([["placeholder", { name: "placeholder", format: "svg" }]])]]);
   const add = (url: string, role: Role) => {
     if (url !== PLACEHOLDER_STILL) roles.set(url, (roles.get(url) ?? new Map()).set(role.name, role));
@@ -39,29 +39,44 @@ export async function checkPictures(poses: Pose[], read: Read): Promise<string[]
     [...roles].map(async ([url, uses]) => {
       const file = read(url);
       // checkAssets and checkClips report a missing file.
-      return file ? checkPicture(url, file.bytes, [...uses.values()]) : [];
+      if (!file) return [];
+      return checkRoles(url, await once(findings, `picture ${file.hash}`, () => decode(file.bytes)), [...uses.values()]);
     }),
   );
   return problems.flat();
 }
 
-async function checkPicture(url: string, bytes: Uint8Array, roles: Role[]): Promise<string[]> {
+interface Picture {
+  format: string;
+  width: number;
+  height: number;
+  pages: number;
+}
+
+/** What a picture is, or why it cannot be decoded. */
+async function decode(bytes: Uint8Array): Promise<Picture | Error> {
   try {
     const picture = sharp(bytes, { animated: true, failOn: "warning" });
     const { format, width, height, pages = 1 } = await picture.metadata();
     // The header alone does not show whether the rest of the file is there.
     await picture.raw().toBuffer();
     if (format === "svg") checkSvg(bytes);
-    if (pages > 1) return [`${url} is animated`];
-    return roles.flatMap(({ name, format: wanted, size }) => {
-      if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];
-      if (!url.endsWith(EXTENSIONS[wanted])) return [`${url} is ${format}, so its address must end in ${EXTENSIONS[wanted]}`];
-      if (!size || (width === size && height === size)) return [];
-      return [`${url} is ${width} × ${height} pixels, but a ${name} must be ${size} × ${size}`];
-    });
+    return { format, width, height, pages };
   } catch (error) {
-    return [`${url} cannot be decoded: ${(error as Error).message}`];
+    return error as Error;
   }
+}
+
+function checkRoles(url: string, picture: Picture | Error, roles: Role[]): string[] {
+  if (picture instanceof Error) return [`${url} cannot be decoded: ${picture.message}`];
+  const { format, width, height, pages } = picture;
+  if (pages > 1) return [`${url} is animated`];
+  return roles.flatMap(({ name, format: wanted, size }) => {
+    if (format !== wanted) return [`${url} is ${format}, but a ${name} must be ${wanted}`];
+    if (!url.endsWith(EXTENSIONS[wanted])) return [`${url} is ${format}, so its address must end in ${EXTENSIONS[wanted]}`];
+    if (!size || (width === size && height === size)) return [];
+    return [`${url} is ${width} × ${height} pixels, but a ${name} must be ${size} × ${size}`];
+  });
 }
 
 /** sharp also draws an SVG with a wrong namespace or other mistakes that a browser refuses, so this reads it as strictly. */

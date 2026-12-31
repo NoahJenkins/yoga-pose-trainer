@@ -7,7 +7,8 @@ import posesFile from "../../content/poses.md?raw";
 import fixtureJson from "../../fixtures/media.json";
 import { finished } from "../../fixtures/finished";
 import { readClip } from "../vendor/talktofit/player/asset";
-import { checkClips } from "./clips";
+import { Skin } from "../vendor/talktofit/player/skin";
+import { checkClips, type Findings } from "./clips";
 import { withFixtures } from "./plugin";
 import { CAUTION_FLAGS, MUSCLE_GROUPS, PLACEHOLDER_STILL, clipRecords, findExcluded, poseSchema, publishedPosesSchema, type Pose } from "./schema";
 import { buildContent, checkAssets, reviewHashes, type MediaFile } from "./source";
@@ -335,6 +336,8 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
   const poster = "/poses/bridge-pose/male/poster.webp";
   const thumbnail = "/poses/bridge-pose/male/thumbnail.webp";
   const KEYS = 10;
+  /** Shared by all tests, which change only one or two files each. */
+  const findings: Findings = new Map();
 
   const file = (bytes: Uint8Array) => ({ bytes, hash: createHash("sha256").update(bytes).digest("hex") });
   /** Files that stay the same for all tests. */
@@ -351,9 +354,11 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     return changed[url] && file(changed[url]);
   };
   const fixtures = withFixtures(media, fixtureJson as unknown as MediaFile);
-  const bridge = (change: (media: MediaFile) => void = () => {}, text = markdown) => {
+  const unchanged = pose("bridge-pose", buildContent(markdown, fixtures).poses);
+  const bridge = (change?: (media: MediaFile) => void, text = markdown) => {
+    if (!change && text === markdown) return structuredClone(unchanged);
     const changed = structuredClone(fixtures);
-    change(changed);
+    change?.(changed);
     return pose("bridge-pose", buildContent(text, changed).poses);
   };
   const allUrls = ["bridge-pose", "savasana"].flatMap((id) => ["male", "female"].map((body) => `fixtures/poses/${id}/${body}`))
@@ -361,14 +366,14 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     .flatMap((folder) => readdirSync(folder).map((name) => `${folder}/${name}`.replace(/^(fixtures|public)/, "")));
   const urls = allUrls.filter((url) => !url.includes("savasana"));
   const gate = (changed: Files = {}, checked: Pose = bridge(), extra: string[] = []) =>
-    checkAssets([checked], [...urls, ...extra], reader(changed), { fixtures: true });
+    checkAssets([checked], [...urls, ...extra], reader(changed), { fixtures: true, findings });
   /** The pose after a new review of the files and text as they are. */
   function reviewed(changed: Files, checked = bridge()): Pose {
     const read = reader(changed);
     for (const { record } of clipRecords(checked)) {
       if (record.animationUrl) record.contentHash = read(record.animationUrl)!.hash;
     }
-    const shared = checkClips([checked], read, { fixtures: true });
+    const shared = checkClips([checked], read, { fixtures: true, findings });
     for (const { record, field, expected } of reviewHashes(checked, shared, read)) Object.assign(record, { [field]: expected });
     return checked;
   }
@@ -433,7 +438,72 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
 
   it("accepts the test clips of all poses together", async () => {
     const { poses } = buildContent(markdown, fixtures);
-    await expect(checkAssets(poses, allUrls, reader({}), { fixtures: true })).resolves.toBeUndefined();
+    await expect(checkAssets(poses, allUrls, reader({}), { fixtures: true, findings })).resolves.toBeUndefined();
+  });
+
+  describe("a series of checks", () => {
+    /** The files that a check opens and looks into, with the number of times. */
+    const watched = (changed: Files = {}) => {
+      const opened: string[] = [];
+      const decoded: string[] = [];
+      const read = (url: string) => {
+        const found = reader(changed)(url);
+        opened.push(url);
+        return found && { hash: found.hash, get bytes() { return decoded.push(url), found.bytes; } };
+      };
+      return { opened, decoded, read };
+    };
+    const isPicture = (url: string) => /\.(webp|jpg|svg)$/.test(url);
+
+    it("opens every file once, also one that many clips share", async () => {
+      const { opened, read } = watched();
+      await checkAssets([bridge()], urls, read, { fixtures: true });
+      expect(opened).toEqual(expect.arrayContaining(["/data/rigs/body-palm-male.bin", "/data/skins/male.jpg", poster]));
+      expect(opened).toEqual([...new Set(opened)]);
+    });
+
+    it("decodes a picture and poses a body again only when their files change", async () => {
+      const options = { fixtures: true, findings: new Map() as Findings };
+      const pose = vi.spyOn(Skin.prototype, "pose");
+      /** The pictures decoded and the number of bodies posed by one more check. */
+      const work = async (checked: Pose, changed: Files = {}) => {
+        pose.mockClear();
+        const { decoded, read } = watched(changed);
+        await checkAssets([checked], urls, read, options);
+        return [decoded.filter(isPicture), pose.mock.calls.length];
+      };
+      const [pictures, bodies] = await work(bridge());
+      // Some keyframes of the test clips have the same picture.
+      const shown = [...urls.filter(isPicture), "/data/skins/male.jpg", "/data/skins/female.jpg"].map((url) => fileOnDisk(url)!.hash);
+      expect(pictures).toHaveLength(new Set(shown).size);
+      expect(bodies).toBe(8);
+      expect(await work(bridge())).toEqual([[], 0]);
+
+      const text = bridge();
+      text.altText = text.media.altText = "Someone lies down.";
+      expect(await work(reviewed({}, text))).toEqual([[], 0]);
+
+      const still = { [poster]: await picture(1024) };
+      expect(await work(reviewed(still), still)).toEqual([[poster], 0]);
+
+      // The correct form, and the two wrong forms that the player shows on it.
+      const faster = { [good]: clip(good, (header) => (header.fps = 60)) };
+      expect(await work(reviewed(faster), faster)).toEqual([[], 3]);
+      pose.mockRestore();
+    });
+
+    it("finds a damaged file again, and a file that is damaged later", async () => {
+      const findings: Findings = new Map();
+      const check = (changed: Files = {}) => checkAssets([bridge()], urls, reader(changed), { fixtures: true, findings });
+      await check();
+      const rig = "/data/rigs/body-palm-male.bin";
+      for (let i = 0; i < 2; i++) {
+        await expect(check({ [poster]: new Uint8Array(8) })).rejects.toThrow(/poster.webp cannot be decoded/);
+        await expect(check({ [rig]: new Uint8Array(8) })).rejects.toThrow(/Damaged section/);
+        await expect(check({ [wrong]: clip(wrong, depthWith(-0.5)) })).rejects.toThrow(/outside its path/);
+      }
+      await expect(check()).resolves.toBeUndefined();
+    });
   });
 
   it("accepts what is published now", async () => {
@@ -487,9 +557,9 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       }
       const url = "/data/clips/bridge-pose__modified-male.bin";
       const onTrack = { ...chair(0.5), [url]: clip(url, (h, s) => ((h.prop = "chair"), (s.goodBar = floats(3 * KEYS, () => 0.5)))) };
-      expect(() => checkClips([bridge()], reader(onTrack), { fixtures: true })).not.toThrow();
+      expect(() => checkClips([bridge()], reader(onTrack), { fixtures: true, findings })).not.toThrow();
       const files = { ...chair(0.5), [url]: clip(url, (h, s) => ((h.rigid = ["chair"]), (s.goodRigid = places))) };
-      expect(() => checkClips([bridge()], reader(files), { fixtures: true })).not.toThrow();
+      expect(() => checkClips([bridge()], reader(files), { fixtures: true, findings })).not.toThrow();
     });
 
     it("rejects a wrong form of a clip whose equipment the player would lose", async () => {
@@ -601,7 +671,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       const ended = await endedBy({}, (checked) => {
         // The new text with the approvals as they are.
         const { media, mistakeVariants, ...rest } = structuredClone(checked);
-        const next = bridge(() => {}, text);
+        const next = bridge(undefined, text);
         expect(next).not.toEqual({ media, mistakeVariants, ...rest });
         const records = clipRecords(next);
         clipRecords(checked).forEach(({ record }, i) => {
@@ -652,7 +722,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
     const savasana = pose("savasana", buildContent(markdown, fixtures).poses);
     const rest = (change: (header: Header, sections: Sections) => void): Files => ({ [url]: clip(url, change) });
     const check = async (files: Files) =>
-      checkAssets([reviewed(files, structuredClone(savasana))], allUrls.filter((url) => !url.includes("bridge")), reader(files), { fixtures: true });
+      checkAssets([reviewed(files, structuredClone(savasana))], allUrls.filter((url) => !url.includes("bridge")), reader(files), { fixtures: true, findings });
 
     it("may have one group without a color and no faces", async () => {
       const { header } = readClip(onDisk(url)!.buffer as ArrayBuffer);
@@ -678,7 +748,7 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       const checked = bridge(({ poses }) => change(poses["bridge-pose"]!.male!));
       const used = [checked.media.posterUrl, checked.media.thumbnailUrl, ...checked.media.keyframeStillUrls!];
       const inUse = urls.filter((url) => !/male\/(poster|thumbnail|keyframe-\d)/.test(url) || url.includes("/female/"));
-      return checkAssets([reviewed(files, checked)], [...inUse, ...used], reader(files), { fixtures: true });
+      return checkAssets([reviewed(files, checked)], [...inUse, ...used], reader(files), { fixtures: true, findings });
     };
 
     it("checks one address for every place that uses it", async () => {
