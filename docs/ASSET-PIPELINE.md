@@ -54,9 +54,10 @@ python3 -m venv .venv
 4. **Return every form** of the pose by the last part of its id (see [Names](#names)). Change the correct key for a wrong form
    with `key.but(...)`, by exactly the amount in Wanda's `animation` line, never more. `text_only_mistakes` have no clip.
 5. **Say what must touch the floor** in `REQUIRED` in `src/content/motion.ts`: at both ends and during the hold. A part in both must touch in
-   every frame. The solver can also take steps, but the check has no rule for a foot in the air yet: add one with the first pose that steps.
-   If Wanda gives a number, the check must measure it: add an angle of the hold, such as that of the chest, to `MEASURES` there, and a
-   distance that something moves to `MOVES`. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show
+   every frame. If the feet step on the way in and out, `steps` lists what of a foot rests while it stands. Then only one foot may be in the air at a time,
+   only while it moves, and at least 1.5 cm up in the middle of its step. `modified` is for a modification that rests on something else, such as a wall.
+   If Wanda gives a number, the check must measure it: add an angle or a distance of the hold that the solver knows to `MEASURES` there and to `NUMBERS` in
+   `build.py`, with `more` to compare a wrong form with the correct one, and a distance that the skin moves to `MOVES`. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show
    something that Wanda wants as text, such as tucked toes, use her words as the `note`.
 6. **Build, check, and look**: `build.py <pose>`, `npm run check:clips -- <pose>`, `npm run review`. Compare the angles
    that `build.py` prints with Wanda's text. `REACH` means that a hand or foot does not get to its target, and the check then refuses the clip.

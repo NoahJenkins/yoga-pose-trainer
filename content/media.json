@@ -42,60 +42,76 @@
       "region": "neck",
       "male": {
         "stillUrl": "/poses/cat-cow/male/wrong-mostly-the-neck-moves.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-male.bin",
-        "contentHash": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94"
+        "contentHash": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94",
+        "reviewedBy": "Claude",
+        "reviewHash": "7fa8381dd8322a1b5deeaf2406eb6f0fe90a1e2435d59b8db5e88eb62dd7a850"
       },
       "female": {
         "stillUrl": "/poses/cat-cow/female/wrong-mostly-the-neck-moves.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-female.bin",
-        "contentHash": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615"
+        "contentHash": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615",
+        "reviewedBy": "Claude",
+        "reviewHash": "96d7991f31fdc4495408e2dc3a0e01390f275f4ed5f10e270d70e75746df6f48"
       }
     },
     "cat-cow__sagging-between-shoulders": {
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/cat-cow/male/wrong-sagging-between-shoulders.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-male.bin",
-        "contentHash": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642"
+        "contentHash": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642",
+        "reviewedBy": "Claude",
+        "reviewHash": "39f63c0d8f83bf2e71cdb6dd776cb6297012f00aa42cab95c60ddc340ef0dc46"
       },
       "female": {
         "stillUrl": "/poses/cat-cow/female/wrong-sagging-between-shoulders.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-female.bin",
-        "contentHash": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013"
+        "contentHash": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013",
+        "reviewedBy": "Claude",
+        "reviewHash": "fe95da48d70ebd6e4e8012052a85c834661a31b9f5d3ea932e0a91e51c3f3216"
       }
     },
     "downward-facing-dog__legs-too-straight-back-rounded": {
       "region": "back",
       "male": {
         "stillUrl": "/poses/downward-facing-dog/male/wrong-legs-too-straight-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-male.bin",
-        "contentHash": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb"
+        "contentHash": "153561bc4a8ea605dd7ea3861faf6dafbf6f9002be663ab9844b3d60f834bfeb",
+        "reviewedBy": "Claude",
+        "reviewHash": "7ed7e19fa6c37766068e891256773f98112864c3c3bc9e824fbec2f434cfdfac"
       },
       "female": {
         "stillUrl": "/poses/downward-facing-dog/female/wrong-legs-too-straight-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.bin",
-        "contentHash": "325188b31bb56a1a4bf7ac80f432ef772b7ff07ae4ae11d3f61ce269f8b3a87c"
+        "contentHash": "325188b31bb56a1a4bf7ac80f432ef772b7ff07ae4ae11d3f61ce269f8b3a87c",
+        "reviewedBy": "Claude",
+        "reviewHash": "dd4f2d1288a96957e699519c12e83e5814c313c2bb90ead737fd5fd2251feb77"
       }
     },
     "downward-facing-dog__weight-shifted-toward-hands": {
       "region": "wrists",
       "male": {
         "stillUrl": "/poses/downward-facing-dog/male/wrong-weight-shifted-toward-hands.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-male.bin",
-        "contentHash": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c"
+        "contentHash": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c",
+        "reviewedBy": "Claude",
+        "reviewHash": "f0bf7dc48791d2728495da8cf8af4378db860259dabb76833f75703e3d7b8a5e"
       },
       "female": {
         "stillUrl": "/poses/downward-facing-dog/female/wrong-weight-shifted-toward-hands.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog__wrong__weight-shifted-toward-hands-female.bin",
-        "contentHash": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e"
+        "contentHash": "49665469de104aad210970589ca934f1f9598dd0dcc47fc1075f8d9ef169df4e",
+        "reviewedBy": "Claude",
+        "reviewHash": "8709883069f582db23d37c40829af49b094bffacdc337ed769e4149155d3b564"
       }
     },
     "cobra-pose__elbows-too-far-straightened": { "region": "elbows" },
@@ -106,45 +122,57 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/warrior-ii/male/wrong-front-knee-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__front-knee-slightly-inward-male.bin",
-        "contentHash": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3"
+        "contentHash": "b0db4af0c80c3d864247a2ffb8793b54b168f7b05a9781969f7df4bf89447ac3",
+        "reviewedBy": "Claude",
+        "reviewHash": "6b869a43fe97ceac36a7362d4d063589ae95090ea8201d6bcf110afec1223d06"
       },
       "female": {
         "stillUrl": "/poses/warrior-ii/female/wrong-front-knee-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__front-knee-slightly-inward-female.bin",
-        "contentHash": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981"
+        "contentHash": "779584d8f5d4303a3ded7fd95f65ceefaf32ac048c56c1a8696bc3be81b96981",
+        "reviewedBy": "Claude",
+        "reviewHash": "46d5e119c86e5b0ee3cf7967f6c339acd16173073160affb57ef2fd0d06e75fc"
       }
     },
     "warrior-ii__torso-leaning-forward": {
       "region": "torso",
       "male": {
         "stillUrl": "/poses/warrior-ii/male/wrong-torso-leaning-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__torso-leaning-forward-male.bin",
-        "contentHash": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b"
+        "contentHash": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b",
+        "reviewedBy": "Claude",
+        "reviewHash": "edf8dc27b5a3cc616fda68a0fb8310353394f6454a85e4ec90aba4b3f4087de5"
       },
       "female": {
         "stillUrl": "/poses/warrior-ii/female/wrong-torso-leaning-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__torso-leaning-forward-female.bin",
-        "contentHash": "2ba3e451fc8aad8d4dce1fb38a1f57159cada61c5bebc9725228f6561e75d0ad"
+        "contentHash": "2ba3e451fc8aad8d4dce1fb38a1f57159cada61c5bebc9725228f6561e75d0ad",
+        "reviewedBy": "Claude",
+        "reviewHash": "d874e13bc2a5d1e82fadc52034d609feb169037e6b77948c13b9281fbf21c59d"
       }
     },
     "warrior-ii__shoulders-shrugged": {
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/warrior-ii/male/wrong-shoulders-shrugged.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__shoulders-shrugged-male.bin",
-        "contentHash": "c275266d4fe64ec7ecc281c374e778b4b00de9e977c99c4eb8092e88d5e88851"
+        "contentHash": "c275266d4fe64ec7ecc281c374e778b4b00de9e977c99c4eb8092e88d5e88851",
+        "reviewedBy": "Claude",
+        "reviewHash": "9fdaaf0eab66e976b9a5e505e0a62bd1a7f582c0f3c1c59b14da62e19f4cf699"
       },
       "female": {
         "stillUrl": "/poses/warrior-ii/female/wrong-shoulders-shrugged.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii__wrong__shoulders-shrugged-female.bin",
-        "contentHash": "e115a47b39b67bd6e744294526ed822bc00ef09c0431ed57fa19c502cfa91d71"
+        "contentHash": "e115a47b39b67bd6e744294526ed822bc00ef09c0431ed57fa19c502cfa91d71",
+        "reviewedBy": "Claude",
+        "reviewHash": "1be29fcf010ffda85ceffcb8cef353c5a67436ece04d318769e3ccd27a5300c1"
       }
     },
     "triangle-pose__chest-leaning-down": { "region": "chest" },
@@ -461,7 +489,7 @@
           "/poses/warrior-ii/male/keyframe-4.webp",
           "/poses/warrior-ii/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii-male.bin",
         "contentHash": "3a931bc9f516dec4dd1d6e120e2d621c71eb0e2361d264b7c5b57272601f6b76",
         "clips": {
@@ -479,8 +507,12 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "7e18ee6878bb39ef25ed0d9c9fac22757225629aab34db55ea7adcdfa51f8eda",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "c6f33fa6cf03d7ff020829686c89ea41e8780e73a2a4f40c88ef24aecac3406b",
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-ii__left-male.bin",
           "contentHash": "26d8430562987fdf53f542fe56deb776203950436ea948d5592d28497d7122d3",
           "clips": {
@@ -497,12 +529,14 @@
               "endFrame": 660
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "7e18ee6878bb39ef25ed0d9c9fac22757225629aab34db55ea7adcdfa51f8eda"
         },
         "modifications": [
           {
             "stillUrl": "/poses/warrior-ii/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-ii__modified-male.bin",
             "contentHash": "5ec37448b5c2cabcc40fc7f95807025a0d9fa215aa38fd89b03e91a39bcd997a",
@@ -520,7 +554,9 @@
                 "endFrame": 660
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "bb7b51769d71187094e0754165be37e1f9fc58aa77a06f1593959a6be3bcae07"
           }
         ]
       },
@@ -534,7 +570,7 @@
           "/poses/warrior-ii/female/keyframe-4.webp",
           "/poses/warrior-ii/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-ii-female.bin",
         "contentHash": "b2c7b8175344b61b4d35265349c7988e44d12c2df17d5fa70c290134dacd7f3d",
         "clips": {
@@ -552,8 +588,12 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "5748ebf046260fbd3d0d3187b18ad645de5fdbadbfce883d69c34e0889d381a4",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "6abb8d656bb5d2bb4a094ef656fb593c8e5b2f23bdb08f9ec48769cf7d342ab0",
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-ii__left-female.bin",
           "contentHash": "13cd3acb6b4ccc66841555d39ecc17424d9c479e09a4abf0a43e9ae9e9748514",
           "clips": {
@@ -570,12 +610,14 @@
               "endFrame": 660
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "5748ebf046260fbd3d0d3187b18ad645de5fdbadbfce883d69c34e0889d381a4"
         },
         "modifications": [
           {
             "stillUrl": "/poses/warrior-ii/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-ii__modified-female.bin",
             "contentHash": "e4ee2928b872bfb9b42107c1caa0909d491acf312e8cdece28a87b9232852c9b",
@@ -593,7 +635,9 @@
                 "endFrame": 660
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "8b91ae37fa664ed0800a9ae87ae3f2da44cc91c8e6fbd1345f5c3c8d75f60294"
           }
         ]
       }
@@ -608,7 +652,7 @@
           "/poses/cat-cow/male/keyframe-3.webp",
           "/poses/cat-cow/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow-male.bin",
         "contentHash": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
         "clips": {
@@ -626,10 +670,14 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "bd593ad6869f7f4fbb6e3f85c262157a786e42e1a6dd4f20c63c4d49ce91b009",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "cbd1ee2c2ff59304798cd621b271fec2e6db73fbd964448073ffaeda702276e5",
         "modifications": [
           {
             "stillUrl": "/poses/cat-cow/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/cat-cow__modified-male.bin",
             "contentHash": "b0e8e34e7b1097f9f7fa06f6bca1f2a408eb2c4aa146e451bf4fe0417b1efd6e",
@@ -649,7 +697,9 @@
             },
             "props": [
               "blanket"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "ffcc94aa984735058b354cb9a61ed02f2602ca6a1aa080351d758f723ac8762c"
           }
         ]
       },
@@ -662,7 +712,7 @@
           "/poses/cat-cow/female/keyframe-3.webp",
           "/poses/cat-cow/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow-female.bin",
         "contentHash": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
         "clips": {
@@ -680,10 +730,14 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "23d55d6c9fa3edbd565843d5c6eb704d110e87d8085b8ba6f36b4ec16ed5fafe",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "b68e33531bd782d57a4f03eee48e7f3ca6817a50cc10c7c16274376de0257097",
         "modifications": [
           {
             "stillUrl": "/poses/cat-cow/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/cat-cow__modified-female.bin",
             "contentHash": "0959e2936209620a439bc9a4828e24f30b873476613f72fbf44ff1ec10109514",
@@ -703,7 +757,9 @@
             },
             "props": [
               "blanket"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "4d4dbd5546b42f3bec176ffe027658d38744fbb1be6ccea771fea257b430db40"
           }
         ]
       }
@@ -719,7 +775,7 @@
           "/poses/downward-facing-dog/male/keyframe-4.webp",
           "/poses/downward-facing-dog/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog-male.bin",
         "contentHash": "c55826e81009fc90e9b5ba0f78f24175189d3b9cdebba42fcc38569f5aa79349",
         "clips": {
@@ -738,10 +794,14 @@
         },
         "props": [],
         "note": "Tuck your toes under before lifting your hips.",
+        "reviewedBy": "Claude",
+        "reviewHash": "3000c8609b65ded56afed1d2b797fbba9bd2c1cb78067b1bc532c97eeed611ef",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "63d1891b394ca2b01561306df57ed4ba99d8a86188b9e4a14d4edd4f1661d0e6",
         "modifications": [
           {
             "stillUrl": "/poses/downward-facing-dog/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/downward-facing-dog__modified-male.bin",
             "contentHash": "53f9e260c14c0760418e4397ac87c12ce93e20bb5e057e0a35d3b741316e8e27",
@@ -761,7 +821,9 @@
             },
             "props": [
               "wall"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "0a892f15d95c0ff49a4df66c8bf891309271fee6880df981792fa2af5206d7c6"
           }
         ]
       },
@@ -775,7 +837,7 @@
           "/poses/downward-facing-dog/female/keyframe-4.webp",
           "/poses/downward-facing-dog/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/downward-facing-dog-female.bin",
         "contentHash": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
         "clips": {
@@ -794,10 +856,14 @@
         },
         "props": [],
         "note": "Tuck your toes under before lifting your hips.",
+        "reviewedBy": "Claude",
+        "reviewHash": "590d5067c689076c857ae01a87236d7591b0c2ba3d09d2cd37604c3ce396865c",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "01e7c536296a4990bfb84104f4f373a096bdbfbdd63b683ddc43195abe942aa0",
         "modifications": [
           {
             "stillUrl": "/poses/downward-facing-dog/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/downward-facing-dog__modified-female.bin",
             "contentHash": "d829f0cca21ddf51dee5adf64acdc34010257b41b290b043cde3dd2a81358829",
@@ -817,7 +883,9 @@
             },
             "props": [
               "wall"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "298971b507465ae038855e1faeec9ce1762f67b40a1df8751283c62906b5a1c6"
           }
         ]
       }
