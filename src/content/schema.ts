@@ -42,97 +42,13 @@ const EXCLUDED_POSES: Record<string, RegExp> = {
   "full wheel": /\bwheel\b|urdhva dhanurasana|\bchakrasana|upward bow/,
 };
 
-/** Breathing in or out, as an instruction. "Breathe in and out" has no place for a pause. */
-const BREATH = String.raw`\b(?:breath(?:e|es|ing)? (?:in|out)\b(?! and (?:in|out)\b)|(?:inhal|exhal)(?:e|es|ed|ing|ation)\b)`;
-/** The start of a breath, also as "take a deep breath" and "fill your lungs". Several breaths are no single one to hold. */
-const INHALE = String.raw`(?:${BREATH}|\b(?:tak|draw|get|suck|gulp|sip|grab|hav)(?:e|es|ing|s|p?ing)? (?:in )?(?:(?:a|an|one|another|your|the|that|this) )(?:[\w,]+ ){0,3}breath\b(?: in\b)?|\b(?:fill|empty)(?:ing)? (?:(?:your|the) )?(?:lungs|chest|belly)(?: with (?:air|breath))?)(?: \w+ly)?(?: through (?:\w+ )?(?:nose|mouth|nostrils))?`;
-/** What someone could be told not to do with "it", the breath. "Do not hold it" and "keep it steady" are good advice. */
-const KEEP_IT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)\b(?:hold|keep|retain|trap|lock|suspend|contain)(?:p?ing)? (?:it|that breath|the air|that air)\b(?! (?:\w+ )?(?:mov|flow|go|com|stead|smooth|slow|even|eas|soft|calm|relax|natural|light|gentl|continu|regular|quiet|deep|long|full|comfortabl))`;
-/** The end of a breath, also as "let it out". */
-const RELEASE = String.raw`(?:${BREATH}|\b(?:let(?:ting)? (?:it|(?:the|your|that) (?:breath|air)) (?:all )?(?:out|go)\b|let(?:ting)? (?:go of|out) (?:it|(?:the|your|that) (?:breath|air))\b|(?:releas|expel)(?:l?ing|e)? (?:it|(?:the|your|that) (?:breath|air))\b|(?:blow|push|sigh)(?:ing)? (?:it|(?:the|your) (?:breath|air)) out\b|empty(?:ing)? (?:(?:your|the) )?(?:lungs|chest|belly)\b))`;
-/** Someone told not to do what comes next. */
-const NOT = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no) (?:\w+ )?)`;
-/**
- * Counting as a step of its own: "count to five", "count a little". Not "breathe in as you count to five", "for a slow
- * count of five", or "count your breaths".
- */
-const COUNT = String.raw`${NOT}(?<!\b(?:while|as|as you|while you) (?:\w+ly )?)(?<!\b(?:a|an|the|one|each|every|that|this|your|same) (?:(?!(?:and|then|but|or) )\w+ ){0,2})(?:\bcount(?:ing)?|(?<=(?:\b(?:and|then|but)|[.,;:!]) )counts)\b(?! of\b)(?! (?:(?!(?:and|then|but|before|until|after|while|with|without) )\w+ ){0,2}breaths?\b)`;
-/** Some time between two parts of a breath. */
-const TIME = String.raw`\b(?:seconds?|counts|count of|(?:a|one) count|beats?|heartbeats?|moments?|minutes?|while)\b`;
-/** "Pause without straining" and "pause for three breaths" keep the breath moving. */
-const WAIT = String.raw`${NOT}\b(?:(?:wait|paus|linger)(?:e|es|s|ing)?|hold(?:ing)?(?= (?:it|for|there|here|\d+)\b|[.,;:!]|$))\b(?! (?:\w+ )?for (?:\w+ ){1,3}breaths)`;
-/** The same without a wait or an exact time: "stay a little", "stop briefly", "stop, then". */
-const STAY = String.raw`${NOT}\b(?:(?:stay|rest|remain|stop|halt|freeze)(?:p?ing)?(?: (?:here|there|still|quiet))?(?: for)? (?:just )?(?:a (?:little|bit)(?: (?:bit|longer|while))?|a few|briefly|awhile|longer)|(?:stop|halt|freeze)(?: (?:here|there))?)(?=[.,;:!]| (?:and|then|but|before)\b|$)`;
-
-/** Breathing that goes on. "Stop breathing normally" and "wait before breathing normally" are no such advice. */
-const MOVING = String.raw`(?<!\b(?:not|don['’]t|never|without|avoid|no|stop|instead of|before|until|after) (?:\w+ )?)\b(?:(?:keep|continu|carry(?:ing)? on|go(?:ing)? on)(?:e|ing)? (?:on )?(?:\w+ly )?(?:to breathe|breathing)\b(?! out\b)|breath(?:e|ing) (?:\w+ly and )?(?:normal|natural|free|continuous|stead|even|eas|comfortab|gent|soft|slow|calm|quiet|smooth|regular)\w*ly\b|(?:keep|let)(?:ting|ing)? (?:the|your) breath(?:ing)? (?:\w+ly )?(?:mov|flow|go(?:ing)?\b))|\bwithout (?:hold|paus|stopp|interrupt)ing (?:the|your) breath(?:ing)?\b`;
-/**
- * Where one step of an instruction ends. "Pause here and keep breathing" is one step, but "wait five seconds and continue
- * breathing" is two.
- */
-const STEP = /([.,;:!?]|\bthen\b|(?<!\b(?:wait|pause|hold|stay|rest|remain|linger)(?: here| there| still)? )\b(?:and|but)\b|\b(?:and|but)\b(?! keep\b))/;
-const breathStart = new RegExp(INHALE);
-const moving = new RegExp(MOVING);
-/** A count or a stay right after "keep breathing" in the same sentence goes with it. A wait or a hold does not. */
-const alongside = new RegExp(String.raw`^\s*(?:${COUNT}|(?:stay|rest|remain)(?:ing)?\b|\w+ly(?: (?:for|as|while)\b|\s*$))`);
-
-/** The text without the steps that keep the breath moving, because time in those is no pause: only their breath stays. */
-function withoutMovingSteps(value: string) {
-  let on = false;
-  const steps = value.split(STEP).map((step, i) => {
-    if (i % 2) {
-      if (step !== "," && step !== "and") on = false;
-      return step;
-    }
-    if (!step.trim()) return step;
-    on = moving.test(step) || (on && alongside.test(step));
-    return on ? ` ${breathStart.exec(step)?.[0] ?? ""} moving ` : step;
-  });
-  return steps.join("").replace(/\s+/g, " ").replace(/ (?=[.,;:!?])/g, "");
-}
-
-/**
- * Ways to tell someone to hold the breath. This catches the usual wordings, not every possible one: Wanda's review of
- * the text stays the real safeguard.
- */
-const HELD_BREATH = new RegExp([
-  String.raw`breath retention|kumbhaka|\bbreath ?hold`,
-  // "pause your breathing" and "hold each breath", but not "stop if breathing hurts" or "hold for five breaths"
-  String.raw`\b(?:hold|paus|stop|retain|suspend|restrain|lock|trap|ceas|halt)(?:p?ing|e|s)? (?:(?:the|your|a|an|each|every|this|that|any) )?(?:(?!(?:for|if|when|while|and|with|between|to|as|or|once|until|before|after) )\w+ )?(?:breath|breathing|inhale|exhale|inhalation|exhalation)\b`,
-  String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your) )?(?:breath|air) in\b(?! (?:the|your|mind)\b)`,
-  String.raw`\b(?:do not|don['’]t|without) breath(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|in|out)\b|$)|\b(?:full|empty) lungs\b|\blungs (?:full|empty)\b`,
-  // "do not exhale for five seconds", "keep the air in your lungs"
-  String.raw`\b(?:do not|don['’]t|without|avoid) (?:inhal|exhal)(?:e|ing)\b(?=[.,;:!]| (?:for|until|while|yet)\b|$)`,
-  String.raw`\b(?:keep|hold)(?:ing)? (?:(?:the|your|that|all) )?(?:air|breath) (?:in|inside)(?: of)? (?:(?:the|your) )?(?:lungs|chest|body)\b`,
-  // "take a breath and hold it", "breathe in deeply. Keep it there"
-  String.raw`(?:${INHALE}|\bbreath\b)(?: \w+){0,2}[.,;:!]?(?: and| then| but)* ${KEEP_IT}`,
-  // "exhale after five seconds"
-  String.raw`${RELEASE} (?:only )?after (?:\w+ ){0,3}${TIME}`,
-  String.raw`\b(?:delay|postpone)(?:ing)? (?:(?:the|your|each|every) )?(?:next )?(?:breath|inhal|exhal)`,
-  String.raw`\b(?:hold|paus)(?:e|ing)? (?:\w+ ){0,4}(?:after|at the (?:top|end|bottom) of) (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
-  String.raw`\b(?:stay|wait|rest|remain|linger|stop)(?:p?ing)? (?:\w+ ){0,3}at the (?:top|end|bottom) of (?:\w+ ){0,3}(?:inhal|exhal|breath)`,
-].join("|"), "g");
-
-/** A wait between two parts of a breath. Checked without the steps that keep the breath moving. */
-const PAUSED_BREATH = new RegExp([
-  // "breathe in, then wait", but not "inhale and hold the strap"
-  String.raw`${INHALE}(?:(?: \w+){0,3},?|[.;:!])(?: and| then| but)* (?:${WAIT}|${COUNT})`,
-  // "breathe in for four, hold for four, breathe out", "inhale, stay still for five seconds, exhale"
-  String.raw`${INHALE}.{0,60}(?:${WAIT}|${STAY}|\b(?:hold|stay|rest|keep)(?:ing)?\b.{0,20}${TIME}).{0,60}${RELEASE}`,
-  // "take a breath, count to five, and let it out", "inhale. After five seconds, exhale", but not "inhale for four, exhale"
-  String.raw`${INHALE}(?:.{0,60}${COUNT}|[^.,;:!]{0,40}(?:[.,;:!]|\bthen\b|\band (?=(?:stay|remain|rest|be|do|keep|stand|sit|lie|after)\b))(?:(?!${BREATH}).){0,40}${TIME}).{0,40}${RELEASE}`,
-  // "wait five seconds before breathing out", "pause for a moment, then exhale"
-  String.raw`\b(?:wait|paus|hold|stop|linger|delay|count)(?:e|s|p?ing)?\b(?! for (?:\w+ ){1,3}breaths).{0,40}\bbefore (?:(?:you|your|the|next) ){0,2}(?:breath|inhal|exhal|${RELEASE})`,
-  String.raw`(?:\b(?:wait|paus)(?:e|s|ing)?\b.{0,20}\b(?:seconds?|counts?|beats?|moments?)\b.{0,15}|${COUNT}.{0,30})${RELEASE}`,
-].join("|"), "g");
-
 /** Practices Wanda excludes. "Do not jump" is good advice, so a negated mention is allowed. */
 const EXCLUDED_PRACTICES: Record<string, RegExp> = {
-  "breath retention (kumbhaka)": HELD_BREATH,
-  "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/g,
-  "jumping transitions": /\bjump/g,
-  "hot yoga": /\bhot[ -]yoga|\bheated room/g,
-  "deep twists during pregnancy": /\bdeep(er)? twist/g,
+  "breath retention (kumbhaka)": /breath retention|kumbhaka|\b(hold|holding|retain|retaining) (the|your) breath/,
+  "forceful breathing (kapalabhati, bhastrika)": /forceful(ly)? breath|breathe forcefully|kapalabhati|bhastrika/,
+  "jumping transitions": /\bjump/,
+  "hot yoga": /\bhot[ -]yoga|\bheated room/,
+  "deep twists during pregnancy": /\bdeep(er)? twist/,
 };
 const NEGATED = /\b(do not|don['’]t|never|without|avoid|no) ((?!and |then |but )\w+ ){0,4}$/;
 
@@ -146,10 +62,12 @@ const plain = (text: string) =>
 export function findExcluded(text: string): string | undefined {
   const value = plain(text);
   for (const [name, pattern] of Object.entries(EXCLUDED_POSES)) if (pattern.test(value)) return name;
-  const teaches = (value: string, pattern: RegExp) =>
-    [...value.matchAll(pattern)].some((match) => !NEGATED.test(value.slice(0, match.index)));
-  for (const [name, pattern] of Object.entries(EXCLUDED_PRACTICES)) if (teaches(value, pattern)) return name;
-  return teaches(withoutMovingSteps(value), PAUSED_BREATH) ? "breath retention (kumbhaka)" : undefined;
+  for (const [name, pattern] of Object.entries(EXCLUDED_PRACTICES)) {
+    for (const match of value.matchAll(new RegExp(pattern, "g"))) {
+      if (!NEGATED.test(value.slice(0, match.index))) return name;
+    }
+  }
+  return undefined;
 }
 
 const text = z.string().trim().min(1);
