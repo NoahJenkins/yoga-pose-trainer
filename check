@@ -8,8 +8,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-case "$*" in
-  "" | rest | clips | "browser "[1-9]/[1-9]) ;;
+# The number of words comes first, so that "browser 1/3" given as one word is refused.
+case "$# $*" in
+  "0 " | "1 rest" | "1 clips" | "2 browser "[1-9]/[1-9]) ;;
   *) echo "Usage: ./check [rest | clips | browser <part>/<parts>]" >&2; exit 2 ;;
 esac
 part=${1:-every}
