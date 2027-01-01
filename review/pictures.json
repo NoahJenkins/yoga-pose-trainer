@@ -1129,6 +1129,96 @@
     "from": "feea237629f5e75dbdd7fa4d32e7051c7db65ab2a353dee17151e1c509d80453",
     "file": "5d5b2b1da314caa8dd8b03a362eaef0d425537acce5c5ab4d5716cc4748a4f2f"
   },
+  "poses/wide-legged-forward-fold/female/keyframe-1.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "f60273309b230bfee0e12245409748a7ebc0e862c990124f7775aab444bc3691",
+    "file": "dca26447d9d40649c450292986414c8355cff198885f3a4a8f4991db7c72763c"
+  },
+  "poses/wide-legged-forward-fold/female/keyframe-2.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "15b5132bad43f3980d5e6b5381e6f2e3043a4bfb730a472afbec164b89ec2760",
+    "file": "01ff0a5fee1caf860103983643ce49b3f33bb426de69d8ddff8c29fb824a61d3"
+  },
+  "poses/wide-legged-forward-fold/female/keyframe-3.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "2e927fa6fae9609c9aba22c2fc20c4dcbf1c34b13cdebe6f1f6127dfce004ce1",
+    "file": "9a3a3276c6e5415d5dbf9b563d506cfe1ece2ceb579bdcf812d5012e45c27afa"
+  },
+  "poses/wide-legged-forward-fold/female/keyframe-4.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "f2b9c3a2f91f6fe8c98b0e3b89d96bc77921983dfa07ba0c9e8a5759d0c2aef1",
+    "file": "8988a1150245c437ad9dd36f0f0e9478d6d1cfb7cd3dd3317017b100620daeba"
+  },
+  "poses/wide-legged-forward-fold/female/keyframe-5.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "bbe752bee8c5f99ba85b4ba9b72668503fbc7b81dca6780fc1a98bdf15016b40",
+    "file": "e76684a0d40681f359e7c10069988f702c1998a5b52cac4056c10ba2f02e4c8b"
+  },
+  "poses/wide-legged-forward-fold/female/modification-1.webp": {
+    "clip": "f9f56bdeacd751ce3cd732f2b9a440b1550fe2abd5915e3a3abf7e1bbd7196f3",
+    "from": "8e7cd9f78ba44fc140324ca4f7edb75cd62f226a0dea224cc186cc24576bace6",
+    "file": "d94172ea923b9d39d2f04e4640a7b7c5157ba9ba443e629846d90824a00d1739"
+  },
+  "poses/wide-legged-forward-fold/female/poster.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "f2b9c3a2f91f6fe8c98b0e3b89d96bc77921983dfa07ba0c9e8a5759d0c2aef1",
+    "file": "8988a1150245c437ad9dd36f0f0e9478d6d1cfb7cd3dd3317017b100620daeba"
+  },
+  "poses/wide-legged-forward-fold/female/thumbnail.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "58cfdfe73708add6417eaf6d9695521432947b59da4fd38844941597d89f2403",
+    "file": "02a7270521d03be51864c6d1a05b16bc18c4b2137ea55d7c1c45a732f4d5fd90"
+  },
+  "poses/wide-legged-forward-fold/female/wrong-stance-a-little-too-wide.webp": {
+    "clip": "7bb0d116a6a1c69b07826555fafee91f9c1397d9985f3f1643b1506e7ba593c5",
+    "from": "eb5105e6fae409a6395c8fb12a28b7fba88f2663e6acf675110b03c19b1092d9",
+    "file": "708d1094cc5c56287e5817f10b9f01b04774d4c49fa502c905f91bb65b320a0b"
+  },
+  "poses/wide-legged-forward-fold/male/keyframe-1.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "f5bb75165bde93f469468ddab47cc72b024849c4c8e75cb7a3a5c685ed133b5b",
+    "file": "e70769f5e2a3c85681313d2118006cb9fb8096392666fce1975b60bbd465480c"
+  },
+  "poses/wide-legged-forward-fold/male/keyframe-2.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "f23fce104875cae63d5290d4609bba1e7b0ed6b2728e8bfe2da48c5148f21e4e",
+    "file": "7ed40cfa8d153880f7e0499d721e042a517cbdd19782b44644daaba11007f6d7"
+  },
+  "poses/wide-legged-forward-fold/male/keyframe-3.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "3be7cec15fb7a62ec85f55add7d9beb209bb83c892d25e9733f281e0c6269e7c",
+    "file": "039bc2a8b634c43c6193cef8e7edd370fc0cfaf5d90af7f3d1b6fb110708adf4"
+  },
+  "poses/wide-legged-forward-fold/male/keyframe-4.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "7a6f59b2802af2d66fddd41833534930a4310057f2ba17118c28f4bc89fe0c8d",
+    "file": "08c440d453bdc457fb4bfffc34b5cbc366c33bede5a0a81ebcc443193eee98d7"
+  },
+  "poses/wide-legged-forward-fold/male/keyframe-5.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "18458f88bab4890f6cabce82bf1883460581e00ef235b8cd1d963c06e628c5ba",
+    "file": "0e14c1e95dcc29548cf1695b986311652bbd9bb9b048d5eb97ae1a80464a00f0"
+  },
+  "poses/wide-legged-forward-fold/male/modification-1.webp": {
+    "clip": "6d1b1f4cc4bd73753e0b842c178d9601df600773b793c9476a423d175214d9ff",
+    "from": "6019d5fb8f8ba81ced19789bf8c3cdca323d9d8723329ec4765e0de7b8a76432",
+    "file": "3df536f769512eca8567e70affa1d707a1a87138ef39b1bffde1a10b9b30d1ab"
+  },
+  "poses/wide-legged-forward-fold/male/poster.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "7a6f59b2802af2d66fddd41833534930a4310057f2ba17118c28f4bc89fe0c8d",
+    "file": "08c440d453bdc457fb4bfffc34b5cbc366c33bede5a0a81ebcc443193eee98d7"
+  },
+  "poses/wide-legged-forward-fold/male/thumbnail.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "ea247aff41bb79363a49fd9351850e461610abb2a5671945e8a1ed8b2c7ced04",
+    "file": "9b2ad8daa78105714db929c193b20fb6afc98a8a7915e54e3c17bee752785b0e"
+  },
+  "poses/wide-legged-forward-fold/male/wrong-stance-a-little-too-wide.webp": {
+    "clip": "984138d5f84b85943096ed2dcea313996149a64aa623e5f12493e6f73e595dbe",
+    "from": "cf4d866245cf5095f600ae46d87342e4363939549744ba136a51808be9419fbd",
+    "file": "691cb13263f158e6b93c3bd47642942c5dc45564c32ef3e7f4a9c84fd7fd15eb"
+  },
   "sheets/cat-cow-female-loop.webp": {
     "clip": "dec07183c1ed990a3bd1d8c020fbcdd9485d4aa772282b5a22effc84c42eac02",
     "from": "add8147023fb494c720cddc2757e9b0df81ab370ae00bba7d8dc61f210b43965",
@@ -2108,5 +2198,65 @@
     "clip": "74865c4199ca7dd5bdcc96407806a8c4c915ca325a5eacb6a0bf952028ab2c3b",
     "from": "5464225a4fc20e79792de5e774b95a4fb377f2e0a91d969a55af606cf56a86f3",
     "file": "a4ea8a0034dfe3538e2ba0d2f193b16a4bd46871d63f47239a31ad6530b68aa4"
+  },
+  "sheets/wide-legged-forward-fold-female-loop.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "c5d1d60884ebbd2604a474e1924787ad09e93891e077f8d9f6dfd8c0e4d03cc7",
+    "file": "111984d6238b1b71ef485935b3d675bca15d6c33415170512555f3e6b3635ffb"
+  },
+  "sheets/wide-legged-forward-fold-female.webp": {
+    "clip": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
+    "from": "c4c6ac9f0a14327247cba599597bb7de1f915c5651bdaed99bde145a35631d6f",
+    "file": "4d53af7f8ad0456d333f5cf69d863037885866f4bef9bbfd7ec6b3f796c54b19"
+  },
+  "sheets/wide-legged-forward-fold-male-loop.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "fac129765bb54ad7ec33b8c9029adbe57b39dacb23b8b39e6cf0537112e3bf79",
+    "file": "7a98b1b39e688c010456464acd95b989afa04e091f4113747b00166c514b667c"
+  },
+  "sheets/wide-legged-forward-fold-male.webp": {
+    "clip": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
+    "from": "9d6714774169ef4405707b63173117a4a3db14be7f138fcc8f7666b6b0ae8031",
+    "file": "4fd887c8d2f85dfb4e7927351babcbbf4ea31741eefdbebe25f75b926433220d"
+  },
+  "sheets/wide-legged-forward-fold__modified-female-loop.webp": {
+    "clip": "f9f56bdeacd751ce3cd732f2b9a440b1550fe2abd5915e3a3abf7e1bbd7196f3",
+    "from": "a4998201f5adfa9e3812cd61e7141768848a8381ced91243ab5b536015a2ab2f",
+    "file": "693367b55a034d237175e85db149b4efda2e0eef86cd1168251df5e1ae8453e6"
+  },
+  "sheets/wide-legged-forward-fold__modified-female.webp": {
+    "clip": "f9f56bdeacd751ce3cd732f2b9a440b1550fe2abd5915e3a3abf7e1bbd7196f3",
+    "from": "543d10ac7b66ea77177ca5127f5d4d2bb31e715057b89e3a3dde5c713cc45a63",
+    "file": "18a12322a119825cbc0f74dadfe683d4f0f8bcbcac8b70b13b5aa0876172bf79"
+  },
+  "sheets/wide-legged-forward-fold__modified-male-loop.webp": {
+    "clip": "6d1b1f4cc4bd73753e0b842c178d9601df600773b793c9476a423d175214d9ff",
+    "from": "c13c700da0a484d7d5535b6e896583b1bd88cdbd9a92ad81c4742f6bac8ee92d",
+    "file": "9c46d1a507bd6299578a3086644dbc26466811ccd4c626be3ce7250d3e7c1cf2"
+  },
+  "sheets/wide-legged-forward-fold__modified-male.webp": {
+    "clip": "6d1b1f4cc4bd73753e0b842c178d9601df600773b793c9476a423d175214d9ff",
+    "from": "58aed2310ebc672248ddf19a0f0a95159d20b67ba66ba8a9634f6335196a9e57",
+    "file": "89a1a136685fd50fe0a832c4dfd86cfb9754315dc61e62fca7383965007e4e93"
+  },
+  "sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female-loop.webp": {
+    "clip": "7bb0d116a6a1c69b07826555fafee91f9c1397d9985f3f1643b1506e7ba593c5",
+    "from": "b2a9f92b9391e6906cbb0842e69677820d893e0727a22b45ff231f8388c6a43e",
+    "file": "8fcb28c5b14e37be7dd47a011b3ad942dcb86ca74192d21a930c486e8212e943"
+  },
+  "sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female.webp": {
+    "clip": "7bb0d116a6a1c69b07826555fafee91f9c1397d9985f3f1643b1506e7ba593c5",
+    "from": "768847871f60a5baa666a9a55ccd6e2add16a20fdfe5ce0568321317f15fdc75",
+    "file": "a9bbd50ecb5a9af9352a3e0c2880a9a8a2f97a4efb848c795a8783069ebbe4fe"
+  },
+  "sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male-loop.webp": {
+    "clip": "984138d5f84b85943096ed2dcea313996149a64aa623e5f12493e6f73e595dbe",
+    "from": "af42512166825f69be51bb820cec2d2172e9741d742f9913a7d6eb41e5d39e7b",
+    "file": "2696fb55dc973ecec373f4c1b04dec4b018ff951cca96c639623de880bf9b134"
+  },
+  "sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male.webp": {
+    "clip": "984138d5f84b85943096ed2dcea313996149a64aa623e5f12493e6f73e595dbe",
+    "from": "f0706b7dbf7e6c5a3860b348264a974247dba09c4bcd315f5170ce5ae2f06239",
+    "file": "307bb17d339f4eb6f6d1a5959da492dad5f7ca591764ef4f5f8655df27a68918"
   }
 }

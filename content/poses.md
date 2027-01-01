@@ -1297,7 +1297,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Dropping quickly into the fold.
   - Forcing the head toward the floor.
 - **modifications**:
-  - Place both hands on a stable chair seat and keep the torso higher.
+  - Place both hands on blocks on a stable chair seat and keep the torso higher.
   - Narrow the stance and bend the knees more.
 - **contraindications**:
   - Avoid or modify if: you have a heart condition, high or low blood pressure, glaucoma, or a retinal condition; use a high support or skip.
@@ -1308,7 +1308,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **keyframes**:
   1. 2 s — Start: standing upright, feet about 1.5 times shoulder-width apart, toes forward, hands on hips; weight even, gaze forward.
   2. 4 s — Entry (exhale): soften knees to about 165° and hinge hips backward; torso reaches about 40° above horizontal with a flat back.
-  3. 3 s — Entry: lower both hands onto medium blocks between and slightly in front of the feet; torso ends about 10–20° above horizontal or nearly parallel to the floor.
+  3. 3 s — Entry: lower both hands onto the seat of a stable chair between and slightly in front of the feet; torso ends about 10–20° above horizontal.
   4. 8 s — Pose (continuous breathing): hold with weight evenly on both feet, elbows soft, neck in line with spine, gaze down.
   5. 5 s — Exit (inhale): return hands to hips, lift torso through the halfway position using the bent legs, and return to the starting upright stance.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
@@ -1317,7 +1317,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **wrong_form_variants**:
   - label: Stance a little too wide
     source_mistake: Taking such a wide stance that balance suffers.
-    animation: Show the starting upright frame and widen the stance by about 15–20 cm; if showing the fold, keep both hands on the blocks and both feet flat.
+    animation: Show the starting upright frame and widen the stance by about 15–20 cm; if showing the fold, keep both hands on the chair seat and both feet flat.
     correction: Narrow your stance to a width where you feel steady.
 
 - **text_only_mistakes**:
@@ -1335,7 +1335,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
     - Cue: Hinge forward from your hips with a long back.
     - Caution: Head below heart: keep this short and rise slowly.
 
-- **alt_text**: A figure stands with feet wide apart and hinges forward, resting both hands on yoga blocks between the feet.
+- **alt_text**: A figure stands with feet wide apart and hinges forward, resting both hands on the seat of a chair in front of it.
 
 
 ### Staff Pose
