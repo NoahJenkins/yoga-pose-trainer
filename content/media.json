@@ -413,15 +413,19 @@
       "region": "hips",
       "male": {
         "stillUrl": "/poses/wide-legged-forward-fold/male/wrong-stance-a-little-too-wide.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male.bin",
-        "contentHash": "984138d5f84b85943096ed2dcea313996149a64aa623e5f12493e6f73e595dbe"
+        "contentHash": "984138d5f84b85943096ed2dcea313996149a64aa623e5f12493e6f73e595dbe",
+        "reviewedBy": "Claude",
+        "reviewHash": "111095ed20f655fd9202aac9e317bdc3cbfbb50c759a661ec8d101f46b86c251"
       },
       "female": {
         "stillUrl": "/poses/wide-legged-forward-fold/female/wrong-stance-a-little-too-wide.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female.bin",
-        "contentHash": "7bb0d116a6a1c69b07826555fafee91f9c1397d9985f3f1643b1506e7ba593c5"
+        "contentHash": "7bb0d116a6a1c69b07826555fafee91f9c1397d9985f3f1643b1506e7ba593c5",
+        "reviewedBy": "Claude",
+        "reviewHash": "d4e7e1ee415ac0cfc93fde686e2a499fc11b4f5f3c508696e2dd327c739d04fe"
       }
     },
     "staff-pose__lower-back-rounded": { "region": "back" },
@@ -2161,7 +2165,7 @@
           "/poses/wide-legged-forward-fold/male/keyframe-4.webp",
           "/poses/wide-legged-forward-fold/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/wide-legged-forward-fold-male.bin",
         "contentHash": "f74ccaf0b4a8c2173bba99be517bd42e7bcf36b3451a2b83cecf3640d8732186",
         "clips": {
@@ -2185,7 +2189,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/wide-legged-forward-fold/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/wide-legged-forward-fold__modified-male.bin",
             "contentHash": "6d1b1f4cc4bd73753e0b842c178d9601df600773b793c9476a423d175214d9ff",
@@ -2207,9 +2211,15 @@
               "chair",
               "block"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back. Lay the blocks side by side on their wide sides, with all of each on the seat."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back. Lay the blocks side by side on their wide sides, with all of each on the seat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "bd582bb5144efb43c0d469f5519064aa17639e699f3c402c5e298d4aaa007abd"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "c4e12cb761ee323ee5eb48fdcc2d2bca7d0977441d93b389cc2a1ca7e7769d2d",
+        "stillsReviewHash": "599765c4258118e4c9495b65465bab95302b928a5f97a6dc45221dd3d06118e6"
       },
       "female": {
         "posterUrl": "/poses/wide-legged-forward-fold/female/poster.webp",
@@ -2221,7 +2231,7 @@
           "/poses/wide-legged-forward-fold/female/keyframe-4.webp",
           "/poses/wide-legged-forward-fold/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/wide-legged-forward-fold-female.bin",
         "contentHash": "c438eae07f8c12d7c08206137d1250944675770b65630bdc48c49bfa191e515c",
         "clips": {
@@ -2245,7 +2255,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/wide-legged-forward-fold/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/wide-legged-forward-fold__modified-female.bin",
             "contentHash": "f9f56bdeacd751ce3cd732f2b9a440b1550fe2abd5915e3a3abf7e1bbd7196f3",
@@ -2267,9 +2277,15 @@
               "chair",
               "block"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back. Lay the blocks side by side on their wide sides, with all of each on the seat."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back. Lay the blocks side by side on their wide sides, with all of each on the seat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "8f805a8761687d707538a44fb1ad6bf7291050135798f2fcdfe41813c2ded69d"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "cee32b73709a50d71acc97aed3f0ec3c38e512149457fbdebf0ab7416722a835",
+        "stillsReviewHash": "dc0569cc4f990d8683cb0af0f4fca0fde9a52a6b9351c0c67f915642a97fa460"
       }
     }
   }

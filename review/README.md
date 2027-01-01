@@ -58,7 +58,14 @@ Signed off by Claude on January 1, 2027: Extended Side Angle Pose, all forms and
 - to let the trunk come up without the stop halfway, never faster; to bend the upper wrist of the female body less (59–65° now);
 - to show the stretched muscles on the review sheets too. In Warrior II, the front knee goes 19–21 cm past the ankle during the step: look at it when that pose changes.
 
-**Waiting for review:** Wide-Legged Forward Fold, all forms on both bodies: point 18 below.
+Signed off by Claude on January 1, 2027: Wide-Legged Forward Fold, all forms, pictures, and notes on both bodies, at commit 9bccf7b. For its next change the reviewer asks
+- to give the arms more time between the hips and the chair, without a faster trunk: on the way out the elbow bends and stretches twice, at up to 221° per second. This is the most useful one;
+- to let the fingertips rest on the blocks too (they hang 2–4 cm over the far edge), and to leave 1–2 cm between each block and the side of the seat;
+- to keep the head 15 cm or more from the back of the chair (10–11 cm now);
+- to mark the inner thighs or the feet in the wrong form instead of the hips, and the same on both bodies;
+- to bend the wrist of the female hand on the hip less (86° now).
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.

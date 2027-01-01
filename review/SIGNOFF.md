@@ -168,9 +168,9 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/wide-legged-forward-fold-male.webp), [loop](sheets/wide-legged-forward-fold-male-loop.webp) | pending-review | `f74ccaf0b4a8` |
-| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | male | [sheet](sheets/wide-legged-forward-fold__modified-male.webp), [loop](sheets/wide-legged-forward-fold__modified-male-loop.webp) | pending-review | `6d1b1f4cc4bd` |
-| Don't do this — wrong form: Stance a little too wide | male | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male-loop.webp) | pending-review | `984138d5f84b` |
-| Correct form | female | [sheet](sheets/wide-legged-forward-fold-female.webp), [loop](sheets/wide-legged-forward-fold-female-loop.webp) | pending-review | `c438eae07f8c` |
-| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | female | [sheet](sheets/wide-legged-forward-fold__modified-female.webp), [loop](sheets/wide-legged-forward-fold__modified-female-loop.webp) | pending-review | `f9f56bdeacd7` |
-| Don't do this — wrong form: Stance a little too wide | female | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female-loop.webp) | pending-review | `7bb0d116a6a1` |
+| Correct form | male | [sheet](sheets/wide-legged-forward-fold-male.webp), [loop](sheets/wide-legged-forward-fold-male-loop.webp) | approved | `f74ccaf0b4a8` |
+| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | male | [sheet](sheets/wide-legged-forward-fold__modified-male.webp), [loop](sheets/wide-legged-forward-fold__modified-male-loop.webp) | approved | `6d1b1f4cc4bd` |
+| Don't do this — wrong form: Stance a little too wide | male | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male-loop.webp) | approved | `984138d5f84b` |
+| Correct form | female | [sheet](sheets/wide-legged-forward-fold-female.webp), [loop](sheets/wide-legged-forward-fold-female-loop.webp) | approved | `c438eae07f8c` |
+| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | female | [sheet](sheets/wide-legged-forward-fold__modified-female.webp), [loop](sheets/wide-legged-forward-fold__modified-female-loop.webp) | approved | `f9f56bdeacd7` |
+| Don't do this — wrong form: Stance a little too wide | female | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female-loop.webp) | approved | `7bb0d116a6a1` |
