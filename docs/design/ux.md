@@ -554,7 +554,7 @@ Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile
 **Front**
 - Visual: the pose shown as the **light-gray 3D figure holding the pose on white**, with working muscles highlighted as in §13 (plays the subtle **hold** breathing loop; Cat–Cow plays its alternating loop; auto-rotate off; starts directly in the held pose without replaying the entrance) — or, if reduced motion / WebGL unavailable / low-power fallback, the **still image**. On the front the viewer allows orbit but **tapping the figure flips the card**; a drag of > 8px is treated as orbit, not a tap.
 - **Correct form only** on both sides: no Correct/Wrong form toggle, mistake pills, or wrong-form images.
-- The selected Male/Female body follows Settings. A compact Male/Female toggle on the card changes that same preference without flipping the card. Flash cards don't need the full playback bar or muscle chips; the default working-muscle highlight and its text legend remain.
+- The selected Male/Female body follows Settings. A compact Male/Female toggle on the card changes that same preference without flipping the card. Flash cards don't need the full playback bar or muscle chips; the default working-muscle highlight, its text legend, and the live breath label (Inhale or Exhale) remain.
 - Prompt under the visual: **"What's this pose?"** Don't show `flashcard_key_info.front` on the front, because it contains the pose's names.
 - Small helper: "Tap to reveal" (hidden after first session).
 - Action: full-width button **"Show answer"** (Space).

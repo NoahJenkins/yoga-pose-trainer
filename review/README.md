@@ -39,6 +39,7 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 6. **Cat–Cow:** the spine has three joints between the pelvis and the chest, so the whole back rounds in Cat: at its highest about 8 cm (male) and 4 cm (female)
    above the line from the sacrum to the upper back. At the start the trunk slopes about 8° up to the shoulders, and the natural hollow of the lower
    back stays, about 2 cm (male) and 4 cm (female). In Cow the belly comes down 3.7 cm (male) and 3.6 cm (female), and the neck bends back about 13°.
+   In Cat the hips come 7 cm (male) and 5 cm (female) forward, so that the shoulders stay over the wrists, within 3 cm. The knee angle is then about 97°.
 7. **Downward-Facing Dog:** the feet step back one after the other before the hips rise. The toes of the figure are rigid, so the whole foot turns, and
    a note in Wanda's words says to tuck the toes.
    In "Weight shifted toward hands", the shoulders are 4–5 cm further forward than in the correct pose, not past the wrists: that would be close to a plank.

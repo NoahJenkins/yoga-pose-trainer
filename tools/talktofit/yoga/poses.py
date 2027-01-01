@@ -118,9 +118,10 @@ def cat_cow(f, y=0, cow=None, **more):
     table = shins_down(f, fours(f, y=y, hands=beside(f), forward=-.01, elbow=163, bend=24), drop=y).but(breath=(-.4, .3))      # on a blanket, the feet go over its back edge. The movement is the breath
     # The pelvis tilts forward, the belly comes down by 3-4 cm, and the head follows the chest.
     arch = fit(f, lambda lean: table.but(lean=lean, bend=-10, nod=-8), (table.lean + 20,), dict(elbowL=163))
-    # The pelvis tucks, the whole back rounds, and the arms stay long and soft.
+    # The pelvis tucks, the whole back rounds, and the arms stay long and soft. A round back is shorter, so the hips come a little forward to keep the shoulders over the wrists.
     curl = lambda w: np.degrees(np.arctan2(w['chest'][2, 1], w['chest'][1, 1])) + angles(w)['trunk'] - 90      # of the chest from the line between hips and neck
-    cat = fit(f, lambda lean, bend: table.but(lean=lean, bend=bend, nod=6, shoulders=both(lambda sd: (0, 0, .05))), (table.lean - 38, 84), {'elbowL': 150, curl: 40})
+    ahead = lambda w: 100 * (w['shoulderL'] - w['wristL'])[2]
+    cat = fit(f, lambda lean, bend, z: table.but(hips=(0, .5, z), lean=lean, bend=bend, nod=6, shoulders=both(lambda sd: (0, 0, .03))), (table.lean - 38, 84, .05), {'elbowL': 150, curl: 40, ahead: -3})
     table, arch = cow(table, arch) if cow else (table, arch)
     return Clip([Moment(2, table)], [Moment(4, arch), Moment(4, cat), Moment(2, table)], [Moment(2, table)],
                 [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (12, 'exhale')], camera=(62, 12), **more)

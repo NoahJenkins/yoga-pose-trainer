@@ -737,6 +737,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await expect(canvas).toBeVisible();
   await expect(card).not.toContainText("Bridge");
   await expect(card).toContainText("Working muscles");
+  await expect(card.getByText(/^(Inhale|Exhale)$/)).toBeVisible();
   // The body choice and the names of the muscles never cover the figure.
   const uncovered = async () => {
     const top = (await card.locator(".stage-top").boundingBox())!;
@@ -764,6 +765,7 @@ test("a flash card shows the breathing hold on both sides, without controls or t
   await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
   await expect(page.getByRole("heading", { name: /^Bridge Pose/ })).toBeVisible();
   await expect(canvas).toBeVisible();
+  await expect(card.getByText(/^(Inhale|Exhale)$/)).toBeVisible();
   await expect(uncovered).toPass();
 });
 
