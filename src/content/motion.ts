@@ -44,6 +44,12 @@ export const REQUIRED: Record<string, Support & {
     steps: [["foot", "ball"]],
     modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   },
+  "warrior-i": {
+    ends: pair("heel", "ball"),
+    hold: pair("heel", "ball"),
+    steps: [["heel"], ["ball"]],
+    modified: { ends: [...pair("heel", "ball"), "handL"], hold: [...pair("heel", "ball"), "handL"], steps: [["heel"], ["ball"]] },
+  },
   "warrior-ii": { ends: pair("heel", "ball"), hold: pair("heel", "ball"), steps: [["heel"], ["ball"]] },
   "chair-pose": {
     ends: pair("heel", "ball"),
@@ -204,6 +210,40 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "round", more: true, from: 5, to: 10, text: "the upper back is slightly rounder" },
     { what: "chest", more: true, from: -10, to: 10, text: "the torso stays about as it is" },
   ],
+  "warrior-i": [
+    { what: "stance", from: 0.8, to: 1, text: "the back foot is 80–100 cm behind" },
+    { what: "bentKnee", from: 116, to: 126, text: "the front knee is bent to about 120°" },
+    { what: "straightKnee", from: 165, to: 175, text: "the back leg extends to about 170°" },
+    { what: "kneeAhead", from: -0.02, to: 0.02, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "hipsTurned", from: 10, to: 30, text: "the hips face forward only as far as comfortable" },
+  ],
+  "warrior-i__modified": [
+    { what: "stance", from: 0.5, to: 0.8, text: "the stance is shorter" },
+    { what: "bentKnee", from: 130, to: 155, text: "the bend is shallower" },
+    { what: "straightKnee", from: 165, to: 175, text: "the back leg is softly straight" },
+    { what: "kneeAhead", from: -0.04, to: 0.02, text: "the front knee is not past the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
+  ],
+  "warrior-i__front-knee-forward": [
+    { what: "kneeAhead", more: true, from: 0.03, to: 0.04, text: "the front knee is 3–4 cm forward" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee still points to the middle toes" },
+    { what: "heelsUp", from: -0.005, to: 0.005, text: "the heels stay down" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+  ],
+  "warrior-i__hips-turned-farther-forward": [
+    { what: "hipsTurned", more: true, from: -12, to: -8, text: "the pelvis turns about 10° more to the front" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee still points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+  ],
+  "warrior-i__ribs-flaring": [
+    { what: "armsUp", from: 40, to: 50, text: "the arms are raised about 45° forward and upward" },
+    { what: "round", more: true, from: -3, to: 3, text: "the lower back does not arch more" },
+    { what: "bentKnee", more: true, from: -3, to: 3, text: "the bend of the front knee stays" },
+  ],
   "warrior-ii": [
     { what: "stance", from: 0.9, to: 1.1, text: "the stance is 90–110 cm wide" },
     { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
@@ -245,6 +285,9 @@ const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": [
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, Limb[]> = { "chair-pose__weight-toward-toes": ["heel"] };
 
+/** Wrong forms in which the arms are somewhere else too, because Wanda's text shows them in an optional version of the pose. MEASURES says where. */
+const OTHER_ARMS = new Set(["warrior-i__ribs-flaring"]);
+
 type Points = Float32Array;
 /** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
 type Places = { shoulders: number[]; chest: number[][]; marked: number[] };
@@ -273,6 +316,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
     { from: 0.02, to: 0.03, at: [0, 4], text: "the chest sinks 2–3 cm between the shoulder blades", by: (before, now, { chest }) => -shift(before, now, chest.flat(), 1) },
   ],
   "chair-pose__ribs-flaring": [
+    { from: 0.02, to: 0.03, text: "the ribs go 2–3 cm forward", by: (before, now, { marked }) => shift(before, now, marked, 2) },
+  ],
+  "warrior-i__ribs-flaring": [
     { from: 0.02, to: 0.03, text: "the ribs go 2–3 cm forward", by: (before, now, { marked }) => shift(before, now, marked, 2) },
   ],
   "warrior-ii__shoulders-shrugged": [
@@ -875,6 +921,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
   if (wrong) {
     let most = 0;
+    // Skin near the shoulders goes along with an arm, so only the firm skin of the trunk, head, and legs counts there.
+    const compare = OTHER_ARMS.has(wrongId ?? "") ? parts.solid : undefined;
     const compared = MEASURES[wrongId ?? ""]?.some(({ more }) => more);
     /** The way of each part from the correct form to the wrong form where the hold starts. */
     let first: number[][] | undefined;
@@ -886,7 +934,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     // Every frame when numbers are compared, so that nothing hides between two of them.
     for (let frame = hold.startFrame; frame <= hold.endFrame; frame += compared ? 1 : 15) {
       const [correct, now] = [at(frame, { good: 1 }), at(frame)];
-      most = Math.max(most, farthest(correct, now));
+      most = Math.max(most, farthest(correct, now, compare));
       if (compared) {
         // Every number that is compared belongs to the trunk or the legs. An elbow may bend more in the wrong form.
         const ways = parts.joints.filter(([name]) => /^(pelvis|spine|chest|thigh|shin)/.test(name)).map(([, list]) => {
@@ -934,12 +982,12 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
 const mm = (metres: number) => `${(1000 * metres).toFixed(1)} mm`;
 
-/** The farthest that any point moved. */
-function farthest(a: Float32Array, b: Float32Array): number {
+/** The farthest that any point moved, or any of `only`. */
+function farthest(a: Float32Array, b: Float32Array, only?: number[]): number {
   let most = 0;
-  for (let i = 0; i < a.length; i += 3) {
-    most = Math.max(most, (a[i]! - b[i]!) ** 2 + (a[i + 1]! - b[i + 1]!) ** 2 + (a[i + 2]! - b[i + 2]!) ** 2);
-  }
+  const look = (i: number) => (most = Math.max(most, (a[i]! - b[i]!) ** 2 + (a[i + 1]! - b[i + 1]!) ** 2 + (a[i + 2]! - b[i + 2]!) ** 2));
+  if (only) for (const v of only) look(3 * v);
+  else for (let i = 0; i < a.length; i += 3) look(i);
   return Math.sqrt(most);
 }
 

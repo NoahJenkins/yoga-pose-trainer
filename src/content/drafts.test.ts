@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(id === "warrior-ii");
+      expect(mirrored).toBe(["warrior-i", "warrior-ii"].includes(id));
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -458,6 +458,10 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["downward-facing-dog__legs-too-straight-back-rounded", "165°"],
     ["downward-facing-dog__legs-too-straight-back-rounded", "5–10°"],
     ["downward-facing-dog__weight-shifted-toward-hands", "4–5 cm"],
+    ["warrior-i__front-knee-forward", "3–4 cm"],
+    ["warrior-i__hips-turned-farther-forward", "10°"],
+    ["warrior-i__ribs-flaring", "45°"],
+    ["warrior-i__ribs-flaring", "2–3 cm"],
     ["warrior-ii__front-knee-slightly-inward", "2–3 cm"],
     ["warrior-ii__torso-leaning-forward", "10°"],
     ["warrior-ii__shoulders-shrugged", "3 cm"],
@@ -485,7 +489,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(16);
+    expect(withNumber).toHaveLength(19);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

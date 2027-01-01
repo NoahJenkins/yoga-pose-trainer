@@ -115,9 +115,51 @@
       }
     },
     "cobra-pose__elbows-too-far-straightened": { "region": "elbows" },
-    "warrior-i__front-knee-forward": { "region": "knees" },
-    "warrior-i__hips-turned-farther-forward": { "region": "hips" },
-    "warrior-i__ribs-flaring": { "region": "torso" },
+    "warrior-i__front-knee-forward": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/warrior-i/male/wrong-front-knee-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-male.bin",
+        "contentHash": "1909e23059cfad8d7b70592b7eaf5ec1ef644fee074f0d1d5f04c536e319ea84"
+      },
+      "female": {
+        "stillUrl": "/poses/warrior-i/female/wrong-front-knee-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-female.bin",
+        "contentHash": "cb3a74767d2a44f40ef6b01f9bc3326f41d36341665d7d1f45776847d5700fd0"
+      }
+    },
+    "warrior-i__hips-turned-farther-forward": {
+      "region": "hips",
+      "male": {
+        "stillUrl": "/poses/warrior-i/male/wrong-hips-turned-farther-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-male.bin",
+        "contentHash": "68792ddbed76ba0c856c2968a32312ab111006b1d051fc5fa506f08f14a3d31b"
+      },
+      "female": {
+        "stillUrl": "/poses/warrior-i/female/wrong-hips-turned-farther-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-female.bin",
+        "contentHash": "479463debcc9e506239db9fa9c66aeeb981d1388d2f23ae8e1978b5471c86c02"
+      }
+    },
+    "warrior-i__ribs-flaring": {
+      "region": "ribs",
+      "male": {
+        "stillUrl": "/poses/warrior-i/male/wrong-ribs-flaring.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-male.bin",
+        "contentHash": "1497f13a91b614328a1975e38b3df32918d47fc3c100f70fdef01be6932ba3d8"
+      },
+      "female": {
+        "stillUrl": "/poses/warrior-i/female/wrong-ribs-flaring.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-female.bin",
+        "contentHash": "76936132703e2e2893bffefd3184cd9eafc4c74e40ff1a9725e848ec8264eeab"
+      }
+    },
     "warrior-ii__front-knee-slightly-inward": {
       "region": "knees",
       "male": {
@@ -1520,6 +1562,160 @@
         "reviewedBy": "Claude",
         "reviewHash": "5e6fb4bf107771529442a9b2815991286af5f2d45a48359856dadb9579e788b9",
         "stillsReviewHash": "d3845a597b708e467349cd24c2a2856f11d1224ed6b34646191eb87b42563f4e"
+      }
+    },
+    "warrior-i": {
+      "male": {
+        "posterUrl": "/poses/warrior-i/male/poster.webp",
+        "thumbnailUrl": "/poses/warrior-i/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/warrior-i/male/keyframe-1.webp",
+          "/poses/warrior-i/male/keyframe-2.webp",
+          "/poses/warrior-i/male/keyframe-3.webp",
+          "/poses/warrior-i/male/keyframe-4.webp",
+          "/poses/warrior-i/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i-male.bin",
+        "contentHash": "44addea53893b2f381ad98c9b8947b21d0048f5b767d94cfbfbbb1178ffd9421",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 660
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/warrior-i__left-male.bin",
+          "contentHash": "941e73c043e70a21b0d50cb6b5e8d37cd67bf2fcbf6fb5ad83b59a734f1dcb3a",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 299
+            },
+            "hold": {
+              "startFrame": 300,
+              "endFrame": 540
+            },
+            "exit": {
+              "startFrame": 541,
+              "endFrame": 660
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/warrior-i/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/warrior-i__modified-male.bin",
+            "contentHash": "8185eb2ef8f6affe5d4b55ff9efdd7631029b99382cc45a934657980e770b536",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 299
+              },
+              "hold": {
+                "startFrame": 300,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/warrior-i/female/poster.webp",
+        "thumbnailUrl": "/poses/warrior-i/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/warrior-i/female/keyframe-1.webp",
+          "/poses/warrior-i/female/keyframe-2.webp",
+          "/poses/warrior-i/female/keyframe-3.webp",
+          "/poses/warrior-i/female/keyframe-4.webp",
+          "/poses/warrior-i/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/warrior-i-female.bin",
+        "contentHash": "4b5ea218caf65a532a46fb31352e43a173bb3a1549eb43fd8588ff3818e5bede",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 660
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/warrior-i__left-female.bin",
+          "contentHash": "905f83764365b2e734e049aae2d6cd3ba19473915b19a87ae9c001b54eddf479",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 299
+            },
+            "hold": {
+              "startFrame": 300,
+              "endFrame": 540
+            },
+            "exit": {
+              "startFrame": 541,
+              "endFrame": 660
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/warrior-i/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/warrior-i__modified-female.bin",
+            "contentHash": "2c1ea7c336fb289dfaa861c55f0c20bfe04ec40c1c5c0e3e39c2d6f77d5555b3",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 299
+              },
+              "hold": {
+                "startFrame": 300,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+          }
+        ]
       }
     }
   }

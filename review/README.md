@@ -38,7 +38,7 @@ of the version of commit 0b1f455. That version of Standing Forward Fold was refu
 - to blend the left and the right thigh in `fold()`, because one point of the male chest jumps by 9–10 mm in four frames. Nobody can see it at the normal size;
 - to put the hands 4 cm farther back on the blocks on the male body, and to make the mark of "Upper back rounded" the same on both bodies, with the head farther from the chair's back.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Warrior I, all forms and pictures on both bodies.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -95,6 +95,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 14. **Way out of both folds:** it stops halfway with the hands on the thighs: at 45° from a chair, and at 30° from the blocks. The fastest part is 33° per second in Half Forward Fold, 26° in the modification of
    Standing Forward Fold, and 37° in its correct form, whose way out takes Wanda's 6 s. The hands cannot reach the thighs at the lowest point, so the torso rises while they travel back to them, the left hand just before the right.
    The lower back keeps a hollow of about 3 cm. The wrists bend back by up to 75° by our own measure, which reads up to about 4° less than a reviewer's. Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
+15. **Warrior I:** the front knee is at 122° over its ankle, and the back knee at 168°. The back foot is 91 cm (female) and 97 cm (male) behind, 19 cm beside the middle, and turned out 45°. The pelvis stays 16° open to the
+   back leg, and the chest turns back to the front by 12°, because Wanda asks for hips that face forward only as far as comfortable. The torso leans 1–2°.
+   The weight goes to the front foot first. The left foot steps back, its toes land, its heel comes down, and only then the front knee bends. The way out is the same in reverse. The hands rest on the sides of the hips.
+   The modification is her first one: the back foot is 66–71 cm behind, the front knee at 142°, and the right hand on a wall all the time. The wall is beside the figure, because one in front would be in the way of the front foot and knee.
+   It is beside the front leg, so that it never hides the figure. A note next to the pose says to stand close enough. It is not Wanda's text. The wrist bends back by up to 77° by our own measure. At the start the hand is about 12 cm behind the shoulder, and in the hold about 20 cm in front of it.
+   In "Front knee forward" the knee is 3.5 cm ahead. Wanda's text also says "just over or slightly past the toes", which would be 16–19 cm. The number is the mild one, so the clip follows it.
+   In "Hips turned farther forward" the pelvis turns 10° more, and the chest keeps its direction. In "Ribs flaring" the arms are up at about 48°, because her text shows it in the optional version with raised arms. The correct form keeps the hands on the hips, so the
+   page moves the arms too when the learner changes the form. The pelvis tips about 5° and the ribs go 2–3 cm forward. Its mark is now the lower ribs instead of the whole torso.
 
 ## For developers
 

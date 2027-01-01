@@ -320,6 +320,62 @@ def downward_facing_dog(f):
             '__wrong__legs-too-straight-back-rounded': dog(f, table, held, straight), '__wrong__weight-shifted-toward-hands': dog(f, table, held, forward)}
 
 
+# --- Warrior I
+
+@cache
+def on_hips(f):
+    """The palms on the sides of the hips, with the fingers to the front and the elbows out. The skin gives way by 3 mm."""
+    hands = lambda out, slope: both(lambda sd: OnBody((out, .145, .0), (-slope, -.35, 1), (-1, -.1, -slope), (1, 0, -.9), 'pelvis')); out, slope = .17, .3
+    for _ in range(20):
+        key = STAND.but(hips=(0, 1, 0), hands=hands(out, slope)); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, key, key), 'spine', 'chest'))
+        if max(abs(heel), abs(fingers)) < .0015: break
+        out += .35 * (heel + fingers) / f.S; slope += .35 * (heel - fingers) / .10
+    return hands(out, slope)
+
+def on_toes(f, foot, heel):
+    """The foot with its heel lifted, and the tips of its toes where they are when it stands flat. Without this the sole slides while the heel goes down."""
+    (flat, A), (up, B) = (f.plant(replace(foot, heel=h), 'R') for h in (0, heel)); sole = f.foot['R']; low = (sole @ B.T)[:, 1]; toes = sole[low < low.min() + .004].mean(0)
+    slide = (flat + A @ toes - up - B @ toes) / f.S; return replace(foot, heel=heel, x=foot.x + slide[0], z=foot.z + slide[2])
+
+def lunge(f, bent=122, hands=None, side=lambda key: key, wrong=lambda key: key, before=lambda key: key, mark='LR', **more):
+    """The right foot (L) stays in front and points to +z. The left foot goes back and a little to the left, and points 45° out. The pelvis turns only as far to the front as that foot lets it.
+    `wrong` changes the held pose, and `before` the one on the way to it and from it."""
+    hands = hands or on_hips(f); front = Flat(-.092, .06, -2); ankle = lambda axis: lambda w: 100 * (w['kneeL'] - w['ankleL'])[axis]
+    start = STAND.but(feet=dict(L=front, R=Flat(.092, .06, 4)), hands=hands, bend=4, nod=-4)
+    def make(y, z, back, out):
+        return Key(feet=dict(L=replace(front, knee=(out, 0, 1)), R=Flat(.19, .06 - back, 45)), hands=hands, hips=(.01, y, z), turn=16, twist=-12, look=-4, lean=3, bend=2, nod=-3)
+    held = fit(f, make, (.78, -.36, .86, 0), {'kneeL': bent, 'kneeR': 168, ankle(2): 0, ankle(0): 0})
+    stance = found(f, held.but(hips=None, knee=168, weight=.58))      # both knees are almost straight
+    # The weight goes to the front foot before the other one leaves the floor. The toes come down first, and then the heel.
+    ready = found(f, start.but(knee=166, weight=.10)); reach = found(f, held.but(feet=dict(held.feet, R=on_toes(f, held.feet['R'], 28)), hips=None, knee=164, weight=.46, lean=9, turn=10, twist=-8, look=-2)); start = found(f, start)
+    turned = lambda *moments: [Moment(seconds, side(key)) for seconds, key in moments]; back_leg = 'L' if side is mirrored else 'R'
+    return Clip(turned((2, start), (1.1, ready), (1.7, reach), (1.2, before(stance)), (4, wrong(held))), 8, turned((1, before(stance)), (.9, reach), (1.4, ready), (.7, start)),
+                [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale'), (18, 'exhale')],
+                sides={('Hip Flexors', 'stretched'): back_leg, ('Calves', 'stretched'): back_leg}, mark=mark, **dict(dict(camera=(50, 10), compact=True), **more))
+
+WALL_NOTE = 'Stand beside the wall, close enough that one hand can rest on it all the time.'
+
+@pose('warrior-i', modification=0, rig='palm-bend-spine')
+def warrior_i(f):
+    # A shorter stance and a smaller bend, with one hand on a wall from the start. It stays there while the body goes back and down. The wall is
+    # beside the front leg, so that it is behind the figure from the side and from three-quarters.
+    far = .49 * f.S; wall = lunge(f, 142, dict(on_hips(f), L=OnWall(.14, 1.42, far, (0, -1, -.4), turn=-90)), props=[('wall', props.wall(-far, 'x'))], note=WALL_NOTE, camera=(40, 10))
+    def follow(key, ahead=0):
+        """The hips go where both feet can stay, with the front knee `ahead` cm in front of its ankle and the back knee as soft as before."""
+        return fit(f, lambda y, z: key.but(hips=(key.hips[0], y, z)), key.hips[1:], {(lambda w: 100 * (w['kneeL'] - w['ankleL'])[2]): ahead, 'kneeR': 168})
+    raised = both(lambda sd: Free((.22, .7, .7), (.6, -.5, .2), 12, 90)); rib = lambda w: 100 * w['waist'][2]
+    low = both(lambda sd: Free((.5, -.75, .6), (.6, -.5, -.6), 25, 90))      # in front of the hips, and clear of the body on the way up and down
+    def flaring(key):
+        """The arms go up, the pelvis tips forward, and the skin over the ribs goes about 2.5 cm forward. The hollow of the lower back stays as it was."""
+        before = rib(solve(f, key, key)[1]); return fit(f, lambda lean: key.but(hands=raised, lean=lean, bend=key.bend), (10,), {rib: before + 1.5})
+    return {
+        '': lunge(f), '__left': lunge(f, side=mirrored), '__modified': wall,
+        '__wrong__front-knee-forward': lunge(f, wrong=lambda key: follow(key, 3.5), mark='L'),
+        '__wrong__hips-turned-farther-forward': lunge(f, wrong=lambda key: follow(key.but(turn=key.turn - 10, twist=key.twist + 10))),
+        '__wrong__ribs-flaring': lunge(f, wrong=flaring, before=lambda key: key.but(hands=low)),
+    }
+
+
 # --- Warrior II
 
 def warrior(f, bent=122, back=.52, side=lambda key: key, wrong=lambda key: key, mark='LR'):

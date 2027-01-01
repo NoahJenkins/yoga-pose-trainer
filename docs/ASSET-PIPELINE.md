@@ -41,7 +41,7 @@ python3 -m venv .venv
 2. **Write the key poses** in `poses.py`, one `Key` for each keyframe. A `Key` says what each foot and hand does and how the
    trunk is turned:
    - feet: `Flat` stands with its ball at a point, `heel` lifts the heel; `Kneel` puts the knee and shin down;
-   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall, and `OnBody` stays at a place of the chest, the pelvis, or the thigh, such as palms together, on the hips, or on the thighs while the body folds;
+   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall (`turn` says where, when it is beside the figure), and `OnBody` stays at a place of the chest, the pelvis, or the thigh, such as palms together, on the hips, or on the thighs while the body folds;
    - hips: a place, or `None` to stand: then the center of mass goes over the feet, with `weight` as the share of the right
      foot in the file and `knee` as the angle of the straighter knee;
    - trunk: `lean`, `bend`, `twist`, `side`, and `look`, `tilt`, `nod` for the head. `forehead` rests the head on a prop.
