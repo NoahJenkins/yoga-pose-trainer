@@ -381,9 +381,9 @@
           "/poses/childs-pose/male/keyframe-4.webp",
           "/poses/childs-pose/male/keyframe-5.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-male.bin",
-        "contentHash": "7ba172f180e61e1c8d8ac0832dbf00562c2dd0423e5db2acc5c1c933b6cd0b04",
+        "contentHash": "a1b2f89617431e4b7dcb57ca4f51cce1f7cf81520bc934dbc1ebadeae0d98c61",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -403,17 +403,13 @@
           "block"
         ],
         "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
-        "reviewedBy": "Claude",
-        "reviewHash": "7b59f1a5a1c9a6ea57931f1c9a9416026d5b2d5dcb0ba1a8318cb242879ec9ba",
-        "stillsReviewedBy": "Claude",
-        "stillsReviewHash": "154dba1abb5cbea7269c530d2bb95d6b864d60f8b9e2c54288eb9a7a723ec759",
         "modifications": [
           {
             "stillUrl": "/poses/childs-pose/male/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-male.bin",
-            "contentHash": "054180c226544180e196fda949f3a2b617ce02f381dd6a5cfa6366a7fca63b92",
+            "contentHash": "8d091156de8a7c5b6c047f47199d0991b6d821a930b0fbb80b0b767ddb68c5e2",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -432,9 +428,7 @@
               "blanket",
               "block"
             ],
-            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
-            "reviewedBy": "Claude",
-            "reviewHash": "f8178e7ab5bd67f9c81de46fab864f4f6efa90038162f955beaad5e42d1c4db3"
+            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters."
           }
         ]
       },
@@ -448,9 +442,9 @@
           "/poses/childs-pose/female/keyframe-4.webp",
           "/poses/childs-pose/female/keyframe-5.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-female.bin",
-        "contentHash": "ea17760dc9272e15137cf05724083aa20aa5d3870ae14e92a00cf5e1cb765a7e",
+        "contentHash": "ccb97635576a4dce09ea85c4a7b05bdf25858e70ddc3eed21886c6e4786ae73d",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -470,17 +464,13 @@
           "block"
         ],
         "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
-        "reviewedBy": "Claude",
-        "reviewHash": "027c831e2fc34a78ed6ba59acb709b269ae7435970963ecb2d0b7dff825bcf4d",
-        "stillsReviewedBy": "Claude",
-        "stillsReviewHash": "0acbdc15ad170b4cf05eb858829204e8f62e623c04b9ecdff4d8253bfd95749c",
         "modifications": [
           {
             "stillUrl": "/poses/childs-pose/female/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-female.bin",
-            "contentHash": "8ae3a2d6fb414eb6c1c2d2248caac72ac48db4fc8e5adb59cb7582c711bff075",
+            "contentHash": "421b6f557b63fb6fcdc0d5a6c5d54ff8ab2be47a3bedd162961937db3a7919b0",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -499,9 +489,7 @@
               "blanket",
               "block"
             ],
-            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters.",
-            "reviewedBy": "Claude",
-            "reviewHash": "2583a28daaee7e00cf1925043bcc75069cc85277cf61b7943781a95dcc52eebb"
+            "note": "The head support must be firm: put a block on its medium side on top of a second block that lies on its low, wide side. One thin folded blanket on the floor under them makes up the last few centimeters."
           }
         ]
       }
