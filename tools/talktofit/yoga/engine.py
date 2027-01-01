@@ -33,6 +33,7 @@ class Flat:
     heel: float = 0
     knee: tuple | None = None  # where the knee points; the direction of the toes if not given
     y: float = 0  # height of the surface, in metres
+    tips: bool = False  # the heel lifts while the tips of the toes stay where they are, not the ball
 
 @dataclass(frozen=True)
 class Kneel:
@@ -82,6 +83,7 @@ class OnWall:
     far: float
     el: tuple = (.9, -1, 0)
     turn: float | None = None  # where the wall is, like Key.turn, when the pelvis does not face it
+    inward: float = 0  # turns the fingers from straight up to the middle, in degrees
 
 @dataclass(frozen=True)
 class OnBody:
@@ -182,6 +184,7 @@ class Figure(Body):
         self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
         near = lambda k, joint, r: np.linalg.norm(q - self.p[joint + k], axis=1) < r
         self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
+        low = {k: (foot @ pitch(28).T)[:, 1] for k, foot in self.foot.items()}; self.tips = {k: self.foot[k][low[k] < low[k].min() + .004].mean(0) for k in 'LR'}      # what touches the floor when the heel is up
         # The front of the knee and the shin, without the calf, which is on the other side.
         self.shins = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & near(k, 'knee', .13 * self.S))[0]) for k in 'LR'}
         # The middle 60% of the shin, which rests on the ground too.
@@ -224,6 +227,7 @@ class Figure(Body):
         """Ankle and turn of a standing foot. The lowest part of the sole is on the ground, and the ball stays in place."""
         F = yaw(task.turn) @ pitch(task.heel); S = self.S
         ball = F @ V(0, 0, self.ball[2] - self.p['ankle' + k][2])
+        if task.tips: flat = yaw(task.turn); ball = flat @ V(0, 0, self.ball[2] - self.p['ankle' + k][2]) + (F - flat) @ self.tips[k]
         return V(task.x * S - ball[0], task.y - (self.foot[k] @ F.T)[:, 1].min(), task.z * S - ball[2]), F
 
     def kneel(self, task, k, sd):
@@ -272,6 +276,7 @@ class Clip:
     upper: bool = False  # a mark on the back leaves out the lower back
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+    arms_swing: bool = False  # in a wrong form, the player swings the arms from where they are in the correct form
     soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 

@@ -439,6 +439,35 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(pose.steps.map((_, i) => at(keyframeFrame(pose, record, i))).slice(1)).toEqual(["inhale", "exhale", "inhale"]);
   });
 
+  it("finds a back foot that steps twice, as in the first version of Warrior I", () => {
+    const hop = (header: ClipHeader) => header.contacts!.forEach((contact) => {
+      if (contact[0] === "ballR") contact[3] = contact[3].flatMap(([from, to]): [number, number][] => (from > 100 && from < 300 ? [[from, from + 1], [180, to]] : [[from, to]]));
+    });
+    expect(formOf("warrior-i", "", hop)).toMatch(/ballR lifts 2 times on the way in/);
+  });
+
+  it.each(bodies)("finds arms that do not swing in the change to Ribs flaring of Warrior I, %s", (body) => {
+    expect(formOf("warrior-i", "warrior-i__ribs-flaring", (header) => delete header.armsSwing, [], body)).toMatch(/the change to the wrong form is too fast/);
+  });
+
+  it("finds an upper arm in the trunk, and not one that is only folded", () => {
+    const inward = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (let i = 12 * joints.indexOf("upperL") + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += 0.12;
+    };
+    expect(formOf("warrior-i", "modified", inward, [70])).toMatch(/an upper arm goes into the trunk/);
+    expect(formOf("warrior-i", "modified", () => {}, [70])).toBe("");
+  });
+
+  it("leaves out only the arms when it asks whether Ribs flaring in Warrior I is mild", () => {
+    const away = (joint: string) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("wrong");
+      for (let i = 12 * joints.indexOf(joint) + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += 0.3;
+    };
+    for (const joint of ["head", "footR"]) expect(formOf("warrior-i", "warrior-i__ribs-flaring", away(joint))).toMatch(/the wrong form is not mild/);
+    expect(formOf("warrior-i", "warrior-i__ribs-flaring", away("gripR"))).not.toMatch(/is not mild/);
+  });
+
   it("asks for a measurement when Wanda gives a number for a wrong form", () => {
     for (const { id, animation } of pose.mistakeVariants) {
       expect(lacksMeasure(id, animation)).toBe(false);

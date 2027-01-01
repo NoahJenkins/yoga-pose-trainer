@@ -97,12 +97,15 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The lower back keeps a hollow of about 3 cm. The wrists bend back by up to 75° by our own measure, which reads up to about 4° less than a reviewer's. Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
 15. **Warrior I:** the front knee is at 122° over its ankle, and the back knee at 168°. The back foot is 91 cm (female) and 97 cm (male) behind, 19 cm beside the middle, and turned out 45°. The pelvis stays 16° open to the
    back leg, and the chest turns back to the front by 12°, because Wanda asks for hips that face forward only as far as comfortable. The torso leans 1–2°.
-   The weight goes to the front foot first. The left foot steps back, its toes land, its heel comes down, and only then the front knee bends. The way out is the same in reverse. The hands rest on the sides of the hips.
-   The modification is her first one: the back foot is 66–71 cm behind, the front knee at 142°, and the right hand on a wall all the time. The wall is beside the figure, because one in front would be in the way of the front foot and knee.
-   It is beside the front leg, so that it never hides the figure. A note next to the pose says to stand close enough. It is not Wanda's text. The wrist bends back by up to 77° by our own measure. At the start the hand is about 12 cm behind the shoulder, and in the hold about 20 cm in front of it.
+   The weight goes to the front foot first. The left foot steps back once, its toes land and stay, its heel comes down, and only then the front knee bends. The way out is the same in reverse. The hands rest on the sides of the hips.
+   The modification is her first one: the back foot is 54–58 cm behind, the front knee at 150°, and the right hand on a wall all the time. The wall is beside the figure, because one in front would be in the way of the front foot and knee.
+   It is beside the front leg, so that it never hides the figure. A note next to the pose says to stand close enough. It is not Wanda's text. The hand is a little above the height of the elbow, with the fingers forward, and always in front of the
+   shoulder: 2–3 cm at the start, and about 32–35 cm in the hold. The shoulder turns out by at most 79°, and the wrist bends back by at most 77° by our own measure.
    In "Front knee forward" the knee is 3.5 cm ahead. Wanda's text also says "just over or slightly past the toes", which would be 16–19 cm. The number is the mild one, so the clip follows it.
-   In "Hips turned farther forward" the pelvis turns 10° more, and the chest keeps its direction. In "Ribs flaring" the arms are up at about 48°, because her text shows it in the optional version with raised arms. The correct form keeps the hands on the hips, so the
-   page moves the arms too when the learner changes the form. The pelvis tips about 5° and the ribs go 2–3 cm forward. Its mark is now the lower ribs instead of the whole torso.
+   In "Hips turned farther forward" the pelvis turns 10° more, and the chest keeps its direction. In "Ribs flaring" the arms are up at about 45°, because her text shows it in the optional version with raised arms. The correct form keeps the hands on the hips, so the
+   arms swing up when the learner changes the form (`swing()` in the player). The pelvis tips 6–7° and the ribs go 2–3 cm forward. Its mark is now the lower ribs and the lower back instead of the whole torso. On the way out the arms come down in two steps, in about 2 s. The way out takes 4.5 s instead of her 4 s, so that the step is calm.
+   A first version was refused: the back foot lifted a second time after its toes had landed, the hand on the wall was 12 cm behind the shoulder, which turned it out by up to 122°, the arms shrank when the page changed the form, and they came down too fast.
+   The check now finds the first three.
 
 ## For developers
 

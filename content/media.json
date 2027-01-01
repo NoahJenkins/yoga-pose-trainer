@@ -121,13 +121,13 @@
         "stillUrl": "/poses/warrior-i/male/wrong-front-knee-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-male.bin",
-        "contentHash": "1909e23059cfad8d7b70592b7eaf5ec1ef644fee074f0d1d5f04c536e319ea84"
+        "contentHash": "607775ad52121e2b55e33cf6fa43001606f060aa4f246141c200c8d3dd033e4b"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-front-knee-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-female.bin",
-        "contentHash": "cb3a74767d2a44f40ef6b01f9bc3326f41d36341665d7d1f45776847d5700fd0"
+        "contentHash": "00fb9cb541357c8e3d9fa658f09564762be4079070106d5b270b2576bf4c337d"
       }
     },
     "warrior-i__hips-turned-farther-forward": {
@@ -136,13 +136,13 @@
         "stillUrl": "/poses/warrior-i/male/wrong-hips-turned-farther-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-male.bin",
-        "contentHash": "68792ddbed76ba0c856c2968a32312ab111006b1d051fc5fa506f08f14a3d31b"
+        "contentHash": "ac9fcf972c5686fc5067c61a4927c3bae60ae6aea45748eaa4cdd309bddd76c2"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-hips-turned-farther-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-female.bin",
-        "contentHash": "479463debcc9e506239db9fa9c66aeeb981d1388d2f23ae8e1978b5471c86c02"
+        "contentHash": "5f3722c393acdbf1e3adfb1db0a2c53bf3d9758de54b413f51ee0d1862fbe1a8"
       }
     },
     "warrior-i__ribs-flaring": {
@@ -151,13 +151,13 @@
         "stillUrl": "/poses/warrior-i/male/wrong-ribs-flaring.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-male.bin",
-        "contentHash": "1497f13a91b614328a1975e38b3df32918d47fc3c100f70fdef01be6932ba3d8"
+        "contentHash": "ad326b4d50cc0b82b4dcb175524faa7d374e5eb6b6dc20b1d3308c7fedb8bd99"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-ribs-flaring.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-female.bin",
-        "contentHash": "76936132703e2e2893bffefd3184cd9eafc4c74e40ff1a9725e848ec8264eeab"
+        "contentHash": "7a092237346126b52dccbb60581f3d4e6a6dca58263ba2e9bee7b6a83f0ff914"
       }
     },
     "warrior-ii__front-knee-slightly-inward": {
@@ -1577,7 +1577,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i-male.bin",
-        "contentHash": "44addea53893b2f381ad98c9b8947b21d0048f5b767d94cfbfbbb1178ffd9421",
+        "contentHash": "6a2f00e3c50c81962726f23667618748ff22dcae6f59eaf731fc9f9907ff8b76",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -1589,14 +1589,14 @@
           },
           "exit": {
             "startFrame": 541,
-            "endFrame": 660
+            "endFrame": 675
           }
         },
         "props": [],
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/warrior-i__left-male.bin",
-          "contentHash": "941e73c043e70a21b0d50cb6b5e8d37cd67bf2fcbf6fb5ad83b59a734f1dcb3a",
+          "contentHash": "50b0efe5513dad756f0dfd4901c9256c666fe461520dfec1195313b6a7a32357",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -1608,7 +1608,7 @@
             },
             "exit": {
               "startFrame": 541,
-              "endFrame": 660
+              "endFrame": 675
             }
           },
           "props": []
@@ -1619,7 +1619,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-male.bin",
-            "contentHash": "8185eb2ef8f6affe5d4b55ff9efdd7631029b99382cc45a934657980e770b536",
+            "contentHash": "c07f725c89a59cd13089a0b5e7531e5906dc8c962662caa79f275671c932015f",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1631,7 +1631,7 @@
               },
               "exit": {
                 "startFrame": 541,
-                "endFrame": 660
+                "endFrame": 675
               }
             },
             "props": [
@@ -1653,7 +1653,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/warrior-i-female.bin",
-        "contentHash": "4b5ea218caf65a532a46fb31352e43a173bb3a1549eb43fd8588ff3818e5bede",
+        "contentHash": "fae54e4f2acee3489359a53d32ea0485384c2b199a35809c9687e2a096a4ab62",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -1665,14 +1665,14 @@
           },
           "exit": {
             "startFrame": 541,
-            "endFrame": 660
+            "endFrame": 675
           }
         },
         "props": [],
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/warrior-i__left-female.bin",
-          "contentHash": "905f83764365b2e734e049aae2d6cd3ba19473915b19a87ae9c001b54eddf479",
+          "contentHash": "fced0bca5cc88faffb3595c9843029473be934cbf1ad248ce98059985f96f6d0",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -1684,7 +1684,7 @@
             },
             "exit": {
               "startFrame": 541,
-              "endFrame": 660
+              "endFrame": 675
             }
           },
           "props": []
@@ -1695,7 +1695,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-female.bin",
-            "contentHash": "2c1ea7c336fb289dfaa861c55f0c20bfe04ec40c1c5c0e3e39c2d6f77d5555b3",
+            "contentHash": "d613a7fde3121e9c21a3a8126c41b4e3e36dbd1b6265c91972d8d6b6dada1fc0",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1707,7 +1707,7 @@
               },
               "exit": {
                 "startFrame": 541,
-                "endFrame": 660
+                "endFrame": 675
               }
             },
             "props": [
