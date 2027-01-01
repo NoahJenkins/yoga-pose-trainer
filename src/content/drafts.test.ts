@@ -16,7 +16,7 @@ import { buildContent, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "downward-facing-dog", "warrior-ii"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -290,7 +290,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "downward-facing-dog", "warrior-ii"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -373,6 +373,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["mountain-pose__shoulders-raised", "3 cm"],
     ["cat-cow__mostly-the-neck-moves", "10°"],
     ["cat-cow__sagging-between-shoulders", "2–3 cm"],
+    ["tabletop__hands-too-far-forward", "6–8 cm"],
+    ["tabletop__back-slightly-sagging", "3–4 cm"],
     ["downward-facing-dog__legs-too-straight-back-rounded", "165°"],
     ["downward-facing-dog__legs-too-straight-back-rounded", "5–10°"],
     ["downward-facing-dog__weight-shifted-toward-hands", "4–5 cm"],
@@ -398,7 +400,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(9);
+    expect(withNumber).toHaveLength(11);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

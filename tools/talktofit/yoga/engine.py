@@ -147,6 +147,11 @@ class Skinned:
     def __call__(self, M): return fast.skin(M, *self.parts)
 
 
+def belly(b):
+    """A function of the posed joints that gives the height of the belly of a figure on hands and knees: the front of the trunk between the ribs and the pelvis."""
+    q = b.rig.rest / b.rig.h; trunk = np.isin(b.rig.weight.argmax(1), [i for i, j in enumerate(b.rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))])
+    skin = Skinned(b.rig, np.nonzero(trunk & (abs(q[:, 0]) < .03) & (q[:, 2] > .02) & (q[:, 1] > .575) & (q[:, 1] < .665))[0]); return lambda M: float(skin(M)[:, 1].mean())
+
 class Figure(Body):
     """TalktoFit's body, with feet and hands that find the ground by themselves."""
     def __init__(self, rig):
