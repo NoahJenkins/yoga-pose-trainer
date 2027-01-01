@@ -17,18 +17,21 @@ import {
 const DISCLAIMER_VERSION = 1;
 /** Who signs off clips and pictures, by Noah's decision. */
 const REVIEWER = "Claude";
-/** The review hashes of the clips and pictures of Cat–Cow that Codex signed off on January 1, 2027, before that decision. Never add to them. */
+/**
+ * The approvals of Cat–Cow by Codex on January 1, 2027, before that decision: the address, `contentHash`, and `reviewHash` of each clip,
+ * and the `stillsReviewHash` of each set of pictures. A changed file needs Claude. Never add to them.
+ */
 const SIGNED_BY_CODEX = new Set([
-  "871145a6bf57b6b1aef852bc60535b4bb60cde0d7c3f98f64931ad1e23ed6175",
+  "/data/clips/cat-cow-male.bin 6bc65c9483ad3b7ba70dfd22c113c0c93d64b3dc4d929cc3205b7090dec7eae4 871145a6bf57b6b1aef852bc60535b4bb60cde0d7c3f98f64931ad1e23ed6175",
+  "/data/clips/cat-cow__modified-male.bin 689dce6d1053c0ea2c71970b0341cdd2dbe3efd0bf3fc6722ce0a845c8ccfb6d b96f8ab75ca1c127673a3b43d0f991db90a5dd61de285d81133ad064ac97cfb0",
+  "/data/clips/cat-cow__wrong__mostly-the-neck-moves-male.bin fb4e1697e9e4bebf3dae6f6d1d74c0db67e5d289d2e392f527c2e9338aff18a6 4fbaa26c481abf2c8665cc9782274f5ea653af68dae02ed1bdc08d58d3a5e1fb",
+  "/data/clips/cat-cow__wrong__sagging-between-shoulders-male.bin cdda04c24f30abf56375a3a0c361ff3defb259173e0591f7251f74b1eef5ca0f e96b01352c0dd6f0689711218bdfc9c69247a20a8d8d67e27694b16eb278038d",
+  "/data/clips/cat-cow-female.bin dec07183c1ed990a3bd1d8c020fbcdd9485d4aa772282b5a22effc84c42eac02 de266e709d0d2a3a286dae68115b9411725be7ef8fd611f3572b703b932ab80a",
+  "/data/clips/cat-cow__modified-female.bin b58ba4800b44ea798de13d2bab717819d25af2004b12a576d7a190b8fdb8a74b 4707a3fa64ddb3136e0481b1036793095e3b78b846e3fda2a578388363870a3a",
+  "/data/clips/cat-cow__wrong__mostly-the-neck-moves-female.bin ff114a1cbc08f039b24f45dc1b7cd617b251feb6c105ea4fce1c916b84d6afc6 2193419ddfbd62cd0ce53bdd778bdaf64ee436636fcd7f568287fcce26a06dcf",
+  "/data/clips/cat-cow__wrong__sagging-between-shoulders-female.bin 01d463b4bb55025df7d8d01cd53bbf7f83b1ff078167946b0ceead65b08f7763 d1f68165ada587b9ce1555c7fe6e665ba73a0da5c29080db2e564c722711ec56",
   "c452cee9020b73f9fe31316fbdf159393c16a4465456bd74118e5f98e9848af2",
-  "b96f8ab75ca1c127673a3b43d0f991db90a5dd61de285d81133ad064ac97cfb0",
-  "4fbaa26c481abf2c8665cc9782274f5ea653af68dae02ed1bdc08d58d3a5e1fb",
-  "e96b01352c0dd6f0689711218bdfc9c69247a20a8d8d67e27694b16eb278038d",
-  "de266e709d0d2a3a286dae68115b9411725be7ef8fd611f3572b703b932ab80a",
   "b29720d328cbbd72c55961db29198f5ad7c8e278227970d5e20c9f7ed4066c52",
-  "4707a3fa64ddb3136e0481b1036793095e3b78b846e3fda2a578388363870a3a",
-  "2193419ddfbd62cd0ce53bdd778bdaf64ee436636fcd7f568287fcce26a06dcf",
-  "d1f68165ada587b9ce1555c7fe6e665ba73a0da5c29080db2e564c722711ec56",
 ]);
 /** Emma's spec §11.5. */
 const SHORT_NOTE =
@@ -463,15 +466,15 @@ export async function checkAssets(
 
   const problems: string[] = [];
   const known = new Set<string>([PLACEHOLDER_STILL]);
-  const checkReviewer = (what: string, reviewer: string | undefined, hash: string | undefined) => {
+  const checkReviewer = (what: string, reviewer: string | undefined, approval: string) => {
     if (fixtures || reviewer === undefined || reviewer === REVIEWER) return;
-    if (reviewer === "Codex" && SIGNED_BY_CODEX.has(hash ?? "")) return;
+    if (reviewer === "Codex" && SIGNED_BY_CODEX.has(approval)) return;
     problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWER} signs off`);
   };
   for (const pose of poses) {
     for (const { record } of clipRecords(pose)) {
       if (record.stillUrl) known.add(record.stillUrl);
-      checkReviewer(`${pose.id}: ${record.animationUrl}`, record.reviewedBy, record.reviewHash);
+      checkReviewer(`${pose.id}: ${record.animationUrl}`, record.reviewedBy, `${record.animationUrl} ${record.contentHash} ${record.reviewHash}`);
       if (!record.animationUrl) continue;
       known.add(record.animationUrl);
       if (read(record.animationUrl)?.hash !== record.contentHash) {
@@ -479,7 +482,7 @@ export async function checkAssets(
       }
     }
     for (const media of [pose.media, pose.media.female]) {
-      checkReviewer(`${pose.id}: a set of pictures`, media.stillsReviewedBy, media.stillsReviewHash);
+      checkReviewer(`${pose.id}: a set of pictures`, media.stillsReviewedBy, media.stillsReviewHash ?? "");
       for (const url of picturesOf(media)) known.add(url);
     }
     for (const { what, field, expected, actual } of reviewHashes(pose, shared, read)) {

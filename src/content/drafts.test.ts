@@ -44,18 +44,36 @@ describe("the first poses", () => {
     expect(REQUIRED).toHaveProperty(id);
   });
 
-  it("count the sign-off of Codex only for what it reviewed of Cat–Cow", async () => {
-    const gate = (change: (pose: Pose) => void) => {
+  it("count the sign-off of Codex only for the files of Cat–Cow that it reviewed", async () => {
+    type Files = Map<string, Uint8Array<ArrayBuffer>>;
+    const gate = (change: (pose: Pose, files: Files) => void) => {
       const pose = structuredClone(published.find(({ id }) => id === "cat-cow")!);
       const pictures = [pose.media, pose.media.female].flatMap(picturesOf);
-      const urls = [...clipRecords(pose).flatMap(({ record }) => [record.animationUrl!, ...(record.stillUrl ? [record.stillUrl] : [])]), ...pictures];
-      change(pose);
-      return checkAssets([pose], [...new Set(urls)], read);
+      const urls = clipRecords(pose).flatMap(({ record }) => [record.animationUrl!, ...(record.stillUrl ? [record.stillUrl] : [])]);
+      const files: Files = new Map();
+      change(pose, files);
+      const changed = (url: string) => {
+        const bytes = files.get(url);
+        return bytes ? { bytes, hash: createHash("sha256").update(bytes).digest("hex") } : read(url);
+      };
+      return checkAssets([pose], [...new Set([...urls, ...pictures])], changed);
     };
     await expect(gate(() => {})).resolves.toBeUndefined();
     const refused = /names the reviewer "Codex", but only Claude signs off/;
     await expect(gate(({ media }) => (media.reviewHash = "0".repeat(64)))).rejects.toThrow(refused);
     await expect(gate(({ media }) => (media.female.stillsReviewHash = "0".repeat(64)))).rejects.toThrow(refused);
+    // Another file whose hash the record has, with everything else as it was reviewed. `reviewHash` does not cover the clip file.
+    for (const body of bodies) {
+      const other = (pose: Pose, files: Files, reviewer: string) => {
+        const record = clipRecord(pose, body, 0)!;
+        const bytes = read(record.animationUrl!)!.bytes.slice();
+        bytes[bytes.length - 1]! ^= 1;
+        files.set(record.animationUrl!, bytes);
+        Object.assign(record, { contentHash: createHash("sha256").update(bytes).digest("hex"), reviewedBy: reviewer });
+      };
+      await expect(gate((pose, files) => other(pose, files, "Codex"))).rejects.toThrow(refused);
+      await expect(gate((pose, files) => other(pose, files, "Claude"))).resolves.toBeUndefined();
+    }
   });
 
   it("reach learners only with an approval", () => {
