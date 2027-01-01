@@ -369,6 +369,96 @@
     "from": "be904b589e1b6a6ee583b6eda7a59e4e989c3ba486e3261a5df002f792ffe797",
     "file": "817b7f5003db7e7daa19a084b8e1a1a80d54d1238447d8af397ac3ef858f0ec7"
   },
+  "poses/extended-side-angle/female/keyframe-1.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "2acc5acc5f68242e39b01e0e835b1564284080cc2236e26a9386d20698cace11",
+    "file": "8cc6dde1a07ded22860e22ba7ada886d667c4e2706aaeac272ba7eaa60bdba7c"
+  },
+  "poses/extended-side-angle/female/keyframe-2.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "4dbb0471d2f6b203e602a99d790fd11f81fdcb68410e16d7073961c80a70b6cf",
+    "file": "0b2c51292ccc69748b750b4a3f7aa44bfe8f9f59337cc332fe5bf63cc7b5c5a1"
+  },
+  "poses/extended-side-angle/female/keyframe-3.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "1553841f521f87ac991a139ee05194c1cbbd59edaefa0ed0d33f404670b05843",
+    "file": "850f0ba281dcb7f4ad2ce2484cb4b485183a392ac06ccecf992f2d8ecee45a64"
+  },
+  "poses/extended-side-angle/female/keyframe-4.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "390050d36e720c874a896fc3382451506e00cd219b1d3c9d1a80d5ae4f30760e",
+    "file": "7ecb729673ca721f8976bc379fb896d9de88fbcd74561013cf6c99bb8e15e709"
+  },
+  "poses/extended-side-angle/female/keyframe-5.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "f8dc61e5e252b2be239363dfe281b524bcc7d8bc678527997add7046804cb42a",
+    "file": "120e4733d309d483ba064153c7172f236118faad339642512f0c7cdbe65af43d"
+  },
+  "poses/extended-side-angle/female/modification-2.webp": {
+    "clip": "7e24e25990bad599c2dbcac0b5f1475e38723484428c29e8b9baeb2072747f2f",
+    "from": "fbd315ea77c598f497874a2d9108707abf45930fa73264376e7014b30efbf3d1",
+    "file": "b46dc1e59feb95a450492c55c27b70b4b81a016f1f3b1a45821bdc3c63c70b6e"
+  },
+  "poses/extended-side-angle/female/poster.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "390050d36e720c874a896fc3382451506e00cd219b1d3c9d1a80d5ae4f30760e",
+    "file": "7ecb729673ca721f8976bc379fb896d9de88fbcd74561013cf6c99bb8e15e709"
+  },
+  "poses/extended-side-angle/female/thumbnail.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "33544716a03f7a823e4a5c497552bee6813e7d2543a67fd59be1dfffa003f0be",
+    "file": "333a2b3063c6489068c61b7409d09941760e4dd7b91df9f1261e9e379f859a81"
+  },
+  "poses/extended-side-angle/female/wrong-chest-turning-downward.webp": {
+    "clip": "c04b595be8972724cfab3fa75088b56c645cba86967d8c1f8c6794f424d269b3",
+    "from": "b2234d530afad46e647b3d7a49c58af6f036c42186e314b6cc7489d4f7bb97b4",
+    "file": "a1d44b336fa2487eeef9975a774313032e782d87f4f8d08da648a6962c8c4829"
+  },
+  "poses/extended-side-angle/male/keyframe-1.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "2a6a70aca27e416ce8c65274891a207b91c050f232253cf0c783c5024613f364",
+    "file": "69b11949f9bf652a8818c0c8ea1df14311979d03720d0df545e19eced7f46eef"
+  },
+  "poses/extended-side-angle/male/keyframe-2.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "bac64ef3525578b5b2c5a3eb40a0fc9e09b3b38331b59da4285d91aefa24437b",
+    "file": "ba91a308857edf92e4f0e4fed0805ea7c54b9bf0da3e66fff1b0df85040957c9"
+  },
+  "poses/extended-side-angle/male/keyframe-3.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "e2ca1ca9e44d951d0eea30db98f4a489ac1f798ab254c3048207479b77d1d79e",
+    "file": "57bd017a200b3066b822c62b8364e2d1a70df580a4f8ed6bf09b3423a00cbbd2"
+  },
+  "poses/extended-side-angle/male/keyframe-4.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "58da70922a02b752d9c754ef56534a4e3bc5a05cb1d2947009eda7f465ee97e7",
+    "file": "c35902b03e878ecf2c6d421b92c92e6bb58527044371455944658c6710960f23"
+  },
+  "poses/extended-side-angle/male/keyframe-5.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "0231564a8563952ceabf4962b82a22eeb1aee8eea49b068247fd154556dc7a11",
+    "file": "474527430d66c3d7848587244cf3faf1bc3c3948e91d06c254acb6b8ef64fac5"
+  },
+  "poses/extended-side-angle/male/modification-2.webp": {
+    "clip": "8f178e382f308f516fbaa10800fe3dd834a950c7daee81803112e91fe1bd08e6",
+    "from": "b47c7688a8bd3aad66ead1e689159067230389b2b125c3198234c2f8c4f8fa24",
+    "file": "90ab04aae20b3c12b1da054f76e3b8cf63d7b17a34be6e9398901fdcc0c13406"
+  },
+  "poses/extended-side-angle/male/poster.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "58da70922a02b752d9c754ef56534a4e3bc5a05cb1d2947009eda7f465ee97e7",
+    "file": "c35902b03e878ecf2c6d421b92c92e6bb58527044371455944658c6710960f23"
+  },
+  "poses/extended-side-angle/male/thumbnail.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "49a689f1eaa01e3c13886f3180044acb2c6de39688d0dab983a21621387a6f10",
+    "file": "9450270799da40a7ae6369c3feacea10e33eb334c5cf99f31bffba8d759304ee"
+  },
+  "poses/extended-side-angle/male/wrong-chest-turning-downward.webp": {
+    "clip": "a9ae0d5482c6ff484f77580d9621fe30948f66ece7209391fdbe6999aceed933",
+    "from": "37d2cd9e98079d3bf8a9ef374b983716838ee349176d1e97b50c73ec9ddeef80",
+    "file": "b41592dd0c7fe3eafb7bb3be6b2457ef7bf7cb94502b16fe2f2436629bc41426"
+  },
   "poses/half-forward-fold/female/keyframe-1.webp": {
     "clip": "39ae61f60d7941dd66b3f4f1817f3f3abe11f4a08039b18fd111c2f96e2cb6fc",
     "from": "0550f9df83c57fcc495a92c0fc6009382febe8b1ead350477a2288ec5eff9455",
@@ -1338,6 +1428,86 @@
     "clip": "a27c51b2f4ccfe497c603e95b96899895cfe15f4fa396ebd127cdec730ad890c",
     "from": "c6042733b4a0eb9c94e1beb7e11d2060fdd5f7a58227d35f207d5f5562cc1f96",
     "file": "2ba2e35c06a509718fe438c6611d21714ebb56d797a8d4cc4f62ac08d93a0cac"
+  },
+  "sheets/extended-side-angle-female-loop.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "6a1974ee1853a7b0be650c285501b4694f12dc42685aa47df3d86975976214fd",
+    "file": "dc6e9a8f9666bea22ece60a1b0d14e94e019ff63855fb5524babb4f3e361d099"
+  },
+  "sheets/extended-side-angle-female.webp": {
+    "clip": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+    "from": "eb95bd6af898e4ec834b20c7e100745b390f923771855a430f0951463445ae7e",
+    "file": "10cca7dabf6bd3742fd97a781a09ff677f753f792746414d16c159d0b1f6337e"
+  },
+  "sheets/extended-side-angle-male-loop.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "3d94e54ac4273885696ffa5ff5d6df76a15197931c96e69eae6214a2ef8f00ad",
+    "file": "94f4b28a27ff6d0dbcfada33b87cfba1c3fb5ed55160e113a3643939623f37d2"
+  },
+  "sheets/extended-side-angle-male.webp": {
+    "clip": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+    "from": "4c9f28cbb8a7350ce8b320bc6112497a3f7dce4273b1d3f94e9a6e913a2c3afb",
+    "file": "f6ca509414a84f21a604f3d80ea61b5aed0ae05332274894d806d8ff50515b71"
+  },
+  "sheets/extended-side-angle__left-female-loop.webp": {
+    "clip": "d3ddfb5fb968ba23fd91e9a5d472618c5f7151e10f07c56477bd89c06462634a",
+    "from": "45b14634b29512114028317f4a8dd837d81c1fabe6d4e35ef9468f851cff2158",
+    "file": "b61465bb73a7a944067ef55536991c32dee5acba0b4a236360c105f35ef76c02"
+  },
+  "sheets/extended-side-angle__left-female.webp": {
+    "clip": "d3ddfb5fb968ba23fd91e9a5d472618c5f7151e10f07c56477bd89c06462634a",
+    "from": "b6f7738abd44d80d50bf07e294ae985dee55623d49689e4072ac73d5399b4eed",
+    "file": "8efdb46516c96ae00836ea7fc4a0804332a620422f50bc89ea61b2986619cf52"
+  },
+  "sheets/extended-side-angle__left-male-loop.webp": {
+    "clip": "cdc9d247a16a8c62baf9e38461ef313fcd4c6b852201b560f14bc7dc6b4566c9",
+    "from": "30b7327d07a3f00c8bb117d69391be869c474f8a282b4e872bc1741b49eda99c",
+    "file": "428c392f305c1587b4586cc2b192a52840a6bc87e97ddb06ead291783f8eb000"
+  },
+  "sheets/extended-side-angle__left-male.webp": {
+    "clip": "cdc9d247a16a8c62baf9e38461ef313fcd4c6b852201b560f14bc7dc6b4566c9",
+    "from": "44f8f421d6b7c9e8904d1d20e5401d358603083b9c3980c506a7f0d30aa762c3",
+    "file": "c9c923c03bb45ffe2bc91597a06dbf623cc810f060b453cfa3419dbd78b70325"
+  },
+  "sheets/extended-side-angle__modified-female-loop.webp": {
+    "clip": "7e24e25990bad599c2dbcac0b5f1475e38723484428c29e8b9baeb2072747f2f",
+    "from": "6d4e357e4e3136c927045f26edefe66676253ec25c6d1eb37c5cc139cc9af79f",
+    "file": "db3f5d119c7ab8e2f3f533351e050a1bd7ccf2aebbd81232342c8b67839bafcb"
+  },
+  "sheets/extended-side-angle__modified-female.webp": {
+    "clip": "7e24e25990bad599c2dbcac0b5f1475e38723484428c29e8b9baeb2072747f2f",
+    "from": "e4d74e85c6e06a4566f3309bf0d846465138fe7f0ef24aa2e9883ee2652a7dce",
+    "file": "8fe422d1ffb3c9ce4984191216d1aaef3e61c3aa99d2bdf1a10956352dd3591e"
+  },
+  "sheets/extended-side-angle__modified-male-loop.webp": {
+    "clip": "8f178e382f308f516fbaa10800fe3dd834a950c7daee81803112e91fe1bd08e6",
+    "from": "d1552c54f54eeb9f58082aa3139386c12b3a7dbe6287ef9896eddd10ff235235",
+    "file": "ce54a1d1932e6b42103af6128421db821544eba4184d2930156afc802fc1833e"
+  },
+  "sheets/extended-side-angle__modified-male.webp": {
+    "clip": "8f178e382f308f516fbaa10800fe3dd834a950c7daee81803112e91fe1bd08e6",
+    "from": "370f4419497a10343d3ec302d08d17478eeb28a3cb3db8bc192326b4c8f3751c",
+    "file": "dc51337587f86af8585a7b69c602b7899af28c11c259197cc842f138c73f0efb"
+  },
+  "sheets/extended-side-angle__wrong__chest-turning-downward-female-loop.webp": {
+    "clip": "c04b595be8972724cfab3fa75088b56c645cba86967d8c1f8c6794f424d269b3",
+    "from": "d6569af0b7d98cd8a9538c0220483e3619b3280c7557eb9831ea2a8a2679cff6",
+    "file": "388722435602731d543bb97db925c53c39bbb98cc2e02be8832822bb614b0e34"
+  },
+  "sheets/extended-side-angle__wrong__chest-turning-downward-female.webp": {
+    "clip": "c04b595be8972724cfab3fa75088b56c645cba86967d8c1f8c6794f424d269b3",
+    "from": "3420b9ad7480327b776ab5c31c4cef06088d38b0b9ec3d2c1cab1ff432b8b716",
+    "file": "1bcd53c3cd54a8862616e906160ce5c670a4ca350cc28b8875fe038f737f7128"
+  },
+  "sheets/extended-side-angle__wrong__chest-turning-downward-male-loop.webp": {
+    "clip": "a9ae0d5482c6ff484f77580d9621fe30948f66ece7209391fdbe6999aceed933",
+    "from": "eabe172f7706fba943f31668da811a4fd85c5e02c93e1a35eef92dcc8e37c82a",
+    "file": "d46beb678b6e324f01519b3f69df2ffd77aa0f19a29a86316966a11887bc42bf"
+  },
+  "sheets/extended-side-angle__wrong__chest-turning-downward-male.webp": {
+    "clip": "a9ae0d5482c6ff484f77580d9621fe30948f66ece7209391fdbe6999aceed933",
+    "from": "ed4da5a87de43c19adc665671d98e6da27293a3c710232f923522e1f485647b8",
+    "file": "c2f43402e3e00f17c7eccaca778b7aadd7605af12ef49d15472d3c74cbf00af1"
   },
   "sheets/half-forward-fold-female-loop.webp": {
     "clip": "39ae61f60d7941dd66b3f4f1817f3f3abe11f4a08039b18fd111c2f96e2cb6fc",

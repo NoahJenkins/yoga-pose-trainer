@@ -51,7 +51,7 @@ Signed off by Claude on January 1, 2027: Extended Triangle Pose, all forms, pict
 - to keep the elbow of the resting arm at 170° or less in the default form, where the breath stretches it to 173–174°, as the modification does;
 - to spread the way up more evenly, never faster; to lay the fingertips of the upper hand on the hip; and to mark the upper back in the wrong form too.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Extended Side Angle Pose, all forms on both bodies: point 17 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -129,6 +129,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In "Chest leaning down" the chest turns about 14–15° to the floor and the back is 6° rounder. The legs, the pelvis, and the hand stay.
    On the way in and out the arm points down to the seat halfway, so that the trunk never waits for the hand. The trunk turns by at most 30° per second.
    The obliques of the lower side work, because they turn the chest up, and those of the upper side stretch. The hamstrings of the front leg stretch.
+17. **Extended Side Angle Pose:** the front knee is at 120° over its ankle, the back knee at 171°, and the torso at 37° (female) and 39.5° (male). The feet are 79 cm (female) and 84 cm (male) apart. That is less than in Warrior II, because the tilted pelvis lifts
+   the back hip, and a wider stance would bend the front knee more or lock the back one. The feet stay where they are from the start, so no foot steps.
+   The right forearm lies straight across the front thigh, and the hand hangs on the inside. Its skin gives way by 1–3 mm in the whole hold. The elbow is 14 cm (female) and 7 cm (male) above the knee joint, so that nothing rests on the kneecap.
+   The male body has a thicker thigh and a longer arm. So its torso is 2.5° higher, and its right shoulder draws in by 2 cm.
+   The modification is her second one: a front knee of 140°, which stays 7 cm behind its ankle line, the torso at 56°, and the palm on the thigh. The wall is as close as the elbows allow at the start, 7 cm (male) and 9 cm (female) behind the body in the hold, and nothing touches it. A note says how to
+   use it. It is not Wanda's text. Her first modification, the hand on a high block outside the foot, would bring the torso lower than the forearm does: a block of 23 cm is about 35 cm lower than the thigh. Her safety text also names that block. It is unchanged, and the question is open.
+   In "Chest turning downward" the chest turns 12–13° to the floor. The legs, the pelvis, and the forearm stay.
+   The way out takes 4.4 s instead of her 4 s, so that the trunk turns by at most 38° per second.
 
 ## For developers
 

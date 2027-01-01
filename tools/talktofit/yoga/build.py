@@ -172,7 +172,7 @@ NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), '
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
-           'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
+           'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""

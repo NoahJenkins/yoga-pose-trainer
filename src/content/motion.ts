@@ -27,6 +27,8 @@ interface Support {
   steps?: Limb[][];
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
+  /** How close a prop must be that the body does not touch, such as the wall behind Extended Side Angle. */
+  near?: number;
 }
 
 /** What must rest on the floor or a prop. A pose without an entry cannot have a clip. */
@@ -64,6 +66,11 @@ export const REQUIRED: Record<string, Support & {
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
+  "extended-side-angle": {
+    ends: pair("heel", "ball"),
+    hold: pair("heel", "ball"),
+    modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball"), near: 0.09 },
+  },
 };
 
 interface Measure {
@@ -298,6 +305,30 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "round", more: true, from: 4, to: 9, text: "the back is a little rounder" },
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
+  ],
+  "extended-side-angle": [
+    { what: "chest", from: 35, to: 40, text: "the torso is 35–40° above horizontal" },
+    { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
+    { what: "straightKnee", from: 165, to: 175, text: "the back knee is softly straight" },
+    { what: "kneeAhead", from: -0.02, to: 0.02, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "stance", from: 0.75, to: 0.95, text: "the stance is as wide as both knees allow" },
+    { what: "chestUp", from: 3, to: 15, text: "the chest opens to the side" },
+    { what: "round", from: 0, to: 6, text: "the spine is long" },
+  ],
+  "extended-side-angle__modified": [
+    { what: "chest", from: 50, to: 60, text: "the torso stays higher" },
+    { what: "bentKnee", from: 130, to: 150, text: "the bend is shallower" },
+    { what: "straightKnee", from: 165, to: 175, text: "the back knee is softly straight" },
+    { what: "kneeAhead", from: -0.09, to: 0.02, text: "the front knee is not past the ankle" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "chestUp", from: 3, to: 15, text: "the chest opens to the side" },
+  ],
+  "extended-side-angle__chest-turning-downward": [
+    { what: "chestUp", more: true, from: -15, to: -10, text: "the chest turns 10–15° toward the floor" },
+    { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
+    { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee stays in line" },
   ],
 };
 
@@ -668,7 +699,7 @@ const CLOTH = 0xa6a6a6;
 const WOOD = 0x999999;
 
 /** How far from a prop a point is certainly not near it. It is more than every limit. */
-const FAR = 0.04;
+const FAR = 0.1;
 
 /** The least distance from the skin to a prop part, at most FAR. */
 function closest(box: Box, points: Float32Array): number {
@@ -934,7 +965,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     });
     return found;
   };
-  if (!required.ready) used.map((_, i) => Math.min(...[...whole(i)].map(reached))).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
+  if (!required.ready) used.map((_, i) => Math.min(...[...whole(i)].map(reached))).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, required.near ?? 0.03, hold.startFrame));
 
   const at = (frame: number, form: Record<string, number> = weights) => {
     skin.pose(frame, form);

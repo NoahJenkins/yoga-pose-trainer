@@ -390,7 +390,21 @@
         "reviewHash": "69e1054ab3b5db412932e079bd1d25636bfb55beddbd029ee5af418bd913ea22"
       }
     },
-    "extended-side-angle__chest-turning-downward": { "region": "chest" },
+    "extended-side-angle__chest-turning-downward": {
+      "region": "chest",
+      "male": {
+        "stillUrl": "/poses/extended-side-angle/male/wrong-chest-turning-downward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-male.bin",
+        "contentHash": "a9ae0d5482c6ff484f77580d9621fe30948f66ece7209391fdbe6999aceed933"
+      },
+      "female": {
+        "stillUrl": "/poses/extended-side-angle/female/wrong-chest-turning-downward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-female.bin",
+        "contentHash": "c04b595be8972724cfab3fa75088b56c645cba86967d8c1f8c6794f424d269b3"
+      }
+    },
     "wide-legged-forward-fold__stance-a-little-too-wide": { "region": "hips" },
     "staff-pose__lower-back-rounded": { "region": "back" },
     "staff-pose__shoulders-shrugged": { "region": "shoulders" },
@@ -1946,6 +1960,160 @@
         "reviewedBy": "Claude",
         "reviewHash": "a99f395fee1fde8a5d1cd4ac1dbf4d783093d5e5a1de033c06642db0f1f8d87f",
         "stillsReviewHash": "6b7cf2bf9d428c4a650bbc4d5ea40d6c5c7c0700f36d21cbcdb066488eb4a8ea"
+      }
+    },
+    "extended-side-angle": {
+      "male": {
+        "posterUrl": "/poses/extended-side-angle/male/poster.webp",
+        "thumbnailUrl": "/poses/extended-side-angle/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/extended-side-angle/male/keyframe-1.webp",
+          "/poses/extended-side-angle/male/keyframe-2.webp",
+          "/poses/extended-side-angle/male/keyframe-3.webp",
+          "/poses/extended-side-angle/male/keyframe-4.webp",
+          "/poses/extended-side-angle/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/extended-side-angle-male.bin",
+        "contentHash": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 642
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/extended-side-angle__left-male.bin",
+          "contentHash": "cdc9d247a16a8c62baf9e38461ef313fcd4c6b852201b560f14bc7dc6b4566c9",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 642
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/extended-side-angle/male/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/extended-side-angle__modified-male.bin",
+            "contentHash": "8f178e382f308f516fbaa10800fe3dd834a950c7daee81803112e91fe1bd08e6",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 642
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/extended-side-angle/female/poster.webp",
+        "thumbnailUrl": "/poses/extended-side-angle/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/extended-side-angle/female/keyframe-1.webp",
+          "/poses/extended-side-angle/female/keyframe-2.webp",
+          "/poses/extended-side-angle/female/keyframe-3.webp",
+          "/poses/extended-side-angle/female/keyframe-4.webp",
+          "/poses/extended-side-angle/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/extended-side-angle-female.bin",
+        "contentHash": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 642
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/extended-side-angle__left-female.bin",
+          "contentHash": "d3ddfb5fb968ba23fd91e9a5d472618c5f7151e10f07c56477bd89c06462634a",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 642
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/extended-side-angle/female/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/extended-side-angle__modified-female.bin",
+            "contentHash": "7e24e25990bad599c2dbcac0b5f1475e38723484428c29e8b9baeb2072747f2f",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 642
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it."
+          }
+        ]
       }
     }
   }

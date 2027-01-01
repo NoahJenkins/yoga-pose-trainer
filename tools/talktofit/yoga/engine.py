@@ -205,6 +205,14 @@ class Figure(Body):
         i = ((hand[:, None] - skin[None]) ** 2).sum(2).argmin(1); deep = ((skin[i] - hand) * normal[i]).sum(1)
         far = (hand - w['wristL']) @ unit(hand.mean(0) - w['wristL']); middle = (far.min() + far.max()) / 2; return [float(np.sort(deep[half])[-5]) for half in (far < middle, far > middle)]
 
+    def deepest(self, M, names, others):
+        """How deep the skin of some joints goes into the skin of others, in metres, or how far away it is below 0."""
+        J, own, tri = self.rig.joints, self.rig.weight.argmax(1), self.rig.tri; part = lambda names: np.isin(own, [i for i, j in enumerate(J) if j in names])
+        q = self.rig.pose(M); normal = np.zeros_like(q); cross = np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]])
+        for i in range(3): np.add.at(normal, tri[:, i], cross)
+        mine = q[part(names)]; near = part(others) & (q > mine.min(0) - .08).all(1) & (q < mine.max(0) + .08).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
+        i = ((mine[:, None] - skin[None]) ** 2).sum(2).argmin(1); return float(((skin[i] - mine) * normal[i]).sum(1).max())
+
     def chain(self, hips, P, C):
         """The joints of a spine that curves from the pelvis P to the chest C: [(name, turn, move)], from the pelvis up."""
         out = [('pelvis', P, hips - P @ self.p['hips'])]
