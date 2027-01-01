@@ -64,7 +64,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 
 10. **Chair Pose:** the knees are at 125° and the torso leans 27–28° from vertical, with the weight over the middle of the feet. The kneecaps stay 1–3 cm behind the tips of the toes. The hips are
    about 23–25 cm above the seat. The chair stands just behind the calves and nothing touches it. A note next to the pose says to put it against a wall. It is not Wanda's text for this form, but for her first modification.
-   The modification is her second one: a shallow bend of 150°, with one hand on a wall from the start, because "touch the seat" would need a figure that can sit.
+   The modification is her second one: a shallow bend of 150°, with one hand on a wall from the start, a little above the shoulder, because "touch the seat" would need a figure that can sit.
+   A first version of the modification was refused: the hand was at the height of the ribs, and the wrist bent back by up to 120°. Now it is about 70° in the hold and at most 83°, and the build refuses more than 85° for
+   any hand that carries weight. The left hand is on the wall, so that the picture shows it.
    In "Weight toward toes" the heels are 1.5–1.8 cm up. The foot is rigid, so it rolls over the tips of the toes. In "Ribs flaring" the pelvis tips 7°, and the red mark is the one of Mountain Pose: the lower ribs and the lower back.
 
 ## For developers

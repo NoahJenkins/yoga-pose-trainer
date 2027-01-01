@@ -57,13 +57,13 @@ def chair(f, held, stand=CHAIR, **more):
 def chair_pose(f):
     held = sit(f); _, y, z = held.hips; seat = -.165 * f.S - .225      # the front edge of the seat is just behind the calves
     ready = dict(props=[('chair', props.chair(0, seat))], note=CHAIR_NOTE, camera=(50, 10))
-    # One hand is on a wall from the start, and the bend is small.
-    feet = dict(L=Flat(-.06, -.092, -90), R=Flat(-.06, .092, -90)); by = lambda far: CHAIR.but(feet=feet, turn=-90, hands=dict(PRAYER, L=OnWall(.17, 1.22, far)))
-    wall = fit(f, by, (.42 * f.S,), dict(elbowL=152)); far = wall.hands['L'].far      # soft while standing, so that the arm does not pull the body along
+    # One hand is on a wall from the start, a little above the shoulder, so that the wrist does not bend back too far. The bend of the knees is small.
+    feet = dict(L=Flat(-.06, -.092, -90), R=Flat(-.06, .092, -90)); by = lambda far: CHAIR.but(feet=feet, turn=-90, hands=dict(PRAYER, R=OnWall(.17, 1.51, far)))
+    wall = fit(f, by, (.48 * f.S,), dict(elbowR=155)); far = wall.hands['R'].far      # soft while standing, so that the arm does not pull the body along
     w = solve(f, held, held)[1]; rib = lambda now: 100 * (now['waist'] - w['waist'])[2]
     return {
         '': chair(f, held, **ready),
-        '__modified': chair(f, sit(f, wall, 150, 73), wall, props=[('wall', props.wall(-far, 'x'))], camera=(-25, 10)),
+        '__modified': chair(f, sit(f, wall, 150, 73), wall, props=[('wall', props.wall(-far, 'x'))], camera=(25, 10)),
         '__wrong__knees-slightly-inward': chair(f, held.but(knees_in=dict(L=.025, R=.025)), **ready),
         # The heels come up, and the knees and the trunk go forward over the toes.
         '__wrong__weight-toward-toes': chair(f, held.but(feet={k: replace(t, heel=4) for k, t in held.feet.items()}, hips=(0, y + .004, z + .045)), **ready),

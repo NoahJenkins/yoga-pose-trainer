@@ -49,7 +49,7 @@ export const REQUIRED: Record<string, Support & {
     ends: pair("heel", "ball"),
     hold: pair("heel", "ball"),
     ready: true,
-    modified: { ends: [...pair("heel", "ball"), "handL"], hold: [...pair("heel", "ball"), "handL"] },
+    modified: { ends: [...pair("heel", "ball"), "handR"], hold: [...pair("heel", "ball"), "handR"] },
   },
 };
 
@@ -137,6 +137,7 @@ export const MEASURES: Record<string, Measure[]> = {
   "chair-pose__modified": [
     { what: "knee", from: 145, to: 160, text: "the bend is very shallow" },
     { what: "chest", from: 70, to: 80, text: "the torso leans less" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist of the hand on the wall bends back by at most 85°, as on hands and knees" },
     { what: "kneesToToes", from: -0.1, to: 0, text: "the knees are behind the toes" },
     { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
   ],

@@ -413,7 +413,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       ["is too far back", () => formOf("chair-pose", "", away(0, -0.2)), /the hips are not above a prop that stands ready/],
       ["stands to the side", () => formOf("chair-pose", "", away(0.4, 0)), /the hips are not above a prop that stands ready/],
       ["is missing", () => formOf("chair-pose", "", (header) => (header.parts = [])), /the hips are not above a prop that stands ready \(0%\)/],
-      ["does not excuse a wall that no hand touches", () => formOf("chair-pose", "modified", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handL"))), /handL must support the body/],
+      ["does not excuse a wall that no hand touches", () => formOf("chair-pose", "modified", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handR"))), /handR must support the body/],
       ["does not excuse a heel that lifts in another form", () => formOf("chair-pose", "chair-pose__ribs-flaring", (header) => header.contacts!.forEach((contact) => contact[0] === "heelL" && (contact[3] = [[0, 60], [460, 480]]))), /heelL must support the body/],
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });

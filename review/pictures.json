@@ -110,9 +110,9 @@
     "file": "80bf2810f8da82e9e454f9bd183b03385a8d8c75a13899334c240a5f76826b2e"
   },
   "poses/chair-pose/female/modification-2.webp": {
-    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
-    "from": "11f94a863df3f8bc7aef058806f0701558c49ae1c405ab4e5fab9f0e177b8cc2",
-    "file": "af5f63cfbf2a7650ab2444d51b9c595025d9cef97c06ef4b14bbffcc3878e9d2"
+    "clip": "09a56aa1a0484ab2cb98badd212c761a91889216faa7f47693b9bac6a28177b5",
+    "from": "337197b89ca2cfce92c21a6a22c93832f80e5544e02199d39fbd8f5be0efcb8b",
+    "file": "ea8f7043de29a67021b27e82ab7ac0af198a42ca10defa354d5302dfa9a805c1"
   },
   "poses/chair-pose/female/poster.webp": {
     "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
@@ -160,9 +160,9 @@
     "file": "38e70f5a7885b41b67475aed82e5de8619a11884d71be846c1bffa35110a7b97"
   },
   "poses/chair-pose/male/modification-2.webp": {
-    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
-    "from": "ca5b6807738033f59a3ba1a0a00d36710ebbae0c96c2c216fd0c9ee2e3d762f8",
-    "file": "6c9ffb367bdd47f1180ac7140128effdcb713813bbbd5545670b2143fe2bb47d"
+    "clip": "d768489e372b2002e807e0bd1fd7aa136734ff87b2f4e385b69c6d9988677fa6",
+    "from": "a6d4c762c6acdb5b117635f8e0e71d52df99074e21e0ed54a9a6bbcd4174bece",
+    "file": "c5f6f424050a91c612dd36702f87645bf55be316b23c91257dda18ecf6b77a95"
   },
   "poses/chair-pose/male/poster.webp": {
     "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
@@ -760,24 +760,24 @@
     "file": "a69effeef711d9ff26b598078cdcf4ec72658a3f261d114bd6d8fb23ae1d9e8c"
   },
   "sheets/chair-pose__modified-female-loop.webp": {
-    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
-    "from": "407f884423d22917cbf3c6c9f5fe7a093eaddc81820ae40d7a665545a9739899",
-    "file": "63774aaae80f008aae13e42cd7858f275f8ee9c12d8851644b79dcb10b22eeec"
+    "clip": "09a56aa1a0484ab2cb98badd212c761a91889216faa7f47693b9bac6a28177b5",
+    "from": "f220ff1fe79c2fdefa3082127c142a9f8f6e3fb0242faa52c5663cc1a849b5a1",
+    "file": "3a63e6c3ba4ef678f6f81193857ea411d1838fa5a8183d8dc1d0c086116ef7a4"
   },
   "sheets/chair-pose__modified-female.webp": {
-    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
-    "from": "ad6f907307388644c5bdf68a686b1b9714845bf71a04f2245ecf66199fde01c0",
-    "file": "cc273f8f0fb7db9819cafc0345050716f5c1bba4ba55ec98d583e148186c5557"
+    "clip": "09a56aa1a0484ab2cb98badd212c761a91889216faa7f47693b9bac6a28177b5",
+    "from": "f698e14f2e3fd15c7c243666c932cf51a48649e27147badd70e59bc2698b778a",
+    "file": "09c2284ebbe7c40692fb0abbf3fd7cf69d9370f8baec45d24f0e724c053784da"
   },
   "sheets/chair-pose__modified-male-loop.webp": {
-    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
-    "from": "547b177734c08e99e35272195b53c8dff02569b27082171d715ba318a9a3365e",
-    "file": "76ddff876aceeb07fe4e30726067314d827b0a5bd4a8256daa7055b32b67c64e"
+    "clip": "d768489e372b2002e807e0bd1fd7aa136734ff87b2f4e385b69c6d9988677fa6",
+    "from": "ccf1aa1535ae3d8005a904c0779ae6a74c70cc37655a6defcb5cdab32ec00fb0",
+    "file": "dff7821ebca2d987c42e3b6d3442bf47168c02001afe3d23bc5119122495bf7c"
   },
   "sheets/chair-pose__modified-male.webp": {
-    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
-    "from": "3ff743ee1d3b82833b0eac3a446efe1297814ffbc1cfc6b995e816b742e42ace",
-    "file": "11b3a0bc845563aaf250ce170c29a08e152edab4a72a40ea3f53afe4d0e7be3b"
+    "clip": "d768489e372b2002e807e0bd1fd7aa136734ff87b2f4e385b69c6d9988677fa6",
+    "from": "e983f6f453e4c47cab9e7b690e48818fc0399b9f7a324f3f0ba11dd9b6218790",
+    "file": "57c47d5a491071e23e234b8c4c035b510b9c2f7347de8894dbfa25b39106d5c5"
   },
   "sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp": {
     "clip": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12",

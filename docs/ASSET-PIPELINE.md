@@ -84,6 +84,7 @@ python3 -m venv .venv
   `heel` and a `ball`, and a raised heel leaves only the `ball`. `foot` is the foot of a figure that kneels, `knee` only its kneecap, and
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
 - **Hands that land or leave:** `Palm.clear` lifts the hand before it moves along the floor or turns, so that the fingers do not drag.
+- **Wrists:** the build stops when the wrist of a hand that rests on something bends back by more than 85°. A hand on a wall must be as high as the shoulder or higher.
 - **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
