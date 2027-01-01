@@ -23,10 +23,10 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/childs-pose-male.webp), [loop](sheets/childs-pose-male-loop.webp) | pending-review | `a1b2f8961743` |
-| Modification: Place padding under the knees and a folded blanket between the hips and heels. | male | [sheet](sheets/childs-pose__modified-male.webp), [loop](sheets/childs-pose__modified-male-loop.webp) | pending-review | `8d091156de8a` |
-| Correct form | female | [sheet](sheets/childs-pose-female.webp), [loop](sheets/childs-pose-female-loop.webp) | pending-review | `ccb97635576a` |
-| Modification: Place padding under the knees and a folded blanket between the hips and heels. | female | [sheet](sheets/childs-pose__modified-female.webp), [loop](sheets/childs-pose__modified-female-loop.webp) | pending-review | `421b6f557b63` |
+| Correct form | male | [sheet](sheets/childs-pose-male.webp), [loop](sheets/childs-pose-male-loop.webp) | pending-review | `b68286f1d9db` |
+| Modification: Place padding under the knees and a folded blanket between the hips and heels. | male | [sheet](sheets/childs-pose__modified-male.webp), [loop](sheets/childs-pose__modified-male-loop.webp) | pending-review | `71352eca4a45` |
+| Correct form | female | [sheet](sheets/childs-pose-female.webp), [loop](sheets/childs-pose-female-loop.webp) | pending-review | `0443bbd1f870` |
+| Modification: Place padding under the knees and a folded blanket between the hips and heels. | female | [sheet](sheets/childs-pose__modified-female.webp), [loop](sheets/childs-pose__modified-female-loop.webp) | pending-review | `ffa9b9c42a41` |
 
 ## Cat–Cow
 
@@ -75,11 +75,11 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/tabletop-male.webp), [loop](sheets/tabletop-male-loop.webp) | pending-review | `6b86c6ece644` |
-| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/tabletop__modified-male.webp), [loop](sheets/tabletop__modified-male-loop.webp) | pending-review | `a7042c1b5905` |
-| Don't do this — wrong form: Hands too far forward | male | [sheet](sheets/tabletop__wrong__hands-too-far-forward-male.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-male-loop.webp) | pending-review | `775872e25139` |
-| Don't do this — wrong form: Back slightly sagging | male | [sheet](sheets/tabletop__wrong__back-slightly-sagging-male.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-male-loop.webp) | pending-review | `12031f7ef6d7` |
-| Correct form | female | [sheet](sheets/tabletop-female.webp), [loop](sheets/tabletop-female-loop.webp) | pending-review | `f5f52893ac63` |
-| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | pending-review | `53cbc14bc4ad` |
-| Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | pending-review | `34245aa48247` |
-| Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | pending-review | `14a97f77b503` |
+| Correct form | male | [sheet](sheets/tabletop-male.webp), [loop](sheets/tabletop-male-loop.webp) | approved | `6b86c6ece644` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/tabletop__modified-male.webp), [loop](sheets/tabletop__modified-male-loop.webp) | approved | `a7042c1b5905` |
+| Don't do this — wrong form: Hands too far forward | male | [sheet](sheets/tabletop__wrong__hands-too-far-forward-male.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-male-loop.webp) | approved | `775872e25139` |
+| Don't do this — wrong form: Back slightly sagging | male | [sheet](sheets/tabletop__wrong__back-slightly-sagging-male.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-male-loop.webp) | approved | `12031f7ef6d7` |
+| Correct form | female | [sheet](sheets/tabletop-female.webp), [loop](sheets/tabletop-female-loop.webp) | approved | `f5f52893ac63` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | approved | `53cbc14bc4ad` |
+| Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | approved | `34245aa48247` |
+| Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | approved | `14a97f77b503` |

@@ -186,30 +186,38 @@
       "region": "wrists",
       "male": {
         "stillUrl": "/poses/tabletop/male/wrong-hands-too-far-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop__wrong__hands-too-far-forward-male.bin",
-        "contentHash": "775872e25139afd6d5a2adc5f608979fa92156980a653cdb24f559152377bcfd"
+        "contentHash": "775872e25139afd6d5a2adc5f608979fa92156980a653cdb24f559152377bcfd",
+        "reviewedBy": "Claude",
+        "reviewHash": "2e932dcd54710b4069d461cad04f42a92912d7c22d8e1c2e6d0c6fbda5a4307d"
       },
       "female": {
         "stillUrl": "/poses/tabletop/female/wrong-hands-too-far-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop__wrong__hands-too-far-forward-female.bin",
-        "contentHash": "34245aa4824745c1dc2102952fe4244aab091600d5aae40274ef13cc408631af"
+        "contentHash": "34245aa4824745c1dc2102952fe4244aab091600d5aae40274ef13cc408631af",
+        "reviewedBy": "Claude",
+        "reviewHash": "338847061cd827da7cd6686dca76d4b174478e2bee26379cc4fe5cf45d45ea4d"
       }
     },
     "tabletop__back-slightly-sagging": {
       "region": "back",
       "male": {
         "stillUrl": "/poses/tabletop/male/wrong-back-slightly-sagging.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop__wrong__back-slightly-sagging-male.bin",
-        "contentHash": "12031f7ef6d74cfd3c263e529f89e8fd48c1591dfb1cc51cd100371ef9e7546b"
+        "contentHash": "12031f7ef6d74cfd3c263e529f89e8fd48c1591dfb1cc51cd100371ef9e7546b",
+        "reviewedBy": "Claude",
+        "reviewHash": "0d9f86e80040c56aa9f1e16d348a2933114d4d44a999d5a1a6b3517b00dc4fca"
       },
       "female": {
         "stillUrl": "/poses/tabletop/female/wrong-back-slightly-sagging.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop__wrong__back-slightly-sagging-female.bin",
-        "contentHash": "14a97f77b503ac966e1a60039198ea2e5ee53537eedd5dd4b9ba874ccdc1ee14"
+        "contentHash": "14a97f77b503ac966e1a60039198ea2e5ee53537eedd5dd4b9ba874ccdc1ee14",
+        "reviewedBy": "Claude",
+        "reviewHash": "430ad12b53828ef6d17ddfc948521f37654b81842450b2ead2d56ffb0169deff"
       }
     },
     "sphinx-pose__shoulders-shrugged": { "region": "shoulders" },
@@ -383,7 +391,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-male.bin",
-        "contentHash": "a1b2f89617431e4b7dcb57ca4f51cce1f7cf81520bc934dbc1ebadeae0d98c61",
+        "contentHash": "b68286f1d9dbdf817424a2dc60fcfe3f320d7f413ad0261d3a4434e0c83743ca",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -409,7 +417,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-male.bin",
-            "contentHash": "8d091156de8a7c5b6c047f47199d0991b6d821a930b0fbb80b0b767ddb68c5e2",
+            "contentHash": "71352eca4a4522a3070b2d11bb0050348259708d8181d78e6d6cab812e9d9e9d",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -444,7 +452,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/childs-pose-female.bin",
-        "contentHash": "ccb97635576a4dce09ea85c4a7b05bdf25858e70ddc3eed21886c6e4786ae73d",
+        "contentHash": "0443bbd1f870d0f167552f4efa282bb9c88ff35f5a4ac7f3b1feae462674d9bf",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -470,7 +478,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/childs-pose__modified-female.bin",
-            "contentHash": "421b6f557b63fb6fcdc0d5a6c5d54ff8ab2be47a3bedd162961937db3a7919b0",
+            "contentHash": "ffa9b9c42a411bd1625ca8de63c9558ad92311bcdc01ad4891b82f0ea645cd4e",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -916,7 +924,7 @@
           "/poses/tabletop/male/keyframe-3.webp",
           "/poses/tabletop/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop-male.bin",
         "contentHash": "6b86c6ece6446ce6059d5105afb001d864ac411c5f2c87dd056a17f5ea4ef727",
         "clips": {
@@ -937,7 +945,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/tabletop/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/tabletop__modified-male.bin",
             "contentHash": "a7042c1b59059ef191cd520f8eecf878998d5fae1842f245529a53fa9e65803c",
@@ -957,9 +965,15 @@
             },
             "props": [
               "blanket"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "e59894500a9c5bc6c81eea6b05627284ce25ebfc6607195fd5eb55ec3392d0b3"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "3377bfe57433d4f3163d423212d6c9d56216298198cb4e5adff68ad4a182ec1b",
+        "stillsReviewHash": "83ea839077571d4d26504fbc7799e8b10c49d472932ecdf313be3cba2b338f9c"
       },
       "female": {
         "posterUrl": "/poses/tabletop/female/poster.webp",
@@ -970,7 +984,7 @@
           "/poses/tabletop/female/keyframe-3.webp",
           "/poses/tabletop/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/tabletop-female.bin",
         "contentHash": "f5f52893ac6318abb333b379f11dd28e8597ae08366060a87e3ff875263cb2bc",
         "clips": {
@@ -991,7 +1005,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/tabletop/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/tabletop__modified-female.bin",
             "contentHash": "53cbc14bc4ad2217efa80332f5fc7a591bfd5f958a7550033d344bad9ecec895",
@@ -1011,9 +1025,15 @@
             },
             "props": [
               "blanket"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "c2d30100de5e0bae1d53731d446f782c47c42733edcb25f0f1adad3c1580ce83"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "2b8aca101634d0444c9948337ce5d6756df9d4c2561304cfb4423fc570700cde",
+        "stillsReviewHash": "a72a4eaf894ebb3527e1ea350a47ad7c9d1a8b0679417ef7ee1d37ea5b35d822"
       }
     }
   }

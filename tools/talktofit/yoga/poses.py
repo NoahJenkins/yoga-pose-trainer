@@ -94,8 +94,8 @@ def childs(f, chest=22, bend=24, nod=11, cushion=False):
     M, w = solve(f, rest, rest); skin = f.head_skin(M); at = skin[skin[:, 1] < top + .01][:, 2].mean() + .035 * S      # under the forehead, not the mouth
     low, blocks = props.head_stack(at, HEAD_BLANKET); blankets = low + props.blanket(0, -.085 * S, .76, .53 * S, 0, y)
     if cushion: blankets += [cushion_between(f, M, -.385 * S)]
-    return Clip([Moment(2, kneel), Moment(3, table), Moment(3, rest)], 8, [Moment(1.8, table), Moment(.8, one), Moment(2.4, kneel, dict(handR=(0, .9)))],
-                [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (18.6, 'exhale')],
+    return Clip([Moment(2, kneel), Moment(3, table), Moment(3, rest)], 8, [Moment(1.6, table), Moment(.8, one), Moment(2.6, kneel, dict(handR=(0, .9)))],
+                [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (18.4, 'exhale')],
                 props=[('blanket', blankets), ('block', blocks)], note=HEAD_NOTE, camera=(62, 14))
 
 @pose('childs-pose', modification=0, rig='palm-bend')

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose, Child's Pose, Cat–Cow, Downward-Facing Dog, and Warrior II have clips and pictures with a safety sign-off, and drafts of other poses wait in [review/](../review/README.md). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose, Cat–Cow, Tabletop, Downward-Facing Dog, and Warrior II have clips and pictures with a safety sign-off, and drafts of other poses wait in [review/](../review/README.md). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety. Wanda is an AI role: Claude signs off clips and pictures, as described in item 7 of [3D asset pipeline](#3d-asset-pipeline).
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -338,7 +338,7 @@ skin textures are 662 KB (female) and 741 KB (male). A male palm-bend rig has ab
 
 Measured: initial JS 149 KB gzip, 3D chunk 149 KB gzip, rig plus skin 1.97 MB (male) and 1.95 MB (female) before
 compression. The first clips, gzip, correct form with all its mistakes, male / female: Mountain Pose 40 / 41 KB, Child's Pose
-75 / 77 KB, Cat–Cow 65 / 68 KB, Downward-Facing Dog 265 / 228 KB, Warrior II 262 / 262 KB. A learner loads the correct form first, and a mistake only when they choose it. `npm run check:clips` measures
+79 / 78 KB, Cat–Cow 65 / 68 KB, Downward-Facing Dog 265 / 228 KB, Warrior II 262 / 262 KB. A learner loads the correct form first, and a mistake only when they choose it. `npm run check:clips` measures
 the clips again, and `npm run check:budgets` everything that the build ships. Both fail above a budget.
 
 Longer yoga entrances plus mistakes can make clips larger than upstream exercise loops. Prefer merging duplicate
