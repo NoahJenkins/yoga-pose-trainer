@@ -33,6 +33,7 @@ class Flat:
     heel: float = 0
     knee: tuple | None = None  # where the knee points; the direction of the toes if not given
     y: float = 0  # height of the surface, in metres
+    tips: bool = False  # the heel lifts while the tips of the toes stay where they are, not the ball
 
 @dataclass(frozen=True)
 class Kneel:
@@ -81,6 +82,8 @@ class OnWall:
     y: float
     far: float
     el: tuple = (.9, -1, 0)
+    turn: float | None = None  # where the wall is, like Key.turn, when the pelvis does not face it
+    inward: float = 0  # turns the fingers from straight up to the middle, in degrees
 
 @dataclass(frozen=True)
 class OnBody:
@@ -181,6 +184,7 @@ class Figure(Body):
         self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
         near = lambda k, joint, r: np.linalg.norm(q - self.p[joint + k], axis=1) < r
         self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
+        low = {k: (foot @ pitch(28).T)[:, 1] for k, foot in self.foot.items()}; self.tips = {k: self.foot[k][low[k] < low[k].min() + .004].mean(0) for k in 'LR'}      # what touches the floor when the heel is up
         # The front of the knee and the shin, without the calf, which is on the other side.
         self.shins = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & near(k, 'knee', .13 * self.S))[0]) for k in 'LR'}
         # The middle 60% of the shin, which rests on the ground too.
@@ -192,12 +196,12 @@ class Figure(Body):
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
         self.curves = 'spine1' in J      # a body of spine.py
 
-    def into_legs(self, M, w):
-        """How deep the heel and the fingers of the right hand are in the skin of the legs and the pelvis, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
+    def into_legs(self, M, w, *more):
+        """How deep the heel and the fingers of the right hand are in the skin of the legs, the pelvis, and `more`, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
         J, own, tri = self.rig.joints, self.rig.weight.argmax(1), self.rig.tri; part = lambda *names: np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)])
         q = self.rig.pose(M); normal = np.zeros_like(q); cross = np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]])
         for i in range(3): np.add.at(normal, tri[:, i], cross)
-        hand = q[part('gripL', 'carpL')]; near = part('thigh', 'pelvis') & (q > hand.min(0) - .05).all(1) & (q < hand.max(0) + .05).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
+        hand = q[part('gripL', 'carpL')]; near = part('thigh', 'pelvis', *more) & (q > hand.min(0) - .05).all(1) & (q < hand.max(0) + .05).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
         i = ((hand[:, None] - skin[None]) ** 2).sum(2).argmin(1); deep = ((skin[i] - hand) * normal[i]).sum(1)
         far = (hand - w['wristL']) @ unit(hand.mean(0) - w['wristL']); middle = (far.min() + far.max()) / 2; return [float(np.sort(deep[half])[-5]) for half in (far < middle, far > middle)]
 
@@ -223,6 +227,7 @@ class Figure(Body):
         """Ankle and turn of a standing foot. The lowest part of the sole is on the ground, and the ball stays in place."""
         F = yaw(task.turn) @ pitch(task.heel); S = self.S
         ball = F @ V(0, 0, self.ball[2] - self.p['ankle' + k][2])
+        if task.tips: flat = yaw(task.turn); ball = flat @ V(0, 0, self.ball[2] - self.p['ankle' + k][2]) + (F - flat) @ self.tips[k]
         return V(task.x * S - ball[0], task.y - (self.foot[k] @ F.T)[:, 1].min(), task.z * S - ball[2]), F
 
     def kneel(self, task, k, sd):
@@ -271,6 +276,7 @@ class Clip:
     upper: bool = False  # a mark on the back leaves out the lower back
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+    arms_swing: bool = False  # in a wrong form, the player swings the arms from where they are in the correct form
     soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
@@ -451,7 +457,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
                 side = lambda v: V(sd * v[0], *v[1:]); up = -unit(side(q.palm)); ahead = side(q.fingers); ahead = unit(ahead - up * (ahead @ up))
                 flat = around(k, V(-sd, 0, 0), f)(Z); place = f.p[from_] - f.p[joint] + side(q.at) * S + up * f.lay(k, flat, 0, 0)[1]
                 spots.append((origin + A @ place, A @ np.column_stack([np.cross(up, ahead), up, ahead]) @ flat, unit(A @ side(q.el)))); continue
-            T = yaw(turn); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ around(k, V(-sd, 0, 0), f)(Z); low = f.lay(k, around(k, V(-sd, 0, 0), f)(Z), 0, 0)[1]
+            T = yaw(turn if getattr(q, 'turn', None) is None else q.turn); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ around(k, V(-sd, 0, 0), f)(Z); low = f.lay(k, around(k, V(-sd, 0, 0), f)(Z), 0, 0)[1]
             el = unit(T @ V(sd * q.el[0], *q.el[1:]))
             if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
             else: spots.append((T @ V(sd * q.out * S, q.y * S, q.far - low), T @ pitch(-90) @ T.T @ Q, el))

@@ -34,6 +34,8 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
   lets them go into each other by up to 7 cm. It starts below an angle of 120°, so a leg that is almost straight stays as it was.
 - **Soft hips:** in a deep fold the belly and the thighs flatten where they meet (`fold()` in `skin.ts`). Without it they go into each other by up to
   8 cm. Only clips with `softHips` in their header use it, so clips that were approved without it stay as they were.
+- **Arms that swing:** halfway to a wrong form with the arms somewhere else, the elbow and the wrist stay on the arm (`swing()` in `skin.ts`). Without it every joint takes the
+  straight way, and the arms get up to 17 cm shorter. Only wrong forms with `armsSwing` in their header use it, and only during the change.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
   context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.
 - **Types:** `!` for this project's stricter TypeScript settings; `paint.ts` and `skin.ts` are left out of the type check

@@ -41,14 +41,14 @@ python3 -m venv .venv
 2. **Write the key poses** in `poses.py`, one `Key` for each keyframe. A `Key` says what each foot and hand does and how the
    trunk is turned:
    - feet: `Flat` stands with its ball at a point, `heel` lifts the heel; `Kneel` puts the knee and shin down;
-   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall, and `OnBody` stays at a place of the chest, the pelvis, or the thigh, such as palms together, on the hips, or on the thighs while the body folds;
+   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall (`turn` says where, when it is beside the figure, and `inward` turns the fingers forward), and `OnBody` stays at a place of the chest, the pelvis, or the thigh, such as palms together, on the hips, or on the thighs while the body folds;
    - hips: a place, or `None` to stand: then the center of mass goes over the feet, with `weight` as the share of the right
      foot in the file and `knee` as the angle of the straighter knee;
    - trunk: `lean`, `bend`, `twist`, `side`, and `look`, `tilt`, `nod` for the head. `forehead` rests the head on a prop.
 
    Angles in Wanda's text are inside angles, and 180° is straight. `fit()` finds the numbers that reach them on each body, for
    example `fit(f, make, start, {'kneeL': 122, 'kneeR': 173})`. It says so when it cannot.
-   For a fold with a flat back, `flat(f)` bends the back just enough to keep only its natural hollow. For a deep fold, `soft_hips=True` in the `Clip` lets the belly and the thighs flatten where they meet, instead of going into each other. Hands that rest on thighs must touch the skin there: `on_thighs()` finds how.
+   For a fold with a flat back, `flat(f)` bends the back just enough to keep only its natural hollow. For a heel that lifts in a step, `tips=True` in `Flat` keeps the tips of the toes in place. For a wrong form with the arms somewhere else, `arms_swing=True` in the `Clip` swings them there. For a deep fold, `soft_hips=True` in the `Clip` lets the belly and the thighs flatten where they meet, instead of going into each other. Hands that rest on thighs must touch the skin there: `on_thighs()` finds how.
    Lengths are for a body of 1.82 m and scale with the body. Props do not scale.
 3. **Make the clips**: a `Clip` has the moments of the entrance, the hold, the exit, and when each breath starts. The
    times are Wanda's. If a prop needs a safe setup that her text does not describe, `note` says it next to the clip on the page. `when` gives a hand or foot its own part of a movement, so that it steps before or after another.

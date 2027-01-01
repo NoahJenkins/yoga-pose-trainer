@@ -149,6 +149,10 @@ export class Skin {
   private readonly timings = new Map<string, Float32Array>()
   private readonly paths = new Map<string, Path>()
   private readonly ramps = new Map<string, Float32Array>()
+  /** yoga: the forms to which the arms swing. */
+  private readonly swinging = new Set<string>()
+  /** yoga: the joints of the arms below the shoulder, from the elbow down, each with the joint that carries it and its turning point. */
+  private readonly links: { joint: number; parent: number; pivot: Vector3; at: Vector3; turn: Quaternion }[]
   private readonly joints: Joint[]
   private readonly now: Float64Array
   private readonly spans: Uint8Array
@@ -236,6 +240,14 @@ export class Skin {
 
     this.legs = this.findLegs(names, h.rig)
     this.neck = neckAtRest(h.rig)
+    const [side, up, front, height] = h.rig.endsWith('-female') ? [0.184, 0.541, 0, 1.71] : [0.212, 0.52, -0.004, 1.82]
+    this.links = (['L', 'R'] as const).flatMap((k) =>
+      [['fore0', 'upper'], ['fore1', 'fore0'], ['fore2', 'fore1'], ['carp', 'fore2'], ['grip', 'fore2']].map(([name, parent]) => {
+        const joint = names.indexOf(name + k)
+        const wrist = new Vector3((k === 'L' ? -1 : 1) * side, up, front).multiplyScalar(height)
+        return { joint, parent: names.indexOf(parent + k), pivot: this.joints[joint]?.pivot ?? wrist, at: new Vector3(), turn: new Quaternion() }
+      }),
+    ).filter(({ joint, parent }) => joint >= 0 && parent >= 0)
     this.give = new Float32Array(h.softHips === true ? this.points.length : 0)
     this.laps = h.softHips === true ? this.findLaps(names, h.rig) : []
 
@@ -263,6 +275,7 @@ export class Skin {
     const parts = this.ends.length ? clip.floats(key + 'Parts') : null
     this.paths.set(mode, { samples, keys, bar: null, parts, rigid: null })
     this.timings.set(mode, depth)
+    if (clip.header.armsSwing === true) this.swinging.add(mode)
     for (const name of Object.keys(clip.header.layout)) {
       if (/[a-z][LR]$/.test(name)) this.spots.set(name, clip.array(name, Uint16Array))
     }
@@ -339,10 +352,53 @@ export class Skin {
         }
       }
     }
+    if (Object.entries(weights).some(([mode, weight]) => weight > 0 && weight < 1 && this.swinging.has(mode))) this.swing(frame, weights)
     this.bend()
     this.press()
     this.fold()
     this.shade()
+  }
+
+  /**
+   * yoga: halfway to a form with the arms somewhere else. Every joint blends on its own, so an elbow would take the straight way, and the arm
+   * would get shorter. Here the elbow and the wrist stay on the arm that carries them, and bend and turn from one form to the other.
+   */
+  private swing(frame: number, weights: Weights) {
+    const n = this.joints.length
+    let total = 0
+    for (const [mode, weight] of Object.entries(weights)) {
+      if (!(weight > 0)) continue
+      const { samples, keys } = this.paths.get(mode) ?? this.paths.get('good')!
+      const x = this.depthAt(mode, frame, weights) * (keys - 1)
+      const key = Math.min(Math.floor(x), keys - 2)
+      const own = (joint: number, pivot: Vector3, out: Float64Array) =>
+        blend(samples, 12 * (n * key + joint), samples, 12 * (n * (key + 1) + joint), x - key, pivot, out, 0)
+      for (const link of this.links) {
+        own(link.parent, this.joints[link.parent].pivot!, carrier)
+        own(link.joint, link.pivot, scratch)
+        rotation(carrier, 0, qa).conjugate()
+        apply(scratch, 0, link.pivot, va).sub(vb.set(carrier[3], carrier[7], carrier[11])).applyQuaternion(qa)
+        qa.multiply(rotation(scratch, 0, qb))
+        if (total === 0) {
+          link.at.copy(va)
+          link.turn.copy(qa)
+        } else {
+          link.at.lerp(va, weight / (total + weight))
+          link.turn.slerp(qa, weight / (total + weight))
+        }
+      }
+      total += weight
+    }
+    for (const { joint, parent, pivot, at, turn } of this.links) {
+      apply(this.now, 12 * parent, at, va)
+      rotation(this.now, 12 * parent, qa).multiply(turn)
+      va.sub(vb.copy(pivot).applyQuaternion(qa))
+      const e = matrix.makeRotationFromQuaternion(qa).elements
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) this.now[12 * joint + 4 * r + c] = e[4 * c + r]
+        this.now[12 * joint + 4 * r + 3] = va.getComponent(r)
+      }
+    }
   }
 
   /** Where a hand holds its dumbbell. */
@@ -587,3 +643,4 @@ export class Skin {
 }
 
 const scratch = new Float64Array(12)
+const carrier = new Float64Array(12)

@@ -38,6 +38,13 @@ of the version of commit 0b1f455. That version of Standing Forward Fold was refu
 - to blend the left and the right thigh in `fold()`, because one point of the male chest jumps by 9–10 mm in four frames. Nobody can see it at the normal size;
 - to put the hands 4 cm farther back on the blocks on the male body, and to make the mark of "Upper back rounded" the same on both bodies, with the head farther from the chair's back.
 
+Signed off by Claude on January 1, 2027: Warrior I, all forms, pictures, and the note on both bodies, at commit 2af1de7. It is on the same body as Cat–Cow. A first version at d31e8f7 was refused: see point 15. For the next change the reviewer asks:
+- to put the hand on the wall 8–10 cm farther forward at the start, because the shoulder turns out by 76–79° there. This is the most useful one;
+- to keep the elbows softly bent in "Ribs flaring" on the way out, where they bend and stretch twice, at up to 168° per second, and to move them more slowly;
+- to keep more weight over the front foot in the step, or to make the step shorter: the weight is 23–25 cm behind the front heel when the back foot lands and leaves;
+- to straighten the front knee more slowly on the way out (81° per second, and 97° in "Front knee forward");
+- to keep the hands clear of the body when the page changes the form halfway through another change: they go up to 26 mm into it for a moment.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -95,6 +102,17 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 14. **Way out of both folds:** it stops halfway with the hands on the thighs: at 45° from a chair, and at 30° from the blocks. The fastest part is 33° per second in Half Forward Fold, 26° in the modification of
    Standing Forward Fold, and 37° in its correct form, whose way out takes Wanda's 6 s. The hands cannot reach the thighs at the lowest point, so the torso rises while they travel back to them, the left hand just before the right.
    The lower back keeps a hollow of about 3 cm. The wrists bend back by up to 75° by our own measure, which reads up to about 4° less than a reviewer's. Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
+15. **Warrior I:** the front knee is at 122° over its ankle, and the back knee at 168°. The back foot is 91 cm (female) and 97 cm (male) behind, 19 cm beside the middle, and turned out 45°. The pelvis stays 16° open to the
+   back leg, and the chest turns back to the front by 12°, because Wanda asks for hips that face forward only as far as comfortable. The torso leans 1–2°.
+   The weight goes to the front foot first. The left foot steps back once, its toes land and stay, its heel comes down, and only then the front knee bends. The way out is the same in reverse. The hands rest on the sides of the hips.
+   The modification is her first one: the back foot is 54–58 cm behind, the front knee at 150°, and the right hand on a wall all the time. The wall is beside the figure, because one in front would be in the way of the front foot and knee.
+   It is beside the front leg, so that it never hides the figure. A note next to the pose says to stand close enough. It is not Wanda's text. The hand is a little above the height of the elbow, with the fingers forward, and always in front of the
+   shoulder: 2–3 cm at the start, and about 32–35 cm in the hold. The shoulder turns out by at most 79°, and the wrist bends back by at most 77° by our own measure.
+   In "Front knee forward" the knee is 3.5 cm ahead. Wanda's text also says "just over or slightly past the toes", which would be 16–19 cm. The number is the mild one, so the clip follows it.
+   In "Hips turned farther forward" the pelvis turns 10° more, and the chest keeps its direction. In "Ribs flaring" the arms are up at about 45°, because her text shows it in the optional version with raised arms. The correct form keeps the hands on the hips, so the
+   arms swing up when the learner changes the form (`swing()` in the player). The pelvis tips 6–7° and the ribs go 2–3 cm forward. Its mark is now the lower ribs and the lower back instead of the whole torso. On the way out the arms come down in two steps, in about 2 s. The way out takes 4.5 s instead of her 4 s, so that the step is calm.
+   A first version was refused: the back foot lifted a second time after its toes had landed, the hand on the wall was 12 cm behind the shoulder, which turned it out by up to 122°, the arms shrank when the page changed the form, and they came down too fast.
+   The check now finds the first three.
 
 ## For developers
 
