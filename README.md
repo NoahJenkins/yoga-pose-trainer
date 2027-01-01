@@ -48,6 +48,6 @@ To see Home and Progress with data, run `npm run sample-progress` and import the
 
 ## Animation review
 
-Claude signs off every clip against Wanda's checklist, in a separate session that Noah asks for, or a Codex subagent does when Noah asks for that. Clips without that approval stay in [review/](review/README.md), and the site leaves them out. `npm run review`
+Claude signs off every clip against Wanda's checklist, as a fresh subagent that did not build them. Codex reviews only performance and security. Clips without that approval stay in [review/](review/README.md), and the site leaves them out. `npm run review`
 shows the site with them, and `npm run review:render` draws the pictures for the review.
 `npm run review:pages` takes pictures of the pose page and the Study card in every state: every draft, loading, errors, and no clip.

@@ -15,7 +15,7 @@ import {
 
 /** Add 1 whenever the disclaimer in content/poses.md changes, so that everyone sees the new text. */
 const DISCLAIMER_VERSION = 1;
-/** Who signs off clips and pictures, by Noah's decisions of December 31, 2026 (Claude) and January 1, 2027 (Codex). */
+/** Who signs off clips and pictures: Claude, by Noah's decision. Codex did it once, for Cat–Cow on January 1, 2027, and that record stays. */
 const REVIEWERS = ["Claude", "Codex"];
 /** Emma's spec §11.5. */
 const SHORT_NOTE =

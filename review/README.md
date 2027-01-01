@@ -7,10 +7,10 @@ Clips and pictures without an approval are here, never in `public/`: `review/dat
 ## Who signs off
 
 Claude does, by Noah's decision of December 31, 2026. Wanda is an AI role: her text in `content/poses.md` stays the source for poses and
-safety, but she no longer signs off. Claude reviews the drafts in a separate session that Noah asks for.
-Since January 1, 2027 a Codex subagent may review them instead, when Noah asks for it. The agent that made a draft, and the
-factory's reviewers, never sign off and never invent an approval. An approval has the name of who really reviewed, `Claude` or `Codex`, and the reviewed hashes,
-never Wanda's name, and the build refuses any other name.
+safety, but she no longer signs off. Since January 1, 2027 a fresh Claude
+subagent reviews the drafts of every pose, without asking Noah each time. Codex reviews only performance and security. The agent that made a draft, and the
+factory's reviewers, never sign off and never invent an approval. An approval has the reviewer name `Claude` and the reviewed hashes,
+never Wanda's name, and the build refuses any other name, except `Codex` for its sign-off of Cat–Cow on that day.
 
 ## For the reviewer
 
@@ -70,9 +70,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 An approved clip needs its own pictures for people who prefer less motion: poster, thumbnail, and one still for each keyframe, or the
 `stillUrl` of a modification or wrong form. The placeholder does not count.
 
-To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude` or `Codex`) and
+To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude`) and
 `contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures, which also need `stillsReviewedBy`.
 Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, note, pictures, or equipment
-change, the build fails until Claude or Codex has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
+change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
 not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.
