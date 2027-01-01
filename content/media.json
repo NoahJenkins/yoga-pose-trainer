@@ -1821,7 +1821,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/triangle-pose__modified-male.bin",
-            "contentHash": "960d61e67f52ca66327cb0ea7715c6eb4f3455757ffa8dc596be3ff213157c0e",
+            "contentHash": "b224917e061ae621439332f61e201733bc4a544d6c9a52734ae2943ec2957987",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1840,7 +1840,7 @@
               "chair",
               "block"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Put the block in the middle of the seat."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Lay the block on its wide side, with all of it on the seat, a few centimeters behind the front edge."
           }
         ]
       },
@@ -1904,7 +1904,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/triangle-pose__modified-female.bin",
-            "contentHash": "598d622f7f146d483047b98d717809f617f03f81a216cc9657412c483a9fd2ea",
+            "contentHash": "18c6287580d027e54c0d58797d3e165962166b6476fe2530cb1f1b3a2d5a4131",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1923,7 +1923,7 @@
               "chair",
               "block"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Put the block in the middle of the seat."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Lay the block on its wide side, with all of it on the seat, a few centimeters behind the front edge."
           }
         ]
       }

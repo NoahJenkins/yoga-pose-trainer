@@ -573,7 +573,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Rounding the spine and collapsing toward the floor.
   - Holding the breath while balancing.
 - **modifications**:
-  - Shorten your stance and put the lower hand on a block on a chair seat so the torso stays higher.
+  - Put the lower hand on a block on a chair seat so the torso stays higher.
   - Put the upper hand on your hip instead of raising it.
 - **contraindications**:
   - Avoid or modify if: you have a heart condition, high or low blood pressure, glaucoma, or a retinal condition; use a high support, keep the upper hand on the hip, and rise slowly.

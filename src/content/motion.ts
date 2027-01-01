@@ -290,7 +290,7 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "bentKnee", from: 155, to: 170, text: "the front knee is softer" },
     { what: "straightKnee", from: 165, to: 175, text: "the back knee is almost straight, but soft" },
     { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
-    { what: "stance", from: 0.75, to: 0.95, text: "the stance is shorter" },
+    { what: "stance", from: 0.9, to: 1.1, text: "the stance is as wide as in Warrior II" },
     { what: "chestUp", from: 3, to: 15, text: "the chest opens partly upward" },
   ],
   "triangle-pose__chest-leaning-down": [

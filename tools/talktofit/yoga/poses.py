@@ -415,22 +415,23 @@ def mid(a, b, share):
     return a.but(**{name: lerp(getattr(a, name), getattr(b, name), share) for name in ('lean', 'pside', 'side', 'twist', 'bend', 'nod')})
 
 OVER, DOWN = .5, (.55, -1, .35)
-def triangle(f, wide=1.2, height=.45, front=170, side=8, twist=14, side_to=lambda key: key, wrong=lambda key: key):
+def triangle(f, wide=1.2, height=.45, front=170, side=8, twist=14, ahead=.20, elbow=164, side_to=lambda key: key, wrong=lambda key: key):
     """The right foot (L) is in front, towards -x, the chest opens to +z, and the stance stays. The pelvis tilts over the front leg, and the right hand comes down on a support on the inside of the shin, straight below the shoulder when seen from the front."""
     hands = on_hips(f); feet = dict(L=Flat(-wide / 2, 0, -90), R=Flat(wide / 2, .07, -8)); across = lambda w: 100 * (w['wristL'] - w['shoulderL'])[0]
-    make = lambda x, y, tilt, at: Key(feet=feet, hands=dict(hands, L=Palm(at, .20, y=height, clear=.09)), hips=(x, y, .015), turn=-15, lean=3, pside=tilt, side=side, twist=twist, bend=2, nod=-3, breath=(-.8, .6))
-    held = fit(f, make, (.05, .68, 42, -wide / 2 + .15), {'kneeL': front, 'kneeR': 172, across: 0, 'elbowL': 164})
+    make = lambda x, y, tilt, at: Key(feet=feet, hands=dict(hands, L=Palm(at, ahead, y=height, clear=.09)), hips=(x, y, .015), turn=-15, lean=3, pside=tilt, side=side, twist=twist, bend=2, nod=-3, breath=(-.8, .6))
+    held = fit(f, make, (.05, .68, 42, -wide / 2 + .15), {'kneeL': front, 'kneeR': 172, across: 0, 'elbowL': elbow})
     straight = lambda key: fit(f, lambda x, y: key.but(hips=(x, y, .015)), (.05, .75), {'kneeL': max(front, 170), 'kneeR': 172})      # both legs are almost straight while the trunk is up
     start = straight(Key(feet=feet, hands=hands, turn=-15, twist=3, bend=4, nod=-4)); c, s = np.cos(np.radians(12)), np.sin(np.radians(12))
     reach = straight(start.but(hands=dict(hands, L=Free((c, -.03, s), (s, -.45, -c), 10, 172)), pside=6, side=3, twist=6))
     # Halfway, the arm points down to the seat, so that the hand arrives from above and the trunk never waits for it.
     over = straight(mid(reach, held, OVER).but(hands=dict(hands, L=Free(DOWN, (.3, -.3, -1), 14, 172))))
     low, high, sd = ('R', 'L', -1) if side_to is mirrored else ('L', 'R', 1); x, z = sd * held.hands['L'].x * f.S, held.hands['L'].z * f.S
-    support = [('chair', props.chair(x, z + .095, back=1, open=True))] + ([('block', props.block(x, z, .15, y=.45, turned=True))] if height > .45 else [])
+    # The chair is as near to the leg as the thigh and shin let it. The block lies on its wide side, all of it well behind the front edge of the seat.
+    support = [('chair', props.chair(x, z + .095 - (ahead - .20) * f.S, back=1, open=True))] + ([('block', props.block(x, z, .10, y=.45))] if height > .45 else [])
     turned = lambda *moments: [Moment(seconds, side_to(key)) for seconds, key in moments]
     return Clip(turned((2, start), (3, reach), (2, over), (2, wrong(held))), 8, turned((1.5, over), (1.4, reach), (2.1, start)),
                 [(0, 'inhale'), (1, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale'), (20, 'exhale')],
-                props=support, note=CHAIR_NOTE + (' Put the block in the middle of the seat.' if height > .45 else ''), soft_hips=True, camera=(-20 * sd, 10), compact=True,
+                props=support, note=CHAIR_NOTE + (' Lay the block on its wide side, with all of it on the seat, a few centimeters behind the front edge.' if height > .45 else ''), soft_hips=True, camera=(-20 * sd, 10), compact=True,
                 sides={('Hamstrings', 'stretched'): low, ('Obliques', 'working'): low, ('Obliques', 'stretched'): high})
 
 @pose('triangle-pose', modification=0, rig='palm-bend-spine')
@@ -438,5 +439,5 @@ def triangle_pose(f):
     def down(key):
         """The chest turns to the floor and the back rounds. The legs, the pelvis, and the hand stay, and the shoulder goes as far to the hand as the arm needs."""
         return fit(f, lambda out: key.but(twist=key.twist - 10, bend=key.bend + 7, shoulders=dict(key.shoulders, L=(out, 0, 0))), (.015,), {'elbowL': 164})
-    return {'': triangle(f), '__left': triangle(f, side_to=mirrored), '__modified': triangle(f, 1.0, .60, 160, side=5),
+    return {'': triangle(f), '__left': triangle(f, side_to=mirrored), '__modified': triangle(f, height=.55, front=160, side=4, ahead=.22, elbow=160),
             '__wrong__chest-leaning-down': triangle(f, wrong=down)}
