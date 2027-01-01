@@ -14,7 +14,7 @@ never Wanda's name, and the build refuses any other name, except `Codex` for its
 
 ## For the reviewer
 
-Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose and Child's Pose at commit 936cb69; Downward-Facing Dog
+Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose at commit 936cb69; Downward-Facing Dog
 and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3.
 Their files are in `public/`, and their sheets stay here.
 
@@ -24,8 +24,11 @@ earlier version, whose shoulders went behind the wrists in Cat. To watch if this
 Signed off by Claude on January 1, 2027: Tabletop, all forms and pictures on both bodies, at commit 8a19b84. It is on the same body as Cat–Cow. To watch if it changes:
 the trunk comes up in 2.1–2.4 s on the way out, and the reviewer asks not to make that faster.
 
-**Waiting for review:** Child's Pose, all forms and pictures on both bodies, in place of the version that was signed off on December 31, 2026. In that one the hands moved
-1–3 cm between hands and knees and the held pose, and dragged over the floor by 8–10 mm.
+Signed off by Claude on January 1, 2027: Child's Pose, all forms and pictures on both bodies, at commit 06ffaab, in place of the version of December 31, 2026. In that one the
+hands moved 1–3 cm between hands and knees and the held pose, and dragged over the floor by 8–10 mm. For its next change the reviewer asks to move the hips back before the
+first hand lifts, as in Tabletop, and not to make the way out faster.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
