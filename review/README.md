@@ -45,6 +45,12 @@ Signed off by Claude on January 1, 2027: Warrior I, all forms, pictures, and the
 - to straighten the front knee more slowly on the way out (81° per second, and 97° in "Front knee forward");
 - to keep the hands clear of the body when the page changes the form halfway through another change: they go up to 26 mm into it for a moment.
 
+Signed off by Claude on January 1, 2027: Extended Triangle Pose, all forms, pictures, and notes on both bodies, at commit bb5686f. For its next change the reviewers ask
+- to say in the note that the seat is firm and flat, that the chair stands on the side that the chest faces, and that its back is away from the learner; and to turn the block so that the fingers rest on it too;
+- to move the arm in one smooth way to the seat and back: the elbow bends and stretches twice, and it is fastest (133–140° per second) when the hand comes back to the hip;
+- to keep the elbow of the resting arm at 170° or less in the default form, where the breath stretches it to 173–174°, as the modification does;
+- to spread the way up more evenly, never faster; to lay the fingertips of the upper hand on the hip; and to mark the upper back in the wrong form too.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -113,6 +119,16 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    arms swing up when the learner changes the form (`swing()` in the player). The pelvis tips 6–7° and the ribs go 2–3 cm forward. Its mark is now the lower ribs and the lower back instead of the whole torso. On the way out the arms come down in two steps, in about 2 s. The way out takes 4.5 s instead of her 4 s, so that the step is calm.
    A first version was refused: the back foot lifted a second time after its toes had landed, the hand on the wall was 12 cm behind the shoulder, which turned it out by up to 122°, the arms shrank when the page changed the form, and they came down too fast.
    The check now finds the first three.
+16. **Extended Triangle Pose:** Wanda's text put the hand on a high block with the torso 35–45° above horizontal. Both cannot be true with straight legs: a block of 23 cm gives only 15–24°. As in Half Forward Fold, the default keeps her
+   number, which is the milder range, and the hand is on the seat of a chair (45 cm). The torso is at 39° (female) and 44° (male). Keyframe 3, the first cue, the wrong form, and the alt text now say chair. No safety wording changed.
+   The stance is as wide as in Warrior II and stays, so no foot steps. The knees are at 170° and 172°. The pelvis is open to the back leg, the chest turns up by about 7°, and the left hand stays on the hip.
+   The chair stands on the chest side of the shin, with its back away from the figure. Its back is an open frame, so that the hand and the front leg stay visible. A note says to use a stable chair without wheels where it cannot slide. It is not Wanda's text.
+   The modification is her first one, raised in the same way: a block on its wide side (10 cm high) on the seat, and a front knee of 160°. The torso is then at 52° (female) and 55° (male), about 12° higher. Its text now says so, and the note says where the block lies.
+   A first version was refused: the block stood on its narrow side at the very front edge of the seat, and the note said "in the middle". Now all of it is on the seat, about 6 cm behind the front edge. A shorter stance would bring the torso down again, so the stance stays.
+   Her second one, the upper hand on the hip, is already in every form.
+   In "Chest leaning down" the chest turns about 14–15° to the floor and the back is 6° rounder. The legs, the pelvis, and the hand stay.
+   On the way in and out the arm points down to the seat halfway, so that the trunk never waits for the hand. The trunk turns by at most 30° per second.
+   The obliques of the lower side work, because they turn the chest up, and those of the upper side stretch. The hamstrings of the front leg stretch.
 
 ## For developers
 

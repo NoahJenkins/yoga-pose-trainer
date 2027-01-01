@@ -729,6 +729,96 @@
     "from": "e62c14ef7a13b04b326cb9752f788e1d9ddb81403d54ad5e93f32f471084a5b2",
     "file": "db1c1fcfaad4a98e5c2423b267ed9c3d3f141fe3751620b27e797b63c80fdf8d"
   },
+  "poses/triangle-pose/female/keyframe-1.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "ce51183366344d94b0b205ba3547f4c1d21414c61799facbbc4f7043053e803c",
+    "file": "3b33c40ef8f365de8d7338c517caa3723835e091294b5d1a2962dada2678419f"
+  },
+  "poses/triangle-pose/female/keyframe-2.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "a8e8ab7cda341c3963a67e5b0b38d05d41719b15c7314b20dc10c41415304e09",
+    "file": "1fd3af19c8ba49cc5ad7832684b7c6e1a7403072544e3eea8c0e0dfba42de171"
+  },
+  "poses/triangle-pose/female/keyframe-3.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "b61b9dee830d845fe7a5dcb5a98b29b87354bb3405003396fc5a2dd48187ac0b",
+    "file": "72923f41a5934c205abe16079fc33ca8c7d049dc2249b3a245ba2ebe901a2d14"
+  },
+  "poses/triangle-pose/female/keyframe-4.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "c255d3d4e86612cccfc004e0b886072b9a6e974ef339b93b1c10335710958b8b",
+    "file": "4a02150f23478b3d0c485f34cd3f78ef64af853868c7014704738785f0609dfe"
+  },
+  "poses/triangle-pose/female/keyframe-5.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "2938a8084aa8120e5963bd998f26c813a7b4294a07e2b461f0a545745e688893",
+    "file": "7d10a2b131c480d848fd23e2bd4a963ec8f7d3b5a81352bf2d834de3ba059a88"
+  },
+  "poses/triangle-pose/female/modification-1.webp": {
+    "clip": "18c6287580d027e54c0d58797d3e165962166b6476fe2530cb1f1b3a2d5a4131",
+    "from": "3ff231cca578c2e9c9074b8b6d7e4022f73f47e59f2486f4881d7e93654bbe8c",
+    "file": "b6c719843bd63a648c95f720bfc198f8db4ad4bf185c811e3e5585cdefe7b63f"
+  },
+  "poses/triangle-pose/female/poster.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "c255d3d4e86612cccfc004e0b886072b9a6e974ef339b93b1c10335710958b8b",
+    "file": "4a02150f23478b3d0c485f34cd3f78ef64af853868c7014704738785f0609dfe"
+  },
+  "poses/triangle-pose/female/thumbnail.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "1c658a4046b4d86cd5cb91ab4935375488d241784d10423fd2dd55fbb0291de5",
+    "file": "97f3da1cc4847e09421414286c9d71accf726179b48b4550863251246d1aafcb"
+  },
+  "poses/triangle-pose/female/wrong-chest-leaning-down.webp": {
+    "clip": "180404417dc64aa44ea231f979b1c961b8cb14bc2f9ee81832ab134fa8316864",
+    "from": "1b9735a7d26e7a634f3ad24c3e1cabdf8230ac4a28224ad276a1229c3eae4f4c",
+    "file": "4ee0e6dbf3dda7276a7882d6387ac39f5d8f4efd8ed8161e32489eda5f664542"
+  },
+  "poses/triangle-pose/male/keyframe-1.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "11391461b918a3f599f5f539e4912f6c6a55207a63d2cbd4a13939cea98ff18d",
+    "file": "08ba4391dbc69aa3475344c86a8dfb4a1ed486dda7a2c407ce96d0ace9e3c374"
+  },
+  "poses/triangle-pose/male/keyframe-2.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "8ef19eae1ed476de3195d9bb55f04f9cd8659a14bf7c023f3760221509a8d394",
+    "file": "7dd7ef9f5bb79b039b1359a711030e4bc2c63ac9d4b3045aa9c5638caf5fd9ca"
+  },
+  "poses/triangle-pose/male/keyframe-3.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "5de482ad3a7a9d6bba1aec0ec42b7ed09731d0439da7de2b5d8559d88f2cb16d",
+    "file": "87425df971d31789096c3ef2f36d55d99037c37f87214a2edd833018c4c90257"
+  },
+  "poses/triangle-pose/male/keyframe-4.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "a2bf3c0aea2a5aa1cf2b052fb12ca19e06d3b82932c07afc1d40a303e878df11",
+    "file": "1a7d448f9b9835aba2ee91fd7757a14b6c89faf68ab36536ca56bb64a60e6b13"
+  },
+  "poses/triangle-pose/male/keyframe-5.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "aaa9932e42cdab9aebe5d849a550cd6bef907588b62abaef20db7e7986bce42a",
+    "file": "ef5e3571a744b055ef21b893637eccf4a7cd37636914c3c5c5691fcdcf4ae264"
+  },
+  "poses/triangle-pose/male/modification-1.webp": {
+    "clip": "b224917e061ae621439332f61e201733bc4a544d6c9a52734ae2943ec2957987",
+    "from": "e3664a8bfb2339fd97780c73fe59fa34cccd1252d2a2e50c4ac55c5afdf8f47c",
+    "file": "67ed9030420b2b615aa177fba70b6ddb8d3f4d7414fd1e80fc08939e1f5120cd"
+  },
+  "poses/triangle-pose/male/poster.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "a2bf3c0aea2a5aa1cf2b052fb12ca19e06d3b82932c07afc1d40a303e878df11",
+    "file": "1a7d448f9b9835aba2ee91fd7757a14b6c89faf68ab36536ca56bb64a60e6b13"
+  },
+  "poses/triangle-pose/male/thumbnail.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "c18def9e3efcb9fa66d5fd2cd4723b5f520479a33040cf76ac3b56e712859318",
+    "file": "b791c73d8eca944e622ff4768870836909ad66b0c8d86581e290a5f9fe5b2ccb"
+  },
+  "poses/triangle-pose/male/wrong-chest-leaning-down.webp": {
+    "clip": "60b8c341441b32b820e673d710c60e8fff1c687395ba26910192d08219d21b35",
+    "from": "f9a5b6dc28fbf840c505f3b94bcb7164a2062951e9ab011501e4669fcf847a66",
+    "file": "aad859b1e70d02cf95ec5b8619f8783584d6eb9368314227cb2b8b9ca34ae2f6"
+  },
   "poses/warrior-i/female/keyframe-1.webp": {
     "clip": "fae54e4f2acee3489359a53d32ea0485384c2b199a35809c9687e2a096a4ab62",
     "from": "c3162a9a202609754b662d011a919c175d926e801864503d56a0302fee5b895a",
@@ -1528,6 +1618,86 @@
     "clip": "775872e25139afd6d5a2adc5f608979fa92156980a653cdb24f559152377bcfd",
     "from": "7b4b83ef2e2e73075aa4bd15b89914b3820b2af0558ef7c36c12c12decff6356",
     "file": "45098ddcefea7dc4a99359f54fd642ce7b0ca79d36b5306053f04746b506d995"
+  },
+  "sheets/triangle-pose-female-loop.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "5c2fe6c58c814a9b8ac76c7faa3a6b4e9eb434f7494c21ecb7a6f62ff5c4dfa0",
+    "file": "071b2a495c982af1a5ee5a25e852d59fcbfae92b2e07bb257d72131bcd0397de"
+  },
+  "sheets/triangle-pose-female.webp": {
+    "clip": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+    "from": "ba6e933d14a05ee9303b0f180198a4362f61890bc80adcaef39f33cf082b75ae",
+    "file": "0371481e4a17055a0f9035cb617b0cc70c6e17d6a6ab61a668c11405e3b0d729"
+  },
+  "sheets/triangle-pose-male-loop.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "12869299da6282430cd9da7caca36db38f06ae39c87c1c604dbb51af15f779fa",
+    "file": "cec7823216115372a48fff09cef836b83e86eb6df5f770b7562e4802e5944e0a"
+  },
+  "sheets/triangle-pose-male.webp": {
+    "clip": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+    "from": "f51148538b30dffb99764b8ab196ca8cf35a5b49c182cd21d1fa21d08682d82d",
+    "file": "fff89c5f990266a2ddf40bcd26e38b1a0a64c60f39835839b90d36144413fcd2"
+  },
+  "sheets/triangle-pose__left-female-loop.webp": {
+    "clip": "4cb2cac69be328f2953ca675d293fc7508bb6f67ae21760db9af460a2c468f95",
+    "from": "c075168dd8954adb9bfabca3925a800af3b0e9851f03508fc10312666812ddc1",
+    "file": "9570fcc737134c94404ba051074cdff78bca5ea483340f4127f8b0beee35b1f0"
+  },
+  "sheets/triangle-pose__left-female.webp": {
+    "clip": "4cb2cac69be328f2953ca675d293fc7508bb6f67ae21760db9af460a2c468f95",
+    "from": "e1dede8d3c6428eda092697632cb142a7bd668b6e050fc2d5d9179f02e53e020",
+    "file": "69f4afec4e70785dfe0365926713cb1aceb44303b9c6e1c450f3cb1478efc2e3"
+  },
+  "sheets/triangle-pose__left-male-loop.webp": {
+    "clip": "ed3e3987022aaa010acf1bd822c3295569d3c1d3821904748f9dc7ee6906a3ce",
+    "from": "43979d64434e4291d9c11abbf37370ac03843e4999b98ad09437a0daca8a9a05",
+    "file": "3496f4b4b60dc2ba5665ce34ee5d8b4e008855ff23995836314ac1d6b11edea3"
+  },
+  "sheets/triangle-pose__left-male.webp": {
+    "clip": "ed3e3987022aaa010acf1bd822c3295569d3c1d3821904748f9dc7ee6906a3ce",
+    "from": "4ac105501c868c867d8c3c2a146df1e8e8d0776e740ac98786e69a3200995082",
+    "file": "988692f83a4ce5679aa08f7f0a64a339a8c1e20e89d523aebb5c796d683f915f"
+  },
+  "sheets/triangle-pose__modified-female-loop.webp": {
+    "clip": "18c6287580d027e54c0d58797d3e165962166b6476fe2530cb1f1b3a2d5a4131",
+    "from": "f2a5d638d2aea855e429afa9a1d97a32232c8a1c1ab42d4d298c780d866bf112",
+    "file": "d605759e96678111e758054159970372884a82911418bd2a801d7a71ef25bb02"
+  },
+  "sheets/triangle-pose__modified-female.webp": {
+    "clip": "18c6287580d027e54c0d58797d3e165962166b6476fe2530cb1f1b3a2d5a4131",
+    "from": "9925298baed8e6842ba60971692f6e2efeea36afa9359ec027a3fb8791d9ae02",
+    "file": "b1c88da49468983e106afe3382993bbdfdd0f649078f9ffca23770ada4b2a2e8"
+  },
+  "sheets/triangle-pose__modified-male-loop.webp": {
+    "clip": "b224917e061ae621439332f61e201733bc4a544d6c9a52734ae2943ec2957987",
+    "from": "52f8d49601c4cdf15399134089b89dc3188574e96167ea64d47004c57367bba6",
+    "file": "b4f1b9bdf949c3ad0294ef9af0ca65f8644679664a8baef948487b2087efb71b"
+  },
+  "sheets/triangle-pose__modified-male.webp": {
+    "clip": "b224917e061ae621439332f61e201733bc4a544d6c9a52734ae2943ec2957987",
+    "from": "19cc72574e1330eb8bbae94df5000c8e9dec8aabdc01c036dcb8136362219450",
+    "file": "25713ec618feccc24cfdd6d31864a90c550b3937728ab5ba3fc28d8cc9fcff55"
+  },
+  "sheets/triangle-pose__wrong__chest-leaning-down-female-loop.webp": {
+    "clip": "180404417dc64aa44ea231f979b1c961b8cb14bc2f9ee81832ab134fa8316864",
+    "from": "6ba3b657d4e9ade23a40becddf6ae3d61def51e92a0ee8a8eb40101c715e73f6",
+    "file": "b3c54a064a330deaa6cb7daecfe4c6897403ba6ec6a2aa2473cacef49bd74a89"
+  },
+  "sheets/triangle-pose__wrong__chest-leaning-down-female.webp": {
+    "clip": "180404417dc64aa44ea231f979b1c961b8cb14bc2f9ee81832ab134fa8316864",
+    "from": "3124065962a859d939c88fc1810274eddfd63f43429e1d59a6f6fb75946bbfc0",
+    "file": "f74cba9d914fd440cea3a59fd650a83bb89cbb04c6ca625694bcc32b17871cef"
+  },
+  "sheets/triangle-pose__wrong__chest-leaning-down-male-loop.webp": {
+    "clip": "60b8c341441b32b820e673d710c60e8fff1c687395ba26910192d08219d21b35",
+    "from": "e90a40054faafe6026d8f2e4f1b516618c57cc23c14eb8e06276fa21b440442e",
+    "file": "ed8a291d1dfb664547c4560efc8eb8e5147e5d71b2942d3459b0f3a9593af4b7"
+  },
+  "sheets/triangle-pose__wrong__chest-leaning-down-male.webp": {
+    "clip": "60b8c341441b32b820e673d710c60e8fff1c687395ba26910192d08219d21b35",
+    "from": "ee70a439b0c49ed6f2c76ed908e7d954d813a875801c74d9c50675447329fbf9",
+    "file": "1540d15cb91d42966ae5178bd2e2762ec872b5b2215828663f08f33c9d0a2727"
   },
   "sheets/warrior-i-female-loop.webp": {
     "clip": "fae54e4f2acee3489359a53d32ea0485384c2b199a35809c9687e2a096a4ab62",

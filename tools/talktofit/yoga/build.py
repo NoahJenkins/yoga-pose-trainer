@@ -171,7 +171,8 @@ def contacts(motion):
 NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
-           'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+           'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
+           'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
@@ -190,6 +191,10 @@ def measured(motion, id):
     def over(w, k):
         """How far the trunk leans towards the front foot."""
         t = w['neck'] - w['hips']; ahead = flat(w['ankle' + k] - w['hips']); return np.degrees(np.arctan2(t @ ahead / np.linalg.norm(ahead), t[1]))
+    def chest_up(w):
+        """How far the chest is turned up around the line of the trunk, when that leans to the side. Below 0 it looks to the floor."""
+        _, along, front = w['chest'].T; level = np.cross(along, np.array([0, 1., 0])); level /= np.linalg.norm(level); level *= np.sign(level @ front)
+        return np.degrees(np.arcsin(np.clip(front @ np.cross(along, level) * np.sign(np.cross(along, level)[1]), -1, 1)))
     @cache
     def feet():
         """How high the lowest point of each heel is, and how far the kneecap is ahead of the tips of the toes, along the foot."""
@@ -212,7 +217,7 @@ def measured(motion, id):
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), depth=lambda: span([w['hips'][1] for w in held], 4),
         kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
-        shoulderTurn=lambda: span(outward(motion), 1),
+        chestUp=lambda: span([chest_up(w) for w in held], 1), shoulderTurn=lambda: span(outward(motion), 1),
         armsUp=lambda: span([np.degrees(np.arcsin((w['wrist' + k] - w['shoulder' + k])[1] / np.linalg.norm(w['wrist' + k] - w['shoulder' + k]))) for w in held for k in 'LR'], 1),
         hipsTurned=lambda: span([abs(np.degrees(np.arctan2(*w['pelvis'][[0, 2], 2]))) for w in held], 1), overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
     return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1),

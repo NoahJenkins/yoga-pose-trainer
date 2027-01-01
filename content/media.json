@@ -229,7 +229,25 @@
         "reviewHash": "1be29fcf010ffda85ceffcb8cef353c5a67436ece04d318769e3ccd27a5300c1"
       }
     },
-    "triangle-pose__chest-leaning-down": { "region": "chest" },
+    "triangle-pose__chest-leaning-down": {
+      "region": "chest",
+      "male": {
+        "stillUrl": "/poses/triangle-pose/male/wrong-chest-leaning-down.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/triangle-pose__wrong__chest-leaning-down-male.bin",
+        "contentHash": "60b8c341441b32b820e673d710c60e8fff1c687395ba26910192d08219d21b35",
+        "reviewedBy": "Claude",
+        "reviewHash": "0edeac7198c19119d506b70ee0b05d4574c523560c852a40503b994bb137fa18"
+      },
+      "female": {
+        "stillUrl": "/poses/triangle-pose/female/wrong-chest-leaning-down.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/triangle-pose__wrong__chest-leaning-down-female.bin",
+        "contentHash": "180404417dc64aa44ea231f979b1c961b8cb14bc2f9ee81832ab134fa8316864",
+        "reviewedBy": "Claude",
+        "reviewHash": "8b463c6ee7f71041cb280539e7d1135b2f48da4348025ff69a2ad6a3b79022a4"
+      }
+    },
     "standing-forward-fold__legs-straightened": {
       "region": "knees",
       "male": {
@@ -1744,6 +1762,190 @@
         "reviewedBy": "Claude",
         "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20",
         "stillsReviewHash": "8f5d20587010084f81de4f947cdef06675c38d785e7dde582d7e5b0fc8554664"
+      }
+    },
+    "triangle-pose": {
+      "male": {
+        "posterUrl": "/poses/triangle-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/triangle-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/triangle-pose/male/keyframe-1.webp",
+          "/poses/triangle-pose/male/keyframe-2.webp",
+          "/poses/triangle-pose/male/keyframe-3.webp",
+          "/poses/triangle-pose/male/keyframe-4.webp",
+          "/poses/triangle-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/triangle-pose-male.bin",
+        "contentHash": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/triangle-pose__left-male.bin",
+          "contentHash": "ed3e3987022aaa010acf1bd822c3295569d3c1d3821904748f9dc7ee6906a3ce",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 660
+            }
+          },
+          "props": [
+            "chair"
+          ],
+          "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+          "reviewedBy": "Claude",
+          "reviewHash": "ae5ca17a0ffef9e09cd877bba37d62d3045f73398abe2c203f33f90bda7a1908"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/triangle-pose/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/triangle-pose__modified-male.bin",
+            "contentHash": "b224917e061ae621439332f61e201733bc4a544d6c9a52734ae2943ec2957987",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "chair",
+              "block"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Lay the block on its wide side, with all of it on the seat, a few centimeters behind the front edge.",
+            "reviewedBy": "Claude",
+            "reviewHash": "187d49e288d7ce5f20717e6d32d66facefb1781f9c7fdf5833465385f648556d"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "ae5ca17a0ffef9e09cd877bba37d62d3045f73398abe2c203f33f90bda7a1908",
+        "stillsReviewHash": "a93cd913ec2b01a06189e10373a33fb1bf83da37596a217aed4719114402a0a4"
+      },
+      "female": {
+        "posterUrl": "/poses/triangle-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/triangle-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/triangle-pose/female/keyframe-1.webp",
+          "/poses/triangle-pose/female/keyframe-2.webp",
+          "/poses/triangle-pose/female/keyframe-3.webp",
+          "/poses/triangle-pose/female/keyframe-4.webp",
+          "/poses/triangle-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/triangle-pose-female.bin",
+        "contentHash": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/triangle-pose__left-female.bin",
+          "contentHash": "4cb2cac69be328f2953ca675d293fc7508bb6f67ae21760db9af460a2c468f95",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 660
+            }
+          },
+          "props": [
+            "chair"
+          ],
+          "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+          "reviewedBy": "Claude",
+          "reviewHash": "a99f395fee1fde8a5d1cd4ac1dbf4d783093d5e5a1de033c06642db0f1f8d87f"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/triangle-pose/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/triangle-pose__modified-female.bin",
+            "contentHash": "18c6287580d027e54c0d58797d3e165962166b6476fe2530cb1f1b3a2d5a4131",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "chair",
+              "block"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Lay the block on its wide side, with all of it on the seat, a few centimeters behind the front edge.",
+            "reviewedBy": "Claude",
+            "reviewHash": "0c3f355840c4cc6b8033bdfae349286fbc70222a9aee5db6c7266e865b821305"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "a99f395fee1fde8a5d1cd4ac1dbf4d783093d5e5a1de033c06642db0f1f8d87f",
+        "stillsReviewHash": "6b7cf2bf9d428c4a650bbc4d5ea40d6c5c7c0700f36d21cbcdb066488eb4a8ea"
       }
     }
   }

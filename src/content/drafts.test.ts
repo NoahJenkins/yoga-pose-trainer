@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(["warrior-i", "warrior-ii"].includes(id));
+      expect(mirrored).toBe(["warrior-i", "warrior-ii", "triangle-pose"].includes(id));
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -439,6 +439,17 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(pose.steps.map((_, i) => at(keyframeFrame(pose, record, i))).slice(1)).toEqual(["inhale", "exhale", "inhale"]);
   });
 
+  it("wants the other hand on the chair on the other side of Triangle", () => {
+    const pose = drafts.find(({ id }) => id === "triangle-pose")!;
+    const open = (record: { animationUrl?: string }) => readClip(read(record.animationUrl!)!.bytes.slice().buffer);
+    const left = clipRecord(pose, "male", "mirrored")!;
+    const clip = open(left);
+    const check = () => checkMotion({ poseId: pose.id, clip, rig: rigOf(clip.header.rig), clips: left.clips!, mirrorOf: open(pose.media) }, some(left.clips!.hold.startFrame, [])).join("\n");
+    expect(check()).toBe("");
+    clip.header.contacts = clip.header.contacts!.filter(([part]) => part !== "handR");
+    expect(check()).toMatch(/handR must support the body/);
+  });
+
   it("finds a back foot that steps twice, as in the first version of Warrior I", () => {
     const hop = (header: ClipHeader) => header.contacts!.forEach((contact) => {
       if (contact[0] === "ballR") contact[3] = contact[3].flatMap(([from, to]): [number, number][] => (from > 100 && from < 300 ? [[from, from + 1], [180, to]] : [[from, to]]));
@@ -498,6 +509,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["chair-pose__weight-toward-toes", "1–2 cm"],
     ["chair-pose__ribs-flaring", "2–3 cm"],
     ["half-forward-fold__upper-back-rounded", "10–15°"],
+    ["triangle-pose__chest-leaning-down", "10–15°"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
@@ -518,7 +530,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(19);
+    expect(withNumber).toHaveLength(20);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
