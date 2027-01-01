@@ -27,7 +27,7 @@ interface Support {
   steps?: Limb[][];
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
-  /** How close a prop must be that the body does not touch, such as the wall behind Extended Side Angle. */
+  /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
   near?: number;
 }
 
@@ -69,7 +69,7 @@ export const REQUIRED: Record<string, Support & {
   "extended-side-angle": {
     ends: pair("heel", "ball"),
     hold: pair("heel", "ball"),
-    modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball"), near: 0.09 },
+    modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball"), near: 0.07 },
   },
 };
 
@@ -311,6 +311,7 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
     { what: "straightKnee", from: 165, to: 175, text: "the back knee is softly straight" },
     { what: "kneeAhead", from: -0.02, to: 0.02, text: "the front knee is over the ankle" },
+    { what: "kneePast", from: -0.02, to: 0.02, text: "the front knee never goes past the ankle, on the way in and out too" },
     { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
     { what: "stance", from: 0.75, to: 0.95, text: "the stance is as wide as both knees allow" },
     { what: "chestUp", from: 3, to: 15, text: "the chest opens to the side" },
@@ -321,6 +322,8 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "bentKnee", from: 130, to: 150, text: "the bend is shallower" },
     { what: "straightKnee", from: 165, to: 175, text: "the back knee is softly straight" },
     { what: "kneeAhead", from: -0.09, to: 0.02, text: "the front knee is not past the ankle" },
+    { what: "kneePast", from: -0.02, to: 0.02, text: "the front knee never goes past the ankle, on the way in and out too" },
+    { what: "handAbove", from: 0.03, to: 0.12, text: "the hand is above the kneecap" },
     { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
     { what: "chestUp", from: 3, to: 15, text: "the chest opens to the side" },
   ],
@@ -329,6 +332,7 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
     { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee stays in line" },
+    { what: "kneePast", from: -0.02, to: 0.02, text: "the front knee never goes past the ankle, on the way in and out too" },
   ],
 };
 

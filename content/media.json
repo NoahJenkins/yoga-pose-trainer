@@ -396,13 +396,13 @@
         "stillUrl": "/poses/extended-side-angle/male/wrong-chest-turning-downward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-male.bin",
-        "contentHash": "a9ae0d5482c6ff484f77580d9621fe30948f66ece7209391fdbe6999aceed933"
+        "contentHash": "17467b1bdf1e792d8f777b21ae876920a7e637523df2c67fe5d965e872be9376"
       },
       "female": {
         "stillUrl": "/poses/extended-side-angle/female/wrong-chest-turning-downward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-female.bin",
-        "contentHash": "c04b595be8972724cfab3fa75088b56c645cba86967d8c1f8c6794f424d269b3"
+        "contentHash": "c71fa6785b9954d2801d0728f582b9e9cefb0c233a66a4ebb53a43ad9c87f095"
       }
     },
     "wide-legged-forward-fold__stance-a-little-too-wide": { "region": "hips" },
@@ -1975,7 +1975,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/extended-side-angle-male.bin",
-        "contentHash": "a0840b557f75bb3560ba913d6e6ac2348f8ef34469f547ca0c9f903412424bdc",
+        "contentHash": "ccb4c4ee11391f74cdf3f55b7378a9e2d2d1ac22beed0bbfa8b7532926e6ca9f",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -1994,7 +1994,7 @@
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/extended-side-angle__left-male.bin",
-          "contentHash": "cdc9d247a16a8c62baf9e38461ef313fcd4c6b852201b560f14bc7dc6b4566c9",
+          "contentHash": "463b32acc08c7a0b7d5fd7374e2c9043d1fc6bc3236c96363a9caa641032d206",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -2017,7 +2017,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/extended-side-angle__modified-male.bin",
-            "contentHash": "8f178e382f308f516fbaa10800fe3dd834a950c7daee81803112e91fe1bd08e6",
+            "contentHash": "42e5b0c020ba0e8fa519809580e159c60a82f0931fb8cf948f6a25bd31ac4ce5",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2035,7 +2035,7 @@
             "props": [
               "wall"
             ],
-            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it."
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it."
           }
         ]
       },
@@ -2051,7 +2051,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/extended-side-angle-female.bin",
-        "contentHash": "17683191dcc5581769bf29609e2f2390079de3f2bf5fd5d6d91d3bb1b320eb0e",
+        "contentHash": "c294f8050c7a021baf30e95c1b18719bfd0c878dbfa346a7aaac9ed032811d5b",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2070,7 +2070,7 @@
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/extended-side-angle__left-female.bin",
-          "contentHash": "d3ddfb5fb968ba23fd91e9a5d472618c5f7151e10f07c56477bd89c06462634a",
+          "contentHash": "4f1245047e48e0b1fa16c29bdd8430c092689f5f23920fe1ef17e893ad8d9d19",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -2093,7 +2093,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/extended-side-angle__modified-female.bin",
-            "contentHash": "7e24e25990bad599c2dbcac0b5f1475e38723484428c29e8b9baeb2072747f2f",
+            "contentHash": "052d073976d19983e4eba6976fd762303355f501398b60382852f0b441d1cb12",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2111,7 +2111,7 @@
             "props": [
               "wall"
             ],
-            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it."
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it."
           }
         ]
       }

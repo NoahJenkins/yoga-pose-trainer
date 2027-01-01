@@ -460,11 +460,11 @@ def forearm_down(f, key, theta=5, behind=-.04):
     if np.sqrt(f.upper ** 2 - min(left, 0)) > f.upper + .001: print(f'the elbow is {1000 * (np.sqrt(f.upper ** 2 - left) - f.upper):.1f} mm too far from the shoulder')
     return key
 
-def palm_down(f, key, down=.34):
-    """The right palm (L) lies on the front thigh, `down` metres below the hip joint, with a soft arm. The skin gives way by 3 mm."""
+def palm_down(f, key, down=.26):
+    """The right palm (L) lies across the front thigh, `down` metres below the hip joint, with a soft arm, so that the fingertips end above the kneecap. The skin gives way by 3 mm."""
     front, slope = .11, 0.
     for _ in range(12):
-        key = key.but(hands=dict(key.hands, L=OnBody((-.01, -down, front), (-.6, -1, slope), (0, -slope, -1), (1, .2, .2), 'thigh'))); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, key, key)))
+        key = key.but(hands=dict(key.hands, L=OnBody((-.01, -down, front), (-1.5, -1, slope), (0, -slope, -1), (1, .2, .2), 'thigh'))); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, key, key)))
         if max(abs(heel), abs(fingers)) < .0015: break
         front += .5 * (heel + fingers) / f.S; slope += .5 * (fingers - heel) / .10
     return key
@@ -477,9 +477,13 @@ def side_angle(f, trunk, knee=120, back=.58, front=None, turn=-15, side=12, twis
     down = fit(f, tilted, (80 - trunk,), dict(trunk=trunk)); legs_down = lambda goals, at: fit(f, lambda x, y, out, front=front: down.but(feet=feet(front, out), hips=(x, y, 0)), at, goals)
     down = legs_down({**goals, ahead(2): 0}, (.12, .74, .05)) if front else legs_down({**goals, ahead(2): 0, ahead(0): 0}, (.12, .74, .05, .36))
     held = rest(f, down); stand = held.feet; legs = lambda key, front: fit(f, lambda x, y: key.but(hips=(x, y, 0)), (.05, .78), {'kneeL': front, 'kneeR': 172})
-    start = legs(Key(feet=stand, hands=hands, turn=turn, twist=3, bend=4, nod=-4), 170); bent = legs(start.but(lean=1.5, twist=10, bend=2, nod=-3), knee)
+    def bend(key):
+        """The front knee bends to `knee`, but never past the ankle. The tilt of the pelvis lifts the back hip, so the knee bends less over the ankle while the trunk is up."""
+        key = legs(key, knee); w = solve(f, key, key)[1]
+        return key if ahead(0)(w) >= 0 else fit(f, lambda x, y: key.but(hips=(x, y, 0)), (.05, .78), {ahead(0): 0, 'kneeR': 172})
+    start = legs(Key(feet=stand, hands=hands, turn=turn, twist=3, bend=4, nod=-4), 170); bent = bend(start.but(lean=1.5, twist=10, bend=2, nod=-3))
     # Halfway, the arm reaches over the front thigh, so that the forearm arrives from above.
-    over = legs(mid(bent, down, .5).but(hands=dict(hands, L=Free((.8, -.75, .45), (.5, -.3, -1), 50, 172))), knee)
+    over = bend(mid(bent, down, .5).but(hands=dict(hands, L=Free((.8, -.75, .45), (.5, -.3, -1), 50, 172))))
     low, high, sd = ('R', 'L', -1) if side_to is mirrored else ('L', 'R', 1); turned = lambda *moments: [Moment(seconds, side_to(key)) for seconds, key in moments]
     return Clip(turned((2, start), (3, bent), (2, over), (2, wrong(held))), 8, turned((1.4, over), (1.4, bent), (1.6, start)),
                 [(0, 'inhale'), (1.5, 'exhale'), (3.5, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale'), (19.5, 'exhale')],
@@ -497,7 +501,7 @@ def extended_side_angle(f):
         return forearm_down(f, key.but(shoulders=dict(key.shoulders, L=(-.02 * (trunk > 37), 0, 0))))
     trunk = 37; key = side_angle(f, trunk, rest=on_thigh).enter[-1].key; w = solve(f, key, key)[1]; thigh = w['hipL'] - w['kneeL']
     if (w['elbowL'] - w['kneeL']) @ thigh / np.linalg.norm(thigh) < .07: trunk = 39.5
-    # The wall is as close as the elbows allow while the hands are on the hips.
-    easy = side_angle(f, 56, 140, front=.38, side=6, rest=palm_down); wall = min(f.rig.pose(solve(f, m.key, m.key)[0])[:, 2].min() for m in easy.enter) - .015; note = 'Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it.'
+    # The wall is 3 cm behind the elbows while the hands are on the hips.
+    easy = side_angle(f, 56, 140, front=.38, side=6, rest=palm_down); wall = min(f.rig.pose(solve(f, m.key, m.key)[0])[:, 2].min() for m in easy.enter) - .03; note = 'Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it.'
     return {'': side_angle(f, trunk, rest=on_thigh), '__left': side_angle(f, trunk, rest=on_thigh, side_to=mirrored), '__modified': replace(easy, props=[('wall', props.wall(wall))], note=note),
             '__wrong__chest-turning-downward': side_angle(f, trunk, rest=on_thigh, wrong=chest_down)}

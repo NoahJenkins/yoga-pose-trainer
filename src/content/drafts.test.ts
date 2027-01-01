@@ -445,6 +445,12 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("extended-side-angle", "modified", wall(0.05))).toMatch(/the pose does not use a prop \(wall\)/);
   });
 
+  it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
+    const measure = (what: string, value: number) => (header: ClipHeader) => void Object.assign(header.measured!, { [what]: [value, value] });
+    expect(formOf("extended-side-angle", "modified", measure("kneePast", 0.1))).toMatch(/never goes past the ankle/);
+    expect(formOf("extended-side-angle", "modified", measure("handAbove", -0.03))).toMatch(/above the kneecap/);
+  });
+
   it("wants the other hand on the chair on the other side of Triangle", () => {
     const pose = drafts.find(({ id }) => id === "triangle-pose")!;
     const open = (record: { animationUrl?: string }) => readClip(read(record.animationUrl!)!.bytes.slice().buffer);

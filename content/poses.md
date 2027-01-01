@@ -1247,8 +1247,8 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **harder**: `garland-pose`
 - **keyframes**:
   1. 2 s — Start: wide stance, right foot pointing forward, left foot turned out about 90°, both legs gently straight; hands on hips, gaze toward the long side of the mat.
-  2. 3 s — Entry: bend right knee to about 120° over right ankle, opening chest to the side; weight on both feet.
-  3. 4 s — Entry (exhale): tilt torso sideways toward the right to about 35–40° above horizontal; rest right forearm lightly on right thigh.
+  2. 3 s — Entry: bend right knee over right ankle, to about 140° while the torso is upright, opening chest to the side; weight on both feet.
+  3. 4 s — Entry (exhale): tilt torso sideways toward the right to about 35–40° above horizontal, while the right knee bends to about 120° over right ankle; rest right forearm lightly on right thigh.
   4. 8 s — Pose (continuous breathing): hold with long spine, left hand on left hip, neck neutral, gaze toward the side wall. Optional version reaches the left arm overhead alongside the ear.
   5. 4 s — Exit (inhale): press into the feet, return torso upright, straighten right leg slightly, and place both hands on hips in the starting stance.
 - **caution_flags**: `knee-load`, `arms-overhead`
