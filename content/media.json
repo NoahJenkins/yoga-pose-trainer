@@ -119,45 +119,57 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/warrior-i/male/wrong-front-knee-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-male.bin",
-        "contentHash": "607775ad52121e2b55e33cf6fa43001606f060aa4f246141c200c8d3dd033e4b"
+        "contentHash": "607775ad52121e2b55e33cf6fa43001606f060aa4f246141c200c8d3dd033e4b",
+        "reviewedBy": "Claude",
+        "reviewHash": "5abd240698dacc400682e506b468a2ce1409ca6e7ed522f3792e7cc3dd2d9c6a"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-front-knee-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__front-knee-forward-female.bin",
-        "contentHash": "00fb9cb541357c8e3d9fa658f09564762be4079070106d5b270b2576bf4c337d"
+        "contentHash": "00fb9cb541357c8e3d9fa658f09564762be4079070106d5b270b2576bf4c337d",
+        "reviewedBy": "Claude",
+        "reviewHash": "95ff076d8a2f6f2c35ed3feb1c2c8fcbcbcfe85e7c67e1f7b1b5bfc6005e2c06"
       }
     },
     "warrior-i__hips-turned-farther-forward": {
       "region": "hips",
       "male": {
         "stillUrl": "/poses/warrior-i/male/wrong-hips-turned-farther-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-male.bin",
-        "contentHash": "ac9fcf972c5686fc5067c61a4927c3bae60ae6aea45748eaa4cdd309bddd76c2"
+        "contentHash": "ac9fcf972c5686fc5067c61a4927c3bae60ae6aea45748eaa4cdd309bddd76c2",
+        "reviewedBy": "Claude",
+        "reviewHash": "2e0d30ee4df308d950891a7f927ae45b98a48d29a56e8b7115eab7f275e9757c"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-hips-turned-farther-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__hips-turned-farther-forward-female.bin",
-        "contentHash": "5f3722c393acdbf1e3adfb1db0a2c53bf3d9758de54b413f51ee0d1862fbe1a8"
+        "contentHash": "5f3722c393acdbf1e3adfb1db0a2c53bf3d9758de54b413f51ee0d1862fbe1a8",
+        "reviewedBy": "Claude",
+        "reviewHash": "e41ff673dacda1562e19f212449c39e8e690f5e9f67ded6d7f8befe5df8b4dde"
       }
     },
     "warrior-i__ribs-flaring": {
       "region": "ribs",
       "male": {
         "stillUrl": "/poses/warrior-i/male/wrong-ribs-flaring.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-male.bin",
-        "contentHash": "ad326b4d50cc0b82b4dcb175524faa7d374e5eb6b6dc20b1d3308c7fedb8bd99"
+        "contentHash": "ad326b4d50cc0b82b4dcb175524faa7d374e5eb6b6dc20b1d3308c7fedb8bd99",
+        "reviewedBy": "Claude",
+        "reviewHash": "52d3eba6b13e5466e2b668e169e5d9f2e611a27ce9d5c735b9f84cdbb34b4156"
       },
       "female": {
         "stillUrl": "/poses/warrior-i/female/wrong-ribs-flaring.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i__wrong__ribs-flaring-female.bin",
-        "contentHash": "7a092237346126b52dccbb60581f3d4e6a6dca58263ba2e9bee7b6a83f0ff914"
+        "contentHash": "7a092237346126b52dccbb60581f3d4e6a6dca58263ba2e9bee7b6a83f0ff914",
+        "reviewedBy": "Claude",
+        "reviewHash": "c1bb2c8fc42a7ac3c06b79e2b844fd1d4805a370d7c5882d9e423001960a0db5"
       }
     },
     "warrior-ii__front-knee-slightly-inward": {
@@ -1575,7 +1587,7 @@
           "/poses/warrior-i/male/keyframe-4.webp",
           "/poses/warrior-i/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i-male.bin",
         "contentHash": "6a2f00e3c50c81962726f23667618748ff22dcae6f59eaf731fc9f9907ff8b76",
         "clips": {
@@ -1594,7 +1606,7 @@
         },
         "props": [],
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-i__left-male.bin",
           "contentHash": "50b0efe5513dad756f0dfd4901c9256c666fe461520dfec1195313b6a7a32357",
           "clips": {
@@ -1611,12 +1623,14 @@
               "endFrame": 675
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "2c09a7d31d035a1cf8edf81ae026516e7ce82685229473ad7de0e6c92fc3d174"
         },
         "modifications": [
           {
             "stillUrl": "/poses/warrior-i/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-male.bin",
             "contentHash": "c07f725c89a59cd13089a0b5e7531e5906dc8c962662caa79f275671c932015f",
@@ -1637,9 +1651,15 @@
             "props": [
               "wall"
             ],
-            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
+            "reviewedBy": "Claude",
+            "reviewHash": "74b8e5eccef153a77c42135ef3ee5ace000cc7f27e4db938dfad680f0cd1f5e6"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "2c09a7d31d035a1cf8edf81ae026516e7ce82685229473ad7de0e6c92fc3d174",
+        "stillsReviewHash": "6a200371597ff7f5485a492978ea6b83d50ba5617374b44771c0089a82b34bb2"
       },
       "female": {
         "posterUrl": "/poses/warrior-i/female/poster.webp",
@@ -1651,7 +1671,7 @@
           "/poses/warrior-i/female/keyframe-4.webp",
           "/poses/warrior-i/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/warrior-i-female.bin",
         "contentHash": "fae54e4f2acee3489359a53d32ea0485384c2b199a35809c9687e2a096a4ab62",
         "clips": {
@@ -1670,7 +1690,7 @@
         },
         "props": [],
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-i__left-female.bin",
           "contentHash": "fced0bca5cc88faffb3595c9843029473be934cbf1ad248ce98059985f96f6d0",
           "clips": {
@@ -1687,12 +1707,14 @@
               "endFrame": 675
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20"
         },
         "modifications": [
           {
             "stillUrl": "/poses/warrior-i/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-female.bin",
             "contentHash": "d613a7fde3121e9c21a3a8126c41b4e3e36dbd1b6265c91972d8d6b6dada1fc0",
@@ -1713,9 +1735,15 @@
             "props": [
               "wall"
             ],
-            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
+            "reviewedBy": "Claude",
+            "reviewHash": "d8b91e542605fb1ba777bdac369bfe0c26d908b18f9fb1df0697d8b7ba658db1"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20",
+        "stillsReviewHash": "8f5d20587010084f81de4f947cdef06675c38d785e7dde582d7e5b0fc8554664"
       }
     }
   }

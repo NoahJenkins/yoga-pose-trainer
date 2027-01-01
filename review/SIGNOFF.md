@@ -58,18 +58,18 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/warrior-i-male.webp), [loop](sheets/warrior-i-male-loop.webp) | pending-review | `6a2f00e3c50c` |
-| Correct form, left side | male | [sheet](sheets/warrior-i__left-male.webp), [loop](sheets/warrior-i__left-male-loop.webp) | pending-review | `50b0efe5513d` |
-| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | male | [sheet](sheets/warrior-i__modified-male.webp), [loop](sheets/warrior-i__modified-male-loop.webp) | pending-review | `c07f725c89a5` |
-| Don't do this — wrong form: Front knee forward | male | [sheet](sheets/warrior-i__wrong__front-knee-forward-male.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-male-loop.webp) | pending-review | `607775ad5212` |
-| Don't do this — wrong form: Hips turned farther forward | male | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-male.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-male-loop.webp) | pending-review | `ac9fcf972c56` |
-| Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/warrior-i__wrong__ribs-flaring-male.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-male-loop.webp) | pending-review | `ad326b4d50cc` |
-| Correct form | female | [sheet](sheets/warrior-i-female.webp), [loop](sheets/warrior-i-female-loop.webp) | pending-review | `fae54e4f2ace` |
-| Correct form, left side | female | [sheet](sheets/warrior-i__left-female.webp), [loop](sheets/warrior-i__left-female-loop.webp) | pending-review | `fced0bca5cc8` |
-| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | female | [sheet](sheets/warrior-i__modified-female.webp), [loop](sheets/warrior-i__modified-female-loop.webp) | pending-review | `d613a7fde312` |
-| Don't do this — wrong form: Front knee forward | female | [sheet](sheets/warrior-i__wrong__front-knee-forward-female.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-female-loop.webp) | pending-review | `00fb9cb54135` |
-| Don't do this — wrong form: Hips turned farther forward | female | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-female.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-female-loop.webp) | pending-review | `5f3722c393ac` |
-| Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/warrior-i__wrong__ribs-flaring-female.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-female-loop.webp) | pending-review | `7a0922373461` |
+| Correct form | male | [sheet](sheets/warrior-i-male.webp), [loop](sheets/warrior-i-male-loop.webp) | approved | `6a2f00e3c50c` |
+| Correct form, left side | male | [sheet](sheets/warrior-i__left-male.webp), [loop](sheets/warrior-i__left-male-loop.webp) | approved | `50b0efe5513d` |
+| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | male | [sheet](sheets/warrior-i__modified-male.webp), [loop](sheets/warrior-i__modified-male-loop.webp) | approved | `c07f725c89a5` |
+| Don't do this — wrong form: Front knee forward | male | [sheet](sheets/warrior-i__wrong__front-knee-forward-male.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-male-loop.webp) | approved | `607775ad5212` |
+| Don't do this — wrong form: Hips turned farther forward | male | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-male.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-male-loop.webp) | approved | `ac9fcf972c56` |
+| Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/warrior-i__wrong__ribs-flaring-male.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-male-loop.webp) | approved | `ad326b4d50cc` |
+| Correct form | female | [sheet](sheets/warrior-i-female.webp), [loop](sheets/warrior-i-female-loop.webp) | approved | `fae54e4f2ace` |
+| Correct form, left side | female | [sheet](sheets/warrior-i__left-female.webp), [loop](sheets/warrior-i__left-female-loop.webp) | approved | `fced0bca5cc8` |
+| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | female | [sheet](sheets/warrior-i__modified-female.webp), [loop](sheets/warrior-i__modified-female-loop.webp) | approved | `d613a7fde312` |
+| Don't do this — wrong form: Front knee forward | female | [sheet](sheets/warrior-i__wrong__front-knee-forward-female.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-female-loop.webp) | approved | `00fb9cb54135` |
+| Don't do this — wrong form: Hips turned farther forward | female | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-female.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-female-loop.webp) | approved | `5f3722c393ac` |
+| Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/warrior-i__wrong__ribs-flaring-female.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-female-loop.webp) | approved | `7a0922373461` |
 
 ## Warrior II
 

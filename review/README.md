@@ -38,7 +38,14 @@ of the version of commit 0b1f455. That version of Standing Forward Fold was refu
 - to blend the left and the right thigh in `fold()`, because one point of the male chest jumps by 9–10 mm in four frames. Nobody can see it at the normal size;
 - to put the hands 4 cm farther back on the blocks on the male body, and to make the mark of "Upper back rounded" the same on both bodies, with the head farther from the chair's back.
 
-**Waiting for review:** Warrior I, all forms and pictures on both bodies.
+Signed off by Claude on January 1, 2027: Warrior I, all forms, pictures, and the note on both bodies, at commit 2af1de7. It is on the same body as Cat–Cow. A first version at d31e8f7 was refused: see point 15. For the next change the reviewer asks:
+- to put the hand on the wall 8–10 cm farther forward at the start, because the shoulder turns out by 76–79° there. This is the most useful one;
+- to keep the elbows softly bent in "Ribs flaring" on the way out, where they bend and stretch twice, at up to 168° per second, and to move them more slowly;
+- to keep more weight over the front foot in the step, or to make the step shorter: the weight is 23–25 cm behind the front heel when the back foot lands and leaves;
+- to straighten the front knee more slowly on the way out (81° per second, and 97° in "Front knee forward");
+- to keep the hands clear of the body when the page changes the form halfway through another change: they go up to 26 mm into it for a moment.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
