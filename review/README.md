@@ -50,7 +50,8 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 8. **Warrior II:** the feet step out one after the other. The head turns about 62°, short of the front hand, and the pelvis turns 12° to the front foot.
    The modification has a shorter stance and a front knee of about 142°. The skin at the armpit has a jagged edge when the arms are up, which hides nothing.
 9. **Tabletop:** the elbows are at about 168°, softer than Wanda's 175°, so that they never look locked. The arms are longer than the thighs, so the trunk slopes about 7° up to the
-   shoulders. The natural hollow of the lower back stays, about 1 cm (male) and 3 cm (female). On the way out the hips go 5 cm back, and one hand leaves the floor shortly before the other.
+   shoulders. The natural hollow of the lower back stays, about 1 cm (male) and 3 cm (female). On the way out the hips go 5 cm back, and the first hand is about 15 cm up before the second palm leaves the floor.
+   A first version was refused, because both hands left together and the fingers dragged.
    In "Hands too far forward" the hands are 7 cm ahead and the shoulders stay, so the page slides the hands when the learner changes the form. In "Back slightly sagging" the belly comes down 3.5 cm.
 
 ## For developers

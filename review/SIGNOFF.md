@@ -75,11 +75,11 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/tabletop-male.webp), [loop](sheets/tabletop-male-loop.webp) | pending-review | `b5b9273f3a9c` |
-| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/tabletop__modified-male.webp), [loop](sheets/tabletop__modified-male-loop.webp) | pending-review | `d8aa631af658` |
-| Don't do this — wrong form: Hands too far forward | male | [sheet](sheets/tabletop__wrong__hands-too-far-forward-male.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-male-loop.webp) | pending-review | `324e92598768` |
-| Don't do this — wrong form: Back slightly sagging | male | [sheet](sheets/tabletop__wrong__back-slightly-sagging-male.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-male-loop.webp) | pending-review | `78de9d18a8ad` |
-| Correct form | female | [sheet](sheets/tabletop-female.webp), [loop](sheets/tabletop-female-loop.webp) | pending-review | `28a9c4bf82d2` |
-| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | pending-review | `43da026abaaa` |
-| Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | pending-review | `ec22321bdf50` |
-| Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | pending-review | `e075d7a4bb78` |
+| Correct form | male | [sheet](sheets/tabletop-male.webp), [loop](sheets/tabletop-male-loop.webp) | pending-review | `6b86c6ece644` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/tabletop__modified-male.webp), [loop](sheets/tabletop__modified-male-loop.webp) | pending-review | `a7042c1b5905` |
+| Don't do this — wrong form: Hands too far forward | male | [sheet](sheets/tabletop__wrong__hands-too-far-forward-male.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-male-loop.webp) | pending-review | `775872e25139` |
+| Don't do this — wrong form: Back slightly sagging | male | [sheet](sheets/tabletop__wrong__back-slightly-sagging-male.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-male-loop.webp) | pending-review | `12031f7ef6d7` |
+| Correct form | female | [sheet](sheets/tabletop-female.webp), [loop](sheets/tabletop-female-loop.webp) | pending-review | `f5f52893ac63` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | pending-review | `53cbc14bc4ad` |
+| Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | pending-review | `34245aa48247` |
+| Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | pending-review | `14a97f77b503` |

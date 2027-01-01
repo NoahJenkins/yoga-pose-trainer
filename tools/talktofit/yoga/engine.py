@@ -64,12 +64,14 @@ class Free:
 @dataclass(frozen=True)
 class Palm:
     """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle.
-    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands."""
+    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands.
+    A hand that comes from the air or goes there is `clear` metres up before it moves along the ground or turns."""
     x: float
     z: float
     y: float = 0
     inward: float = 0
     around: float = 0
+    clear: float = 0
     el: tuple = (.5, 0, -1)
 
 @dataclass(frozen=True)
@@ -416,12 +418,15 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         # A hand that moves on the floor is lifted a little.
         slides = type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k]
         up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
-        at = lerp(g0, g1, x_) + V(sd * out, up, 0)
+        way = x_; palm = a.hands[k] if isinstance(a.hands[k], Palm) else b.hands[k]
+        if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
+            off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
+        at = lerp(g0, g1, way) + V(sd * out, up, 0)
         # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.
         if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall):
             away = .10 * S * math.sin(math.pi * x_) ** .5; at = at - yaw(b.turn) @ Z * away; near = b.hands[k] if x_ > .5 else a.hands[k]
             if away < .002 and isinstance(near, OnWall): on['hand' + k] = near
-        Q = slerp(Q0, Q1, x_)
+        Q = slerp(Q0, Q1, way)
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
         hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)

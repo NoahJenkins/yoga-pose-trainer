@@ -370,6 +370,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       ],
       ["does not round the whole back in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { rounded: [-0.005, -0.005] })), /the whole back rounds upward in Cat/],
       ["takes the shoulders behind the wrists in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { handsAhead: [-0.02, 0.11] })), /the shoulders stay over the wrists/],
+      [
+        "drags a hand over the floor on the way out",
+        () =>
+          formOf("tabletop", "", (header, clip, joints) => {
+            const matrices = clip.floats("good");
+            const heights: number[] = [];
+            for (let i = 12 * joints.indexOf("gripL") + 7; i < matrices.length; i += 12 * joints.length) heights.push(i);
+            const low = Math.min(...heights.map((i) => matrices[i]!));
+            for (const i of heights) matrices[i] = low;
+            expect(header.contacts!.filter(([part]) => part === "handL")).toHaveLength(1);
+          }, Array.from({ length: 40 }, (_, i) => 440 + i)),
+        /handL slides at frame 4\d\d/,
+      ],
       ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });

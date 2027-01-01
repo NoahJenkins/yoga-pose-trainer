@@ -142,12 +142,13 @@ def cat_cow_pose(f):
 # --- Tabletop
 
 def tabletop(f, y=0, change=lambda table: table, **more):
-    """From upright kneeling the trunk hinges at the hips until both palms are on the ground. On the way out the hips go back a little, and one hand leaves the ground after the other."""
+    """From upright kneeling the trunk hinges at the hips until both palms are on the ground. On the way out the hips go back a little, and one hand is off the ground before the other leaves it."""
     hands = beside(f); table = shins_down(f, fours(f, y=y, hands=hands, forward=-.01, elbow=168, bend=40), drop=y)
-    level = lambda key, elbow=168: fit(f, lambda lean: key.but(lean=lean), (key.lean,), dict(elbowL=elbow)); table = level(table)      # again, because the shins are lower now
-    kneel = table.but(hands=both(lambda sd: Free((.25, -1, .04), tw=88)), lean=0, bend=8, nod=-5, shoulders=both(lambda sd: (0, 0, 0))); held = change(table)
-    back = level(held.but(hips=(0, .5, -.05)), 156)      # the elbows give way, so that the second hand can stay a moment longer
-    return Clip([Moment(2, kneel), Moment(4, held)], 8, [Moment(1.2, back), Moment(2.8, kneel, dict(handL=(0, .8), handR=(.12, 1)))],
+    level = lambda key, elbow=168: fit(f, lambda lean: key.but(lean=lean), (key.lean,), dict(elbowL=elbow)); table = level(table.but(nod=-1, hands={k: replace(t, clear=.12) for k, t in table.hands.items()}))      # again, because the shins are lower now
+    kneel = table.but(hands=both(lambda sd: Free((.28, -1, .04), tw=88)), lean=0, bend=8, nod=-5, shoulders=both(lambda sd: (0, 0, 0))); held = change(table)
+    land, back = level(held, 154), level(held.but(hips=(0, .5, -.05)), 150)      # soft elbows, so that a hand does not drag when it lands or leaves
+    one = back.but(hands=dict(back.hands, L=Free((.30, -1, -.55), (.3, .3, -1), 108, 150)))      # the other palm still rests
+    return Clip([Moment(2, kneel), Moment(3.3, land), Moment(.7, held)], 8, [Moment(.6, back), Moment(1, one), Moment(2.4, kneel, dict(handR=(0, .9)))],
                 [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')], camera=(62, 12), **more)
 
 @pose('tabletop', modification=0, rig='palm-bend-spine')

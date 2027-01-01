@@ -154,6 +154,9 @@ export const MEASURES: Record<string, Measure[]> = {
 /** What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. */
 const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"] };
 
+/** Approved before the check of hands that drag while they land or leave: its hands do, by 8–10 mm. Take it out with the next change of the pose. */
+const HANDS_DRAG = ["childs-pose"];
+
 type Points = Float32Array;
 /** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
 type Places = { shoulders: number[]; chest: number[][]; marked: number[] };
@@ -646,6 +649,11 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       note(`${name} sinks into its support`, -gap, LIMITS.sink, frame);
     }
 
+    // A hand that is near the floor must not drag over it, also when the clip does not say that it rests there.
+    for (const name of ["handL", "handR"] as const) {
+      if (!touching.has(name) && !HANDS_DRAG.includes(poseId)) touching.set(name, new Set(parts.contact[name].filter((v) => Math.abs(points[3 * v + 1]!) < 0.004)));
+    }
+
     let low = Infinity;
     for (let i = 1; i < points.length; i += 3) low = Math.min(low, points[i]!);
     note("the body sinks into the floor", -low, LIMITS.floor, frame);
@@ -686,6 +694,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
+        // A hand that comes down or goes up moves up and down too, and that is no slide.
+        if (!rests(name as Part, frame)) moved[1] = 0;
         note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
       }
     }

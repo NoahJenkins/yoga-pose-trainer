@@ -83,6 +83,7 @@ python3 -m venv .venv
 - **Contacts:** the header says which part touches what, and when. The check measures it on the skin. A foot that stands has a
   `heel` and a `ball`, and a raised heel leaves only the `ball`. `foot` is the foot of a figure that kneels, `knee` only its kneecap, and
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
+- **Hands that land or leave:** `Palm.clear` lifts the hand before it moves along the floor or turns, so that the fingers do not drag.
 - **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
