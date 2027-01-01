@@ -41,7 +41,7 @@ python3 -m venv .venv
 2. **Write the key poses** in `poses.py`, one `Key` for each keyframe. A `Key` says what each foot and hand does and how the
    trunk is turned:
    - feet: `Flat` stands with its ball at a point, `heel` lifts the heel; `Kneel` puts the knee and shin down;
-   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall;
+   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall, and `OnBody` stays at a place of the chest or the pelvis, such as palms together or on the hips;
    - hips: a place, or `None` to stand: then the center of mass goes over the feet, with `weight` as the share of the right
      foot in the file and `knee` as the angle of the straighter knee;
    - trunk: `lean`, `bend`, `twist`, `side`, and `look`, `tilt`, `nod` for the head. `forehead` rests the head on a prop.
@@ -56,7 +56,7 @@ python3 -m venv .venv
    with `key.but(...)`, by exactly the amount in Wanda's `animation` line, never more. `text_only_mistakes` have no clip.
 5. **Say what must touch the floor** in `REQUIRED` in `src/content/motion.ts`: at both ends and during the hold. A part in both must touch in
    every frame. If the feet step on the way in and out, `steps` lists what of a foot rests while it stands. Then only one foot may be in the air at a time,
-   only while it moves, and at least 1.5 cm up in the middle of its step. `modified` is for a modification that rests on something else, such as a wall.
+   only while it moves, and at least 1.5 cm up in the middle of its step. `modified` is for a modification that rests on something else, such as a wall, and `ready` for a prop that nothing touches, such as the chair behind Chair Pose.
    If Wanda gives a number, the check must measure it: add an angle or a distance of the hold that the solver knows to `MEASURES` there and to `NUMBERS` in
    `build.py`, with `more` to compare a wrong form with the correct one, and a distance that the skin moves to `MOVES`. Its `text` names Wanda's number, because the
    check looks for each number of a wrong form there. With `more`, both forms must also breathe together. Measure the part of the body that she names, all of it, and not one near it. For a wrong form, `check:clips` fails without it. If the clip cannot show

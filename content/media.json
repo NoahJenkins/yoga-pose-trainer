@@ -225,9 +225,51 @@
     "low-lunge__lower-back-slightly-arched": { "region": "back" },
     "low-lunge__no-knee-padding": { "region": "knees" },
     "half-forward-fold__upper-back-rounded": { "region": "back" },
-    "chair-pose__knees-slightly-inward": { "region": "knees" },
-    "chair-pose__weight-toward-toes": { "region": "feet" },
-    "chair-pose__ribs-flaring": { "region": "torso" },
+    "chair-pose__knees-slightly-inward": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/chair-pose/male/wrong-knees-slightly-inward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__knees-slightly-inward-male.bin",
+        "contentHash": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509"
+      },
+      "female": {
+        "stillUrl": "/poses/chair-pose/female/wrong-knees-slightly-inward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__knees-slightly-inward-female.bin",
+        "contentHash": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12"
+      }
+    },
+    "chair-pose__weight-toward-toes": {
+      "region": "feet",
+      "male": {
+        "stillUrl": "/poses/chair-pose/male/wrong-weight-toward-toes.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__weight-toward-toes-male.bin",
+        "contentHash": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff"
+      },
+      "female": {
+        "stillUrl": "/poses/chair-pose/female/wrong-weight-toward-toes.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__weight-toward-toes-female.bin",
+        "contentHash": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66"
+      }
+    },
+    "chair-pose__ribs-flaring": {
+      "region": "ribs",
+      "male": {
+        "stillUrl": "/poses/chair-pose/male/wrong-ribs-flaring.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__ribs-flaring-male.bin",
+        "contentHash": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f"
+      },
+      "female": {
+        "stillUrl": "/poses/chair-pose/female/wrong-ribs-flaring.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose__wrong__ribs-flaring-female.bin",
+        "contentHash": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e"
+      }
+    },
     "extended-side-angle__chest-turning-downward": { "region": "chest" },
     "wide-legged-forward-fold__stance-a-little-too-wide": { "region": "hips" },
     "staff-pose__lower-back-rounded": { "region": "back" },
@@ -1046,6 +1088,122 @@
         "reviewedBy": "Claude",
         "reviewHash": "2b8aca101634d0444c9948337ce5d6756df9d4c2561304cfb4423fc570700cde",
         "stillsReviewHash": "a72a4eaf894ebb3527e1ea350a47ad7c9d1a8b0679417ef7ee1d37ea5b35d822"
+      }
+    },
+    "chair-pose": {
+      "male": {
+        "posterUrl": "/poses/chair-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/chair-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/chair-pose/male/keyframe-1.webp",
+          "/poses/chair-pose/male/keyframe-2.webp",
+          "/poses/chair-pose/male/keyframe-3.webp",
+          "/poses/chair-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose-male.bin",
+        "contentHash": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 480
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "The chair stands ready behind you in case you need to sit down. Use a stable one, and put it against a wall so that it cannot slide.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/chair-pose/male/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/chair-pose__modified-male.bin",
+            "contentHash": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 480
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/chair-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/chair-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/chair-pose/female/keyframe-1.webp",
+          "/poses/chair-pose/female/keyframe-2.webp",
+          "/poses/chair-pose/female/keyframe-3.webp",
+          "/poses/chair-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/chair-pose-female.bin",
+        "contentHash": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 480
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "The chair stands ready behind you in case you need to sit down. Use a stable one, and put it against a wall so that it cannot slide.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/chair-pose/female/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/chair-pose__modified-female.bin",
+            "contentHash": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 480
+              }
+            },
+            "props": [
+              "wall"
+            ]
+          }
+        ]
       }
     }
   }

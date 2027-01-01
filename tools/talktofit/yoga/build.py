@@ -167,7 +167,7 @@ def contacts(motion):
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
 NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
-           'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+           'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
 
 def rounding(rig, M):
     """How far the middle of the back is above the straight line from the sacrum to the upper back, at least, in a figure on hands and knees."""
@@ -193,6 +193,15 @@ def measured(motion, id):
     def over(w, k):
         """How far the trunk leans towards the front foot."""
         t = w['neck'] - w['hips']; ahead = flat(w['ankle' + k] - w['hips']); return np.degrees(np.arctan2(t @ ahead / np.linalg.norm(ahead), t[1]))
+    def feet():
+        """How high the lowest point of each heel is, and how far the kneecap is ahead of the tips of the toes, along the foot."""
+        own = b.rig.weight.argmax(1); J = b.rig.joints; rest = b.rig.rest; out = []
+        for w, M in zip(held, motion.M[E:H + 1]):
+            skin = b.rig.pose(M)
+            for k in 'LR':
+                foot = own == J.index('foot' + k); back = foot & (rest[:, 2] < rest[foot][:, 2].min() + .28 * np.ptp(rest[foot][:, 2])); cap = np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & (abs(rest[:, 1] - b.p['knee' + k][1]) < .05)
+                toes = flat(w['turns'][k] @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); out.append((skin[back][:, 1].min(), (skin[cap] @ toes).max() - (skin[foot] @ toes).max()))
+        return out
     nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
     numbers = dict(
         knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
@@ -203,6 +212,8 @@ def measured(motion, id):
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
+        kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), depth=lambda: span([w['hips'][1] for w in held], 4),
+        kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
         overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
     return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1),
                 **{name: numbers[name]() for name in NUMBERS.get(id, ())})

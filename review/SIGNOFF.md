@@ -83,3 +83,18 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | approved | `53cbc14bc4ad` |
 | Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | approved | `34245aa48247` |
 | Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | approved | `14a97f77b503` |
+
+## Chair Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/chair-pose-male.webp), [loop](sheets/chair-pose-male-loop.webp) | pending-review | `7eeabfb3490e` |
+| Modification: Use a very shallow bend and place a hand on a wall for support. | male | [sheet](sheets/chair-pose__modified-male.webp), [loop](sheets/chair-pose__modified-male-loop.webp) | pending-review | `0c407f3639cc` |
+| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-male-loop.webp) | pending-review | `1a93f72c2e90` |
+| Don't do this — wrong form: Weight toward toes | male | [sheet](sheets/chair-pose__wrong__weight-toward-toes-male.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-male-loop.webp) | pending-review | `d2eead0eced1` |
+| Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/chair-pose__wrong__ribs-flaring-male.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-male-loop.webp) | pending-review | `0c95c4103da2` |
+| Correct form | female | [sheet](sheets/chair-pose-female.webp), [loop](sheets/chair-pose-female-loop.webp) | pending-review | `6e0adf83a407` |
+| Modification: Use a very shallow bend and place a hand on a wall for support. | female | [sheet](sheets/chair-pose__modified-female.webp), [loop](sheets/chair-pose__modified-female-loop.webp) | pending-review | `9306d7ed91a9` |
+| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp) | pending-review | `ca7b8b7ae166` |
+| Don't do this — wrong form: Weight toward toes | female | [sheet](sheets/chair-pose__wrong__weight-toward-toes-female.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-female-loop.webp) | pending-review | `f77df23fda15` |
+| Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/chair-pose__wrong__ribs-flaring-female.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-female-loop.webp) | pending-review | `23f23b80d5f1` |

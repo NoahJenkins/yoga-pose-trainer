@@ -28,7 +28,7 @@ Signed off by Claude on January 1, 2027: Child's Pose, all forms and pictures on
 hands moved 1–3 cm between hands and knees and the held pose, and dragged over the floor by 8–10 mm. For its next change the reviewer asks to move the hips back before the
 first hand lifts, as in Tabletop, and not to make the way out faster.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Chair Pose, all forms on both bodies. It is new, and on the same body as Cat–Cow.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -61,6 +61,11 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    shoulders. The natural hollow of the lower back stays, about 1 cm (male) and 3 cm (female). On the way out the hips go 5 cm back, and the first hand is about 15 cm up before the second palm leaves the floor.
    A first version was refused, because both hands left together and the fingers dragged.
    In "Hands too far forward" the hands are 7 cm ahead and the shoulders stay, so the page slides the hands when the learner changes the form. In "Back slightly sagging" the belly comes down 3.5 cm.
+
+10. **Chair Pose:** the knees are at 125° and the torso leans 27–28° from vertical, with the weight over the middle of the feet. The kneecaps stay 1–3 cm behind the tips of the toes. The hips are
+   about 23–25 cm above the seat. The chair stands just behind the calves and nothing touches it. A note next to the pose says to put it against a wall. It is not Wanda's text for this form, but for her first modification.
+   The modification is her second one: a shallow bend of 150°, with one hand on a wall from the start, because "touch the seat" would need a figure that can sit.
+   In "Weight toward toes" the heels are 1.5–1.8 cm up. The foot is rigid, so it rolls over the tips of the toes. In "Ribs flaring" the pelvis tips 7°, and the red mark is the one of Mountain Pose: the lower ribs and the lower back.
 
 ## For developers
 

@@ -89,6 +89,106 @@
     "from": "fe333e3eb4ff1f667cf3976704eadc12aabac0672a2b28e7a2afd723627eeb69",
     "file": "6eaf32c36d811b08006928dbba2bb2f9b89e305958aa21eb84a7044e9f132de8"
   },
+  "poses/chair-pose/female/keyframe-1.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "3317d6a439a87bd6964aaa3c2a944f0d058cd48b9a0c249f8d1baed18d115f37",
+    "file": "b6ad5995031f4e7439249c565e70ac99aab83f3873caf2f3a04af214b48db83f"
+  },
+  "poses/chair-pose/female/keyframe-2.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "57306da5318ebc55725efe96776560b57bbbafd1d2e673db399fd61d58339c5b",
+    "file": "cfd02bb803ce52e676c4a782dde4c6050df19589ad5ac4c3faf835e4799e61e9"
+  },
+  "poses/chair-pose/female/keyframe-3.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "bff6542a731c61aa6a31ccacb5f05f9ae99fe4a17b525302f878113b1f3c6796",
+    "file": "08fd8f7b9d5323ed1858c154eb17ff46488e47a5bc7578d83b73f32fe1403407"
+  },
+  "poses/chair-pose/female/keyframe-4.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "a03fd0288afb25ad7987861895d0dc855d409fbc3d0cba5231a5d9bdcfe4ddc4",
+    "file": "80bf2810f8da82e9e454f9bd183b03385a8d8c75a13899334c240a5f76826b2e"
+  },
+  "poses/chair-pose/female/modification-2.webp": {
+    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
+    "from": "11f94a863df3f8bc7aef058806f0701558c49ae1c405ab4e5fab9f0e177b8cc2",
+    "file": "af5f63cfbf2a7650ab2444d51b9c595025d9cef97c06ef4b14bbffcc3878e9d2"
+  },
+  "poses/chair-pose/female/poster.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "bff6542a731c61aa6a31ccacb5f05f9ae99fe4a17b525302f878113b1f3c6796",
+    "file": "08fd8f7b9d5323ed1858c154eb17ff46488e47a5bc7578d83b73f32fe1403407"
+  },
+  "poses/chair-pose/female/thumbnail.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "6e8cf2ecdc4fe0b956b5e1546eb3c5ed205eb2e63ece542abafcef08af8e3b57",
+    "file": "0b5d5d05ddc50c8c6d7c0daa6b772a333206793517f23c9a72dcd2c472e61eca"
+  },
+  "poses/chair-pose/female/wrong-knees-slightly-inward.webp": {
+    "clip": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12",
+    "from": "daf2effa8c5c3ac7dda476197ca415004529c5074f5d44143a5d1b421db6b0bb",
+    "file": "8acc2b7094a0b04d60744b253845978a6d0852e68795f814bf89cc5e40de6629"
+  },
+  "poses/chair-pose/female/wrong-ribs-flaring.webp": {
+    "clip": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e",
+    "from": "dedfdffc3a9d3fa20ccfb640b259fa3fc4a637fcdf2f9da55da62127c149b8a9",
+    "file": "8adacc3514fdda43f6b7eb91b72cadc7b925f984f7a317d48cd28a5c5fb80801"
+  },
+  "poses/chair-pose/female/wrong-weight-toward-toes.webp": {
+    "clip": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66",
+    "from": "2523df0533cb28b11f7264327fde966081a90901cd4d14dd0e7afe70d90acc1d",
+    "file": "51bbe29e68114cf9cbdf50b4c9d6536b0058f6f0ae54fe35a3ae3842300ec535"
+  },
+  "poses/chair-pose/male/keyframe-1.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "11a2a6d0a16a0e13bf3d7f80d82a69532a7f3248f03e5cde027ecfaf67c97ab8",
+    "file": "19be151dcaf24db84e2655dd9632b3f36926c6e9e6be4a87156e9e77b058f6c2"
+  },
+  "poses/chair-pose/male/keyframe-2.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "dac2bd6df047c8ae2d2a183f33caf963dbbfd51eff3e2bb1babea501b9c1d0e7",
+    "file": "d9b72758cb78aedc4a3ac79408c852ecbd3819a415bdde610adc94889849e3ec"
+  },
+  "poses/chair-pose/male/keyframe-3.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "921dcd0bf2257061a630f69bdbface985756968484c189a7766e3bca540f5e1c",
+    "file": "f90ee38e83ae87b8b9a46a2fb1d5c1ee099f3e5ec90285ec63d9d59aefb89056"
+  },
+  "poses/chair-pose/male/keyframe-4.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "a7b37a80abf9a4857467376716b671c1c99766fac924c753bb5a402158cb10dc",
+    "file": "38e70f5a7885b41b67475aed82e5de8619a11884d71be846c1bffa35110a7b97"
+  },
+  "poses/chair-pose/male/modification-2.webp": {
+    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
+    "from": "ca5b6807738033f59a3ba1a0a00d36710ebbae0c96c2c216fd0c9ee2e3d762f8",
+    "file": "6c9ffb367bdd47f1180ac7140128effdcb713813bbbd5545670b2143fe2bb47d"
+  },
+  "poses/chair-pose/male/poster.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "921dcd0bf2257061a630f69bdbface985756968484c189a7766e3bca540f5e1c",
+    "file": "f90ee38e83ae87b8b9a46a2fb1d5c1ee099f3e5ec90285ec63d9d59aefb89056"
+  },
+  "poses/chair-pose/male/thumbnail.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "0633ddf859a38c26aad93ee438d51383d101758ce68a4d3248a9bc5a4d5c8fff",
+    "file": "43c5c75bc5e90aa929d8872228f68b6dc6bf11570fa7d8b8483ff1092ca263c7"
+  },
+  "poses/chair-pose/male/wrong-knees-slightly-inward.webp": {
+    "clip": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509",
+    "from": "e62b1c1f0298d269d8b4e587700ade411ae88af1f87ad3f9d940739c34ac650f",
+    "file": "4f60f2cc6cdc5612f693d154fbd00202e4e586032f847bd1b93860f877e67c1f"
+  },
+  "poses/chair-pose/male/wrong-ribs-flaring.webp": {
+    "clip": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f",
+    "from": "ee42deee9245cfd9a4c8899685cc2becf6c13a3e4d619b891b4aac37cd4f81d3",
+    "file": "b1dcb24fe3acaacdafd5bb8d5dce6dd962430919c2a3d94838408e9766a04715"
+  },
+  "poses/chair-pose/male/wrong-weight-toward-toes.webp": {
+    "clip": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff",
+    "from": "580370d299623cbfd094db13916e5a265606944abdd99fb8a024052edf9d0946",
+    "file": "980515ed1927eb2c9c7e3b161403dcd5eaf285c392d7d5c9db7bcf7f958166dd"
+  },
   "poses/childs-pose/female/keyframe-1.webp": {
     "clip": "0443bbd1f870d0f167552f4efa282bb9c88ff35f5a4ac7f3b1feae462674d9bf",
     "from": "7b6935b85d9f2d832b5f04195b14b10f7421b75bcb9e035baf042e05ef65cd6a",
@@ -638,6 +738,106 @@
     "clip": "cdda04c24f30abf56375a3a0c361ff3defb259173e0591f7251f74b1eef5ca0f",
     "from": "f3c02814f13cccee5fd3742abf384dc2a9e644e64d26ace0c32b6084408c49c7",
     "file": "1e4b931743f3c7c6e44434de9a6e342d56da8b561a07d6bf6aedac73be963098"
+  },
+  "sheets/chair-pose-female-loop.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "0bba59c24bf5bd3ff0716bafff9bb81efc50c40cb6fe1ad1e8bc71a9ca5201e8",
+    "file": "6ffafcdc5cceee9a23fb9b621df18135959d850bd3b13df0e5cbd9c015bd5c1b"
+  },
+  "sheets/chair-pose-female.webp": {
+    "clip": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
+    "from": "4f8a9a0e7f902803a24d730a35aed286364a60cc1db44826d2a97274fe00c25b",
+    "file": "5086a44e6aa1a38716e94b5109def63016e14c330bc8c6e036af7bda0cc08543"
+  },
+  "sheets/chair-pose-male-loop.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "6fe9968f994ea9111a7c2a90c16759fe9241968771adbb25fef3c8af13d79667",
+    "file": "3fe2ee5f1a1da013e730e57930a7053050dcd832f44fdcc16cfd4483b617c28a"
+  },
+  "sheets/chair-pose-male.webp": {
+    "clip": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
+    "from": "1a7c9e544558f1983aaad2aba2cc05319b6fa51a892af4c10523fffc8b4eca9f",
+    "file": "a69effeef711d9ff26b598078cdcf4ec72658a3f261d114bd6d8fb23ae1d9e8c"
+  },
+  "sheets/chair-pose__modified-female-loop.webp": {
+    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
+    "from": "407f884423d22917cbf3c6c9f5fe7a093eaddc81820ae40d7a665545a9739899",
+    "file": "63774aaae80f008aae13e42cd7858f275f8ee9c12d8851644b79dcb10b22eeec"
+  },
+  "sheets/chair-pose__modified-female.webp": {
+    "clip": "9306d7ed91a9874ad811696d964dd825a528d79cce40498f9ceca897faa0a3a8",
+    "from": "ad6f907307388644c5bdf68a686b1b9714845bf71a04f2245ecf66199fde01c0",
+    "file": "cc273f8f0fb7db9819cafc0345050716f5c1bba4ba55ec98d583e148186c5557"
+  },
+  "sheets/chair-pose__modified-male-loop.webp": {
+    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
+    "from": "547b177734c08e99e35272195b53c8dff02569b27082171d715ba318a9a3365e",
+    "file": "76ddff876aceeb07fe4e30726067314d827b0a5bd4a8256daa7055b32b67c64e"
+  },
+  "sheets/chair-pose__modified-male.webp": {
+    "clip": "0c407f3639cc9e8a3330aecac480de1d727f3f694d34b2d8df6168d86e36b686",
+    "from": "3ff743ee1d3b82833b0eac3a446efe1297814ffbc1cfc6b995e816b742e42ace",
+    "file": "11b3a0bc845563aaf250ce170c29a08e152edab4a72a40ea3f53afe4d0e7be3b"
+  },
+  "sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp": {
+    "clip": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12",
+    "from": "638058a79347af114a7fe4a215749b04f0e465bf92d7f15d173ff0f2f896051e",
+    "file": "a7c70c55aa5bdff9a9516f3c5e310f2f8b1dfde1966e915fe6538401c7c14e4e"
+  },
+  "sheets/chair-pose__wrong__knees-slightly-inward-female.webp": {
+    "clip": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12",
+    "from": "aff99fef23f9ee2a0bef022d2cae7e3e951ac6ebe1f465ad65b65ab1acd65b08",
+    "file": "a55922368921bf566dcab612c1836c409a56c680bc7ec6d42c75c083dd9e8c8c"
+  },
+  "sheets/chair-pose__wrong__knees-slightly-inward-male-loop.webp": {
+    "clip": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509",
+    "from": "b96e81ddb82cae74391c1760a3741f5d3bcbc4a5e6059158039b52e7703401d3",
+    "file": "791053434a0633db662bec34c75a547c67b9b26394b464a597c23459776e6937"
+  },
+  "sheets/chair-pose__wrong__knees-slightly-inward-male.webp": {
+    "clip": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509",
+    "from": "97e5dc78c6f24e0e35bc99703902e1ff2fa7eb44c9c1c536ca528cc07069c592",
+    "file": "8ffe8ffdb0c66c47d612990a99e3fdecf418e9f9aca4710c3ef25433ae49616a"
+  },
+  "sheets/chair-pose__wrong__ribs-flaring-female-loop.webp": {
+    "clip": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e",
+    "from": "b3f6d3a0b448b34655c5eac5f76ae479aeefe942dd62705b47dc4ad32cec3ce2",
+    "file": "7f6d1e55d8d5787a9a0e7f64b01291438143860c37eefde3054cf301e6e96152"
+  },
+  "sheets/chair-pose__wrong__ribs-flaring-female.webp": {
+    "clip": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e",
+    "from": "cf5539eed7d6e93c046d4d333f2f01ba27e7fc0e39bdd3c399c2ef0113710788",
+    "file": "bfe59a103f89c20cc6a82825ebe439440bb37da090c4bc405b78a5c6820071ac"
+  },
+  "sheets/chair-pose__wrong__ribs-flaring-male-loop.webp": {
+    "clip": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f",
+    "from": "a992ea341b46e1447d0632f62d057d0298f8dacd917d01674e00ae245c7c928a",
+    "file": "c7d47c904ba3d376658efba8affd842a4cda4ce0b1ead21c09b823ede9aa4393"
+  },
+  "sheets/chair-pose__wrong__ribs-flaring-male.webp": {
+    "clip": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f",
+    "from": "096f4da3f072a3b1fc534abe7a8e359ef88521012181816e738e3c0e8a0c102b",
+    "file": "5c58af78d4e884431b8499084cfd0fb64c59b5151ecc33f61eebdebc6322c2fa"
+  },
+  "sheets/chair-pose__wrong__weight-toward-toes-female-loop.webp": {
+    "clip": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66",
+    "from": "7e4ac2e849f22fdbcf9e29a56d7a62d2fc3b0f9f3f3d5b123ebed8714562d37e",
+    "file": "2f3b07bc5bfb87f82dc99b7461a93ff54bd68a3499607aa1517d12761216e015"
+  },
+  "sheets/chair-pose__wrong__weight-toward-toes-female.webp": {
+    "clip": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66",
+    "from": "e1d29f1491215acbc2faab087bc400bb66fff029004835735b992afa0e088a3f",
+    "file": "51c847ee92a5e365b1b75c6c057a9f6a5040c0d13fc54bf76f30870d79157926"
+  },
+  "sheets/chair-pose__wrong__weight-toward-toes-male-loop.webp": {
+    "clip": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff",
+    "from": "33d39829b6474d4fb31502f9f8365d4970597bdd0f969b44d05ffb1e94c0215b",
+    "file": "6c4ceaf0eb027b44b79b9f6b8244b726fd18f9d09f87c78962162dc462ff80d9"
+  },
+  "sheets/chair-pose__wrong__weight-toward-toes-male.webp": {
+    "clip": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff",
+    "from": "173342e8a1443a2d7f9db21a313eecde987294a246ccd0601f9f8815a0fe4c6c",
+    "file": "c00778ed01efabc9951995b16367b449e950efd797b6908c2936f30d31226224"
   },
   "sheets/childs-pose-female-loop.webp": {
     "clip": "0443bbd1f870d0f167552f4efa282bb9c88ff35f5a4ac7f3b1feae462674d9bf",

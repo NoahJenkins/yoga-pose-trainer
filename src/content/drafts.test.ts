@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -405,6 +405,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });
 
+  describe("a chair that stands ready", () => {
+    const away = (x: number, z: number) => (header: ClipHeader) => {
+      header.parts = header.parts!.map((part) => part.map((value, i) => value + ([4, 7].includes(i) ? x : [6, 9].includes(i) ? z : 0)));
+    };
+    it.each<[string, () => string, RegExp]>([
+      ["is too far back", () => formOf("chair-pose", "", away(0, -0.2)), /the hips are not above a prop that stands ready/],
+      ["stands to the side", () => formOf("chair-pose", "", away(0.4, 0)), /the hips are not above a prop that stands ready/],
+      ["is missing", () => formOf("chair-pose", "", (header) => (header.parts = [])), /the hips are not above a prop that stands ready \(0%\)/],
+      ["does not excuse a wall that no hand touches", () => formOf("chair-pose", "modified", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handL"))), /handL must support the body/],
+      ["does not excuse a heel that lifts in another form", () => formOf("chair-pose", "chair-pose__ribs-flaring", (header) => header.contacts!.forEach((contact) => contact[0] === "heelL" && (contact[3] = [[0, 60], [460, 480]]))), /heelL must support the body/],
+    ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
+  });
+
   it.each(bodies)("shows the breath that Wanda names at each keyframe of Cat–Cow, %s", (body) => {
     const pose = drafts.find(({ id }) => id === "cat-cow")!;
     const record = clipRecord(pose, body, "default")!;
@@ -436,6 +449,9 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["warrior-ii__front-knee-slightly-inward", "2–3 cm"],
     ["warrior-ii__torso-leaning-forward", "10°"],
     ["warrior-ii__shoulders-shrugged", "3 cm"],
+    ["chair-pose__knees-slightly-inward", "2–3 cm"],
+    ["chair-pose__weight-toward-toes", "1–2 cm"],
+    ["chair-pose__ribs-flaring", "2–3 cm"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
     expect(animation).toContain(number);
@@ -455,7 +471,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(11);
+    expect(withNumber).toHaveLength(14);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
