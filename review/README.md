@@ -45,7 +45,13 @@ Signed off by Claude on January 1, 2027: Warrior I, all forms, pictures, and the
 - to straighten the front knee more slowly on the way out (81° per second, and 97° in "Front knee forward");
 - to keep the hands clear of the body when the page changes the form halfway through another change: they go up to 26 mm into it for a moment.
 
-**Waiting for review:** Extended Triangle Pose, all forms on both bodies: point 16 below.
+Signed off by Claude on January 1, 2027: Extended Triangle Pose, all forms, pictures, and notes on both bodies, at commit bb5686f. For its next change the reviewers ask
+- to say in the note that the seat is firm and flat, that the chair stands on the side that the chest faces, and that its back is away from the learner; and to turn the block so that the fingers rest on it too;
+- to move the arm in one smooth way to the seat and back: the elbow bends and stretches twice, and it is fastest (133–140° per second) when the hand comes back to the hip;
+- to keep the elbow of the resting arm at 170° or less in the default form, where the breath stretches it to 173–174°, as the modification does;
+- to spread the way up more evenly, never faster; to lay the fingertips of the upper hand on the hip; and to mark the upper back in the wrong form too.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
