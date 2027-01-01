@@ -31,10 +31,14 @@ first hand lifts, as in Tabletop, and not to make the way out faster.
 Signed off by Claude on January 1, 2027: Chair Pose, all forms, pictures, and the note on both bodies, at commit 58e48fe. It is on the same body as Cat–Cow. For its next change the reviewer asks to
 put the hand on the wall 2–3 cm higher on the female body, and to turn the camera of the modification 10–20° towards the side.
 
-Half Forward Fold was signed off by Claude on January 1, 2027, at commit 0b1f455, and published. The version here replaces it and needs a new approval.
+Signed off by Claude on January 1, 2027: Half Forward Fold and Standing Forward Fold, all forms, pictures, and the note on both bodies, at commit cce545c. They are on the same body as Cat–Cow. This Half Forward Fold is in place
+of the version of commit 0b1f455. That version of Standing Forward Fold was refused: the belly went 4–8 cm into the thighs, and the way out of the modification was too fast and did not stop halfway. For the next change the reviewer asks:
+- to keep the hands on the thighs while the figure breathes and moves. They lift by up to 15 mm in the modification of Half Forward Fold, where they are the support, and should stay within 5 mm;
+- to slow the second half of the way up in Standing Forward Fold from 37° to about 33° per second;
+- to blend the left and the right thigh in `fold()`, because one point of the male chest jumps by 9–10 mm in four frames. Nobody can see it at the normal size;
+- to put the hands 4 cm farther back on the blocks on the male body, and to make the mark of "Upper back rounded" the same on both bodies, with the head farther from the chair's back.
 
-**Waiting for review:** Half Forward Fold and Standing Forward Fold, all forms, pictures, and notes on both bodies. Points 11 to 14 below are about them. At commit 0b1f455 Standing Forward Fold was refused: the belly went
-4–8 cm into the thighs, and the way out of the modification was too fast and did not stop halfway.
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.

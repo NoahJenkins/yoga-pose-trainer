@@ -180,15 +180,19 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/standing-forward-fold/male/wrong-legs-straightened.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/standing-forward-fold__wrong__legs-straightened-male.bin",
-        "contentHash": "ef20ed6be277c587e7aaba0139451e1d2e43952f4d8bb97c05cfa02bea3a776a"
+        "contentHash": "ef20ed6be277c587e7aaba0139451e1d2e43952f4d8bb97c05cfa02bea3a776a",
+        "reviewedBy": "Claude",
+        "reviewHash": "a4d6173ddf8632970861f6113993750df9e4222d94bb8c50e10000da70d205ff"
       },
       "female": {
         "stillUrl": "/poses/standing-forward-fold/female/wrong-legs-straightened.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/standing-forward-fold__wrong__legs-straightened-female.bin",
-        "contentHash": "33c822cd64e1c6798611a34e61505d29d57d4fce910bfb9bcc80e64bda239a48"
+        "contentHash": "33c822cd64e1c6798611a34e61505d29d57d4fce910bfb9bcc80e64bda239a48",
+        "reviewedBy": "Claude",
+        "reviewHash": "931936b1ac6d38a1e7ad7c00206f10fdec848d1b42ed0d45f36ebca368de532d"
       }
     },
     "bridge-pose__head-turned-slightly": { "region": "neck" },
@@ -242,15 +246,19 @@
       "region": "back",
       "male": {
         "stillUrl": "/poses/half-forward-fold/male/wrong-upper-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-male.bin",
-        "contentHash": "b9319b216e9f9f46d6c2b90de3da82d8f3fb21d5d3d36ace630b562a4f3e654e"
+        "contentHash": "b9319b216e9f9f46d6c2b90de3da82d8f3fb21d5d3d36ace630b562a4f3e654e",
+        "reviewedBy": "Claude",
+        "reviewHash": "0b28a559e009916fbf64c982d2bf7632c5fbd4427bcc609d6852cac652192d1a"
       },
       "female": {
         "stillUrl": "/poses/half-forward-fold/female/wrong-upper-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-female.bin",
-        "contentHash": "d3e4cdbabb7f0e2937684801db0925445b30c7641919eda3136540e2d5c72fe7"
+        "contentHash": "d3e4cdbabb7f0e2937684801db0925445b30c7641919eda3136540e2d5c72fe7",
+        "reviewedBy": "Claude",
+        "reviewHash": "5c808ce6211f238427a2beeb050609b81fb1e3a1a0fe76420d2c62baa6dfdf68"
       }
     },
     "chair-pose__knees-slightly-inward": {
@@ -1269,7 +1277,7 @@
           "/poses/half-forward-fold/male/keyframe-4.webp",
           "/poses/half-forward-fold/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold-male.bin",
         "contentHash": "5813a3db685b7255e2fd8956862b7fc98d4d6f0b7373ed9b11ef141d721fad4c",
         "clips": {
@@ -1293,7 +1301,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/half-forward-fold/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/half-forward-fold__modified-male.bin",
             "contentHash": "eb3a2e6703090f7acbfdeb5d26bc8925f26906531acbb25a8ae029abc15c2e30",
@@ -1311,9 +1319,15 @@
                 "endFrame": 570
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "75b8628257a0bf5ba171d8f7bcf8e7922fcbfe8998421042f255f05ad07f42e8"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e9baf67ffc16cb6bedacd9c5c27f2b48ce2a897f9aaef00a13316974db481e5c",
+        "stillsReviewHash": "b10f5334dfb2a2d39f2d01562503583aeb188e0e9047bfa4e4513066880a2847"
       },
       "female": {
         "posterUrl": "/poses/half-forward-fold/female/poster.webp",
@@ -1325,7 +1339,7 @@
           "/poses/half-forward-fold/female/keyframe-4.webp",
           "/poses/half-forward-fold/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold-female.bin",
         "contentHash": "39ae61f60d7941dd66b3f4f1817f3f3abe11f4a08039b18fd111c2f96e2cb6fc",
         "clips": {
@@ -1349,7 +1363,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/half-forward-fold/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/half-forward-fold__modified-female.bin",
             "contentHash": "1b9bf539070c278c7a9e8b3ec36a215b9fe858ad700a367c7327dbb6ec090d4e",
@@ -1367,9 +1381,15 @@
                 "endFrame": 570
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "056ecf9f0f14f08561b64d8417b36d9de49be480ab9d8da763f9ba45dc68925e"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "44796c04ccf0f026573817f61e6d36a41f607fac3c74021a644280886d2e6599",
+        "stillsReviewHash": "2e18f520e560c8fefe7e75d04fbf34cbaa4d099327817e1560b50635f0c1390a"
       }
     },
     "standing-forward-fold": {
@@ -1383,7 +1403,7 @@
           "/poses/standing-forward-fold/male/keyframe-4.webp",
           "/poses/standing-forward-fold/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/standing-forward-fold-male.bin",
         "contentHash": "3e73130262dfc777c7cabd77de7adc210eb9cda280d7f18127497e543fb10b1e",
         "clips": {
@@ -1406,7 +1426,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/standing-forward-fold/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/standing-forward-fold__modified-male.bin",
             "contentHash": "24cd36c5e09e6ea23504687342b51557923b541e521e7399427383e64fb77210",
@@ -1427,9 +1447,15 @@
             "props": [
               "chair"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back.",
+            "reviewedBy": "Claude",
+            "reviewHash": "e0670e0cd7ee9aaa2b93b392825737e62bdd6b85885b936ad2222c631ecf6efd"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "badce158199fcb4bd60da8264e7df6000fbfe31678b4126f5fe853ba7ea31dd4",
+        "stillsReviewHash": "713c98dc0c5cca3a261fdd6faca24a00561c11655bddf1b563498878dedd01b5"
       },
       "female": {
         "posterUrl": "/poses/standing-forward-fold/female/poster.webp",
@@ -1441,7 +1467,7 @@
           "/poses/standing-forward-fold/female/keyframe-4.webp",
           "/poses/standing-forward-fold/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/standing-forward-fold-female.bin",
         "contentHash": "1a54331b40c3a1efdc30bd35a01b305b496a3e019be3779ebf3aeba1667b7770",
         "clips": {
@@ -1464,7 +1490,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/standing-forward-fold/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/standing-forward-fold__modified-female.bin",
             "contentHash": "dcdc8b500bbd26dcae072000a066a6013b21af5c72bf6831c06cd22bdf9cf473",
@@ -1485,9 +1511,15 @@
             "props": [
               "chair"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back.",
+            "reviewedBy": "Claude",
+            "reviewHash": "024833ce0fa5352a6d3ab95bdf3cab94c8b3af90cdd2b1f4e512f64c96b17ddc"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "5e6fb4bf107771529442a9b2815991286af5f2d45a48359856dadb9579e788b9",
+        "stillsReviewHash": "d3845a597b708e467349cd24c2a2856f11d1224ed6b34646191eb87b42563f4e"
       }
     }
   }
