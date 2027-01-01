@@ -394,15 +394,19 @@
       "region": "chest",
       "male": {
         "stillUrl": "/poses/extended-side-angle/male/wrong-chest-turning-downward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-male.bin",
-        "contentHash": "17467b1bdf1e792d8f777b21ae876920a7e637523df2c67fe5d965e872be9376"
+        "contentHash": "17467b1bdf1e792d8f777b21ae876920a7e637523df2c67fe5d965e872be9376",
+        "reviewedBy": "Claude",
+        "reviewHash": "b17e8bd2802102d1dfb1149ee35a0d2ca477bac55660b266ee5201ff9fc82f7b"
       },
       "female": {
         "stillUrl": "/poses/extended-side-angle/female/wrong-chest-turning-downward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/extended-side-angle__wrong__chest-turning-downward-female.bin",
-        "contentHash": "c71fa6785b9954d2801d0728f582b9e9cefb0c233a66a4ebb53a43ad9c87f095"
+        "contentHash": "c71fa6785b9954d2801d0728f582b9e9cefb0c233a66a4ebb53a43ad9c87f095",
+        "reviewedBy": "Claude",
+        "reviewHash": "1ea4dac0f678824fd6f9800240b2ecc10811ee5bca9cfe83db2256bfbd04ddcb"
       }
     },
     "wide-legged-forward-fold__stance-a-little-too-wide": { "region": "hips" },
@@ -1973,7 +1977,7 @@
           "/poses/extended-side-angle/male/keyframe-4.webp",
           "/poses/extended-side-angle/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/extended-side-angle-male.bin",
         "contentHash": "ccb4c4ee11391f74cdf3f55b7378a9e2d2d1ac22beed0bbfa8b7532926e6ca9f",
         "clips": {
@@ -1992,7 +1996,7 @@
         },
         "props": [],
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/extended-side-angle__left-male.bin",
           "contentHash": "463b32acc08c7a0b7d5fd7374e2c9043d1fc6bc3236c96363a9caa641032d206",
           "clips": {
@@ -2009,12 +2013,14 @@
               "endFrame": 642
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "e54dc556692fa4287c3e08a1cdf5fdf8d000faf1d8c6513755148858d282b318"
         },
         "modifications": [
           {
             "stillUrl": "/poses/extended-side-angle/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/extended-side-angle__modified-male.bin",
             "contentHash": "42e5b0c020ba0e8fa519809580e159c60a82f0931fb8cf948f6a25bd31ac4ce5",
@@ -2035,9 +2041,15 @@
             "props": [
               "wall"
             ],
-            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it."
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it.",
+            "reviewedBy": "Claude",
+            "reviewHash": "62eb8f274cd0c4cbe04ae7dadf1679f2e5e485dbee6eda8179a73a1351e09e41"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e54dc556692fa4287c3e08a1cdf5fdf8d000faf1d8c6513755148858d282b318",
+        "stillsReviewHash": "431dc384eafbf6abc4196ca8afe3b0b309759a0dab83c8c73d4b6d20a60288e0"
       },
       "female": {
         "posterUrl": "/poses/extended-side-angle/female/poster.webp",
@@ -2049,7 +2061,7 @@
           "/poses/extended-side-angle/female/keyframe-4.webp",
           "/poses/extended-side-angle/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/extended-side-angle-female.bin",
         "contentHash": "c294f8050c7a021baf30e95c1b18719bfd0c878dbfa346a7aaac9ed032811d5b",
         "clips": {
@@ -2068,7 +2080,7 @@
         },
         "props": [],
         "mirrored": {
-          "animationStatus": "pending-review",
+          "animationStatus": "approved",
           "animationUrl": "/data/clips/extended-side-angle__left-female.bin",
           "contentHash": "4f1245047e48e0b1fa16c29bdd8430c092689f5f23920fe1ef17e893ad8d9d19",
           "clips": {
@@ -2085,12 +2097,14 @@
               "endFrame": 642
             }
           },
-          "props": []
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "e260905dc7ba3e25a02817c6509edd2e13acd8f5731e004d98024ae1969712b4"
         },
         "modifications": [
           {
             "stillUrl": "/poses/extended-side-angle/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/extended-side-angle__modified-female.bin",
             "contentHash": "052d073976d19983e4eba6976fd762303355f501398b60382852f0b441d1cb12",
@@ -2111,9 +2125,15 @@
             "props": [
               "wall"
             ],
-            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it."
+            "note": "Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it.",
+            "reviewedBy": "Claude",
+            "reviewHash": "9a2fc1e6585062b2b8b787a005e75fbf69b088262a019dc18dcdf6fedeaf34a4"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e260905dc7ba3e25a02817c6509edd2e13acd8f5731e004d98024ae1969712b4",
+        "stillsReviewHash": "907ff8fd7d4db91759565b1b48cbbee53bf74824e7ae07ff5b5aa70fd34fb7f8"
       }
     }
   }
