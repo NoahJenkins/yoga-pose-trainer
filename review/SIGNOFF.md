@@ -32,14 +32,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | pending-review | `e08b889893cd` |
-| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | pending-review | `b5b403bddcfe` |
-| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | pending-review | `38fa50c3730c` |
-| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | pending-review | `8ea35f3c63ff` |
-| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | pending-review | `d16d3a2cbfa6` |
-| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | pending-review | `7745a56643fe` |
-| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | pending-review | `e81a2034c242` |
-| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | pending-review | `f67c951d179a` |
+| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | pending-review | `6bc65c9483ad` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | pending-review | `689dce6d1053` |
+| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | pending-review | `fb4e1697e9e4` |
+| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | pending-review | `cdda04c24f30` |
+| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | pending-review | `dec07183c1ed` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | pending-review | `b58ba4800b44` |
+| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | pending-review | `ff114a1cbc08` |
+| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | pending-review | `01d463b4bb55` |
 
 ## Downward-Facing Dog
 

@@ -69,10 +69,15 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "belly", from: 0.03, to: 0.05, text: "the belly lowers by 3–5 cm in Cow" },
     { what: "headLift", from: 0, to: 15, text: "the neck bends back by at most 15°" },
     { what: "rounded", from: 0.015, to: 0.08, text: "the whole back rounds upward in Cat" },
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
   ],
   "cat-cow__mostly-the-neck-moves": [
     { what: "headLift", from: 8, to: 12, text: "the head lifts by about 10°" },
     { what: "belly", from: -0.01, to: 0.01, text: "the pelvis and back stay near neutral in Cow" },
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
+  ],
+  "cat-cow__sagging-between-shoulders": [
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
   ],
   tabletop: [
     { what: "elbow", from: 160, to: 177, text: "the elbows are soft" },

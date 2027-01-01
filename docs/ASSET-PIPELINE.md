@@ -138,7 +138,7 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
   trunk, or head must stay out of every prop that it does not rest on. A point is in
   another part only if the skin of the body goes around it twice, because the nearest skin alone misleads beside a joint;
 - that a wrong form is visible but mild, and that the hands and feet that rest during the hold have the same place as in the
-  correct form, because the page blends from one to the other; and that a left side mirrors the right side;
+  correct form, because the page blends from one to the other, except where that place is the mistake (`MISPLACED`); and that a left side mirrors the right side;
 - the size budgets of the clips and of every picture;
 - that every sheet, loop, and still is the one that was drawn from today's clip, body, props, text, and player.
   `review/pictures.json` says from what each was drawn, and [SIGNOFF.md](../review/SIGNOFF.md) shows the clip of the pictures. So after a

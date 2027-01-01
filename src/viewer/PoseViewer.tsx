@@ -413,7 +413,7 @@ function Stills({ pose, viewer, legend }: { pose: Pose; viewer: Viewer; legend: 
 interface PlayerProps {
   pose: Pose;
   viewer: Viewer;
-  /** On a flash card: only the breathing hold, without controls. */
+  /** On a flash card: only the breathing hold and its breath label, without controls. */
   display?: boolean;
   view: View;
   muscle: Muscle | null;
@@ -565,7 +565,7 @@ function Player({ pose, viewer, display = false, view, muscle, legend }: PlayerP
           {picture}
           {poster}
           <div className="stage-top">{legend}</div>
-          {!ready && <div className="stage-bottom">{loading}</div>}
+          <div className="stage-bottom">{ready ? <Breath stage={stage} /> : loading}</div>
         </div>
         <Props props={record.props} />
       </>

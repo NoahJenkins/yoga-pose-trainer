@@ -166,7 +166,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
 
 def rounding(rig, M):

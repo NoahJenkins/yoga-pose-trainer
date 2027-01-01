@@ -36,14 +36,15 @@ export function clipRecord(pose: Pose, body: Body, choice: ClipChoice): ClipReco
   return media.modifications?.find(({ modificationIndex }) => modificationIndex === choice);
 }
 
-/** The frame that shows a keyframe: the end of its movement, or the held pose. */
+/** The frame that shows a keyframe: the end of its movement, or the held pose. In a loop of movements it is the last frame before the next breath starts. */
 export function keyframeFrame(pose: Pose, record: ClipRecord, index: number): number {
   const { clip, time, durationSec } = pose.media.keyframes[index]!;
   const range = record.clips![clip] ?? record.clips!.hold;
   if (clip === "hold" && pose.media.playback === "hold") return range.startFrame;
   // Wanda's times are approximate, so they set the share of the segment, whatever its length.
   const seconds = pose.media.keyframes.filter((other) => other.clip === clip).reduce((sum, other) => sum + other.durationSec, 0);
-  return range.startFrame + Math.round(((time + durationSec) / seconds) * (range.endFrame - range.startFrame));
+  const end = range.startFrame + Math.round(((time + durationSec) / seconds) * (range.endFrame - range.startFrame));
+  return clip === "hold" ? end - 1 : end;
 }
 
 /** The first keyframe that shows the pose itself. */

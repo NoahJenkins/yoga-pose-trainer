@@ -18,7 +18,7 @@ Signed off by Claude on December 31, 2026, all forms and pictures on both bodies
 and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3.
 Their files are in `public/`, and their sheets stay here.
 
-**Waiting for review:** Cat–Cow, all forms on both bodies. Its approved version had one bend at the waist. The new one is on a body whose spine curves.
+**Waiting for review:** Tabletop and Cat–Cow, all forms on both bodies. Tabletop is new. The approved version of Cat–Cow had one bend at the waist. The new one is on a body whose spine curves.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -39,12 +39,16 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 6. **Cat–Cow:** the spine has three joints between the pelvis and the chest, so the whole back rounds in Cat: at its highest about 8 cm (male) and 4 cm (female)
    above the line from the sacrum to the upper back. At the start the trunk slopes about 8° up to the shoulders, and the natural hollow of the lower
    back stays, about 2 cm (male) and 4 cm (female). In Cow the belly comes down 3.7 cm (male) and 3.6 cm (female), and the neck bends back about 13°.
+   In Cat the hips come 7 cm (male) and 5 cm (female) forward, so that the shoulders stay over the wrists, within 3 cm. The knee angle is then about 97°.
 7. **Downward-Facing Dog:** the feet step back one after the other before the hips rise. The toes of the figure are rigid, so the whole foot turns, and
    a note in Wanda's words says to tuck the toes.
    In "Weight shifted toward hands", the shoulders are 4–5 cm further forward than in the correct pose, not past the wrists: that would be close to a plank.
    In the modification at the wall, the head stays above the heart.
 8. **Warrior II:** the feet step out one after the other. The head turns about 62°, short of the front hand, and the pelvis turns 12° to the front foot.
    The modification has a shorter stance and a front knee of about 142°. The skin at the armpit has a jagged edge when the arms are up, which hides nothing.
+9. **Tabletop:** the elbows are at about 168°, softer than Wanda's 175°, so that they never look locked. The arms are longer than the thighs, so the trunk slopes about 7° up to the
+   shoulders. The natural hollow of the lower back stays, about 1 cm (male) and 3 cm (female). On the way out the hips go 5 cm back, and one hand leaves the floor shortly before the other.
+   In "Hands too far forward" the hands are 7 cm ahead and the shoulders stay, so the page slides the hands when the learner changes the form. In "Back slightly sagging" the belly comes down 3.5 cm.
 
 ## For developers
 
