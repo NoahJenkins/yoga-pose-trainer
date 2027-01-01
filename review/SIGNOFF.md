@@ -75,12 +75,12 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/standing-forward-fold-male.webp), [loop](sheets/standing-forward-fold-male-loop.webp) | pending-review | `6b05924f74ff` |
-| Modification: Place hands on a chair seat and stop when the torso is near 45° or parallel to the floor. | male | [sheet](sheets/standing-forward-fold__modified-male.webp), [loop](sheets/standing-forward-fold__modified-male-loop.webp) | pending-review | `5db99d8464bd` |
-| Don't do this — wrong form: Legs straightened | male | [sheet](sheets/standing-forward-fold__wrong__legs-straightened-male.webp), [loop](sheets/standing-forward-fold__wrong__legs-straightened-male-loop.webp) | pending-review | `561a6791a6bb` |
-| Correct form | female | [sheet](sheets/standing-forward-fold-female.webp), [loop](sheets/standing-forward-fold-female-loop.webp) | pending-review | `2fefcebd3ae9` |
-| Modification: Place hands on a chair seat and stop when the torso is near 45° or parallel to the floor. | female | [sheet](sheets/standing-forward-fold__modified-female.webp), [loop](sheets/standing-forward-fold__modified-female-loop.webp) | pending-review | `f9f0227f11a1` |
-| Don't do this — wrong form: Legs straightened | female | [sheet](sheets/standing-forward-fold__wrong__legs-straightened-female.webp), [loop](sheets/standing-forward-fold__wrong__legs-straightened-female-loop.webp) | pending-review | `12280343a9b2` |
+| Correct form | male | [sheet](sheets/standing-forward-fold-male.webp), [loop](sheets/standing-forward-fold-male-loop.webp) | pending-review | `3e73130262df` |
+| Modification: Place hands on a chair seat and stop when the torso is near 45° or parallel to the floor. | male | [sheet](sheets/standing-forward-fold__modified-male.webp), [loop](sheets/standing-forward-fold__modified-male-loop.webp) | pending-review | `24cd36c5e09e` |
+| Don't do this — wrong form: Legs straightened | male | [sheet](sheets/standing-forward-fold__wrong__legs-straightened-male.webp), [loop](sheets/standing-forward-fold__wrong__legs-straightened-male-loop.webp) | pending-review | `ef20ed6be277` |
+| Correct form | female | [sheet](sheets/standing-forward-fold-female.webp), [loop](sheets/standing-forward-fold-female-loop.webp) | pending-review | `1a54331b40c3` |
+| Modification: Place hands on a chair seat and stop when the torso is near 45° or parallel to the floor. | female | [sheet](sheets/standing-forward-fold__modified-female.webp), [loop](sheets/standing-forward-fold__modified-female-loop.webp) | pending-review | `dcdc8b500bbd` |
+| Don't do this — wrong form: Legs straightened | female | [sheet](sheets/standing-forward-fold__wrong__legs-straightened-female.webp), [loop](sheets/standing-forward-fold__wrong__legs-straightened-female-loop.webp) | pending-review | `33c822cd64e1` |
 
 ## Tabletop Pose
 
@@ -99,12 +99,12 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/half-forward-fold-male.webp), [loop](sheets/half-forward-fold-male-loop.webp) | approved | `cde756ec0c80` |
-| Modification: Keep hands high on the thighs with knees bent. | male | [sheet](sheets/half-forward-fold__modified-male.webp), [loop](sheets/half-forward-fold__modified-male-loop.webp) | approved | `b8d760ae2928` |
-| Don't do this — wrong form: Upper back rounded | male | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-male.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-male-loop.webp) | approved | `9e10202284f4` |
-| Correct form | female | [sheet](sheets/half-forward-fold-female.webp), [loop](sheets/half-forward-fold-female-loop.webp) | approved | `156ac1eec4d0` |
-| Modification: Keep hands high on the thighs with knees bent. | female | [sheet](sheets/half-forward-fold__modified-female.webp), [loop](sheets/half-forward-fold__modified-female-loop.webp) | approved | `1771382fa7be` |
-| Don't do this — wrong form: Upper back rounded | female | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-female.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-female-loop.webp) | approved | `820802e9f6a1` |
+| Correct form | male | [sheet](sheets/half-forward-fold-male.webp), [loop](sheets/half-forward-fold-male-loop.webp) | pending-review | `5813a3db685b` |
+| Modification: Keep hands high on the thighs with knees bent. | male | [sheet](sheets/half-forward-fold__modified-male.webp), [loop](sheets/half-forward-fold__modified-male-loop.webp) | pending-review | `eb3a2e670309` |
+| Don't do this — wrong form: Upper back rounded | male | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-male.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-male-loop.webp) | pending-review | `b9319b216e9f` |
+| Correct form | female | [sheet](sheets/half-forward-fold-female.webp), [loop](sheets/half-forward-fold-female-loop.webp) | pending-review | `39ae61f60d79` |
+| Modification: Keep hands high on the thighs with knees bent. | female | [sheet](sheets/half-forward-fold__modified-female.webp), [loop](sheets/half-forward-fold__modified-female-loop.webp) | pending-review | `1b9bf539070c` |
+| Don't do this — wrong form: Upper back rounded | female | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-female.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-female-loop.webp) | pending-review | `d3e4cdbabb7f` |
 
 ## Chair Pose
 

@@ -75,7 +75,9 @@ def chair_pose(f):
 
 # --- Half Forward Fold and Standing Forward Fold
 
-UPRIGHT = STAND.but(bend=4, nod=-4, knees_in=both(lambda sd: .010))      # the kneecaps in line with the middle toes
+UPRIGHT = STAND.but(feet=both(lambda sd: Flat(sd * .105, .06, sd * 4)), bend=4, nod=-4)      # the feet under the outside of the hips, so that the kneecaps stay in line with the middle toes
+# For the deep fold the feet are 3 cm farther out and the weight is 2 cm more to the front, so that the belly finds more room.
+OPEN = UPRIGHT.but(feet=both(lambda sd: Flat(sd * .135, .06, sd * 8)), ahead=.02)
 NECK = -12      # from the chest, which looks further down than the line of a flat back
 
 @cache
@@ -95,23 +97,23 @@ def on_thighs(f, down, make):
         front += .5 * (heel + fingers) / f.S; slope += .5 * (fingers - heel) / .10
     return make(hands(front, slope))
 
-def upright(f): return on_thighs(f, .05, lambda hands: found(f, UPRIGHT.but(hands=hands)))
+def upright(f, base=UPRIGHT): return on_thighs(f, .05, lambda hands: found(f, base.but(hands=hands)))
 
-def hinge(f, trunk, knee, down):
+def hinge(f, trunk, knee, down, base=UPRIGHT):
     """The hips go back, the trunk tilts from them with a long back to `trunk` degrees above the floor, and the middle of the feet carries the weight. The hands are on the thighs."""
-    return on_thighs(f, down, lambda hands: found(f, fit(f, lambda lean: UPRIGHT.but(knee=knee, lean=lean, hands=hands, bend=flat(f), nod=NECK), (70 - trunk,), dict(trunk=trunk))))
+    return on_thighs(f, down, lambda hands: found(f, fit(f, lambda lean: base.but(knee=knee, lean=lean, hands=hands, bend=flat(f), nod=NECK), (70 - trunk,), dict(trunk=trunk))))
 
-def supported(f, trunk, x, y, less=0):
+def supported(f, trunk, x, y, base=UPRIGHT):
     """The same with both hands on a support, `x` to each side and `y` metres high, and `trunk` below 0 when the head is lower than the hips. 
-    The elbows point back and the hands are 4 cm ahead of the shoulders, so that the wrists bend back less than a right angle. The shoulders go forward to the hands as much as the arms need, 2-4 cm. `less` takes some degrees off the bend of a flat back, so that a strong belly does not go into the thighs."""
+    The elbows point back and the hands are 4 cm ahead of the shoulders, so that the wrists bend back less than a right angle. The shoulders go forward to the hands as much as the arms need, 2-4 cm."""
     hands = lambda z: both(lambda sd: Palm(sd * x, z, y=y, clear=.09, el=(.45, 0, -1))); ahead = lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]
-    return found(f, fit(f, lambda lean, z, forward: UPRIGHT.but(knee=149.5, lean=lean, hands=hands(z), shoulders=both(lambda sd: (0, 0, forward)), breath=(-.8, .6), bend=flat(f) - less, nod=NECK), (75 - trunk, .2, .03), {'trunk': trunk, 'elbowL': 152, ahead: 4}))
+    return found(f, fit(f, lambda lean, z, forward: base.but(knee=149.5, lean=lean, hands=hands(z), shoulders=both(lambda sd: (0, 0, forward)), breath=(-.8, .6), bend=flat(f), nod=NECK), (75 - trunk, .2, .03), {'trunk': trunk, 'elbowL': 152, ahead: 4}))
 
-SEAT_NOTE = 'Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.'      # not against a wall, which would be just in front of the head
+SEAT_NOTE = 'Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Keep your face clear of its back.'      # not against a wall, which would be just in front of the head
 
-def on_chair(f):
+def on_chair(f, base=UPRIGHT):
     """A flat back 20° above the floor needs a support of about 48 cm, so the hands are on the seat of a chair, not on a block of 23 cm. Gives the key and the chair."""
-    held = supported(f, 17, .165, .45); return held, ('chair', props.chair(0, held.hands['L'].z * f.S + .13, back=1))
+    held = supported(f, 17, .165, .45, base); return held, ('chair', props.chair(0, held.hands['L'].z * f.S + .13, back=1))
 
 def rounded(f, held, bend, elbow=152, **more):
     """The back is `bend` degrees rounder, and the hands stay on their support."""
@@ -122,24 +124,25 @@ LAND, LEAVE = dict(handL=(0, .95), handR=(.08, 1)), dict(handL=(0, .8), handR=(.
 
 @pose('half-forward-fold', modification=1, rig='palm-bend-spine')
 def half_forward_fold(f):
-    stand, half, high = upright(f), hinge(f, 45, 155, .25), hinge(f, 45, 150, .20); held, chair = on_chair(f)
+    stand, half, high = upright(f), hinge(f, 45, 155, .25), hinge(f, 45, 150, .15); held, chair = on_chair(f)
     breath = [(0, 'inhale'), (2, 'exhale'), (4, 'inhale'), (6, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale')]
-    fold = lambda held: Clip([Moment(2, stand), Moment(3, half), Moment(3, held, LAND)], 8, [Moment(2.3, half, LEAVE), Moment(2.7, stand)], breath, props=[chair], note=SEAT_NOTE, camera=(75, 10))
+    fold = lambda held, **more: Clip([Moment(2, stand), Moment(3, half), Moment(3, held, LAND)], 8, [Moment(2.3, half, LEAVE), Moment(2.7, stand)], breath, props=[chair], note=SEAT_NOTE, camera=(75, 10), soft_hips=True, **more)
     return {
         '': fold(held),
         '__modified': Clip([Moment(2, stand), Moment(4, high)], 8, [Moment(5, stand)], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')], camera=(60, 10)),
-        '__wrong__upper-back-rounded': fold(rounded(f, held, 14.5, nod=held.nod + 8)),
+        '__wrong__upper-back-rounded': fold(rounded(f, held, 14.5, nod=held.nod + 8), upper=True),
     }
 
 @pose('standing-forward-fold', modification=0, rig='palm-bend-spine')
 def standing_forward_fold(f):
-    stand, half, level = upright(f), hinge(f, 45, 150, .25), hinge(f, 20, 147, .32); seat, chair = on_chair(f); held = supported(f, -20.8, .21, .15, less=4)
-    blocks = 'block', [p for sd in (-1, 1) for p in props.block(sd * .21 * f.S, held.hands['L'].z * f.S, .15, turned=True)]
+    # On the way out the trunk stops about halfway, with the hands on the thighs, and is never faster than in Half Forward Fold.
+    stand, half, level = upright(f, OPEN), hinge(f, 45, 150, .25, OPEN), hinge(f, 30, 149, .29, OPEN); seat, chair = on_chair(f, OPEN); held = supported(f, -20.5, .235, .15, OPEN)
+    blocks = 'block', [p for sd in (-1, 1) for p in props.block(sd * .215 * f.S, held.hands['L'].z * f.S, .15, turned=True)]
     breath = [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (7, 'exhale'), (10, 'inhale'), (14, 'exhale'), (18, 'inhale'), (21, 'exhale')]
-    fold = lambda held, prop, **more: Clip([Moment(2, stand), Moment(4, half), Moment(4, held, LAND)], 8, [Moment(3, level, LEAVE), Moment(3, stand)], breath, props=[prop], **more)
+    fold = lambda held, prop, out=(Moment(2.9, level, LEAVE), Moment(3.1, stand)), **more: Clip([Moment(2, stand), Moment(4, half), Moment(4, held, LAND)], 8, [*out], breath, props=[prop], soft_hips=True, **more)
     return {
         '': fold(held, blocks, camera=(60, 10)),
-        '__modified': fold(seat, chair, note=SEAT_NOTE, camera=(75, 10)),
+        '__modified': fold(seat, chair, (Moment(2.6, half, LEAVE), Moment(3.4, stand)), note=SEAT_NOTE, camera=(75, 10)),
         '__wrong__legs-straightened': fold(rounded(f, held, 9, 155, knee=167), blocks, camera=(60, 10)),
     }
 
