@@ -8,7 +8,7 @@ no accounts in v1.
 ## Status
 
 The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, the
-progress page, and settings with backups are built. Mountain Pose, Child's Pose, Cat–Cow, Downward-Facing Dog, and Warrior II have signed-off animations and pictures. Tabletop waits for its sign-off. Every other pose shows a placeholder picture until its own have a
+progress page, and settings with backups are built. Mountain Pose, Child's Pose, Cat–Cow, Tabletop, Downward-Facing Dog, and Warrior II have signed-off animations and pictures. Every other pose shows a placeholder picture until its own have a
 safety sign-off; until then a flash card also shows Wanda's description of the pose as text. Drafts wait for the safety review in
 [review/](review/README.md): run `npm run review` to see them. [docs/ASSET-PIPELINE.md](docs/ASSET-PIPELINE.md) says how to make the others.
 The software factory builds the features from requests in

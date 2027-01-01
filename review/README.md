@@ -21,7 +21,10 @@ Their files are in `public/`, and their sheets stay here.
 Signed off by Codex on January 1, 2027: Cat–Cow, all forms and pictures on both bodies, at commit 7bd7f9d. It is on a body whose spine curves. Codex refused an
 earlier version, whose shoulders went behind the wrists in Cat. To watch if this body changes: the shins are up to 5.8 mm above the floor in Cat (limit 6 mm).
 
-**Waiting for review:** Tabletop, all forms on both bodies. It is new, and on the same body as Cat–Cow.
+Signed off by Claude on January 1, 2027: Tabletop, all forms and pictures on both bodies, at commit 8a19b84. It is on the same body as Cat–Cow. To watch if it changes:
+the trunk comes up in 2.1–2.4 s on the way out, and the reviewer asks not to make that faster.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
