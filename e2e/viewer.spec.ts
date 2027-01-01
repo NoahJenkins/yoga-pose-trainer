@@ -409,13 +409,37 @@ test("wrong form always shows the warning and the correction", async ({ page }) 
   await button(page, "Replay").click();
   await expectWarning(page, KNEES);
 
-  // It stays until the last of the wrong form is gone, which takes 2.5 seconds.
+  // It stays until the last of the wrong form is gone, which takes 2.5 seconds. The page itself looks at every frame of
+  // that time, because on a slow machine the warning can end between two calls from here.
+  const leaving = viewer(page).evaluate(
+    (element) =>
+      new Promise<{ time: number; texts: string[]; gap: number }>((resolve) => {
+        const correct = [...element.querySelectorAll("button")].find((each) => each.textContent === "Correct form")!;
+        const texts = new Set<string>();
+        let [start, last, gap] = [0, 0, Infinity];
+        const look = () => {
+          const warning = element.querySelector(".wrong-form");
+          if (!warning) return resolve({ time: last - start, texts: [...texts], gap });
+          if (correct.getAttribute("aria-pressed") === "true") {
+            last = performance.now();
+            start ||= last;
+            texts.add(warning.textContent!);
+            const top = element.querySelector(".stage-canvas")!.getBoundingClientRect().top;
+            gap = Math.min(gap, top - warning.closest(".stage-top")!.getBoundingClientRect().bottom);
+          }
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
   await button(page, "Back to correct form").click();
   await expect(button(page, "Correct form")).toHaveAttribute("aria-pressed", "true");
   await viewer(page).locator("canvas").scrollIntoViewIfNeeded();
-  await page.waitForTimeout(1000);
-  await expectWarning(page, KNEES);
-  await expect(viewer(page).locator(".wrong-form")).toHaveCount(0, { timeout: 30_000 });
+  const { time, texts, gap } = await leaving;
+  expect(time).toBeGreaterThan(1000);
+  expect(texts).toEqual([`${WARNING}Mistake: ${LABELS[KNEES]}Correction: ${KNEES}`]);
+  expect(gap).toBeGreaterThanOrEqual(0);
+  await expect(viewer(page).locator(".wrong-form")).toHaveCount(0);
   await expect(legend(page)).toHaveText(/^Working muscles/);
 });
 
