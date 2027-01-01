@@ -28,7 +28,10 @@ Signed off by Claude on January 1, 2027: Child's Pose, all forms and pictures on
 hands moved 1–3 cm between hands and knees and the held pose, and dragged over the floor by 8–10 mm. For its next change the reviewer asks to move the hips back before the
 first hand lifts, as in Tabletop, and not to make the way out faster.
 
-**Waiting for review:** Chair Pose, all forms on both bodies. It is new, and on the same body as Cat–Cow.
+Signed off by Claude on January 1, 2027: Chair Pose, all forms, pictures, and the note on both bodies, at commit 58e48fe. It is on the same body as Cat–Cow. For its next change the reviewer asks to
+put the hand on the wall 2–3 cm higher on the female body, and to turn the camera of the modification 10–20° towards the side.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -64,9 +67,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 
 10. **Chair Pose:** the knees are at 125° and the torso leans 27–28° from vertical, with the weight over the middle of the feet. The kneecaps stay 1–3 cm behind the tips of the toes. The hips are
    about 23–25 cm above the seat. The chair stands just behind the calves and nothing touches it. A note next to the pose says to put it against a wall. It is not Wanda's text for this form, but for her first modification.
-   The modification is her second one: a shallow bend of 150°, with one hand on a wall from the start, a little above the shoulder, because "touch the seat" would need a figure that can sit.
-   A first version of the modification was refused: the hand was at the height of the ribs, and the wrist bent back by up to 120°. Now it is about 70° in the hold and at most 83°, and the build refuses more than 85° for
-   any hand that carries weight. The left hand is on the wall, so that the picture shows it.
+   The modification is her second one: a shallow bend of 150°, with one hand on a wall from the start, the palm a little above the shoulder, because "touch the seat" would need a figure that can sit.
+   A first version of the modification was refused: the hand was at the height of the ribs, and the wrist bent back by up to 120°. Now the reviewer measured 63–66° in the hold.
+   While the figure stands upright and the hand carries almost nothing, it is at most 84° (male) and 87.5° (female). The build refuses more than 85° for any hand that carries weight, but its own measure reads up to about 4° less. The left hand is on the wall, so that the picture shows it.
    In "Weight toward toes" the heels are 1.5–1.8 cm up. The foot is rigid, so it rolls over the tips of the toes. In "Ribs flaring" the pelvis tips 7°, and the red mark is the one of Mountain Pose: the lower ribs and the lower back.
 
 ## For developers

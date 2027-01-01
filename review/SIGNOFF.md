@@ -88,13 +88,13 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/chair-pose-male.webp), [loop](sheets/chair-pose-male-loop.webp) | pending-review | `7eeabfb3490e` |
-| Modification: Use a very shallow bend and place a hand on a wall for support. | male | [sheet](sheets/chair-pose__modified-male.webp), [loop](sheets/chair-pose__modified-male-loop.webp) | pending-review | `d768489e372b` |
-| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-male-loop.webp) | pending-review | `1a93f72c2e90` |
-| Don't do this — wrong form: Weight toward toes | male | [sheet](sheets/chair-pose__wrong__weight-toward-toes-male.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-male-loop.webp) | pending-review | `d2eead0eced1` |
-| Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/chair-pose__wrong__ribs-flaring-male.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-male-loop.webp) | pending-review | `0c95c4103da2` |
-| Correct form | female | [sheet](sheets/chair-pose-female.webp), [loop](sheets/chair-pose-female-loop.webp) | pending-review | `6e0adf83a407` |
-| Modification: Use a very shallow bend and place a hand on a wall for support. | female | [sheet](sheets/chair-pose__modified-female.webp), [loop](sheets/chair-pose__modified-female-loop.webp) | pending-review | `09a56aa1a048` |
-| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp) | pending-review | `ca7b8b7ae166` |
-| Don't do this — wrong form: Weight toward toes | female | [sheet](sheets/chair-pose__wrong__weight-toward-toes-female.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-female-loop.webp) | pending-review | `f77df23fda15` |
-| Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/chair-pose__wrong__ribs-flaring-female.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-female-loop.webp) | pending-review | `23f23b80d5f1` |
+| Correct form | male | [sheet](sheets/chair-pose-male.webp), [loop](sheets/chair-pose-male-loop.webp) | approved | `7eeabfb3490e` |
+| Modification: Use a very shallow bend and place a hand on a wall for support. | male | [sheet](sheets/chair-pose__modified-male.webp), [loop](sheets/chair-pose__modified-male-loop.webp) | approved | `d768489e372b` |
+| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-male-loop.webp) | approved | `1a93f72c2e90` |
+| Don't do this — wrong form: Weight toward toes | male | [sheet](sheets/chair-pose__wrong__weight-toward-toes-male.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-male-loop.webp) | approved | `d2eead0eced1` |
+| Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/chair-pose__wrong__ribs-flaring-male.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-male-loop.webp) | approved | `0c95c4103da2` |
+| Correct form | female | [sheet](sheets/chair-pose-female.webp), [loop](sheets/chair-pose-female-loop.webp) | approved | `6e0adf83a407` |
+| Modification: Use a very shallow bend and place a hand on a wall for support. | female | [sheet](sheets/chair-pose__modified-female.webp), [loop](sheets/chair-pose__modified-female-loop.webp) | approved | `09a56aa1a048` |
+| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp) | approved | `ca7b8b7ae166` |
+| Don't do this — wrong form: Weight toward toes | female | [sheet](sheets/chair-pose__wrong__weight-toward-toes-female.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-female-loop.webp) | approved | `f77df23fda15` |
+| Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/chair-pose__wrong__ribs-flaring-female.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-female-loop.webp) | approved | `23f23b80d5f1` |

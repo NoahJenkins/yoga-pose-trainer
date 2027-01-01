@@ -229,45 +229,57 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/chair-pose/male/wrong-knees-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__knees-slightly-inward-male.bin",
-        "contentHash": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509"
+        "contentHash": "1a93f72c2e902f68c28e2e79ca2c38e445c009e23fcfa92b91da5f400a260509",
+        "reviewedBy": "Claude",
+        "reviewHash": "41f2166754e0f4fb7e22d302b48b23a79f2b80d270b6149842d436126f663e99"
       },
       "female": {
         "stillUrl": "/poses/chair-pose/female/wrong-knees-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__knees-slightly-inward-female.bin",
-        "contentHash": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12"
+        "contentHash": "ca7b8b7ae1665e4a055b8818f2831944d30e961ef6b55c54afde551279fb5c12",
+        "reviewedBy": "Claude",
+        "reviewHash": "49ec8b4198a260a2752bc4e9eecad52e7cbae92a880633af3fe62b63b7c879a6"
       }
     },
     "chair-pose__weight-toward-toes": {
       "region": "feet",
       "male": {
         "stillUrl": "/poses/chair-pose/male/wrong-weight-toward-toes.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__weight-toward-toes-male.bin",
-        "contentHash": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff"
+        "contentHash": "d2eead0eced136ebf0c7015031958c6e21d56640f54f030df85928570ea1b4ff",
+        "reviewedBy": "Claude",
+        "reviewHash": "6613904536fe80209e34da86e7817146433eb6f405e9f4e33e1123d89809b087"
       },
       "female": {
         "stillUrl": "/poses/chair-pose/female/wrong-weight-toward-toes.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__weight-toward-toes-female.bin",
-        "contentHash": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66"
+        "contentHash": "f77df23fda157c87515b5778ef5e570b22d50eadbb03345a0ecdf0fdc0137d66",
+        "reviewedBy": "Claude",
+        "reviewHash": "af4135f3462312db6acf2e4ed4f893a897e6005d30162df2be456773518474a3"
       }
     },
     "chair-pose__ribs-flaring": {
       "region": "ribs",
       "male": {
         "stillUrl": "/poses/chair-pose/male/wrong-ribs-flaring.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__ribs-flaring-male.bin",
-        "contentHash": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f"
+        "contentHash": "0c95c4103da24f1968b8f24a0c536ae36ff2829b2231e2206df248ed328b134f",
+        "reviewedBy": "Claude",
+        "reviewHash": "7f6afb0c36292477242d73729435f88402f6f7378e620266ac1f5ae2fedefe88"
       },
       "female": {
         "stillUrl": "/poses/chair-pose/female/wrong-ribs-flaring.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose__wrong__ribs-flaring-female.bin",
-        "contentHash": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e"
+        "contentHash": "23f23b80d5f19a37e6cfde842053a3eeb4c088f0ce0afc083fa73525afc6ea2e",
+        "reviewedBy": "Claude",
+        "reviewHash": "69e1054ab3b5db412932e079bd1d25636bfb55beddbd029ee5af418bd913ea22"
       }
     },
     "extended-side-angle__chest-turning-downward": { "region": "chest" },
@@ -1100,7 +1112,7 @@
           "/poses/chair-pose/male/keyframe-3.webp",
           "/poses/chair-pose/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose-male.bin",
         "contentHash": "7eeabfb3490e49c22c90a62689bba68014ee2459b3eafa683625e64e935b7df0",
         "clips": {
@@ -1124,7 +1136,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/chair-pose/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/chair-pose__modified-male.bin",
             "contentHash": "d768489e372b2002e807e0bd1fd7aa136734ff87b2f4e385b69c6d9988677fa6",
@@ -1144,9 +1156,15 @@
             },
             "props": [
               "wall"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "6faffad09fc03bd090c9581ed7ccb24d2e596c08b8557f1f82f8d99de67e01ed"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "d90778df5c4c0de7775e7a36668ce0c5d319e30ddb8b286241951aa0f85c41ca",
+        "stillsReviewHash": "cbf8285cecdc23b0e78d50c8a028711c21b5f3e858a484562c069ef896d4c255"
       },
       "female": {
         "posterUrl": "/poses/chair-pose/female/poster.webp",
@@ -1157,7 +1175,7 @@
           "/poses/chair-pose/female/keyframe-3.webp",
           "/poses/chair-pose/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/chair-pose-female.bin",
         "contentHash": "6e0adf83a407268ae198243d933153292c6362b6eae8bd743cfacf90bf9d6926",
         "clips": {
@@ -1181,7 +1199,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/chair-pose/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/chair-pose__modified-female.bin",
             "contentHash": "09a56aa1a0484ab2cb98badd212c761a91889216faa7f47693b9bac6a28177b5",
@@ -1201,9 +1219,15 @@
             },
             "props": [
               "wall"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "d0868c7e3dddd52e2f071a4241b14aedf64ef30c288159d8f09add69b428da54"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "8c07f967f2b79eb72a2a289593e99cbca1de0d662f56933b019eb436c1a6b3e9",
+        "stillsReviewHash": "1bcc4b232a0175c27a0ca0a59dd144da6e3c23985347ff3ec4b5316538d360ed"
       }
     }
   }
