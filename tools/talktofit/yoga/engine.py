@@ -15,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools/talktofit/motions'))
 import fast  # noqa: E402
+import spine  # noqa: E402
 from body import V, X, Y, Z, Body, around, ease, pitch, roll, rot, unit, yaw  # noqa: E402
 
 SIDES = ((-1, 'L'), (1, 'R'))
@@ -162,6 +163,25 @@ class Figure(Body):
             self.mid_shins[k] = Skinned(rig, np.nonzero((own == J.index('shin' + k)) & (t > .2) & (t < .8))[0])
         self.head_skin = Skinned(rig, np.nonzero(own == J.index('head'))[0])
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
+        self.curves = 'spine1' in J      # a body of spine.py
+
+    def chain(self, hips, P, C):
+        """The joints of a spine that curves from the pelvis P to the chest C: [(name, turn, move)], from the pelvis up."""
+        out = [('pelvis', P, hips - P @ self.p['hips'])]
+        for name, share, y in zip(spine.NAMES[1:], spine.SHARE[1:], spine.TURNS):
+            at = V(0, y, spine.DEPTH) * self.h; _, R, move = out[-1]; now = slerp(P, C, share); out.append((name, now, R @ at + move - now @ at))
+        return out
+
+    def waist(self, hips, P, C):
+        """Where the chest would start if it turned at the waist, as it does without more joints."""
+        if not self.curves: return hips + P @ (self.p['waist'] - self.p['hips'])
+        _, R, move = self.chain(hips, P, C)[-1]; return R @ self.p['waist'] + move
+
+    def solve(self, pose):
+        if not self.curves: return super().solve(pose)
+        M, w = super().solve(pose); chain = self.chain(pose['hips'], pose['pelvis'], pose['chest'])
+        for name, R, move in chain[1:-1]: M[self.index[name]] = np.column_stack([R, move])
+        _, R, move = chain[1]; w['waist'] = R @ self.p['waist'] + move; return M, w
 
     def plant(self, task, k):
         """Ankle and turn of a standing foot. The lowest part of the sole is on the ground, and the ball stays in place."""
@@ -210,7 +230,6 @@ class Clip:
     breath: list  # (seconds from the start, 'inhale' or 'exhale')
     props: list = field(default_factory=list)  # (name, parts) from props.py
     camera: tuple = (35, 12)  # azimuth and elevation in degrees
-    rig: str = 'palm'
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
     mark: str = 'LR'  # which sides a wrong form marks in red, when only one is wrong
     lift: float = .07  # how high a foot goes when it takes a step
@@ -371,7 +390,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, pole = feet[k]; line = unit(ankle - hip); knee, _ = fast.two_bone(hip, ankle, f.thigh, f.shin, pole)
             middle = hip + line * ((knee - hip) @ line); r = knee - middle; side = unit(np.cross(line, r)); toes = F @ (X * -sd); side = side * (1 if side @ toes > 0 else -1)
             feet[k] = ankle, F, unit(rot(np.cross(r, side), math.degrees(inward / np.linalg.norm(r))) @ r)
-    waist = hips + P @ (f.p['waist'] - f.p['hips']); shifts, hands = {}, {}; arms = []
+    waist = f.waist(hips, P, C); shifts, hands = {}, {}; arms = []
     for sd, k in SIDES:
         x_ = own('hand' + k); extra = lerp(V(*a.shoulders[k]), V(*b.shoulders[k]), x); spots = []
         def girdle(task):
@@ -401,13 +420,13 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
         hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)
-    M, w = f.solve(dict(hips=hips, pelvis=P, chest=C, head=H, feet=feet, hands=hands, shoulders=shifts))
+    M, w = f.solve(dict(hips=hips, waist=waist, pelvis=P, chest=C, head=H, feet=feet, hands=hands, shoulders=shifts))
     trunk_, neck = lerp(V(*a.long), V(*b.long), x) * S
     if trunk_ or neck:
         assert not arms, 'a trunk that gets longer would take the resting hands along'
-        up = C @ V(0, trunk_, 0); legs = ('pelvis', 'thigh', 'shin', 'foot')
+        up = C @ V(0, trunk_, 0); legs = ('pelvis', 'thigh', 'shin', 'foot'); part = dict(zip(spine.NAMES, spine.SHARE))
         for i, name in enumerate(f.rig.joints):
-            if not name.startswith(legs): M[i][:, 3] += up + (H @ V(0, neck, 0) if name == 'head' else 0)
+            if not name.startswith(legs): M[i][:, 3] += up * part.get(name, 1) + (H @ V(0, neck, 0) if name == 'head' else 0)
         for name in ('waist', 'neck', *(j + k for j in ('shoulder', 'elbow', 'wrist', 'grip') for k in 'LR')): w[name] = w[name] + up
     w['on'] = on; w['arms'] = arms; w['com'] = f.com(w); w['chest'], w['pelvis'], w['turns'] = C, P, {k: feet[k][1] for k in 'LR'}; w['bent'] = math.degrees(math.acos(max(-1, min(1, (np.trace(C.T @ H) - 1) / 2))))
     return M, w

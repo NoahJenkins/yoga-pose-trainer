@@ -8,6 +8,7 @@ The license does not cover the TalktoFit name and logo, so do not use them as br
 | --- | --- |
 | `player/` | `web/src/player/`, with the patches below |
 | `public/data/rigs/body-{palm,palm-bend}-{male,female}.*` | `data/rigs/`, unchanged |
+| `public/data/rigs/body-palm-bend-spine-{male,female}.*` | not upstream: `palm-bend` with three more joints in the spine, made by [spine.py](../../../tools/talktofit/yoga/spine.py) |
 | `public/data/skins/{male,female}.jpg` | `data/skins/`, unchanged |
 | `LICENSE` | unchanged |
 | `PROVENANCE.md`, `FORMAT.md` | `PROVENANCE.md` and `docs/FORMAT.md`; our additions are at the end of `FORMAT.md` |

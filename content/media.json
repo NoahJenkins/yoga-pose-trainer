@@ -44,17 +44,17 @@
         "stillUrl": "/poses/cat-cow/male/wrong-mostly-the-neck-moves.webp",
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-male.bin",
-        "contentHash": "379e12ef84ea010b4a2f236be7491e10715b0b67ced62c4ac8bdb8f590ee2d94",
-        "reviewedBy": "Claude",
-        "reviewHash": "7fa8381dd8322a1b5deeaf2406eb6f0fe90a1e2435d59b8db5e88eb62dd7a850"
+        "contentHash": "fb4e1697e9e4bebf3dae6f6d1d74c0db67e5d289d2e392f527c2e9338aff18a6",
+        "reviewedBy": "Codex",
+        "reviewHash": "4fbaa26c481abf2c8665cc9782274f5ea653af68dae02ed1bdc08d58d3a5e1fb"
       },
       "female": {
         "stillUrl": "/poses/cat-cow/female/wrong-mostly-the-neck-moves.webp",
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__mostly-the-neck-moves-female.bin",
-        "contentHash": "027c14acf4a4630572229bc5ee5b65fbcba7c618e26aff4781ba06543ad6f615",
-        "reviewedBy": "Claude",
-        "reviewHash": "96d7991f31fdc4495408e2dc3a0e01390f275f4ed5f10e270d70e75746df6f48"
+        "contentHash": "ff114a1cbc08f039b24f45dc1b7cd617b251feb6c105ea4fce1c916b84d6afc6",
+        "reviewedBy": "Codex",
+        "reviewHash": "2193419ddfbd62cd0ce53bdd778bdaf64ee436636fcd7f568287fcce26a06dcf"
       }
     },
     "cat-cow__sagging-between-shoulders": {
@@ -63,17 +63,17 @@
         "stillUrl": "/poses/cat-cow/male/wrong-sagging-between-shoulders.webp",
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-male.bin",
-        "contentHash": "798862e8808afb569e0153014313f43cf2fd7e9e1fe31d99d55b79df5e3a9642",
-        "reviewedBy": "Claude",
-        "reviewHash": "39f63c0d8f83bf2e71cdb6dd776cb6297012f00aa42cab95c60ddc340ef0dc46"
+        "contentHash": "cdda04c24f30abf56375a3a0c361ff3defb259173e0591f7251f74b1eef5ca0f",
+        "reviewedBy": "Codex",
+        "reviewHash": "e96b01352c0dd6f0689711218bdfc9c69247a20a8d8d67e27694b16eb278038d"
       },
       "female": {
         "stillUrl": "/poses/cat-cow/female/wrong-sagging-between-shoulders.webp",
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow__wrong__sagging-between-shoulders-female.bin",
-        "contentHash": "aedd073b1afa4f5a79c2d1b94bc23f705325cbf8f298d40da404408e85223013",
-        "reviewedBy": "Claude",
-        "reviewHash": "fe95da48d70ebd6e4e8012052a85c834661a31b9f5d3ea932e0a91e51c3f3216"
+        "contentHash": "01d463b4bb55025df7d8d01cd53bbf7f83b1ff078167946b0ceead65b08f7763",
+        "reviewedBy": "Codex",
+        "reviewHash": "d1f68165ada587b9ce1555c7fe6e665ba73a0da5c29080db2e564c722711ec56"
       }
     },
     "downward-facing-dog__legs-too-straight-back-rounded": {
@@ -654,7 +654,7 @@
         ],
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow-male.bin",
-        "contentHash": "cb4494a1985057f6038e47465d5119884f0013edf165a3e213666bfccef5cdc4",
+        "contentHash": "6bc65c9483ad3b7ba70dfd22c113c0c93d64b3dc4d929cc3205b7090dec7eae4",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -670,17 +670,13 @@
           }
         },
         "props": [],
-        "reviewedBy": "Claude",
-        "reviewHash": "bd593ad6869f7f4fbb6e3f85c262157a786e42e1a6dd4f20c63c4d49ce91b009",
-        "stillsReviewedBy": "Claude",
-        "stillsReviewHash": "cbd1ee2c2ff59304798cd621b271fec2e6db73fbd964448073ffaeda702276e5",
         "modifications": [
           {
             "stillUrl": "/poses/cat-cow/male/modification-1.webp",
             "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/cat-cow__modified-male.bin",
-            "contentHash": "b0e8e34e7b1097f9f7fa06f6bca1f2a408eb2c4aa146e451bf4fe0417b1efd6e",
+            "contentHash": "689dce6d1053c0ea2c71970b0341cdd2dbe3efd0bf3fc6722ce0a845c8ccfb6d",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -698,10 +694,14 @@
             "props": [
               "blanket"
             ],
-            "reviewedBy": "Claude",
-            "reviewHash": "ffcc94aa984735058b354cb9a61ed02f2602ca6a1aa080351d758f723ac8762c"
+            "reviewedBy": "Codex",
+            "reviewHash": "b96f8ab75ca1c127673a3b43d0f991db90a5dd61de285d81133ad064ac97cfb0"
           }
-        ]
+        ],
+        "reviewedBy": "Codex",
+        "stillsReviewedBy": "Codex",
+        "reviewHash": "871145a6bf57b6b1aef852bc60535b4bb60cde0d7c3f98f64931ad1e23ed6175",
+        "stillsReviewHash": "c452cee9020b73f9fe31316fbdf159393c16a4465456bd74118e5f98e9848af2"
       },
       "female": {
         "posterUrl": "/poses/cat-cow/female/poster.webp",
@@ -714,7 +714,7 @@
         ],
         "animationStatus": "approved",
         "animationUrl": "/data/clips/cat-cow-female.bin",
-        "contentHash": "bf837109c4bb60cc62e9b93b1e1346a4318dfafec6f43364a494ad94946b4275",
+        "contentHash": "dec07183c1ed990a3bd1d8c020fbcdd9485d4aa772282b5a22effc84c42eac02",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -730,17 +730,13 @@
           }
         },
         "props": [],
-        "reviewedBy": "Claude",
-        "reviewHash": "23d55d6c9fa3edbd565843d5c6eb704d110e87d8085b8ba6f36b4ec16ed5fafe",
-        "stillsReviewedBy": "Claude",
-        "stillsReviewHash": "b68e33531bd782d57a4f03eee48e7f3ca6817a50cc10c7c16274376de0257097",
         "modifications": [
           {
             "stillUrl": "/poses/cat-cow/female/modification-1.webp",
             "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/cat-cow__modified-female.bin",
-            "contentHash": "0959e2936209620a439bc9a4828e24f30b873476613f72fbf44ff1ec10109514",
+            "contentHash": "b58ba4800b44ea798de13d2bab717819d25af2004b12a576d7a190b8fdb8a74b",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -758,10 +754,14 @@
             "props": [
               "blanket"
             ],
-            "reviewedBy": "Claude",
-            "reviewHash": "4d4dbd5546b42f3bec176ffe027658d38744fbb1be6ccea771fea257b430db40"
+            "reviewedBy": "Codex",
+            "reviewHash": "4707a3fa64ddb3136e0481b1036793095e3b78b846e3fda2a578388363870a3a"
           }
-        ]
+        ],
+        "reviewedBy": "Codex",
+        "stillsReviewedBy": "Codex",
+        "reviewHash": "de266e709d0d2a3a286dae68115b9411725be7ef8fd611f3572b703b932ab80a",
+        "stillsReviewHash": "b29720d328cbbd72c55961db29198f5ad7c8e278227970d5e20c9f7ed4066c52"
       }
     },
     "downward-facing-dog": {

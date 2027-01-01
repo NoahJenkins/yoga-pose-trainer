@@ -67,7 +67,7 @@ class Body:
         P, C = pose['pelvis'], pose['chest']; H = pose.get('head', C)
         hips = pose['hips']
         put('pelvis', P, p['hips'], hips)
-        w['waist'] = hips + P @ (p['waist'] - p['hips'])
+        w['waist'] = pose.get('waist', hips + P @ (p['waist'] - p['hips']))      # yoga: a spine with more joints says where the chest starts
         put('chest', C, p['waist'], w['waist'])
         w['neck'] = w['waist'] + C @ (p['neck'] - p['waist'])
         put('head', H, p['neck'], w['neck']); w['hips'] = hips

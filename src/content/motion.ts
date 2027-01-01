@@ -67,10 +67,16 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "elbow", from: 140, to: 177, text: "the elbows are soft" },
     { what: "belly", from: 0.03, to: 0.05, text: "the belly lowers by 3–5 cm in Cow" },
     { what: "headLift", from: 0, to: 15, text: "the neck bends back by at most 15°" },
+    { what: "rounded", from: 0.015, to: 0.08, text: "the whole back rounds upward in Cat" },
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
   ],
   "cat-cow__mostly-the-neck-moves": [
     { what: "headLift", from: 8, to: 12, text: "the head lifts by about 10°" },
     { what: "belly", from: -0.01, to: 0.01, text: "the pelvis and back stay near neutral in Cow" },
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
+  ],
+  "cat-cow__sagging-between-shoulders": [
+    { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
   ],
   "downward-facing-dog": [
     { what: "knee", from: 135, to: 145, text: "the knees are bent to about 140°" },
@@ -276,17 +282,17 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     shoulders: some(/^upper[LR]$/, 1),
     front: (v: number) => rest[v]![2],
     chest: [0.68, 0.71, 0.74, 0.77].map((from) =>
-      take(/^(chest|spine)$/, { onlyFirm: true }).filter((v) => {
+      take(/^(chest|spine\d?)$/, { onlyFirm: true }).filter((v) => {
         const [x, y, z] = rest[v]!;
         return y > from * tall && y < (from + 0.03) * tall && z > 0 && Math.abs(x) < 0.1 * tall;
       }),
     ),
     /** What must not touch a prop, unless it is said to rest on it. */
-    free: { handL: take(/^(fore\d?|grip.*|carp)L$/), handR: take(/^(fore\d?|grip.*|carp)R$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine)$/), head: contact.head },
+    free: { handL: take(/^(fore\d?|grip.*|carp)L$/), handR: take(/^(fore\d?|grip.*|carp)R$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine\d?)$/), head: contact.head },
     legL: some(/^(thigh|shin|foot)L$/, 3),
     legR: some(/^(thigh|shin|foot)R$/, 3),
     legs: some(/^(thigh|shin|foot)[LR]$/, 6),
-    trunk: some(/^(chest|spine|head)$/, 3),
+    trunk: some(/^(chest|spine\d?|head)$/, 3),
     foreL: some(/^(fore\d?|grip.*|carp)L$/, 9),
     foreR: some(/^(fore\d?|grip.*|carp)R$/, 9),
     thighL: some(/^thighL$/, 1),
@@ -296,7 +302,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     seat: some(/^pelvis$/, 1),
     upperL: some(/^upperL$/, 3),
     upperR: some(/^upperR$/, 3),
-    solid: some(/^(chest|spine|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
+    solid: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
   };
 }
 type Parts = ReturnType<typeof partsOf>;
@@ -712,7 +718,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       most = Math.max(most, farthest(correct, now));
       if (compared) {
         // Every number that is compared belongs to the trunk or the legs. An elbow may bend more in the wrong form.
-        const ways = parts.joints.filter(([name]) => /^(pelvis|chest|thigh|shin)/.test(name)).map(([, list]) => {
+        const ways = parts.joints.filter(([name]) => /^(pelvis|spine|chest|thigh|shin)/.test(name)).map(([, list]) => {
           const [from, to] = [middle(correct, list), middle(now, list)];
           return to.map((value, axis) => value - from[axis]!);
         });

@@ -1,6 +1,6 @@
 # Yoga Pose Trainer: UX & Visual Design Spec (v1, pre-factory)
 
-**Changelog:** 2026-12-31 — Claude takes over Wanda's safety sign-off, by Noah's decision (§13.5).
+**Changelog:** 2027-01-01 — a Codex subagent may also do the safety sign-off, when Noah asks for it (§13.5). 2026-12-31 — Claude takes over Wanda's safety sign-off, by Noah's decision (§13.5).
 
 v1.2, 2026-12-30 — switched the 3D viewer to the TalktoFit-style male and female anatomical mannequins, added muscle highlights, wrong-form views, props, and `/licenses`; applied Wanda's updated safety, content fields, difficulty labels, starter set, and streak rules.
 
@@ -554,7 +554,7 @@ Wireframes: [front mobile](wireframe-flashcard-front-mobile.png) · [back mobile
 **Front**
 - Visual: the pose shown as the **light-gray 3D figure holding the pose on white**, with working muscles highlighted as in §13 (plays the subtle **hold** breathing loop; Cat–Cow plays its alternating loop; auto-rotate off; starts directly in the held pose without replaying the entrance) — or, if reduced motion / WebGL unavailable / low-power fallback, the **still image**. On the front the viewer allows orbit but **tapping the figure flips the card**; a drag of > 8px is treated as orbit, not a tap.
 - **Correct form only** on both sides: no Correct/Wrong form toggle, mistake pills, or wrong-form images.
-- The selected Male/Female body follows Settings. A compact Male/Female toggle on the card changes that same preference without flipping the card. Flash cards don't need the full playback bar or muscle chips; the default working-muscle highlight and its text legend remain.
+- The selected Male/Female body follows Settings. A compact Male/Female toggle on the card changes that same preference without flipping the card. Flash cards don't need the full playback bar or muscle chips; the default working-muscle highlight, its text legend, and the live breath label (Inhale or Exhale) remain.
 - Prompt under the visual: **"What's this pose?"** Don't show `flashcard_key_info.front` on the front, because it contains the pose's names.
 - Small helper: "Tap to reveal" (hidden after first session).
 - Action: full-width button **"Show answer"** (Space).
@@ -1580,7 +1580,7 @@ Concept: [character-concept.png](character-concept.png) (SVG illustration, direc
 **Production pipeline (decided):**
 1. **A TalktoFit-format fixture may be used in development and tests**, stored outside production assets. Production only plays safety-approved clips; poses without one show the no-clip state (§5.8).
 2. **Generate each pose from Wanda's `keyframes` and hold times on TalktoFit's male and female bodies**, using TalktoFit's Python motion solver. No video or motion capture is used.
-3. **Approval is per body:** Claude, who took over the safety sign-off from the AI role Wanda on December 31, 2026, must sign off separately, in a session that Noah asks for and against `poses.md` §6, on every correct-form clip, every modified clip, and every wrong-form variant, for both the male and female bodies, before learners can see it.
+3. **Approval is per body:** Claude, who took over the safety sign-off from the AI role Wanda on December 31, 2026, must sign off separately, in a session that Noah asks for and against `poses.md` §6, on every correct-form clip, every modified clip, and every wrong-form variant, for both the male and female bodies, before learners can see it. Since January 1, 2027 a Codex subagent may do this instead, when Noah asks for it.
 
 **Playback approach (decided): entrance, then breathing hold.** Each pose plays its **enter** clip once to move into the pose, then seamlessly switches to a looping **hold** clip with subtle, continuous breathing.
 

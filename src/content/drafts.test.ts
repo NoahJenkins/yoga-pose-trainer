@@ -5,7 +5,7 @@ import mediaJson from "../../content/media.json";
 import posesFile from "../../content/poses.md?raw";
 import { finished } from "../../fixtures/finished";
 import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talktofit/player/asset";
-import { availableClips } from "../viewer/clips";
+import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
 import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
@@ -354,8 +354,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
           }),
         /(heel|ball)[LR] drags over the floor in a step/,
       ],
+      ["does not round the whole back in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { rounded: [-0.005, -0.005] })), /the whole back rounds upward in Cat/],
+      ["takes the shoulders behind the wrists in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { handsAhead: [-0.02, 0.11] })), /the shoulders stay over the wrists/],
       ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
+  });
+
+  it.each(bodies)("shows the breath that Wanda names at each keyframe of Cat–Cow, %s", (body) => {
+    const pose = drafts.find(({ id }) => id === "cat-cow")!;
+    const record = clipRecord(pose, body, "default")!;
+    const { breath } = readClip(read(record.animationUrl!)!.bytes.buffer).header;
+    const at = (frame: number) => breath!.filter(([from]) => from <= frame).at(-1)![1];
+    expect(pose.steps.slice(1).map((step) => /\((inhale|exhale)\)/.exec(step)![1])).toEqual(["inhale", "exhale", "inhale"]);
+    expect(pose.steps.map((_, i) => at(keyframeFrame(pose, record, i))).slice(1)).toEqual(["inhale", "exhale", "inhale"]);
   });
 
   it("asks for a measurement when Wanda gives a number for a wrong form", () => {

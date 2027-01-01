@@ -1,6 +1,6 @@
 # Sign-off list
 
-`npm run review:render` writes this file. Every line needs its own yes or no from Claude, in the safety review that
+`npm run review:render` writes this file. Every line needs its own yes or no from Claude or Codex, in the safety review that
 Noah asks for, with the checklist in section 6 of [content/poses.md](../content/poses.md). [README.md](README.md) says how to
 look at the clips, what to decide, and how to record an approval. The sheet shows every keyframe, and the way in and out, from
 the front, the side, and three-quarters, and a wrong form also from the back.
@@ -32,14 +32,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | approved | `cb4494a19850` |
-| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | approved | `b0e8e34e7b10` |
-| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | approved | `379e12ef84ea` |
-| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | approved | `798862e8808a` |
-| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | approved | `bf837109c4bb` |
-| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | approved | `0959e2936209` |
-| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | approved | `027c14acf4a4` |
-| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | approved | `aedd073b1afa` |
+| Correct form | male | [sheet](sheets/cat-cow-male.webp), [loop](sheets/cat-cow-male-loop.webp) | approved | `6bc65c9483ad` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/cat-cow__modified-male.webp), [loop](sheets/cat-cow__modified-male-loop.webp) | approved | `689dce6d1053` |
+| Don't do this — wrong form: Mostly the neck moves | male | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-male.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-male-loop.webp) | approved | `fb4e1697e9e4` |
+| Don't do this — wrong form: Sagging between shoulders | male | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-male.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-male-loop.webp) | approved | `cdda04c24f30` |
+| Correct form | female | [sheet](sheets/cat-cow-female.webp), [loop](sheets/cat-cow-female-loop.webp) | approved | `dec07183c1ed` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/cat-cow__modified-female.webp), [loop](sheets/cat-cow__modified-female-loop.webp) | approved | `b58ba4800b44` |
+| Don't do this — wrong form: Mostly the neck moves | female | [sheet](sheets/cat-cow__wrong__mostly-the-neck-moves-female.webp), [loop](sheets/cat-cow__wrong__mostly-the-neck-moves-female-loop.webp) | approved | `ff114a1cbc08` |
+| Don't do this — wrong form: Sagging between shoulders | female | [sheet](sheets/cat-cow__wrong__sagging-between-shoulders-female.webp), [loop](sheets/cat-cow__wrong__sagging-between-shoulders-female-loop.webp) | approved | `01d463b4bb55` |
 
 ## Downward-Facing Dog
 

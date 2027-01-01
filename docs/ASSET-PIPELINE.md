@@ -27,8 +27,9 @@ python3 -m venv .venv
 
 | File | What it has |
 | --- | --- |
-| `tools/talktofit/motions/` | TalktoFit's solver, unchanged: rig, two-bone IK, joint angles, center of mass, muscle areas |
+| `tools/talktofit/motions/` | TalktoFit's solver, with one patch (see its [README](../tools/talktofit/README.md)): rig, two-bone IK, joint angles, center of mass, muscle areas |
 | `tools/talktofit/yoga/engine.py` | Key poses, contacts, and the movement between them |
+| `tools/talktofit/yoga/spine.py` | Makes the bodies whose spine curves. Run it only to change them |
 | `tools/talktofit/yoga/props.py` | Block, strap, bolster, blanket, chair, wall, and a firm head support of two stacked blocks |
 | `tools/talktofit/yoga/poses.py` | **The poses.** The only file to change for a new pose |
 | `tools/talktofit/yoga/build.py` | Reads Wanda's lists, writes the TTF1 files and their records. It replaces upstream's `build.py`, which needs the gym equipment |
@@ -88,6 +89,12 @@ python3 -m venv .venv
 - **Stored poses:** only as many as needed to stay within 1 mm of the calculated movement. The player blends the others.
   `Clip(compact=True)` needs about a third fewer poses for the same 1 mm, for a pose with much movement such as Warrior II.
 
+## Rebuild
+
+A clip that comes out the same as its approved file keeps that file and its approval. "The same" allows the last digit of a stored number
+(0.03 mm), because another processor or Python version rounds differently. Every other difference needs a new review.
+To change an approved pose, take its old files out of `public/`: the new ones are drafts, and the site shows the placeholder until they have a sign-off.
+
 ## Names
 
 `<pose id><form>-<male|female>.bin`, where the form is
@@ -104,7 +111,11 @@ Pictures are in `/poses/<pose id>/<body>/`: `poster`, `thumbnail`, `keyframe-1`â
 ## Rigs and props
 
 `palm` has open hands for everything off the floor. `palm-bend` bends at the wrist, for hands on the floor or a wall
-(`Clip(rig='palm-bend')`). All forms of a pose that share a base must use the same rig. The build stores the SHA-256 of the rig.
+(`@pose(..., rig='palm-bend')`). All forms of a pose use the same rig. The build stores the SHA-256 of the rig.
+
+`palm-bend-spine` is `palm-bend` with three more joints between the pelvis and the chest, so that `bend`, `twist`, and `side` spread over the
+whole back. `palm` and `palm-bend` turn the trunk only at the waist. Use the curving body for every new pose that rounds, arches, or twists the back.
+It is a file of its own, so the approved clips on the other bodies stay as they are. `spine.py` makes it from `palm-bend`, and the skin at rest is the same.
 
 Props are plain boxes and cylinders in matte gray that stand still. Name them in `Clip.props`, because the page lists them.
 The check refuses a body that rests on something invisible, a prop that hangs in the air, one that the pose does not use, and a stack
