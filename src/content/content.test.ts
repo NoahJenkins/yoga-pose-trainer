@@ -792,15 +792,15 @@ describe("the gate for clips and pictures", { timeout: 120_000 }, () => {
       ["a clip", ({ media }, name) => (media.reviewedBy = name)],
       ["a wrong form", ({ mistakeVariants }, name) => (mistakeVariants[0]!.female.reviewedBy = name)],
       ["the pictures", ({ media }, name) => (media.female.stillsReviewedBy = name)],
-    ])("of %s counts only from Claude or Codex", async (_, sign) => {
+    ])("of %s counts only from Claude", async (_, sign) => {
       const signed = (name: string) => {
         const checked = pose("mountain-pose", structuredClone(poses));
         sign(checked, name);
         return checkAssets([checked], [PLACEHOLDER_STILL], reader({}));
       };
       await expect(signed("Claude")).resolves.toBeUndefined();
-      await expect(signed("Codex")).resolves.toBeUndefined();
-      await expect(signed("Wanda")).rejects.toThrow(/names the reviewer "Wanda", but only Claude or Codex signs off/);
+      await expect(signed("Codex")).rejects.toThrow(/names the reviewer "Codex", but only Claude signs off/);
+      await expect(signed("Wanda")).rejects.toThrow(/names the reviewer "Wanda", but only Claude signs off/);
     });
 
     it("never starts without a hash", async () => {

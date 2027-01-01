@@ -15,8 +15,21 @@ import {
 
 /** Add 1 whenever the disclaimer in content/poses.md changes, so that everyone sees the new text. */
 const DISCLAIMER_VERSION = 1;
-/** Who signs off clips and pictures: Claude, by Noah's decision. Codex did it once, for Cat–Cow on January 1, 2027, and that record stays. */
-const REVIEWERS = ["Claude", "Codex"];
+/** Who signs off clips and pictures, by Noah's decision. */
+const REVIEWER = "Claude";
+/** The review hashes of the clips and pictures of Cat–Cow that Codex signed off on January 1, 2027, before that decision. Never add to them. */
+const SIGNED_BY_CODEX = new Set([
+  "871145a6bf57b6b1aef852bc60535b4bb60cde0d7c3f98f64931ad1e23ed6175",
+  "c452cee9020b73f9fe31316fbdf159393c16a4465456bd74118e5f98e9848af2",
+  "b96f8ab75ca1c127673a3b43d0f991db90a5dd61de285d81133ad064ac97cfb0",
+  "4fbaa26c481abf2c8665cc9782274f5ea653af68dae02ed1bdc08d58d3a5e1fb",
+  "e96b01352c0dd6f0689711218bdfc9c69247a20a8d8d67e27694b16eb278038d",
+  "de266e709d0d2a3a286dae68115b9411725be7ef8fd611f3572b703b932ab80a",
+  "b29720d328cbbd72c55961db29198f5ad7c8e278227970d5e20c9f7ed4066c52",
+  "4707a3fa64ddb3136e0481b1036793095e3b78b846e3fda2a578388363870a3a",
+  "2193419ddfbd62cd0ce53bdd778bdaf64ee436636fcd7f568287fcce26a06dcf",
+  "d1f68165ada587b9ce1555c7fe6e665ba73a0da5c29080db2e564c722711ec56",
+]);
 /** Emma's spec §11.5. */
 const SHORT_NOTE =
   "Educational use only, not medical advice. Never force a pose. Stop if you feel pain or dizziness.";
@@ -450,14 +463,15 @@ export async function checkAssets(
 
   const problems: string[] = [];
   const known = new Set<string>([PLACEHOLDER_STILL]);
-  const checkReviewer = (what: string, reviewer: string | undefined) => {
-    if (fixtures || reviewer === undefined || REVIEWERS.includes(reviewer)) return;
-    problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWERS.join(" or ")} signs off`);
+  const checkReviewer = (what: string, reviewer: string | undefined, hash: string | undefined) => {
+    if (fixtures || reviewer === undefined || reviewer === REVIEWER) return;
+    if (reviewer === "Codex" && SIGNED_BY_CODEX.has(hash ?? "")) return;
+    problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWER} signs off`);
   };
   for (const pose of poses) {
     for (const { record } of clipRecords(pose)) {
       if (record.stillUrl) known.add(record.stillUrl);
-      checkReviewer(`${pose.id}: ${record.animationUrl}`, record.reviewedBy);
+      checkReviewer(`${pose.id}: ${record.animationUrl}`, record.reviewedBy, record.reviewHash);
       if (!record.animationUrl) continue;
       known.add(record.animationUrl);
       if (read(record.animationUrl)?.hash !== record.contentHash) {
@@ -465,7 +479,7 @@ export async function checkAssets(
       }
     }
     for (const media of [pose.media, pose.media.female]) {
-      checkReviewer(`${pose.id}: a set of pictures`, media.stillsReviewedBy);
+      checkReviewer(`${pose.id}: a set of pictures`, media.stillsReviewedBy, media.stillsReviewHash);
       for (const url of picturesOf(media)) known.add(url);
     }
     for (const { what, field, expected, actual } of reviewHashes(pose, shared, read)) {

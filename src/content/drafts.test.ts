@@ -9,8 +9,8 @@ import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
 import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
-import { clipRecords } from "./schema";
-import { buildContent, type MediaFile } from "./source";
+import { clipRecords, picturesOf, type Pose } from "./schema";
+import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** The real clips of content/media.json. `npm run check:clips` checks the movement of all of them. */
 
@@ -42,6 +42,20 @@ describe("the first poses", () => {
     }
     expect(() => checkClips([pose], read)).not.toThrow();
     expect(REQUIRED).toHaveProperty(id);
+  });
+
+  it("count the sign-off of Codex only for what it reviewed of Cat–Cow", async () => {
+    const gate = (change: (pose: Pose) => void) => {
+      const pose = structuredClone(published.find(({ id }) => id === "cat-cow")!);
+      const pictures = [pose.media, pose.media.female].flatMap(picturesOf);
+      const urls = [...clipRecords(pose).flatMap(({ record }) => [record.animationUrl!, ...(record.stillUrl ? [record.stillUrl] : [])]), ...pictures];
+      change(pose);
+      return checkAssets([pose], [...new Set(urls)], read);
+    };
+    await expect(gate(() => {})).resolves.toBeUndefined();
+    const refused = /names the reviewer "Codex", but only Claude signs off/;
+    await expect(gate(({ media }) => (media.reviewHash = "0".repeat(64)))).rejects.toThrow(refused);
+    await expect(gate(({ media }) => (media.female.stillsReviewHash = "0".repeat(64)))).rejects.toThrow(refused);
   });
 
   it("reach learners only with an approval", () => {
