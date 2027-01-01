@@ -7,15 +7,18 @@ Clips and pictures without an approval are here, never in `public/`: `review/dat
 ## Who signs off
 
 Claude does, by Noah's decision of December 31, 2026. Wanda is an AI role: her text in `content/poses.md` stays the source for poses and
-safety, but she no longer signs off. Claude reviews the drafts in a separate session that Noah asks for. The agent that made a draft, and the
-factory's reviewers, never sign off and never invent an approval. An approval has the reviewer name `Claude` and the reviewed hashes,
+safety, but she no longer signs off. Claude reviews the drafts in a separate session that Noah asks for.
+Since January 1, 2027 a Codex subagent may review them instead, when Noah asks for it. The agent that made a draft, and the
+factory's reviewers, never sign off and never invent an approval. An approval has the name of who really reviewed, `Claude` or `Codex`, and the reviewed hashes,
 never Wanda's name, and the build refuses any other name.
 
 ## For the reviewer
 
 Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose and Child's Pose at commit 936cb69; Downward-Facing Dog
-and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3; and Cat–Cow at f0cdfb3.
-Their files are in `public/`, and their sheets stay here. Nothing waits for review.
+and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3.
+Their files are in `public/`, and their sheets stay here.
+
+**Waiting for review:** Cat–Cow, all forms on both bodies. Its approved version had one bend at the waist. The new one is on a body whose spine curves.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -33,9 +36,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    it starts a little rounded. In "Ribs pushed forward", the lower ribs and the whole chest go about 2.5 cm forward. The red mark covers
    the lower ribs in front and the lower back. The sheet of a wrong form also has a view from the back.
 5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing.
-6. **Cat–Cow:** the figure has one joint at the waist, so Cat is one bend there. On the female body, a dip of about 1 cm stays at that joint, although the
-   waist rises almost 10 cm from the flat back. At the start the trunk slopes about 9° up to the shoulders. In Cow the belly comes down 4.0 cm (male)
-   and 3.7 cm (female), and the neck bends back about 13°.
+6. **Cat–Cow:** the spine has three joints between the pelvis and the chest, so the whole back rounds in Cat: at its highest about 8 cm (male) and 4 cm (female)
+   above the line from the sacrum to the upper back. At the start the trunk slopes about 8° up to the shoulders, and the natural hollow of the lower
+   back stays, about 2 cm (male) and 4 cm (female). In Cow the belly comes down 3.7 cm (male) and 3.6 cm (female), and the neck bends back about 13°.
 7. **Downward-Facing Dog:** the feet step back one after the other before the hips rise. The toes of the figure are rigid, so the whole foot turns, and
    a note in Wanda's words says to tuck the toes.
    In "Weight shifted toward hands", the shoulders are 4–5 cm further forward than in the correct pose, not past the wrists: that would be close to a plank.
@@ -60,9 +63,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 An approved clip needs its own pictures for people who prefer less motion: poster, thumbnail, and one still for each keyframe, or the
 `stillUrl` of a modification or wrong form. The placeholder does not count.
 
-To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude`) and
+To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude` or `Codex`) and
 `contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures, which also need `stillsReviewedBy`.
 Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, note, pictures, or equipment
-change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
+change, the build fails until Claude or Codex has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
 not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.

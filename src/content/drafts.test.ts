@@ -354,6 +354,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
           }),
         /(heel|ball)[LR] drags over the floor in a step/,
       ],
+      ["does not round the whole back in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { rounded: [-0.005, -0.005] })), /the whole back rounds upward in Cat/],
       ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });

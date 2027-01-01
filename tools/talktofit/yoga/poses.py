@@ -7,9 +7,9 @@ import props
 from engine import Clip, Flat, Free, Key, Kneel, Moment, OnWall, Palm, angles, both, fit, found, mirrored, np, pose as solve, replace
 
 POSES = {}
-def pose(id, modification=None):
-    """`modification` is the index of the modified clip in Wanda's list of modifications."""
-    def add(f): POSES[id] = f, modification; return f
+def pose(id, modification=None, rig='palm'):
+    """`modification` is the index of the modified clip in Wanda's list of modifications. `rig` is the body: see docs/ASSET-PIPELINE.md."""
+    def add(f): POSES[id] = f, modification, rig; return f
     return add
 
 SIDE = both(lambda sd: Free((.16, -1, .02), tw=88))  # arms beside the body, palms to the thighs
@@ -93,9 +93,9 @@ def childs(f, chest=22, bend=24, nod=11, cushion=False):
     if cushion: blankets += [cushion_between(f, M, -.385 * S)]
     return Clip([Moment(2, kneel), Moment(3, table), Moment(3, rest, dict(handL=(0, .55), handR=(.15, .7)))], 8, [Moment(2.5, table, dict(handL=(.3, .85), handR=(.45, 1))), Moment(2.5, kneel)],
                 [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (18.5, 'exhale')],
-                props=[('blanket', blankets), ('block', blocks)], note=HEAD_NOTE, rig='palm-bend', camera=(62, 14))
+                props=[('blanket', blankets), ('block', blocks)], note=HEAD_NOTE, camera=(62, 14))
 
-@pose('childs-pose', modification=0)
+@pose('childs-pose', modification=0, rig='palm-bend')
 def childs_pose(f):
     return {'': childs(f), '__modified': childs(f, 20.8, 28, 12, cushion=True)}
 
@@ -115,16 +115,17 @@ def shins_down(f, key, **more):
 
 def cat_cow(f, y=0, cow=None, **more):
     """The loop is Cow (inhale), Cat (exhale), and back to neutral (inhale)."""
-    table = shins_down(f, fours(f, y=y, hands=beside(f), forward=-.01, elbow=163, bend=8), drop=y).but(breath=(-.4, .3))      # on a blanket, the feet go over its back edge. The movement is the breath
+    table = shins_down(f, fours(f, y=y, hands=beside(f), forward=-.01, elbow=163, bend=24), drop=y).but(breath=(-.4, .3))      # on a blanket, the feet go over its back edge. The movement is the breath
     # The pelvis tilts forward, the belly comes down by 3-4 cm, and the head follows the chest.
-    arch = fit(f, lambda lean: table.but(lean=lean, bend=-15, nod=-8), (table.lean + 20,), dict(elbowL=163))
-    # The pelvis tucks, the whole back rises, and the arms stay long and soft.
-    cat = fit(f, lambda bend: table.but(lean=table.lean - 58, bend=bend, nod=12, shoulders=both(lambda sd: (0, 0, .05))), (84,), dict(elbowL=150))
+    arch = fit(f, lambda lean: table.but(lean=lean, bend=-10, nod=-8), (table.lean + 20,), dict(elbowL=163))
+    # The pelvis tucks, the whole back rounds, and the arms stay long and soft.
+    curl = lambda w: np.degrees(np.arctan2(w['chest'][2, 1], w['chest'][1, 1])) + angles(w)['trunk'] - 90      # of the chest from the line between hips and neck
+    cat = fit(f, lambda lean, bend: table.but(lean=lean, bend=bend, nod=6, shoulders=both(lambda sd: (0, 0, .05))), (table.lean - 38, 84), {'elbowL': 150, curl: 40})
     table, arch = cow(table, arch) if cow else (table, arch)
     return Clip([Moment(2, table)], [Moment(4, arch), Moment(4, cat), Moment(2, table)], [Moment(2, table)],
-                [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (12, 'exhale')], rig='palm-bend', camera=(62, 12), **more)
+                [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (12, 'exhale')], camera=(62, 12), **more)
 
-@pose('cat-cow', modification=0)
+@pose('cat-cow', modification=0, rig='palm-bend-spine')
 def cat_cow_pose(f):
     def sag(key):
         """The chest sinks between the shoulder blades, which stay where they are, as do the elbows."""
@@ -145,7 +146,7 @@ def dog(f, table, held, pose=None):
     tucked = table.but(feet={k: replace(t, foot=60, press=0) for k, t in table.feet.items()})
     away = fit(f, lambda y, z: table.but(feet=held.feet, hips=(0, y, z), lean=.6 * table.lean + .4 * held.lean, bend=4), (.56, -.21), dict(elbowL=160, kneeL=125)); steps = dict(footL=(0, .5), footR=(.5, 1))
     return Clip([Moment(2, table), Moment(2, tucked), Moment(2, away, steps), Moment(2, pose or held)], 8, [Moment(1.7, away), Moment(1.7, tucked, steps), Moment(1.6, table)],
-                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], rig='palm-bend', camera=(75, 10), note=TOES_NOTE, compact=True)
+                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], camera=(75, 10), note=TOES_NOTE, compact=True)
 
 TOES_NOTE = 'Tuck your toes under before lifting your hips.'
 
@@ -157,9 +158,9 @@ def dog_at_wall(f):
     held = fit(f, make, (.63, 1.45), {'elbowL': 165, 'armL': 160}); far = held.hands['L'].far; stand = STAND.but(feet=feet, turn=-90, bend=3, nod=0)
     raised = stand.but(hands=both(lambda sd: Free((.35, -.5, .85), (.7, -1, 0), 80, 120)))
     return Clip([Moment(2, stand), Moment(2, raised), Moment(4, held)], 8, [Moment(3, raised), Moment(2, stand)],
-                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], props=[('wall', props.wall(-far, 'x'))], rig='palm-bend', camera=(25, 10))
+                [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], props=[('wall', props.wall(-far, 'x'))], camera=(25, 10))
 
-@pose('downward-facing-dog', modification=0)
+@pose('downward-facing-dog', modification=0, rig='palm-bend')
 def downward_facing_dog(f):
     table = shins_down(f, fours(f, hands=beside(f), elbow=165, bend=8)); ahead = lambda w: 100 * w['shoulderL'][2]
     def key(y, z, lean, feet, bend=0, up=.02):

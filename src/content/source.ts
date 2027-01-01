@@ -15,8 +15,8 @@ import {
 
 /** Add 1 whenever the disclaimer in content/poses.md changes, so that everyone sees the new text. */
 const DISCLAIMER_VERSION = 1;
-/** Who signs off clips and pictures, by Noah's decision of December 31, 2026. */
-const REVIEWER = "Claude";
+/** Who signs off clips and pictures, by Noah's decisions of December 31, 2026 (Claude) and January 1, 2027 (Codex). */
+const REVIEWERS = ["Claude", "Codex"];
 /** Emma's spec §11.5. */
 const SHORT_NOTE =
   "Educational use only, not medical advice. Never force a pose. Stop if you feel pain or dizziness.";
@@ -451,8 +451,8 @@ export async function checkAssets(
   const problems: string[] = [];
   const known = new Set<string>([PLACEHOLDER_STILL]);
   const checkReviewer = (what: string, reviewer: string | undefined) => {
-    if (fixtures || reviewer === undefined || reviewer === REVIEWER) return;
-    problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWER} signs off`);
+    if (fixtures || reviewer === undefined || REVIEWERS.includes(reviewer)) return;
+    problems.push(`${what} names the reviewer "${reviewer}", but only ${REVIEWERS.join(" or ")} signs off`);
   };
   for (const pose of poses) {
     for (const { record } of clipRecords(pose)) {

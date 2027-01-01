@@ -131,7 +131,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form: that clip
   file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
   also covers the approved clip that they show. When any of it changes, the build
-  fails and prints the new hash. Set it only after a new safety review of the change. The build accepts only the reviewer `Claude`.
+  fails and prints the new hash. Set it only after a new safety review of the change. The build accepts only the reviewers `Claude` and `Codex`.
 - **Changed poster, thumbnail, or keyframe stills** (`holdBackStills`): these do not stop the site. The build publishes the placeholder in
   place of all of them for that body, with `stillsHeldBack`, leaves their files out, and prints the hash that the next approval needs. The
   approved clip keeps its own approval and still plays. This is also how an approval from before `stillsReviewHash` behaves. The still of a
@@ -208,7 +208,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    unmount, including React Strict Mode remounts. Record local patches beside the vendored code.
    Reuse both the male and female bodies and their skin textures, keeping their smooth light-gray anatomical look.
    Ship only the hand/rig variants the yoga clips use: `palm` for ordinary open hands and `palm-bend` for hands
-   planted on the floor. Do not copy the whole ~300 MB upstream repository.
+   planted on the floor. `palm-bend-spine` is ours: `palm-bend` with a spine that curves. Do not copy the whole ~300 MB upstream repository.
 2. **Motion format:** one binary TTF1 clip per pose and body at
    `public/data/clips/<poseId>-male.bin` and `public/data/clips/<poseId>-female.bin`, with rigs and skins under
    `public/data/rigs/` and `public/data/skins/`. The file starts with `TTF1`, a uint32 offset, a JSON header, and
@@ -266,8 +266,9 @@ This decision takes precedence over conflicting viewer details in section 13 of 
 7. **Review:** share a review preview or render front, side, and three-quarter views of the entry, held pose,
    modification, and exit, plus a recording or several consecutive frames to check transitions.
    **Who signs off:** Wanda is an AI role, and since December 31, 2026 Claude does her safety sign-off, by Noah's decision, in a separate
-   session that Noah asks for. The agent that builds a clip and the factory's reviewers never sign off. An approval names the reviewer `Claude`.
-   Claude checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
+   session that Noah asks for. The agent that builds a clip and the factory's reviewers never sign off. Since
+   January 1, 2027 a Codex subagent may do it instead, when Noah asks for it. An approval names who really reviewed, `Claude` or `Codex`.
+   The reviewer checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
    bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
    mistake variant with the reviewed hashes. Only approved clips load for learners; every other pose shows
    the still-image state in §5.8 of Emma's spec. Because a TTF1 file bundles all forms, publish only files that

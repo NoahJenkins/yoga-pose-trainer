@@ -43,6 +43,19 @@ def write(path, header, arrays):
     start = -(-(8 + len(text)) // 16) * 16
     path.write_bytes(b'TTF1' + struct.pack('<I', start) + text.ljust(start - 8) + out)
 
+STEP = 2 ** -15      # the stored poses are rounded to this, 0.03 mm
+def read(data):
+    start = struct.unpack('<I', data[4:8])[0]; header = json.loads(data[8:start]); layout = header.pop('layout')
+    return header, {k: np.frombuffer(data[start + o:start + o + n], '<u2' if n % 4 or k not in ('depth', 'good', 'wrong') else '<f4') for k, (o, n) in layout.items()}
+
+def same(a, b):
+    """Whether two files have the same movement. Another processor or Python writes the same one with -0 for 0, or with another last digit."""
+    if a == b: return True
+    (h, x), (g, y) = read(a), read(b); m, n = h.pop('measured'), g.pop('measured')
+    near = lambda v, w: np.allclose(v, w, rtol=0, atol=.101 if np.abs(v).max() > 2 else .000101)       # angles have one digit, and lengths four
+    return (h == g and m.keys() == n.keys() and all(near(m[k], n[k]) for k in m)
+            and x.keys() == y.keys() and all(x[k].shape == y[k].shape and np.allclose(x[k].astype(float), y[k].astype(float), rtol=0, atol=0 if x[k].dtype.kind == 'u' else 1.01 * STEP) for k in x))
+
 def figure(rig, sex):
     if (rig, sex) not in FIGURES:
         r = Rig(f'body-{rig}-{sex}', RIGS)
@@ -80,7 +93,7 @@ def spots(f, region, mark='LR'):
         if region == 'chest': m &= q[:, 2] > p['waist'][2] + .02
         # Only the lower ribs in front and the lower back, in shares of the height as in motions/muscles.py. The player adds a soft edge.
         if region == 'ribs':
-            trunk = f.rig.weight[:, [f.rig.joints.index(j) for j in ('chest', 'pelvis')]].sum(1) > .5; u, v, z = abs(q[:, 0]) / f.rig.h, q[:, 1] / f.rig.h, q[:, 2] - p['waist'][2]
+            trunk = f.rig.weight[:, [i for i, j in enumerate(f.rig.joints) if j.startswith(('chest', 'pelvis', 'spine'))]].sum(1) > .5; u, v, z = abs(q[:, 0]) / f.rig.h, q[:, 1] / f.rig.h, q[:, 2] - p['waist'][2]
             m = trunk & (q[:, 0] * sd >= -.002) & ((z > .02) & (v > .645) & (v < .685) & (u < .07) | (z < -.02) & (v > .585) & (v < .635) & (u < .045))
         out[region + k] = np.nonzero(m)[0].astype('<u2')
     # The player joins both sides, and the gate wants a place in each. So a mark on one side only names that place twice.
@@ -139,7 +152,7 @@ def path(motion):
     for first, last in ((0, E + 1), (E, cut), (cut, len(motion.M))):
         p, M = skin[first:last], motion.M[first:last]; keep, K = compact(p, M, q) if motion.clip.compact else (k := thin(p), M[k])
         start = len(keys) - (first == E); at[first:last] = start + np.interp(np.arange(last - first), keep, np.arange(len(keep))); keys = keys[:start] + [first + k for k in keep]; stored = np.concatenate([stored[:start], K])
-    M = np.round(stored * 2 ** 15) / 2 ** 15        # 0.03 mm, which compresses better
+    M = np.round(stored / STEP) * STEP + 0.        # which compresses better. + 0. makes 0 of -0
     return (at / (len(keys) - 1)).astype('<f4'), M.astype('<f4')
 
 def contacts(motion):
@@ -153,8 +166,15 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+
+def rounding(rig, M):
+    """How far the middle of the back is above the straight line from the sacrum to the upper back, at least, in a figure on hands and knees."""
+    trunk = np.isin(rig.weight.argmax(1), [i for i, j in enumerate(rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))]); rest = rig.rest / rig.h
+    middle = trunk & (abs(rest[:, 0]) < .025) & (rest[:, 2] < -.02); skin = rig.pose(M)
+    low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .70, .72, .78))
+    line = (high - low) / np.linalg.norm(high - low); up = np.array([line[1], -line[0]]) * np.sign(line[1]); return min((q - low) @ up for q in back)
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
@@ -178,6 +198,7 @@ def measured(motion, id):
         knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
         bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
         belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
+        rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
@@ -210,30 +231,27 @@ def measure(motion):
     return out + f' ankles {100 * gap:.0f} cm, low {1000 * skin.min():.0f} mm' + (f' REACH {1000 * slack:.0f} mm at {np.argmax(slacks)}' if slack > .001 else '')
 
 def build(job):
-    id, sex = job; make, modification = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
-    for rig in ('palm', 'palm-bend'):
-        f = figure(rig, sex)[0]; clips = make(f)
-        if all(c.rig != rig for c in clips.values()): continue
-        for form, clip in clips.items():
-            if clip.rig != rig: continue
-            f, sha, areas = figure(rig, sex); motion = Motion(f, clip); parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
-            wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
-            header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
-            shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
-            if wrong:
-                region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-                write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark)))
-            else:
-                g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
-                header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
-                               breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
-                write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
-            data = (OUT / f'{name}.bin').read_bytes()
-            # An approved clip is in public/ already, and review/ holds only what still needs its approval.
-            if (SITE / f'{name}.bin').exists() and (SITE / f'{name}.bin').read_bytes() == data: (OUT / f'{name}.bin').unlink()
-            record[form] = dict(animationUrl=f'/data/clips/{name}.bin', contentHash=hashlib.sha256(data).hexdigest())
-            if not wrong: record[form] |= dict(clips={n: dict(startFrame=s[0], endFrame=s[1]) for n, s in motion.segments.items()}, props=[n for n, _ in clip.props], **({'note': clip.note} if clip.note else {}))
-            lines.append(f'{name:62}{len(data) // 1024:4} KB {len(M):4} poses  {measure(motion)}')
+    id, sex = job; make, modification, rig = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
+    f, sha, areas = figure(rig, sex)
+    for form, clip in make(f).items():
+        motion = Motion(f, clip); parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
+        header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
+        shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
+        if wrong:
+            region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark)))
+        else:
+            g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
+            header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
+                           breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
+            write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
+        data = (OUT / f'{name}.bin').read_bytes()
+        # An approved clip is in public/ already, and review/ holds only what still needs its approval.
+        if (SITE / f'{name}.bin').exists() and same(data, approved := (SITE / f'{name}.bin').read_bytes()): data = approved; (OUT / f'{name}.bin').unlink()
+        record[form] = dict(animationUrl=f'/data/clips/{name}.bin', contentHash=hashlib.sha256(data).hexdigest())
+        if not wrong: record[form] |= dict(clips={n: dict(startFrame=s[0], endFrame=s[1]) for n, s in motion.segments.items()}, props=[n for n, _ in clip.props], **({'note': clip.note} if clip.note else {}))
+        lines.append(f'{name:62}{len(data) // 1024:4} KB {len(M):4} poses  {measure(motion)}')
     return id, sex, modification, record, lines
 
 
