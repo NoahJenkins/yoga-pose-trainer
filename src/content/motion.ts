@@ -154,9 +154,6 @@ export const MEASURES: Record<string, Measure[]> = {
 /** What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. */
 const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"] };
 
-/** Approved before the check of hands that drag while they land or leave: its hands do, by 8–10 mm. Take it out with the next change of the pose. */
-const HANDS_DRAG = ["childs-pose"];
-
 type Points = Float32Array;
 /** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
 type Places = { shoulders: number[]; chest: number[][]; marked: number[] };
@@ -651,7 +648,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
     // A hand that is near the floor must not drag over it, also when the clip does not say that it rests there.
     for (const name of ["handL", "handR"] as const) {
-      if (!touching.has(name) && !HANDS_DRAG.includes(poseId)) touching.set(name, new Set(parts.contact[name].filter((v) => Math.abs(points[3 * v + 1]!) < 0.004)));
+      if (!touching.has(name)) touching.set(name, new Set(parts.contact[name].filter((v) => Math.abs(points[3 * v + 1]!) < 0.004)));
     }
 
     let low = Infinity;

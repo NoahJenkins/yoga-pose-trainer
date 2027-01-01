@@ -14,7 +14,7 @@ never Wanda's name, and the build refuses any other name, except `Codex` for its
 
 ## For the reviewer
 
-Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose and Child's Pose at commit 936cb69; Downward-Facing Dog
+Signed off by Claude on December 31, 2026, all forms and pictures on both bodies: Mountain Pose at commit 936cb69; Downward-Facing Dog
 and Warrior II at 5d37ecd, with one female wrong form of each at f0cdfb3.
 Their files are in `public/`, and their sheets stay here.
 
@@ -23,6 +23,10 @@ earlier version, whose shoulders went behind the wrists in Cat. To watch if this
 
 Signed off by Claude on January 1, 2027: Tabletop, all forms and pictures on both bodies, at commit 8a19b84. It is on the same body as Cat–Cow. To watch if it changes:
 the trunk comes up in 2.1–2.4 s on the way out, and the reviewer asks not to make that faster.
+
+Signed off by Claude on January 1, 2027: Child's Pose, all forms and pictures on both bodies, at commit 06ffaab, in place of the version of December 31, 2026. In that one the
+hands moved 1–3 cm between hands and knees and the held pose, and dragged over the floor by 8–10 mm. For its next change the reviewer asks to move the hips back before the
+first hand lifts, as in Tabletop, and not to make the way out faster.
 
 **Waiting for review:** nothing.
 
@@ -35,13 +39,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    stays in line with the spine. The forehead is then 29 cm above the floor. So the medium block of 15 cm stands on a second block on its low,
    wide side (10 cm), on one folded blanket of 4 cm. A note next to the pose says so. It is not Wanda's text.
 2. **Child's Pose, legs:** the knees are wide, and the heels are under the hips with a small gap. The kneecaps and shins rest on the blanket, and the
-   feet go over its back edge to the floor. The hands slide around the blanket under the blocks, and never touch it. Behind the knee, the thigh and calf flatten where they meet, as soft flesh does.
+   feet go over its back edge to the floor. The palms land beside the blanket under the blocks and stay there until the way out, where the first hand
+   is at least 15 cm up before the second palm leaves the floor. Behind the knee, the thigh and calf flatten where they meet, as soft flesh does.
 3. **Child's Pose, modification:** a folded blanket of about 3 cm also fills the gap between the hips and the heels. The head support is the same,
    the chest is about 21° above the floor, and the head is about 12° from its line.
 4. **Mountain Pose:** the crown rises 2.4–3 cm. The figure has no spine that straightens, so its trunk and neck get longer by 3 cm in all, and
    it starts a little rounded. In "Ribs pushed forward", the lower ribs and the whole chest go about 2.5 cm forward. The red mark covers
    the lower ribs in front and the lower back. The sheet of a wrong form also has a view from the back.
-5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing.
+5. **Elbows** are softer than straight on hands and knees, so that they never look locked while breathing. In Child's Pose they are at about 153° there.
 6. **Cat–Cow:** the spine has three joints between the pelvis and the chest, so the whole back rounds in Cat: at its highest about 8 cm (male) and 4 cm (female)
    above the line from the sacrum to the upper back. At the start the trunk slopes about 8° up to the shoulders, and the natural hollow of the lower
    back stays, about 2 cm (male) and 4 cm (female). In Cow the belly comes down 3.7 cm (male) and 3.6 cm (female), and the neck bends back about 13°.

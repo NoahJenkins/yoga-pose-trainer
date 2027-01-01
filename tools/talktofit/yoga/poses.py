@@ -86,13 +86,16 @@ def childs(f, chest=22, bend=24, nod=11, cushion=False):
     table = table.but(hands={k: replace(t, el=(1.2, 0, -1)) for k, t in table.hands.items()})      # the elbows stay away from the ribs
     kneel = table.but(hands=both(lambda sd: Free((.36, -1, .0), tw=88)), lean=0, bend=3, nod=0, shoulders=both(lambda sd: (0, 0, 0)))
     top = HEAD_BLANKET + .25
-    make = lambda z, back: table.but(hands=both(lambda sd: Palm(sd * .27, z, inward=6, around=.045)), hips=(0, .4, back), lean=60, bend=bend, nod=nod, breath=(2.5, -1), forehead=top)
+    make = lambda z, back: table.but(hands=both(lambda sd: Palm(sd * .27, z, inward=6, clear=.12, el=(1.2, 0, -1))), hips=(0, .4, back), lean=60, bend=bend, nod=nod, breath=(2.5, -1), forehead=top)
     rest = fit(f, make, (.50, -.31), dict(elbowL=155, trunk=chest))
+    # The palms stay where they are while the hips go back and come forward again. The hips of the table follow them, so that the shoulders are over the wrists. The lungs are full there, which makes the elbows about 15° straighter.
+    table = fit(f, lambda lean, back: table.but(hands=rest.hands, hips=(0, .5, back), lean=lean), (table.lean, 0), {'elbowL': 145, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0}); kneel = kneel.but(feet=table.feet)
+    one = table.but(hands=dict(table.hands, L=Free((.60, -1, -.45), (.3, .3, -1), 108, 150)))      # on the way up one hand is off the ground, beside the blocks, before the other leaves it
     M, w = solve(f, rest, rest); skin = f.head_skin(M); at = skin[skin[:, 1] < top + .01][:, 2].mean() + .035 * S      # under the forehead, not the mouth
     low, blocks = props.head_stack(at, HEAD_BLANKET); blankets = low + props.blanket(0, -.085 * S, .76, .53 * S, 0, y)
     if cushion: blankets += [cushion_between(f, M, -.385 * S)]
-    return Clip([Moment(2, kneel), Moment(3, table), Moment(3, rest, dict(handL=(0, .55), handR=(.15, .7)))], 8, [Moment(2.5, table, dict(handL=(.3, .85), handR=(.45, 1))), Moment(2.5, kneel)],
-                [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (18.5, 'exhale')],
+    return Clip([Moment(2, kneel), Moment(3, table), Moment(3, rest)], 8, [Moment(1.6, table), Moment(.8, one), Moment(2.6, kneel, dict(handR=(0, .9)))],
+                [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (18.4, 'exhale')],
                 props=[('blanket', blankets), ('block', blocks)], note=HEAD_NOTE, camera=(62, 14))
 
 @pose('childs-pose', modification=0, rig='palm-bend')

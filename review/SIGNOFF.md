@@ -23,10 +23,10 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/childs-pose-male.webp), [loop](sheets/childs-pose-male-loop.webp) | approved | `7ba172f180e6` |
-| Modification: Place padding under the knees and a folded blanket between the hips and heels. | male | [sheet](sheets/childs-pose__modified-male.webp), [loop](sheets/childs-pose__modified-male-loop.webp) | approved | `054180c22654` |
-| Correct form | female | [sheet](sheets/childs-pose-female.webp), [loop](sheets/childs-pose-female-loop.webp) | approved | `ea17760dc927` |
-| Modification: Place padding under the knees and a folded blanket between the hips and heels. | female | [sheet](sheets/childs-pose__modified-female.webp), [loop](sheets/childs-pose__modified-female-loop.webp) | approved | `8ae3a2d6fb41` |
+| Correct form | male | [sheet](sheets/childs-pose-male.webp), [loop](sheets/childs-pose-male-loop.webp) | approved | `b68286f1d9db` |
+| Modification: Place padding under the knees and a folded blanket between the hips and heels. | male | [sheet](sheets/childs-pose__modified-male.webp), [loop](sheets/childs-pose__modified-male-loop.webp) | approved | `71352eca4a45` |
+| Correct form | female | [sheet](sheets/childs-pose-female.webp), [loop](sheets/childs-pose-female-loop.webp) | approved | `0443bbd1f870` |
+| Modification: Place padding under the knees and a folded blanket between the hips and heels. | female | [sheet](sheets/childs-pose__modified-female.webp), [loop](sheets/childs-pose__modified-female-loop.webp) | approved | `ffa9b9c42a41` |
 
 ## Cat–Cow
 
