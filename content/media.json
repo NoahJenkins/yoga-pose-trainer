@@ -428,8 +428,44 @@
         "reviewHash": "d4e7e1ee415ac0cfc93fde686e2a499fc11b4f5f3c508696e2dd327c739d04fe"
       }
     },
-    "staff-pose__lower-back-rounded": { "region": "back" },
-    "staff-pose__shoulders-shrugged": { "region": "shoulders" },
+    "staff-pose__lower-back-rounded": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/staff-pose/male/wrong-lower-back-rounded.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose__wrong__lower-back-rounded-male.bin",
+        "contentHash": "03a5ada543d680b521fe7257b65a1c6971f97a28722438134ac070dd79659926",
+        "reviewedBy": "Claude",
+        "reviewHash": "c4b588b117e626e7488ab8c5f3fadb933466d54866f4ea50a60b7c9880a596a9"
+      },
+      "female": {
+        "stillUrl": "/poses/staff-pose/female/wrong-lower-back-rounded.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose__wrong__lower-back-rounded-female.bin",
+        "contentHash": "20cf6db30a46051cb5d6025b4cb98a8130f2e247b2329b0026a1a04b114ab548",
+        "reviewedBy": "Claude",
+        "reviewHash": "d4ef6b75cc1cd68a55a6952d78112ebf05efaa83743fa484303896a54c20d633"
+      }
+    },
+    "staff-pose__shoulders-shrugged": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/staff-pose/male/wrong-shoulders-shrugged.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose__wrong__shoulders-shrugged-male.bin",
+        "contentHash": "8a76c1aea1396c4ae026c835721d663e9384145b84a5093099a2b93c75485bc7",
+        "reviewedBy": "Claude",
+        "reviewHash": "38660ca7dad716d920a5cb788d596bff3b1407e21e33df3fb417461fc7b79a9b"
+      },
+      "female": {
+        "stillUrl": "/poses/staff-pose/female/wrong-shoulders-shrugged.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose__wrong__shoulders-shrugged-female.bin",
+        "contentHash": "c560fce4be79ea1e392947943aa877904263de29be055acfa52d46b3eec197fc",
+        "reviewedBy": "Claude",
+        "reviewHash": "2ab24e0b28d0edf58a9c4d2b082d11a390b33e5a8965c13035c55f420edcf429"
+      }
+    },
     "seated-forward-fold__pulling-on-the-strap": { "region": "arms" },
     "seated-forward-fold__back-rounded-forward": { "region": "back" },
     "bound-angle__feet-pulled-closer": { "region": "knees" },
@@ -2286,6 +2322,140 @@
         "reviewedBy": "Claude",
         "reviewHash": "cee32b73709a50d71acc97aed3f0ec3c38e512149457fbdebf0ab7416722a835",
         "stillsReviewHash": "dc0569cc4f990d8683cb0af0f4fca0fde9a52a6b9351c0c67f915642a97fa460"
+      }
+    },
+    "staff-pose": {
+      "male": {
+        "posterUrl": "/poses/staff-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/staff-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/staff-pose/male/keyframe-1.webp",
+          "/poses/staff-pose/male/keyframe-2.webp",
+          "/poses/staff-pose/male/keyframe-3.webp",
+          "/poses/staff-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose-male.bin",
+        "contentHash": "1a7b75f93cbd59277c92758e0e7ab0c741a48a6f1291ac914539b384031bb73d",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 164
+          },
+          "hold": {
+            "startFrame": 165,
+            "endFrame": 405
+          },
+          "exit": {
+            "startFrame": 406,
+            "endFrame": 510
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/staff-pose/male/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/staff-pose__modified-male.bin",
+            "contentHash": "9e6a02a99ea9e12be8d4ca4b802f55387dcf7ff42f651ee03ad86c9dac33ceb9",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 164
+              },
+              "hold": {
+                "startFrame": 165,
+                "endFrame": 405
+              },
+              "exit": {
+                "startFrame": 406,
+                "endFrame": 510
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+            "reviewedBy": "Claude",
+            "reviewHash": "83c2fc95b1597631b0da580b14d7d0da88efefa29c51d3520a8f3c20795c30b4"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "20079623108269f555950d8d7e772dc5206432f05c8751eef47fe3f6b9df0c31",
+        "stillsReviewHash": "83d477429448b76c0b63834f31f838a617c47659de53e9ce7d2f07721ef443a4"
+      },
+      "female": {
+        "posterUrl": "/poses/staff-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/staff-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/staff-pose/female/keyframe-1.webp",
+          "/poses/staff-pose/female/keyframe-2.webp",
+          "/poses/staff-pose/female/keyframe-3.webp",
+          "/poses/staff-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/staff-pose-female.bin",
+        "contentHash": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 164
+          },
+          "hold": {
+            "startFrame": 165,
+            "endFrame": 405
+          },
+          "exit": {
+            "startFrame": 406,
+            "endFrame": 510
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/staff-pose/female/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/staff-pose__modified-female.bin",
+            "contentHash": "c5263c5159f3eca83ce72ded9d7e4ffc895a8ad24ca59c459ffee48e39660a23",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 164
+              },
+              "hold": {
+                "startFrame": 165,
+                "endFrame": 405
+              },
+              "exit": {
+                "startFrame": 406,
+                "endFrame": 510
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+            "reviewedBy": "Claude",
+            "reviewHash": "e70987afe0482a9e00965c56ea4075a699357f5e17c45a7da14f1fa392c6417c"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "2a8678dd8dd2a1325e1cea92b19312e99a926f6e359bd44b8d340d40eefd0519",
+        "stillsReviewHash": "960dddf367560ed6ac0bf94d596e18a62ebd290c9ee32b6881f3ef7384c73489"
       }
     }
   }

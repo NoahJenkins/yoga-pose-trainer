@@ -11,7 +11,7 @@ import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 import numpy as np
-from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, rounding, unit
+from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, hollow, rounding, unit
 import muscles
 import poses
 from body import around
@@ -81,7 +81,7 @@ def groups(rig, areas, working, stretched, sides):
 # The skin to mark for a wrong form: points near a joint, and how far from it. From upstream.
 SPOTS = dict(knees=(('knee',), .075), elbows=(('elbow',), .06), wrists=(('wrist',), .055), shoulders=(('shoulder',), .085), hips=(('hip',), .11), feet=(('ankle',), .10), arms=(('elbow', 'wrist'), .055),
              back=(('waist', 'spine_'), .15), ribs=((), 0), torso=(('waist', 'spine_'), .15), chest=(('spine_',), .15), neck=(('neck',), .085))
-def spots(f, region, mark='LR', upper=False):
+def spots(f, region, mark='LR', upper=False, lower=False):
     q, p = f.rig.rest, f.p; at = {**p, 'spine_': (p['waist'] + p['neck']) / 2 + np.array([0, .04, 0])}; points, r = SPOTS[region]; out = {}
     for sd, k in ((-1, 'L'), (1, 'R')):
         m = np.zeros(len(q), bool)
@@ -92,6 +92,7 @@ def spots(f, region, mark='LR', upper=False):
         # The arms of the resting figure hang close to the trunk, and a mark on the trunk leaves them out.
         if region in ('back', 'torso', 'chest'): m &= ~np.isin(f.rig.weight.argmax(1), [i for i, n in enumerate(f.rig.joints) if n.startswith(('upper', 'fore', 'grip', 'carp'))])
         if region == 'back': m &= (q[:, 2] < p['waist'][2] - .02) & (q[:, 1] > (p['waist'][1] + .08 * f.S if upper else 0))
+        if region == 'back' and lower: m &= (q[:, 1] > .58 * f.rig.h) & (q[:, 1] < .68 * f.rig.h)
         if region == 'chest': m &= q[:, 2] > p['waist'][2] + .02
         # Only the lower ribs in front and the lower back, in shares of the height as in motions/muscles.py. The player adds a soft edge.
         if region == 'ribs':
@@ -172,7 +173,7 @@ NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), '
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
-           'wide-legged-forward-fold': ('stance', 'knee', 'kneeLine', 'elbow', 'round', 'rounded', 'heelsUp', 'wrist'), 'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneePast', 'kneeIn', 'handAbove', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
+           'staff-pose': ('knee', 'elbow', 'pelvisTilt', 'shoulderUp', 'round', 'hollow', 'wrist'), 'wide-legged-forward-fold': ('stance', 'knee', 'kneeLine', 'elbow', 'round', 'rounded', 'heelsUp', 'wrist'), 'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneePast', 'kneeIn', 'handAbove', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
@@ -218,13 +219,14 @@ def measured(motion, id):
         bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
         belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
         rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
+        hollow=lambda: span([hollow(b.rig, M) for M in motion.M[E:H + 1:15]], 4),
         handsAhead=lambda: span([(w['wrist' + k] - w['shoulder' + k])[2] for w in held for k in 'LR'], 4), bellyHeight=lambda: span([low(M) for low in [belly(b)] for M in motion.M[E:H + 1]], 4),
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
         kneePast=lambda: [round(float(max(knee(w, front[0], 0) for w in motion.W)), 4)] * 2, handAbove=lambda: span(hand_above(front[0]), 4),      # the first one in the whole clip
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneeLine=lambda: span([off_line(w, k) for w in held for k in 'LR'], 4), kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), depth=lambda: span([w['hips'][1] for w in held], 4),
-        kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
+        shoulderUp=lambda: span([w['shoulder' + k][1] - w['hips'][1] for w in held for k in 'LR'], 4), pelvisTilt=lambda: span([np.degrees(np.arcsin(w['pelvis'][2, 1])) for w in held], 1), kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
         chestUp=lambda: span([chest_up(w) for w in held], 1), shoulderTurn=lambda: span(outward(motion), 1),
         armsUp=lambda: span([np.degrees(np.arcsin((w['wrist' + k] - w['shoulder' + k])[1] / np.linalg.norm(w['wrist' + k] - w['shoulder' + k]))) for w in held for k in 'LR'], 1),
         hipsTurned=lambda: span([abs(np.degrees(np.arctan2(*w['pelvis'][[0, 2], 2]))) for w in held], 1), overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
@@ -287,7 +289,7 @@ def build(job):
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
         if wrong:
             region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': True} if clip.arms_swing else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper)))
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': True} if clip.arms_swing else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.lower)))
         else:
             g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
             header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
