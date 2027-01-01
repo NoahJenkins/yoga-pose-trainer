@@ -505,3 +505,24 @@ def extended_side_angle(f):
     easy = side_angle(f, 56, 140, front=.38, side=6, rest=palm_down); wall = min(f.rig.pose(solve(f, m.key, m.key)[0])[:, 2].min() for m in easy.enter) - .03; note = 'Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it.'
     return {'': side_angle(f, trunk, rest=on_thigh), '__left': side_angle(f, trunk, rest=on_thigh, side_to=mirrored), '__modified': replace(easy, props=[('wall', props.wall(wall))], note=note),
             '__wrong__chest-turning-downward': side_angle(f, trunk, rest=on_thigh, wrong=chest_down)}
+
+
+# --- Wide-Legged Forward Fold
+
+@pose('wide-legged-forward-fold', modification=0, rig='palm-bend-spine')
+def wide_legged_forward_fold(f):
+    """The feet are about 1.5 times as far apart as the shoulders, and they stay. The hands are on the hips, and on the seat of a chair in the hold, as in Half Forward Fold."""
+    ahead = lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]; hips = on_hips(f)
+    def fold(knee, high, wide=.31, **more):
+        apart, out = (.15, .45) if high == .45 else (.135 / f.S, .8)      # two blocks are side by side on the seat, and the elbows point out a little more
+        base = UPRIGHT.but(feet=both(lambda sd: Flat(sd * wide, .06, 0)), hands=hips); stand = found(f, base)
+        half = found(f, fit(f, lambda lean: base.but(knee=165, lean=lean, bend=flat(f), nod=NECK), (30,), dict(trunk=40)))
+        # The height of the support, the soft knees, and the soft arms give the slope of the back.
+        held = found(f, fit(f, lambda lean, z: base.but(knee=knee, lean=lean, hands=both(lambda sd: Palm(sd * apart, z, y=high, clear=.09, el=(out, 0, -1))), shoulders=both(lambda sd: (0, 0, .025)), breath=(-.8, .6), bend=flat(f), nod=NECK),
+                                     (58, .25), {ahead: 4, 'elbowL': 154}))
+        # Halfway, the arms hang beside the thighs, so that the hands come from the hips around the body.
+        over = found(f, mid(half, held, .5).but(hands=both(lambda sd: Free((.45, -1, .25), (.5, .1, -1), 25, 130))))
+        x, z = apart * f.S, held.hands['L'].z * f.S; props_ = [('chair', props.chair(0, z + (.13 if high == .45 else .075), back=1, open=True))] + ([('block', [p for sd in (-1, 1) for p in props.block(sd * x, z, .10, y=.45, turned=True)])] if high > .45 else [])
+        return Clip([Moment(2, stand), Moment(4, half), Moment(1.5, over), Moment(1.5, held, LAND)], 8, [Moment(1.1, over, LEAVE), Moment(1.2, half), Moment(3.3, stand)], [(0, 'inhale'), (2, 'exhale'), (4, 'inhale'), (6, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')],
+                    props=props_, note=SEAT_NOTE + (' Lay the blocks side by side on their wide sides, with all of each on the seat.' if high > .45 else ''), camera=(38, 12), soft_hips=True, **more)
+    return {'': fold(164, .45), '__modified': fold(160, .55), '__wrong__stance-a-little-too-wide': fold(164, .45, wide=.31 + .0875 / f.S)}

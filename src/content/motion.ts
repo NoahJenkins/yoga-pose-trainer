@@ -66,6 +66,7 @@ export const REQUIRED: Record<string, Support & {
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
+  "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "extended-side-angle": {
     ends: pair("heel", "ball"),
     hold: pair("heel", "ball"),
@@ -306,6 +307,31 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
   ],
+  "wide-legged-forward-fold": [
+    { what: "chest", from: 10, to: 20, text: "the torso is 10–20° above horizontal" },
+    { what: "stance", from: 0.55, to: 0.65, text: "the feet are about 1.5 times as far apart as the shoulders" },
+    { what: "knee", from: 155, to: 168, text: "the knees are soft, at about 165°" },
+    { what: "kneeLine", from: -0.01, to: 0.01, text: "the knees point where the toes do" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long and flat, with no more than its natural hollow" },
+    { what: "elbow", from: 145, to: 177, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "wide-legged-forward-fold__modified": [
+    { what: "chest", from: 25, to: 40, text: "the torso stays higher" },
+    { what: "knee", from: 150, to: 168, text: "the knees are soft" },
+    { what: "kneeLine", from: -0.01, to: 0.01, text: "the knees point where the toes do" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long and flat, with no more than its natural hollow" },
+    { what: "elbow", from: 145, to: 177, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "wide-legged-forward-fold__stance-a-little-too-wide": [
+    { what: "stance", more: true, from: 0.15, to: 0.2, text: "the stance is 15–20 cm wider" },
+    { what: "knee", more: true, from: -3, to: 3, text: "the knees stay as they are" },
+    { what: "chest", more: true, from: -5, to: 5, text: "the torso stays about as it is" },
+    { what: "kneeLine", from: -0.01, to: 0.01, text: "the knees point where the toes do" },
+  ],
   "extended-side-angle": [
     { what: "chest", from: 35, to: 40, text: "the torso is 35–40° above horizontal" },
     { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
@@ -340,7 +366,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"] };
+const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, Limb[]> = { "chair-pose__weight-toward-toes": ["heel"] };

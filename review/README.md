@@ -58,7 +58,7 @@ Signed off by Claude on January 1, 2027: Extended Side Angle Pose, all forms and
 - to let the trunk come up without the stop halfway, never faster; to bend the upper wrist of the female body less (59–65° now);
 - to show the stretched muscles on the review sheets too. In Warrior II, the front knee goes 19–21 cm past the ankle during the step: look at it when that pose changes.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Wide-Legged Forward Fold, all forms on both bodies: point 18 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -145,6 +145,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    use it. It is not Wanda's text. Her first modification, the hand on a high block outside the foot, would bring the torso lower than the forearm does: a block of 23 cm is about 35 cm lower than the thigh. Her safety text also names that block. It is unchanged, and the question is open.
    In "Chest turning downward" the chest turns 12–13° to the floor, which is 14.9° around the line of the trunk. The legs, the pelvis, and the forearm stay.
    The way out takes 4.4 s instead of her 4 s, so that the trunk turns by at most 38° per second.
+18. **Wide-Legged Forward Fold:** Wanda's text put the hands on medium blocks, with the torso 10–20° above horizontal and the knees at about 165°. Both cannot be true: even on high blocks of 23 cm, a level back needs knees that bend much more. As in
+   Half Forward Fold and Extended Triangle Pose, the default keeps her numbers, and the hands are on the seat of a chair (45 cm). The torso is at 15–17° and the knees at 164°. Keyframe 3, the first modification, the wrong form, and the alt text now say chair. No safety wording changed.
+   The ankles are 62 cm (male) and 58 cm (female) apart, about 1.5 times the width of the shoulders, and the feet point forward and stay. The hands are on the hips until the torso is at 40°, and then go around the thighs to the seat. The head stays at least 10 cm from the back of the chair.
+   The modification is her first one: a block on its wide side under each hand, on the seat, with the torso at 28–30° and the knees at 160°. A note says how to place the chair and the blocks. It is not Wanda's text.
+   In "Stance a little too wide" the feet are 17.5 cm farther apart in the whole clip, so they move when the learner changes the form. The knees stay as they are, and the torso is 3.5–4° higher, because the hips are lower.
+   The way out takes 5.6 s instead of her 5 s, and passes through 40° with the hands back on the hips, so that the trunk turns by at most 38° per second.
 
 ## For developers
 

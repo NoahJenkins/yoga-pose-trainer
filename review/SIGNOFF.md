@@ -163,3 +163,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Correct form, left side | female | [sheet](sheets/extended-side-angle__left-female.webp), [loop](sheets/extended-side-angle__left-female-loop.webp) | approved | `4f1245047e48` |
 | Modification: Practice a shallower version with the back close to a wall. | female | [sheet](sheets/extended-side-angle__modified-female.webp), [loop](sheets/extended-side-angle__modified-female-loop.webp) | approved | `052d073976d1` |
 | Don't do this — wrong form: Chest turning downward | female | [sheet](sheets/extended-side-angle__wrong__chest-turning-downward-female.webp), [loop](sheets/extended-side-angle__wrong__chest-turning-downward-female-loop.webp) | approved | `c71fa6785b99` |
+
+## Wide-Legged Forward Fold
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/wide-legged-forward-fold-male.webp), [loop](sheets/wide-legged-forward-fold-male-loop.webp) | pending-review | `f74ccaf0b4a8` |
+| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | male | [sheet](sheets/wide-legged-forward-fold__modified-male.webp), [loop](sheets/wide-legged-forward-fold__modified-male-loop.webp) | pending-review | `6d1b1f4cc4bd` |
+| Don't do this — wrong form: Stance a little too wide | male | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-male-loop.webp) | pending-review | `984138d5f84b` |
+| Correct form | female | [sheet](sheets/wide-legged-forward-fold-female.webp), [loop](sheets/wide-legged-forward-fold-female-loop.webp) | pending-review | `c438eae07f8c` |
+| Modification: Place both hands on blocks on a stable chair seat and keep the torso higher. | female | [sheet](sheets/wide-legged-forward-fold__modified-female.webp), [loop](sheets/wide-legged-forward-fold__modified-female-loop.webp) | pending-review | `f9f56bdeacd7` |
+| Don't do this — wrong form: Stance a little too wide | female | [sheet](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female.webp), [loop](sheets/wide-legged-forward-fold__wrong__stance-a-little-too-wide-female-loop.webp) | pending-review | `7bb0d116a6a1` |
