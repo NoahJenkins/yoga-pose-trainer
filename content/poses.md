@@ -1350,7 +1350,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Sit on your sitting bones with both legs extended in front.
   - Flex your feet gently or let them relax.
   - Keep a slight softness in your knees.
-  - Lengthen your spine and place your hands beside your hips.
+  - Lengthen your spine and place your hands on blocks beside your hips.
 - **common_mistakes**:
   - Rounding the lower back.
   - Forcing the knees flat against the floor.
@@ -1365,7 +1365,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **harder**: `seated-forward-fold`, `head-to-knee`
 - **keyframes**:
   1. 2 s — Start: seated on a folded blanket, legs extended forward hip-width, knees about 165–170°; hands on thighs; weight on sitting bones, gaze forward.
-  2. 3 s — Entry (inhale): place hands on the mat beside the hips and lengthen the torso to vertical; gently flex ankles so toes point upward.
+  2. 3 s — Entry (inhale): place hands on blocks beside the hips and lengthen the torso to vertical; gently flex ankles so toes point upward.
   3. 8 s — Pose (continuous breathing): maintain upright pelvis and spine, relaxed shoulders, and soft knees; most weight remains on sitting bones.
   4. 3 s — Exit (exhale): return hands to thighs and relax feet to the starting position.
 - **caution_flags**: none
@@ -1395,7 +1395,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
     - Cue: Keep a slight softness in your knees.
     - Caution: Sit on a higher support and bend your knees if your back rounds.
 
-- **alt_text**: A figure sits upright on a folded blanket with both legs extended forward and hands on the floor beside the hips.
+- **alt_text**: A figure sits upright on a folded blanket with both legs extended forward and hands on blocks beside the hips.
 
 
 ### Seated Forward Fold

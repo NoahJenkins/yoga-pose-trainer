@@ -65,7 +65,7 @@ Signed off by Claude on January 1, 2027: Wide-Legged Forward Fold, all forms, pi
 - to mark the inner thighs or the feet in the wrong form instead of the hips, and the same on both bodies;
 - to bend the wrist of the female hand on the hip less (86° now).
 
-**Waiting for review:** nothing.
+**Waiting for review:** Staff Pose, all forms on both bodies: point 19 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -158,6 +158,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The modification is her first one: a block on its wide side under each hand, on the seat, with the torso at 28–30° and the knees at 160°. A note says how to place the chair and the blocks. It is not Wanda's text.
    In "Stance a little too wide" the feet are 17.5 cm farther apart in the whole clip, so they move when the learner changes the form. The knees stay as they are, and the torso is 3.5–4° higher, because the hips are lower.
    The way out takes 5.6 s instead of her 5 s, and passes through 40° with the hands back on the hips, so that the trunk turns by at most 38° per second.
+19. **Staff Pose:** the first pose that sits. The skin under the sitting bones rests on a folded blanket of 5 cm, and the heels stay on the floor while the feet flex from about 60° to 84°. The pelvis is upright, the torso at 86–88°, and the knees at 167°.
+   Wanda's text put the hands on the mat beside the hips. The arms of both bodies are too short for that on a raised seat: a flat hand on the floor would pull the body down and lock the elbows. So the hands are on blocks, 10 cm high for the male body and 15 cm for the female body, which has
+   shorter arms. The elbows are at 134–139°, so that they still bend in "Shoulders shrugged". Keyframe 2, the last cue, and the alt text now say blocks. No safety wording changed. A note says how high the blocks should be, and that the hands can rest on the thighs instead. It is not Wanda's text.
+   The modification is her second one: the knees at 150° on a rolled blanket. Her first one, a raised seat, is already in every form.
+   In "Lower back rounded" the pelvis tilts 12° backward and the back is 20° rounder, and the head stays over the hips. In "Shoulders shrugged" the shoulder joints rise by 3 cm.
+   The hands go around the thighs, and the way in and out takes 3.5 s instead of her 3 s, so that the arms are calm: the elbow bends by at most 105° per second.
 
 ## For developers
 

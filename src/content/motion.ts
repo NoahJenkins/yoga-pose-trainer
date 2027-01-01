@@ -12,7 +12,7 @@ type Side = "L" | "R";
 /** `foot` is any part of a foot, such as its top when the figure kneels. A foot that stands has a `heel` and a `ball`.
  * `knee` is only the skin around the kneecap, and `shin` the middle 60% between the knee and the ankle. */
 type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "hand";
-type Part = `${Limb}${Side}` | "head";
+type Part = `${Limb}${Side}` | "head" | "seat";
 const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, `${name}R`]);
 
 interface Support {
@@ -66,6 +66,7 @@ export const REQUIRED: Record<string, Support & {
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
+  "staff-pose": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "hand")] },
   "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "extended-side-angle": {
     ends: pair("heel", "ball"),
@@ -307,6 +308,31 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
   ],
+  "staff-pose": [
+    { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "knee", from: 163, to: 171, text: "the knees are soft, at 165–170°" },
+    { what: "elbow", from: 125, to: 172, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 8, text: "the neck is in line with the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "staff-pose__modified": [
+    { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "knee", from: 135, to: 155, text: "the knees are bent over the rolled blanket" },
+    { what: "elbow", from: 120, to: 172, text: "the elbows are soft" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "staff-pose__lower-back-rounded": [
+    { what: "pelvisTilt", more: true, from: -15, to: -10, text: "the pelvis tilts 10–15° backward" },
+    { what: "round", more: true, from: 10, to: 25, text: "the back is rounder" },
+    { what: "knee", more: true, from: -3, to: 3, text: "the knees stay as they are" },
+  ],
+  "staff-pose__shoulders-shrugged": [
+    { what: "shoulderUp", more: true, from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm" },
+    { what: "chest", more: true, from: -1, to: 1, text: "the torso stays upright" },
+    { what: "pelvisTilt", more: true, from: -1, to: 1, text: "the pelvis stays" },
+  ],
   "wide-legged-forward-fold": [
     { what: "chest", from: 10, to: 20, text: "the torso is 10–20° above horizontal" },
     { what: "stance", from: 0.55, to: 0.65, text: "the feet are about 1.5 times as far apart as the shoulders" },
@@ -509,7 +535,8 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
   const take = (pattern: RegExp, { step = 1, onlyFirm = false } = {}) =>
     owner.flatMap((name, v) => (pattern.test(name) && (!onlyFirm || firm[v]) ? [v] : [])).filter((_, i) => i % step === 0);
   const { knee, ankle } = legCentres(name);
-  const contact = { head: take(/^head$/) } as Record<Part, number[]>;
+  // A figure sits on the skin under the sitting bones, which moves with the pelvis and the thighs.
+  const contact = { head: take(/^head$/), seat: take(/^(pelvis|thigh[LR])$/) } as Record<Part, number[]>;
   for (const side of ["L", "R"] as const) {
     const foot = take(new RegExp(`^foot${side}$`));
     // How far each point is from the back of the heel to the tips of the toes, on the body at rest.

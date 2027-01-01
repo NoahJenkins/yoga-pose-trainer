@@ -5,7 +5,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 """
 from functools import cache
 import props
-from engine import Clip, Flat, Free, Key, Kneel, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
+from engine import Clip, Flat, Free, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -526,3 +526,35 @@ def wide_legged_forward_fold(f):
         return Clip([Moment(2, stand), Moment(4, half), Moment(1.5, over), Moment(1.5, held, LAND)], 8, [Moment(1.1, over, LEAVE), Moment(1.2, half), Moment(3.3, stand)], [(0, 'inhale'), (2, 'exhale'), (4, 'inhale'), (6, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')],
                     props=props_, note=SEAT_NOTE + (' Lay the blocks side by side on their wide sides, with all of each on the seat.' if high > .45 else ''), camera=(38, 12), soft_hips=True, **more)
     return {'': fold(164, .45), '__modified': fold(160, .55), '__wrong__stance-a-little-too-wide': fold(164, .45, wide=.31 + .0875 / f.S)}
+
+
+# --- Sitting
+
+BLOCK_NOTE = 'Use blocks that are high enough for soft elbows, or rest your hands on your thighs.'
+BLANKET = .05      # a folded blanket that a figure sits on, in metres
+
+def legs_out(f, key, knee, apart=.10, up=80):
+    """Both legs are forward on the floor, and the heels are where the knees bend to `knee` degrees."""
+    return fit(f, lambda z: key.but(feet=both(lambda sd: Lie(sd * apart, z, up, sd * 4))), (.80,), dict(kneeL=knee))
+
+def roll_under(f, key):
+    """A rolled blanket on the floor under both knees, as thick as the space there. The skin gives way by 2 mm."""
+    M, w = solve(f, key, key); q = f.rig.pose(M); z = w['kneeL'][2]; near = q[(abs(q[:, 2] - z) < .15) & (abs(q[:, 0]) < .25)]; low, high = .01, .2
+    for _ in range(20):
+        r = (low + high) / 2; low, high = (r, high) if (np.hypot(near[:, 1] - r, near[:, 2] - z) - r).min() > -.002 else (low, r)
+    return props.bolster(0, z, .50, 2 * r, along='x')
+
+@pose('staff-pose', modification=1, rig='palm-bend-spine')
+def staff_pose(f):
+    """The figure sits on a folded blanket, with both legs forward. The hands go from the thighs to blocks beside the hips, and the feet flex. An arm is too short for a flat hand on the floor beside a raised seat."""
+    high, out = (.10, .31) if f.arm > .50 else (.15, .28)      # a shorter arm needs a higher block for a soft elbow, and narrower hips a closer one
+    down = both(lambda sd: Palm(sd * out / f.S, 0, y=high, clear=.06, el=(.3, 0, -1))); base = Key(feet=None, hands=down, hips=(0, .15, 0), sit=BLANKET, bend=3, nod=-3, breath=(-.8, .6))
+    def sit(knee, wrong=lambda key: key, roll=False, **more):
+        tall = legs_out(f, base, knee, up=84); feet = {k: replace(task, up=62) for k, task in tall.feet.items()}      # the heels stay
+        start = on_thighs(f, .24, lambda hands: base.but(feet=feet, hands=hands, lean=-4, bend=8, nod=-4))
+        # Halfway, the hands are in the air beside the thighs, so that they go around them.
+        over = mid(start, tall, .5).but(feet={k: replace(task, up=73) for k, task in tall.feet.items()}, hands=both(lambda sd: Free((1.1, -1, -.25), (.3, 0, -1), 102, 150)))
+        support = [('blanket', props.blanket(0, -.03, .38, .36, 0, BLANKET) + (roll_under(f, tall) if roll else [])), ('block', [p for sd in (-1, 1) for p in props.block(sd * out, 0, high, turned=True)])]
+        return Clip([Moment(2, start), Moment(1.5, over), Moment(2, wrong(tall))], 8, [Moment(2, over), Moment(1.5, start)], [(0, 'exhale'), (2, 'inhale'), (5.5, 'exhale'), (9.5, 'inhale'), (13.5, 'exhale')], props=support, soft_hips=roll, note=BLOCK_NOTE, camera=(50, 12), **more)
+    return {'': sit(167), '__modified': sit(150, roll=True), '__wrong__lower-back-rounded': sit(167, lambda key: key.but(lean=-12, bend=key.bend + 20, nod=-6)),
+            '__wrong__shoulders-shrugged': sit(167, lambda key: key.but(shoulders=both(lambda sd: (0, .030, 0))))}
