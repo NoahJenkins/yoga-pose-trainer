@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -418,6 +418,13 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });
 
+  it("counts the back of a chair with its seat, and refuses a chair that nothing touches", () => {
+    const pose = drafts.find(({ id }) => id === "half-forward-fold")!;
+    const { parts, props } = readClip(read(clipRecord(pose, "male", "default")!.animationUrl!)!.bytes.buffer).header;
+    expect(parts!.length).toBeGreaterThan(1);
+    expect(formOf("half-forward-fold", "modified", (header) => Object.assign(header, { parts, props }))).toMatch(/the pose does not use a prop/);
+  });
+
   it.each(bodies)("shows the breath that Wanda names at each keyframe of Cat–Cow, %s", (body) => {
     const pose = drafts.find(({ id }) => id === "cat-cow")!;
     const record = clipRecord(pose, body, "default")!;
@@ -452,6 +459,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["chair-pose__knees-slightly-inward", "2–3 cm"],
     ["chair-pose__weight-toward-toes", "1–2 cm"],
     ["chair-pose__ribs-flaring", "2–3 cm"],
+    ["half-forward-fold__upper-back-rounded", "10–15°"],
+    ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
     expect(animation).toContain(number);
@@ -471,7 +480,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(14);
+    expect(withNumber).toHaveLength(16);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

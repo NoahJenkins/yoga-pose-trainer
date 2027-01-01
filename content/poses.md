@@ -1125,7 +1125,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **keyframes**:
   1. 2 s — Start: Mountain Pose, feet hip-width, hands resting at the front of the thighs; weight even, gaze forward.
   2. 3 s — Entry (exhale): bend knees to about 155° and send hips back; torso inclines to about 45° above horizontal, hands slide a little down the thighs.
-  3. 3 s — Entry: continue the hip hinge until the torso is about 20° above horizontal; place hands on high blocks in front of the feet; arms extend downward with soft elbows.
+  3. 3 s — Entry: continue the hip hinge until the torso is about 20° above horizontal; place hands on the seat of a stable chair in front of the feet; arms extend downward with soft elbows.
   4. 8 s — Pose (continuous breathing): hold a long, flat back; head continues the spine, gaze toward the mat ahead of the feet; weight across both feet.
   5. 5 s — Exit (inhale): return hands to thighs, bring hips forward gradually, and rise through the 45° position to the starting stance.
 - **caution_flags**: `head-below-heart`, `pregnancy-modify`
@@ -1134,7 +1134,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **wrong_form_variants**:
   - label: Upper back rounded
     source_mistake: Rounding the upper back to reach lower.
-    animation: Keep the hands on the blocks and round the upper back about 10–15°, allowing the head to follow the spine.
+    animation: Keep the hands on the chair and round the upper back about 10–15°, allowing the head to follow the spine.
     correction: Hinge from your hips and use a higher support to keep your back long.
 
 - **text_only_mistakes**:
@@ -1152,7 +1152,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
     - Cue: Rest your hands on your thighs, blocks, or a chair.
     - Caution: Rise slowly; use a chair to stay higher if you have heart or blood-pressure concerns.
 
-- **alt_text**: A figure stands with slightly bent knees and tilts forward from the hips, keeping a long back and placing both hands on high yoga blocks.
+- **alt_text**: A figure stands with slightly bent knees and tilts forward from the hips, keeping a long back and placing both hands on the seat of a chair.
 
 
 ### Chair Pose

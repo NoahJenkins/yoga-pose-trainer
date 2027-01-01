@@ -41,13 +41,14 @@ python3 -m venv .venv
 2. **Write the key poses** in `poses.py`, one `Key` for each keyframe. A `Key` says what each foot and hand does and how the
    trunk is turned:
    - feet: `Flat` stands with its ball at a point, `heel` lifts the heel; `Kneel` puts the knee and shin down;
-   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall, and `OnBody` stays at a place of the chest or the pelvis, such as palms together or on the hips;
+   - hands: `Free` gives the angles of the arm, `Palm` lies on the floor or a prop, `OnWall` on a wall, and `OnBody` stays at a place of the chest, the pelvis, or the thigh, such as palms together, on the hips, or on the thighs while the body folds;
    - hips: a place, or `None` to stand: then the center of mass goes over the feet, with `weight` as the share of the right
      foot in the file and `knee` as the angle of the straighter knee;
    - trunk: `lean`, `bend`, `twist`, `side`, and `look`, `tilt`, `nod` for the head. `forehead` rests the head on a prop.
 
    Angles in Wanda's text are inside angles, and 180° is straight. `fit()` finds the numbers that reach them on each body, for
    example `fit(f, make, start, {'kneeL': 122, 'kneeR': 173})`. It says so when it cannot.
+   For a fold with a flat back, `flat(f)` bends the back just enough to keep only its natural hollow. Hands that rest on thighs must touch the skin there: `on_thighs()` finds how.
    Lengths are for a body of 1.82 m and scale with the body. Props do not scale.
 3. **Make the clips**: a `Clip` has the moments of the entrance, the hold, the exit, and when each breath starts. The
    times are Wanda's. If a prop needs a safe setup that her text does not describe, `note` says it next to the clip on the page. `when` gives a hand or foot its own part of a movement, so that it steps before or after another.
@@ -120,7 +121,7 @@ whole back. `palm` and `palm-bend` turn the trunk only at the waist. Use the cur
 It is a file of its own, so the approved clips on the other bodies stay as they are. `spine.py` makes it from `palm-bend`, and the skin at rest is the same.
 
 Props are plain boxes and cylinders in matte gray that stand still. Name them in `Clip.props`, because the page lists them.
-The check refuses a body that rests on something invisible, a prop that hangs in the air, one that the pose does not use, and a stack
+A chair is one prop: its back counts as used when its seat is. The check refuses a body that rests on something invisible, a prop that hangs in the air, one that the pose does not use, and a stack
 that can tip: a prop that sticks out over what it stands on, or a block on more than 4 cm of blankets. A head support that must be higher
 than one block is `props.head_stack()`: a block on its medium side, on a block on its low, wide side, on one thin folded blanket.
 
