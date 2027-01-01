@@ -99,12 +99,12 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/half-forward-fold-male.webp), [loop](sheets/half-forward-fold-male-loop.webp) | pending-review | `cde756ec0c80` |
-| Modification: Keep hands high on the thighs with knees bent. | male | [sheet](sheets/half-forward-fold__modified-male.webp), [loop](sheets/half-forward-fold__modified-male-loop.webp) | pending-review | `b8d760ae2928` |
-| Don't do this — wrong form: Upper back rounded | male | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-male.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-male-loop.webp) | pending-review | `9e10202284f4` |
-| Correct form | female | [sheet](sheets/half-forward-fold-female.webp), [loop](sheets/half-forward-fold-female-loop.webp) | pending-review | `156ac1eec4d0` |
-| Modification: Keep hands high on the thighs with knees bent. | female | [sheet](sheets/half-forward-fold__modified-female.webp), [loop](sheets/half-forward-fold__modified-female-loop.webp) | pending-review | `1771382fa7be` |
-| Don't do this — wrong form: Upper back rounded | female | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-female.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-female-loop.webp) | pending-review | `820802e9f6a1` |
+| Correct form | male | [sheet](sheets/half-forward-fold-male.webp), [loop](sheets/half-forward-fold-male-loop.webp) | approved | `cde756ec0c80` |
+| Modification: Keep hands high on the thighs with knees bent. | male | [sheet](sheets/half-forward-fold__modified-male.webp), [loop](sheets/half-forward-fold__modified-male-loop.webp) | approved | `b8d760ae2928` |
+| Don't do this — wrong form: Upper back rounded | male | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-male.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-male-loop.webp) | approved | `9e10202284f4` |
+| Correct form | female | [sheet](sheets/half-forward-fold-female.webp), [loop](sheets/half-forward-fold-female-loop.webp) | approved | `156ac1eec4d0` |
+| Modification: Keep hands high on the thighs with knees bent. | female | [sheet](sheets/half-forward-fold__modified-female.webp), [loop](sheets/half-forward-fold__modified-female-loop.webp) | approved | `1771382fa7be` |
+| Don't do this — wrong form: Upper back rounded | female | [sheet](sheets/half-forward-fold__wrong__upper-back-rounded-female.webp), [loop](sheets/half-forward-fold__wrong__upper-back-rounded-female-loop.webp) | approved | `820802e9f6a1` |
 
 ## Chair Pose
 

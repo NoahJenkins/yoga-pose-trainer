@@ -3,6 +3,7 @@
 Every function gets the figure and gives its clips by the last part of their id: '' is the default, '__left' the other side,
 '__modified' the beginner modification, and '__wrong__<label>' a wrong form. docs/ASSET-PIPELINE.md explains how to add a pose.
 """
+from functools import cache
 import props
 from engine import Clip, Flat, Free, Key, Kneel, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
 
@@ -77,6 +78,7 @@ def chair_pose(f):
 UPRIGHT = STAND.but(bend=4, nod=-4, knees_in=both(lambda sd: .010))      # the kneecaps in line with the middle toes
 NECK = -12      # from the chest, which looks further down than the line of a flat back
 
+@cache
 def flat(f):
     """The bend of a flat back: the lower back is hollow by 4-6 cm when standing, and here by 3.1 cm, near the 2.6 cm of Tabletop on the female body."""
     low, high = 0., 60.

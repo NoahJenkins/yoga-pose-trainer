@@ -242,15 +242,19 @@
       "region": "back",
       "male": {
         "stillUrl": "/poses/half-forward-fold/male/wrong-upper-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-male.bin",
-        "contentHash": "9e10202284f41f71a5410dd45135eef007cab4ddaa69673881eeaab17243ea94"
+        "contentHash": "9e10202284f41f71a5410dd45135eef007cab4ddaa69673881eeaab17243ea94",
+        "reviewedBy": "Claude",
+        "reviewHash": "07a21a6e622c70ca854c11511534f94e487b450a0f49c017c60253729211e88f"
       },
       "female": {
         "stillUrl": "/poses/half-forward-fold/female/wrong-upper-back-rounded.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-female.bin",
-        "contentHash": "820802e9f6a151644a4cdb21daa43da5a64b6f815360e6054e0087f4971bcc6c"
+        "contentHash": "820802e9f6a151644a4cdb21daa43da5a64b6f815360e6054e0087f4971bcc6c",
+        "reviewedBy": "Claude",
+        "reviewHash": "17d292c128e2e2cbe7a301db2ea1abf1aa8e81eca54f06523d5611d3240decf9"
       }
     },
     "chair-pose__knees-slightly-inward": {
@@ -1269,7 +1273,7 @@
           "/poses/half-forward-fold/male/keyframe-4.webp",
           "/poses/half-forward-fold/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold-male.bin",
         "contentHash": "cde756ec0c80f72e0e4c51831163930c9fe0ccb364f8e26a1f04a08e25958689",
         "clips": {
@@ -1293,7 +1297,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/half-forward-fold/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/half-forward-fold__modified-male.bin",
             "contentHash": "b8d760ae29288024e42d9d26749f496f0dba9b1d34c2337835c70054902d0681",
@@ -1311,9 +1315,15 @@
                 "endFrame": 570
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "477df57fcacf60393c8b16d4c3306cc43b06d3bf22b672abcd981e4f5352a268"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "f448e1f53d3453aba09e5a2d63beaec33a68d072bed9c2ca014f71ce147f8afd",
+        "stillsReviewHash": "08d955770efdc1ce7cc15baa3e44615346099d5e5fbfde269ec513f8c3f153e9"
       },
       "female": {
         "posterUrl": "/poses/half-forward-fold/female/poster.webp",
@@ -1325,7 +1335,7 @@
           "/poses/half-forward-fold/female/keyframe-4.webp",
           "/poses/half-forward-fold/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/half-forward-fold-female.bin",
         "contentHash": "156ac1eec4d0027992053ac5ccf41e41550aa6e71311888b29bc8d449ab19a1b",
         "clips": {
@@ -1349,7 +1359,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/half-forward-fold/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/half-forward-fold__modified-female.bin",
             "contentHash": "1771382fa7bee75d8a58aa254282214c833c88b80cc67656b887ea96a58d0295",
@@ -1367,9 +1377,15 @@
                 "endFrame": 570
               }
             },
-            "props": []
+            "props": [],
+            "reviewedBy": "Claude",
+            "reviewHash": "8621bf2bd85510824ba1b7da649cf153371c5fff9fc8927723a07b9b58c8887e"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "1c08bfea5fb6fcf6700208da2b533c48d5dd81ff2eb939b047ab3f0fac6be215",
+        "stillsReviewHash": "93df436c10705daccf87e274508060d73bfb9fd7011a97e303450287f20c598a"
       }
     },
     "standing-forward-fold": {
