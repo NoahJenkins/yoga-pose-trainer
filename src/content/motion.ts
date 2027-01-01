@@ -311,6 +311,7 @@ export const MEASURES: Record<string, Measure[]> = {
   "staff-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "hollow", from: 0.03, to: 0.075, text: "the lower back keeps its natural hollow" },
     { what: "knee", from: 163, to: 171, text: "the knees are soft, at 165–170°" },
     { what: "elbow", from: 125, to: 172, text: "the elbows are soft" },
     { what: "neck", from: 0, to: 8, text: "the neck is in line with the spine" },
@@ -325,7 +326,8 @@ export const MEASURES: Record<string, Measure[]> = {
   ],
   "staff-pose__lower-back-rounded": [
     { what: "pelvisTilt", more: true, from: -15, to: -10, text: "the pelvis tilts 10–15° backward" },
-    { what: "round", more: true, from: 10, to: 25, text: "the back is rounder" },
+    { what: "round", more: true, from: 25, to: 45, text: "the back is rounder" },
+    { what: "hollow", from: -0.02, to: 0.025, text: "the lower back has lost most of its natural hollow" },
     { what: "knee", more: true, from: -3, to: 3, text: "the knees stay as they are" },
   ],
   "staff-pose__shoulders-shrugged": [

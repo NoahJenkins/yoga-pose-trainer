@@ -179,11 +179,11 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/staff-pose-male.webp), [loop](sheets/staff-pose-male-loop.webp) | pending-review | `fbb74078bbe2` |
-| Modification: Bend the knees and place a rolled blanket underneath them. | male | [sheet](sheets/staff-pose__modified-male.webp), [loop](sheets/staff-pose__modified-male-loop.webp) | pending-review | `288dada020b2` |
-| Don't do this — wrong form: Lower back rounded | male | [sheet](sheets/staff-pose__wrong__lower-back-rounded-male.webp), [loop](sheets/staff-pose__wrong__lower-back-rounded-male-loop.webp) | pending-review | `e8e972ca0369` |
-| Don't do this — wrong form: Shoulders shrugged | male | [sheet](sheets/staff-pose__wrong__shoulders-shrugged-male.webp), [loop](sheets/staff-pose__wrong__shoulders-shrugged-male-loop.webp) | pending-review | `e02cc545c851` |
-| Correct form | female | [sheet](sheets/staff-pose-female.webp), [loop](sheets/staff-pose-female-loop.webp) | pending-review | `282a39591506` |
-| Modification: Bend the knees and place a rolled blanket underneath them. | female | [sheet](sheets/staff-pose__modified-female.webp), [loop](sheets/staff-pose__modified-female-loop.webp) | pending-review | `f0c89adfc112` |
-| Don't do this — wrong form: Lower back rounded | female | [sheet](sheets/staff-pose__wrong__lower-back-rounded-female.webp), [loop](sheets/staff-pose__wrong__lower-back-rounded-female-loop.webp) | pending-review | `bd1d7c758e1e` |
-| Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/staff-pose__wrong__shoulders-shrugged-female.webp), [loop](sheets/staff-pose__wrong__shoulders-shrugged-female-loop.webp) | pending-review | `d81b921bb00d` |
+| Correct form | male | [sheet](sheets/staff-pose-male.webp), [loop](sheets/staff-pose-male-loop.webp) | pending-review | `1a7b75f93cbd` |
+| Modification: Bend the knees and place a rolled blanket underneath them. | male | [sheet](sheets/staff-pose__modified-male.webp), [loop](sheets/staff-pose__modified-male-loop.webp) | pending-review | `9e6a02a99ea9` |
+| Don't do this — wrong form: Lower back rounded | male | [sheet](sheets/staff-pose__wrong__lower-back-rounded-male.webp), [loop](sheets/staff-pose__wrong__lower-back-rounded-male-loop.webp) | pending-review | `03a5ada543d6` |
+| Don't do this — wrong form: Shoulders shrugged | male | [sheet](sheets/staff-pose__wrong__shoulders-shrugged-male.webp), [loop](sheets/staff-pose__wrong__shoulders-shrugged-male-loop.webp) | pending-review | `8a76c1aea139` |
+| Correct form | female | [sheet](sheets/staff-pose-female.webp), [loop](sheets/staff-pose-female-loop.webp) | pending-review | `cdfff7587c3a` |
+| Modification: Bend the knees and place a rolled blanket underneath them. | female | [sheet](sheets/staff-pose__modified-female.webp), [loop](sheets/staff-pose__modified-female-loop.webp) | pending-review | `c5263c5159f3` |
+| Don't do this — wrong form: Lower back rounded | female | [sheet](sheets/staff-pose__wrong__lower-back-rounded-female.webp), [loop](sheets/staff-pose__wrong__lower-back-rounded-female-loop.webp) | pending-review | `20cf6db30a46` |
+| Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/staff-pose__wrong__shoulders-shrugged-female.webp), [loop](sheets/staff-pose__wrong__shoulders-shrugged-female-loop.webp) | pending-review | `c560fce4be79` |

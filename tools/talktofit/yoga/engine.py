@@ -190,6 +190,13 @@ def rounding(rig, M):
     low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .70, .72, .78))
     line = (high - low) / np.linalg.norm(high - low); up = np.array([line[1], -line[0]]) * np.sign(line[1]); return min((q - low) @ up for q in back)
 
+def hollow(rig, M):
+    """How deep the hollow of the lower back is, at most, in front of the straight line from the sacrum to the upper back, in a figure that sits or stands."""
+    trunk = np.isin(rig.weight.argmax(1), [i for i, j in enumerate(rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))]); rest = rig.rest / rig.h
+    middle = trunk & (abs(rest[:, 0]) < .025) & (rest[:, 2] < -.02); skin = rig.pose(M)
+    low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .78))
+    line = (high - low) / np.linalg.norm(high - low); return max((q - low) @ np.array([-line[1], line[0]]) for q in back)
+
 class Figure(Body):
     """TalktoFit's body, with feet and hands that find the ground by themselves."""
     def __init__(self, rig):
@@ -303,6 +310,7 @@ class Clip:
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
     mark: str = 'LR'  # which sides a wrong form marks in red, when only one is wrong
     upper: bool = False  # a mark on the back leaves out the lower back
+    lower: bool = False  # a mark on the back is only on the lower back
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
     arms_swing: bool = False  # in a wrong form, the player swings the arms from where they are in the correct form

@@ -434,13 +434,13 @@
         "stillUrl": "/poses/staff-pose/male/wrong-lower-back-rounded.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose__wrong__lower-back-rounded-male.bin",
-        "contentHash": "e8e972ca03692635ea70c6e2e63c2954c5f270d788af2037a5d69453194a9b1e"
+        "contentHash": "03a5ada543d680b521fe7257b65a1c6971f97a28722438134ac070dd79659926"
       },
       "female": {
         "stillUrl": "/poses/staff-pose/female/wrong-lower-back-rounded.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose__wrong__lower-back-rounded-female.bin",
-        "contentHash": "bd1d7c758e1e7a4286746f4067621c4411a315866014c6881a22ffffee88c848"
+        "contentHash": "20cf6db30a46051cb5d6025b4cb98a8130f2e247b2329b0026a1a04b114ab548"
       }
     },
     "staff-pose__shoulders-shrugged": {
@@ -449,13 +449,13 @@
         "stillUrl": "/poses/staff-pose/male/wrong-shoulders-shrugged.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose__wrong__shoulders-shrugged-male.bin",
-        "contentHash": "e02cc545c851d92d6f247981c10cb36a24ad4f9d58104ec71e91dcf6849c0f95"
+        "contentHash": "8a76c1aea1396c4ae026c835721d663e9384145b84a5093099a2b93c75485bc7"
       },
       "female": {
         "stillUrl": "/poses/staff-pose/female/wrong-shoulders-shrugged.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose__wrong__shoulders-shrugged-female.bin",
-        "contentHash": "d81b921bb00d0f4d270df1ebc7f8a0a07b40acd9aba7610c521b6456dfc4fd69"
+        "contentHash": "c560fce4be79ea1e392947943aa877904263de29be055acfa52d46b3eec197fc"
       }
     },
     "seated-forward-fold__pulling-on-the-strap": { "region": "arms" },
@@ -2328,7 +2328,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose-male.bin",
-        "contentHash": "fbb74078bbe28aed24e16f2ac7a6af54ab9ddbc444d7bfea35bfe96f5c95e0ac",
+        "contentHash": "1a7b75f93cbd59277c92758e0e7ab0c741a48a6f1291ac914539b384031bb73d",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2354,7 +2354,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/staff-pose__modified-male.bin",
-            "contentHash": "288dada020b217d0d16835090f2663d4cefd7e6e6cb66f1ebfa264eeeb3bf700",
+            "contentHash": "9e6a02a99ea9e12be8d4ca4b802f55387dcf7ff42f651ee03ad86c9dac33ceb9",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2388,7 +2388,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/staff-pose-female.bin",
-        "contentHash": "282a395915062d0a8e7753e92f5fb688e8d29a8672310d94197f16b875ac0b63",
+        "contentHash": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2414,7 +2414,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/staff-pose__modified-female.bin",
-            "contentHash": "f0c89adfc1126ae03d65aa40235e637827cea29a07ad7312754323437d6b9a0f",
+            "contentHash": "c5263c5159f3eca83ce72ded9d7e4ffc895a8ad24ca59c459ffee48e39660a23",
             "clips": {
               "enter": {
                 "startFrame": 0,

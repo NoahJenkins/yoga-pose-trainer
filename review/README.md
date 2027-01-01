@@ -160,10 +160,11 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The way out takes 5.6 s instead of her 5 s, and passes through 40° with the hands back on the hips, so that the trunk turns by at most 38° per second.
 19. **Staff Pose:** the first pose that sits. The skin under the sitting bones rests on a folded blanket of 5 cm, and the heels stay on the floor while the feet flex from about 60° to 84°. The pelvis is upright, the torso at 86–88°, and the knees at 167°.
    Wanda's text put the hands on the mat beside the hips. The arms of both bodies are too short for that on a raised seat: a flat hand on the floor would pull the body down and lock the elbows. So the hands are on blocks, 10 cm high for the male body and 15 cm for the female body, which has
-   shorter arms. The elbows are at 134–139°, so that they still bend in "Shoulders shrugged". Keyframe 2, the last cue, and the alt text now say blocks. No safety wording changed. A note says how high the blocks should be, and that the hands can rest on the thighs instead. It is not Wanda's text.
+   shorter arms. The elbows are at 138–141°, and 132–135° in the modification, so that they still bend in "Shoulders shrugged" (159–168°). Keyframe 2, the last cue, and the alt text now say blocks. No safety wording changed. A note says how high the blocks should be, and that the hands can rest on the thighs instead. It is not Wanda's text.
    The modification is her second one: the knees at 150° on a rolled blanket. Her first one, a raised seat, is already in every form.
-   In "Lower back rounded" the pelvis tilts 12° backward and the back is 20° rounder, and the head stays over the hips. In "Shoulders shrugged" the shoulder joints rise by 3 cm.
-   The hands go around the thighs, and the way in and out takes 3.5 s instead of her 3 s, so that the arms are calm: the elbow bends by at most 105° per second.
+   In "Lower back rounded" the pelvis tilts 15° backward and the back bends 32° more on the male body and 40° more on the female body, whose lower back is more hollow. The hollow goes from 4.1 to 0.9 cm and from 6.6 to 2.3 cm, measured on the skin. The first version bent only 20° more and still looked like a good back, so a
+   reviewer refused it, and the check now measures the hollow. The red mark is only on the lower back. In "Shoulders shrugged" the shoulder joints rise by 2.6 cm: with 3 cm the elbows were almost straight.
+   The hands go around the thighs, and the way in and out takes 3.5 s instead of her 3 s, so that the arms are calm: the elbow bends by at most 110° per second, and 128° in "Shoulders shrugged".
 
 ## For developers
 

@@ -445,6 +445,12 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("extended-side-angle", "modified", wall(0.05))).toMatch(/the pose does not use a prop \(wall\)/);
   });
 
+  it("wants a rounded lower back to lose most of its hollow, and a good one to keep it", () => {
+    const hollow = (by: number) => (header: ClipHeader) => Object.assign(header.measured!, { hollow: [by, by] });
+    expect(formOf("staff-pose", "staff-pose__lower-back-rounded", hollow(0.046))).toMatch(/the lower back has lost most of its natural hollow/);
+    expect(formOf("staff-pose", "", hollow(0.01))).toMatch(/the lower back keeps its natural hollow/);
+  });
+
   it("wants a seated figure to rest on its blanket", () => {
     const blanket = (by: number) => (header: ClipHeader) => {
       (header.parts![0] as number[])[8]! += by;
