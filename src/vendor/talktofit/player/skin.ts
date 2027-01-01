@@ -30,8 +30,8 @@ interface Lap {
   thigh: number
   hip: Vector3
   knee: Vector3
-  /** Vertices of the trunk above the hip joint (1) and of the thigh (-1), each with how much it gives way. */
-  flesh: [vertex: number, side: 1 | -1, share: number][]
+  /** Vertices of the trunk above the hip joint (1) and of the thigh (-1), each with how much it gives way: three numbers each. */
+  flesh: Float64Array
 }
 
 /** yoga: the grid on which the belly and a thigh meet: metres between its points, and points to the front and across. */
@@ -236,8 +236,8 @@ export class Skin {
 
     this.legs = this.findLegs(names, h.rig)
     this.neck = neckAtRest(h.rig)
-    this.give = new Float32Array(h.softHips ? this.points.length : 0)
-    this.laps = h.softHips ? this.findLaps(names, h.rig) : []
+    this.give = new Float32Array(h.softHips === true ? this.points.length : 0)
+    this.laps = h.softHips === true ? this.findLaps(names, h.rig) : []
 
     const source = rig.array('indices', Uint16Array)
     const faces = clip.array('faces', Uint16Array)
@@ -471,7 +471,7 @@ export class Skin {
     const trunk = names.map((name) => /^(pelvis|spine|chest)/.test(name))
     return ([[-1, 'L'], [1, 'R']] as const).map(([s, side]) => {
       const thigh = names.indexOf('thigh' + side)
-      const flesh: Lap['flesh'] = []
+      const flesh: number[] = []
       for (let i = 0, c = 0; i < this.spans.length; i++) {
         let [above, below] = [0, 0]
         for (let j = 0; j < this.spans[i]; j++, c++) {
@@ -480,10 +480,10 @@ export class Skin {
         }
         // The skin of the groin is beside the thighs, not on them.
         const rise = Math.min(1, (this.rest[3 * i + 1] - hip[1]) / 0.03)
-        if (below > above) flesh.push([i, -1, Math.min(1, 2 * below)])
-        else if (above > 0.01 && rise > 0) flesh.push([i, 1, Math.min(rise, 2 * above)])
+        if (below > above) flesh.push(i, -1, Math.min(1, 2 * below))
+        else if (above > 0.01 && rise > 0) flesh.push(i, 1, Math.min(rise, 2 * above))
       }
-      return { thigh, hip: new Vector3(s * hip[0], hip[1], hip[2]), knee: new Vector3(s * knee[0], knee[1], knee[2]), flesh }
+      return { thigh, hip: new Vector3(s * hip[0], hip[1], hip[2]), knee: new Vector3(s * knee[0], knee[1], knee[2]), flesh: new Float64Array(flesh) }
     })
   }
 
@@ -513,7 +513,9 @@ export class Skin {
         (points[3 * vertex] - va.x) * axis.x + (points[3 * vertex + 1] - va.y) * axis.y + (points[3 * vertex + 2] - va.z) * axis.z
       reach[0].fill(-0.2)
       reach[1].fill(-0.2)
-      for (const [vertex, side] of flesh) {
+      for (let n = 0; n < flesh.length; n += 3) {
+        const vertex = flesh[n]
+        const side = flesh[n + 1]
         const a = place(vertex, front) / CELL
         const b = place(vertex, across) / CELL + (WIDE - 1) / 2
         if (a <= -2 || a >= DEEP + 1 || b <= -2 || b >= WIDE + 1) continue
@@ -521,19 +523,25 @@ export class Skin {
         const far = -side * place(vertex, normal)
         for (let i = Math.max(0, Math.floor(a) - 1); i <= Math.min(DEEP - 1, Math.floor(a) + 2); i++) {
           for (let j = Math.max(0, Math.floor(b) - 1); j <= Math.min(WIDE - 1, Math.floor(b) + 2); j++) {
-            const here = far - 0.7 * CELL * Math.hypot(a - i, b - j)
+            const here = far - 0.7 * CELL * Math.sqrt((a - i) * (a - i) + (b - j) * (b - j))
             if (here > grid[i * WIDE + j]) grid[i * WIDE + j] = here
           }
         }
       }
       const [belly, top] = reach
       const meet = (k: number) => (top[k] - belly[k]) / 2
-      for (const [vertex, side, share] of flesh) {
+      for (let n = 0; n < flesh.length; n += 3) {
+        const vertex = flesh[n]
+        const side = flesh[n + 1]
+        const share = flesh[n + 2]
         const a = place(vertex, front) / CELL
         const b = place(vertex, across) / CELL + (WIDE - 1) / 2
         if (a <= 0 || a >= DEEP - 1 || b <= 0 || b >= WIDE - 1) continue
-        const [i, j] = [Math.floor(a), Math.floor(b)]
-        const [u, t, k] = [a - i, b - j, i * WIDE + j]
+        const i = Math.floor(a)
+        const j = Math.floor(b)
+        const u = a - i
+        const t = b - j
+        const k = i * WIDE + j
         const at = (1 - u) * ((1 - t) * meet(k) + t * meet(k + 1)) + u * ((1 - t) * meet(k + WIDE) + t * meet(k + WIDE + 1))
         const above = side * (place(vertex, normal) - at)
         if (above > 0.02) continue
@@ -542,7 +550,10 @@ export class Skin {
         const by = side * over * strength * Math.min(1, a) * share
         // The middle of the belly may lie on both thighs. The one that presses more counts, so that left and right are the same.
         const k3 = 3 * vertex
-        if (Math.abs(by) > Math.hypot(give[k3], give[k3 + 1], give[k3 + 2])) normal.clone().multiplyScalar(by).toArray(give, k3)
+        if (by * by <= give[k3] * give[k3] + give[k3 + 1] * give[k3 + 1] + give[k3 + 2] * give[k3 + 2]) continue
+        give[k3] = by * normal.x
+        give[k3 + 1] = by * normal.y
+        give[k3 + 2] = by * normal.z
       }
     }
     for (let i = 0; i < give.length; i++) points[i] += give[i]
