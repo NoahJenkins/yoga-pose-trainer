@@ -81,7 +81,7 @@ def groups(rig, areas, working, stretched, sides):
 # The skin to mark for a wrong form: points near a joint, and how far from it. From upstream.
 SPOTS = dict(knees=(('knee',), .075), elbows=(('elbow',), .06), wrists=(('wrist',), .055), shoulders=(('shoulder',), .085), hips=(('hip',), .11), feet=(('ankle',), .10), arms=(('elbow', 'wrist'), .055),
              back=(('waist', 'spine_'), .15), ribs=((), 0), torso=(('waist', 'spine_'), .15), chest=(('spine_',), .15), neck=(('neck',), .085))
-def spots(f, region, mark='LR'):
+def spots(f, region, mark='LR', upper=False):
     q, p = f.rig.rest, f.p; at = {**p, 'spine_': (p['waist'] + p['neck']) / 2 + np.array([0, .04, 0])}; points, r = SPOTS[region]; out = {}
     for sd, k in ((-1, 'L'), (1, 'R')):
         m = np.zeros(len(q), bool)
@@ -91,7 +91,7 @@ def spots(f, region, mark='LR'):
         m &= q[:, 0] * sd >= -.002
         # The arms of the resting figure hang close to the trunk, and a mark on the trunk leaves them out.
         if region in ('back', 'torso', 'chest'): m &= ~np.isin(f.rig.weight.argmax(1), [i for i, n in enumerate(f.rig.joints) if n.startswith(('upper', 'fore', 'grip', 'carp'))])
-        if region == 'back': m &= q[:, 2] < p['waist'][2] - .02
+        if region == 'back': m &= (q[:, 2] < p['waist'][2] - .02) & (q[:, 1] > (p['waist'][1] + .08 * f.S if upper else 0))
         if region == 'chest': m &= q[:, 2] > p['waist'][2] + .02
         # Only the lower ribs in front and the lower back, in shares of the height as in motions/muscles.py. The player adds a soft edge.
         if region == 'ribs':
@@ -260,11 +260,11 @@ def build(job):
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
         if wrong:
             region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark)))
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper)))
         else:
             g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
             header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
-                           breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
+                           breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], **({'softHips': True} if clip.soft_hips else {}), props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
             write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
         data = (OUT / f'{name}.bin').read_bytes()
         # An approved clip is in public/ already, and review/ holds only what still needs its approval.

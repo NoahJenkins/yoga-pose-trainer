@@ -340,7 +340,15 @@ export const LIMITS = {
   mild: [0.008, 0.19],
   /** How deep the body may go into itself, from TalktoFit's motions/inside.py. */
   inside: { legs: 0.01, lap: 0.012, arms: 0.012, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
+  /** The skin of the groin folds into itself where the thigh meets the pelvis. Claude accepted this much in Downward-Facing Dog. */
+  groin: 0.046,
 } as const;
+
+/** Poses that Claude approved before the check measured the belly and the groin, with what they have. Lower these when the pose changes. */
+export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
+  "childs-pose": { groin: 0.057 },
+  "downward-facing-dog": { lap: 0.016, groin: 0.057 },
+};
 
 /** Every frame is checked. Sliding is measured over this many frames, because a slow slide is small from one frame to the next. */
 const STEP = 6;
@@ -410,6 +418,11 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     trunk: some(/^(chest|spine\d?|head)$/, 3),
     foreL: some(/^(fore\d?|grip.*|carp)L$/, 9),
     foreR: some(/^(fore\d?|grip.*|carp)R$/, 9),
+    /** Every point, also where a part bends, because the belly and the groin move with more than one joint. */
+    belly: take(/^(chest|spine\d?)$/),
+    groin: take(/^pelvis$/),
+    torso: take(/^(chest|spine\d?|pelvis)$/),
+    thighs: take(/^thigh[LR]$/),
     thighL: some(/^thighL$/, 1),
     thighR: some(/^thighR$/, 1),
     calfL: some(/^(shin|foot)L$/, 1),
@@ -450,17 +463,21 @@ function layers({ points, triangles }: Skin, x: number, y: number, z: number): n
   return sum / (2 * Math.PI);
 }
 
+/** How far the surface of the other part may be from a point that is inside it, in metres. */
+const REACH = 0.16;
+
 /**
  * How deep the points go under a skin: the fifth deepest, so that one stray vertex does not count. The nearest vertex of a
  * skin says "inside" also for points beside a joint, where the skin of a part ends open. So a point deeper than `limit`
- * counts only if two parts of the body really fill its place.
+ * counts only if two parts of the body really fill its place. With `only`, a point counts if its nearest vertex is one of these.
  */
-function deep(body: Skin, inner: number[], skin: number[], limit: number): number {
+function deep(body: Skin, inner: number[], skin: number[], limit: number, only?: number[]): number {
   const { points, normals } = body;
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
   // A copy of only these points, because the loop below runs millions of times.
   const near = new Float64Array(3 * skin.length);
+  const kept = new Uint16Array(skin.length);
   for (let i = 0; i < near.length; i++) {
     const axis = i % 3;
     const value = points[3 * skin[(i - axis) / 3]! + axis]!;
@@ -469,12 +486,25 @@ function deep(body: Skin, inner: number[], skin: number[], limit: number): numbe
     if (value > high[axis]!) high[axis] = value;
   }
   const depths: [depth: number, vertex: number][] = [];
-  for (const v of inner) {
+  const allowed = only && new Set(only);
+  const within = inner.filter((v) => [0, 1, 2].every((axis) => points[3 * v + axis]! >= low[axis]! && points[3 * v + axis]! <= high[axis]!));
+  // A point whose nearest vertex is farther than this does not count, so the vertices that are farther from all points can be left out.
+  const from = [0, 1, 2].map((axis) => within.reduce((least, v) => Math.min(least, points[3 * v + axis]!), Infinity) - REACH);
+  const to = [0, 1, 2].map((axis) => within.reduce((most, v) => Math.max(most, points[3 * v + axis]!), -Infinity) + REACH);
+  let count = 0;
+  for (let i = 0; i < near.length; i += 3) {
+    if (near[i]! < from[0]! || near[i]! > to[0]! || near[i + 1]! < from[1]! || near[i + 1]! > to[1]! || near[i + 2]! < from[2]! || near[i + 2]! > to[2]!) continue;
+    near[3 * count] = near[i]!;
+    near[3 * count + 1] = near[i + 1]!;
+    near[3 * count + 2] = near[i + 2]!;
+    kept[count++] = skin[i / 3]!;
+  }
+  if (count === 0) return 0;
+  for (const v of within) {
     const [x, y, z] = [points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!];
-    if (x < low[0]! || x > high[0]! || y < low[1]! || y > high[1]! || z < low[2]! || z > high[2]!) continue;
     let nearest = 0;
     let least = Infinity;
-    for (let i = 0; i < near.length; i += 3) {
+    for (let i = 0; i < 3 * count; i += 3) {
       const dx = near[i]! - x;
       const dy = near[i + 1]! - y;
       const dz = near[i + 2]! - z;
@@ -484,13 +514,14 @@ function deep(body: Skin, inner: number[], skin: number[], limit: number): numbe
         nearest = i;
       }
     }
-    nearest = skin[nearest / 3]!;
+    nearest = kept[nearest / 3]!;
+    if (allowed && !allowed.has(nearest)) continue;
     const along =
       (points[3 * nearest]! - x) * normals[3 * nearest]! +
       (points[3 * nearest + 1]! - y) * normals[3 * nearest + 1]! +
       (points[3 * nearest + 2]! - z) * normals[3 * nearest + 2]!;
     const distance = Math.sqrt(least);
-    if (along > 0.6 * distance && distance < 0.16) depths.push([along, v]);
+    if (along > 0.6 * distance && distance < REACH) depths.push([along, v]);
   }
   depths.sort((a, b) => b[0] - a[0]);
   let found = 0;
@@ -776,6 +807,9 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("an upper arm goes into the trunk", Math.max(both(upperL, trunk, inside.shoulder), both(upperR, trunk, inside.shoulder)), inside.shoulder, frame);
     note("one leg goes into the other", Math.min(deep(skin, legL, legR, inside.legs), deep(skin, legR, legL, inside.legs)), inside.legs, frame);
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
+    const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
+    note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 

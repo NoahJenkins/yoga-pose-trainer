@@ -31,12 +31,12 @@ first hand lifts, as in Tabletop, and not to make the way out faster.
 Signed off by Claude on January 1, 2027: Chair Pose, all forms, pictures, and the note on both bodies, at commit 58e48fe. It is on the same body as Cat–Cow. For its next change the reviewer asks to
 put the hand on the wall 2–3 cm higher on the female body, and to turn the camera of the modification 10–20° towards the side.
 
-Signed off by Claude on January 1, 2027: Half Forward Fold, all forms, pictures, and the note on both bodies, at commit 0b1f455. It is on the same body as Cat–Cow. For its next change the reviewer asks to keep
-the inner thighs apart when standing (they overlap by 10–17 mm), to keep the lowest belly of the male body at most 12 mm inside the thighs in the hold (now 14 mm), to keep the mark and more of the rounding of "Upper back rounded" on the upper back,
-to put the hands higher on the thighs in the modification, and to say in the note that the face stays clear of the chair's back, which is 9–13 cm away.
-
-**Refused on January 1, 2027, at commit 0b1f455:** Standing Forward Fold, every form on both bodies. In the correct and the wrong form the belly goes 4–8 cm into the thighs, which our check does not see.
-The way out of the modification is too fast (up to 45° per second) and does not stop halfway. Both must be right, and the check must measure the trunk in the thighs, before the next review.
+Signed off by Claude on January 1, 2027: Half Forward Fold and Standing Forward Fold, all forms, pictures, and the note on both bodies, at commit cce545c. They are on the same body as Cat–Cow. This Half Forward Fold is in place
+of the version of commit 0b1f455. That version of Standing Forward Fold was refused: the belly went 4–8 cm into the thighs, and the way out of the modification was too fast and did not stop halfway. For the next change the reviewer asks:
+- to keep the hands on the thighs while the figure breathes and moves. They lift by up to 15 mm in the modification of Half Forward Fold, where they are the support, and should stay within 5 mm;
+- to slow the second half of the way up in Standing Forward Fold from 37° to about 33° per second;
+- to blend the left and the right thigh in `fold()`, because one point of the male chest jumps by 9–10 mm in four frames. Nobody can see it at the normal size;
+- to put the hands 4 cm farther back on the blocks on the male body, and to make the mark of "Upper back rounded" the same on both bodies, with the head farther from the chair's back.
 
 **Waiting for review:** nothing.
 
@@ -81,14 +81,20 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 11. **Half Forward Fold:** Wanda's text put the hands on high blocks with the torso 20° above horizontal. Both cannot be true with a flat back: the hands need a support of about
    48 cm, and a high block is 23 cm. So the hands are on the seat of a chair (45 cm), which her cue allows, and keyframe 3, the wrong form, and the alt text now say chair. No safety wording changed.
    The torso is 17° above horizontal, and the knees are at 149.5° instead of about 155°, so that the wrists bend back less. A note next to the pose says to use a stable chair without wheels on
-   a surface where it cannot slide. It is not Wanda's text. It does not say "against a wall", because the head would then be about 7 cm from the wall.
+   a surface where it cannot slide, and to keep the face clear of its back. It is not Wanda's text. It does not say "against a wall", because the head would then be about 7 cm from the wall.
    The modification is her second one: hands high on the thighs, torso 45°, knees 150°. Her first one, the chair at 45°, would look like the correct form.
-12. **Standing Forward Fold:** the hands are on medium blocks (15 cm) that stand with their long side forward. The torso is about 21° below horizontal, the upper end of Wanda's 20–30°.
-   Even there the belly is inside the thighs on both bodies, so this draft was refused. The modification is her first one: hands on a chair seat, torso 17° above horizontal, with the same note.
+   New since the approved version: the feet are 1.3 cm farther out, so that the thighs do not touch when standing; the belly rests on the thighs; the hands of the modification are 5 cm higher; the mark of
+   "Upper back rounded" leaves out the lower back; and the note names the face.
+12. **Standing Forward Fold:** the hands are on medium blocks (15 cm) that stand with their long side forward. The torso is about 20.5° below horizontal, the upper end of Wanda's 20–30°.
+   The feet are 3 cm farther out than in Half Forward Fold, the toes point 8° out, and the weight is 2 cm in front of the middle of the feet, so that the belly has more room.
+   The modification is her first one: hands on a chair seat, torso 17° above horizontal, with the same note.
    In "Legs straightened" the knees are at 167° and the torso goes about 5° lower, so that the hands stay on the blocks.
-13. **Both folds:** the lower back keeps a hollow of about 3 cm, and does not round or sway more. The wrists bend back by up to 76° by our own measure, which reads up to about 4° less than a reviewer's.
-   The hands cannot reach the thighs at the lowest point, so on the way out the torso rises while they travel back to them, the left hand just before the right.
-   Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
+13. **Belly on the thighs:** in a deep fold the belly and the thighs of the figure flatten where they meet, as soft flesh does (`fold()` in the player). Without it the belly of Standing Forward Fold goes up to 8 cm into the thighs.
+   The check now measures the trunk against the thighs in both directions with every point, at most 12 mm, and the groin, at most 46 mm. The folds have at most 4 mm and 40 mm.
+   Child's Pose and Downward-Facing Dog were approved before this check with a little more, so they have their own limits in `src/content/motion.ts`.
+14. **Way out of both folds:** it stops halfway with the hands on the thighs: at 45° from a chair, and at 30° from the blocks. The fastest part is 33° per second in Half Forward Fold, 26° in the modification of
+   Standing Forward Fold, and 37° in its correct form, whose way out takes Wanda's 6 s. The hands cannot reach the thighs at the lowest point, so the torso rises while they travel back to them, the left hand just before the right.
+   The lower back keeps a hollow of about 3 cm. The wrists bend back by up to 75° by our own measure, which reads up to about 4° less than a reviewer's. Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
 
 ## For developers
 

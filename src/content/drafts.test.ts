@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
+import { checkMotion, FOLDED, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords, picturesOf, type Pose } from "./schema";
 import { buildContent, checkAssets, type MediaFile } from "./source";
 
@@ -418,6 +418,11 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });
 
+  it.each(bodies)("needs the belly and thighs that flatten in the player, %s", (body) => {
+    expect(formOf("standing-forward-fold", "", () => {}, [], body)).toBe("");
+    expect(formOf("standing-forward-fold", "", (header) => delete header.softHips, [], body)).toMatch(/the belly goes into a thigh at frame \d+ \([3-9]\d\.\d mm, limit 12\.0 mm\)/);
+  });
+
   it("counts the back of a chair with its seat, and refuses a chair that nothing touches", () => {
     const pose = drafts.find(({ id }) => id === "half-forward-fold")!;
     const { parts, props } = readClip(read(clipRecord(pose, "male", "default")!.animationUrl!)!.bytes.buffer).header;
@@ -485,6 +490,11 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("allows at most 12 mm between any two parts of the body", () => {
     expect(Math.max(...Object.values(LIMITS.inside))).toBeLessThanOrEqual(0.012);
+  });
+
+  it("allows more in the crease of the groin, and a little more for two poses that were approved before", () => {
+    expect(LIMITS.groin).toBeLessThanOrEqual(0.046);
+    expect(FOLDED).toEqual({ "childs-pose": { groin: 0.057 }, "downward-facing-dog": { lap: 0.016, groin: 0.057 } });
   });
 
   it.each<[string, () => string, RegExp]>([

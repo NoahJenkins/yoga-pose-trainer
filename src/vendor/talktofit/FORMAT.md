@@ -102,6 +102,7 @@ This part is not from upstream. `src/content/clips.ts` checks it at build time.
 | `props` | the visible props: `mat`, `block`, `strap`, `bolster`, `blanket`, `chair`, `wall` |
 | `contacts` | `[[part, "y", height, [[first, last], …]], …]`: what rests on the floor (height 0) or on top of a prop, and in which frames. For a wall, `"wall"` and its distance. Parts: `heelL` and `ballL` of a foot that stands, `footL` of a figure that kneels, `kneeL` (the kneecap), `shinL` (the middle of the shin), `handL`, the same with `R`, and `head` |
 | `measured` | what the solver measured on its joints: `reach`, the farthest that a hand or foot stays from its target in any frame, in metres; and the least and most during the hold of `chest`, the degrees that the line from the hips to the neck rises above the floor, and `neck`, the degrees that the head is turned from the chest |
+| `softHips` | `true` if the belly and the thighs flatten where they meet in a deep fold. The correct form says it for its wrong forms too |
 | `fixture` | `true` for a test clip, which the build refuses |
 
 Each file has one form, because each form is approved on its own:

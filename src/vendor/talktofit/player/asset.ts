@@ -37,6 +37,8 @@ export interface ClipHeader extends Header {
    * and `neck`: degrees that the head is turned from the chest.
    */
   measured?: { reach: number; chest: [number, number]; neck: [number, number] }
+  /** yoga: the belly and the thighs flatten where they meet in a deep fold. See `fold()` in skin.ts. */
+  softHips?: boolean
   /** yoga: names of the visible props, for example "block". */
   props?: string[]
   /** yoga: a clip for development and tests, which must never ship. */

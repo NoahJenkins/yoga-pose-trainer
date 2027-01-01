@@ -103,6 +103,7 @@ class Key:
     hips: tuple | None = None  # with Kneel the height follows from the knees; None finds the hips from `knee` and `weight`
     knee: float = 175  # inside angle of the straighter knee, when the hips are found
     weight: float = .5  # share of the weight on foot R, when the hips are found
+    ahead: float = 0  # metres that the weight is in front of the middle of the feet, when the hips are found
     turn: float = 0  # where the pelvis looks, like Flat.turn
     lean: float = 0
     pside: float = 0
@@ -267,8 +268,10 @@ class Clip:
     camera: tuple = (35, 12)  # azimuth and elevation in degrees
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
     mark: str = 'LR'  # which sides a wrong form marks in red, when only one is wrong
+    upper: bool = False  # a mark on the back leaves out the lower back
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
+    soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
 
@@ -327,7 +330,7 @@ def found(b, key):
     hips = b.p['hips'].copy()
     for _ in range(60):
         now = key.but(hips=tuple(hips / b.S)); _, w = solved(b, now, now); feet = {k: b.plant(key.feet[k], k) for k in 'LR'}
-        target = sum(share * (feet[k][0] + feet[k][1] @ V(0, 0, .5 * (b.toe + b.heel) - b.p['ankle' + k][2])) for k, share in (('L', 1 - key.weight), ('R', key.weight)))
+        target = sum(share * (feet[k][0] + feet[k][1] @ V(0, 0, .5 * (b.toe + b.heel) + key.ahead - b.p['ankle' + k][2])) for k, share in (('L', 1 - key.weight), ('R', key.weight)))
         error = (b.com(w) - target) * V(1, 0, 1); P = trunk(key)[0]; top = []
         reach = math.sqrt(b.thigh ** 2 + b.shin ** 2 - 2 * b.thigh * b.shin * math.cos(math.radians(key.knee)))
         for k in 'LR':
