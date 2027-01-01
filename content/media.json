@@ -176,7 +176,21 @@
       }
     },
     "triangle-pose__chest-leaning-down": { "region": "chest" },
-    "standing-forward-fold__legs-straightened": { "region": "knees" },
+    "standing-forward-fold__legs-straightened": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/standing-forward-fold/male/wrong-legs-straightened.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/standing-forward-fold__wrong__legs-straightened-male.bin",
+        "contentHash": "561a6791a6bb5cd2961cf84ffbd5202480478ffca0072b519f4f961897c88c87"
+      },
+      "female": {
+        "stillUrl": "/poses/standing-forward-fold/female/wrong-legs-straightened.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/standing-forward-fold__wrong__legs-straightened-female.bin",
+        "contentHash": "12280343a9b2059cbf7a545553942c36517f1684576d3b69382150357bf0422e"
+      }
+    },
     "bridge-pose__head-turned-slightly": { "region": "neck" },
     "bridge-pose__knees-slightly-apart": { "region": "knees" },
     "easy-pose__slightly-slumped": { "region": "back" },
@@ -224,7 +238,21 @@
     "low-lunge__front-knee-too-far-forward": { "region": "knees" },
     "low-lunge__lower-back-slightly-arched": { "region": "back" },
     "low-lunge__no-knee-padding": { "region": "knees" },
-    "half-forward-fold__upper-back-rounded": { "region": "back" },
+    "half-forward-fold__upper-back-rounded": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/half-forward-fold/male/wrong-upper-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-male.bin",
+        "contentHash": "9e10202284f41f71a5410dd45135eef007cab4ddaa69673881eeaab17243ea94"
+      },
+      "female": {
+        "stillUrl": "/poses/half-forward-fold/female/wrong-upper-back-rounded.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/half-forward-fold__wrong__upper-back-rounded-female.bin",
+        "contentHash": "820802e9f6a151644a4cdb21daa43da5a64b6f815360e6054e0087f4971bcc6c"
+      }
+    },
     "chair-pose__knees-slightly-inward": {
       "region": "knees",
       "male": {
@@ -1228,6 +1256,238 @@
         "reviewedBy": "Claude",
         "reviewHash": "8c07f967f2b79eb72a2a289593e99cbca1de0d662f56933b019eb436c1a6b3e9",
         "stillsReviewHash": "1bcc4b232a0175c27a0ca0a59dd144da6e3c23985347ff3ec4b5316538d360ed"
+      }
+    },
+    "half-forward-fold": {
+      "male": {
+        "posterUrl": "/poses/half-forward-fold/male/poster.webp",
+        "thumbnailUrl": "/poses/half-forward-fold/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/half-forward-fold/male/keyframe-1.webp",
+          "/poses/half-forward-fold/male/keyframe-2.webp",
+          "/poses/half-forward-fold/male/keyframe-3.webp",
+          "/poses/half-forward-fold/male/keyframe-4.webp",
+          "/poses/half-forward-fold/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/half-forward-fold-male.bin",
+        "contentHash": "cde756ec0c80f72e0e4c51831163930c9fe0ccb364f8e26a1f04a08e25958689",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/half-forward-fold/male/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/half-forward-fold__modified-male.bin",
+            "contentHash": "b8d760ae29288024e42d9d26749f496f0dba9b1d34c2337835c70054902d0681",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 570
+              }
+            },
+            "props": []
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/half-forward-fold/female/poster.webp",
+        "thumbnailUrl": "/poses/half-forward-fold/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/half-forward-fold/female/keyframe-1.webp",
+          "/poses/half-forward-fold/female/keyframe-2.webp",
+          "/poses/half-forward-fold/female/keyframe-3.webp",
+          "/poses/half-forward-fold/female/keyframe-4.webp",
+          "/poses/half-forward-fold/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/half-forward-fold-female.bin",
+        "contentHash": "156ac1eec4d0027992053ac5ccf41e41550aa6e71311888b29bc8d449ab19a1b",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/half-forward-fold/female/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/half-forward-fold__modified-female.bin",
+            "contentHash": "1771382fa7bee75d8a58aa254282214c833c88b80cc67656b887ea96a58d0295",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 570
+              }
+            },
+            "props": []
+          }
+        ]
+      }
+    },
+    "standing-forward-fold": {
+      "male": {
+        "posterUrl": "/poses/standing-forward-fold/male/poster.webp",
+        "thumbnailUrl": "/poses/standing-forward-fold/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/standing-forward-fold/male/keyframe-1.webp",
+          "/poses/standing-forward-fold/male/keyframe-2.webp",
+          "/poses/standing-forward-fold/male/keyframe-3.webp",
+          "/poses/standing-forward-fold/male/keyframe-4.webp",
+          "/poses/standing-forward-fold/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/standing-forward-fold-male.bin",
+        "contentHash": "6b05924f74ff4437902eef18cb7fdea287429147513781adf6f9662a3a18d432",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 720
+          }
+        },
+        "props": [
+          "block"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/standing-forward-fold/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/standing-forward-fold__modified-male.bin",
+            "contentHash": "5db99d8464bdeb8ff3ee669c8d7f6de44a462d0b3d0f0bf544cee98f51aaee39",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 299
+              },
+              "hold": {
+                "startFrame": 300,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 720
+              }
+            },
+            "props": [
+              "chair"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/standing-forward-fold/female/poster.webp",
+        "thumbnailUrl": "/poses/standing-forward-fold/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/standing-forward-fold/female/keyframe-1.webp",
+          "/poses/standing-forward-fold/female/keyframe-2.webp",
+          "/poses/standing-forward-fold/female/keyframe-3.webp",
+          "/poses/standing-forward-fold/female/keyframe-4.webp",
+          "/poses/standing-forward-fold/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/standing-forward-fold-female.bin",
+        "contentHash": "2fefcebd3ae960f9b9cdcba823431794e5c4d1160b893435d167410437866537",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 720
+          }
+        },
+        "props": [
+          "block"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/standing-forward-fold/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/standing-forward-fold__modified-female.bin",
+            "contentHash": "f9f0227f11a1bab72cbd3eca38692f0b09e0106cab1cc77385c5be55c3057587",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 299
+              },
+              "hold": {
+                "startFrame": 300,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 720
+              }
+            },
+            "props": [
+              "chair"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+          }
+        ]
       }
     }
   }

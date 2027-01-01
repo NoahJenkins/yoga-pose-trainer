@@ -31,7 +31,7 @@ first hand lifts, as in Tabletop, and not to make the way out faster.
 Signed off by Claude on January 1, 2027: Chair Pose, all forms, pictures, and the note on both bodies, at commit 58e48fe. It is on the same body as Cat–Cow. For its next change the reviewer asks to
 put the hand on the wall 2–3 cm higher on the female body, and to turn the camera of the modification 10–20° towards the side.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Half Forward Fold and Standing Forward Fold, all forms and pictures on both bodies. Points 11 to 13 below are about them.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -71,6 +71,17 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    A first version of the modification was refused: the hand was at the height of the ribs, and the wrist bent back by up to 120°. Now the reviewer measured 63–66° in the hold.
    While the figure stands upright and the hand carries almost nothing, it is at most 84° (male) and 87.5° (female). The build refuses more than 85° for any hand that carries weight, but its own measure reads up to about 4° less. The left hand is on the wall, so that the picture shows it.
    In "Weight toward toes" the heels are 1.5–1.8 cm up. The foot is rigid, so it rolls over the tips of the toes. In "Ribs flaring" the pelvis tips 7°, and the red mark is the one of Mountain Pose: the lower ribs and the lower back.
+11. **Half Forward Fold:** Wanda's text put the hands on high blocks with the torso 20° above horizontal. Both cannot be true with a flat back: the hands need a support of about
+   48 cm, and a high block is 23 cm. So the hands are on the seat of a chair (45 cm), which her cue allows, and keyframe 3, the wrong form, and the alt text now say chair. No safety wording changed.
+   The torso is 17° above horizontal, and the knees are at 149.5° instead of about 155°, so that the wrists bend back less. A note next to the pose says to use a stable chair without wheels on
+   a surface where it cannot slide. It is not Wanda's text. It does not say "against a wall", because the head would then be about 7 cm from the wall.
+   The modification is her second one: hands high on the thighs, torso 45°, knees 150°. Her first one, the chair at 45°, would look like the correct form.
+12. **Standing Forward Fold:** the hands are on medium blocks (15 cm) that stand with their long side forward. The torso is about 21° below horizontal, the upper end of Wanda's 20–30°,
+   because on the male body a deeper fold pushes the belly into the thighs. The modification is her first one: hands on a chair seat, torso 17° above horizontal, with the same note.
+   In "Legs straightened" the knees are at 167° and the torso goes about 5° lower, so that the hands stay on the blocks.
+13. **Both folds:** the lower back keeps a hollow of about 3 cm, and does not round or sway more. The wrists bend back by up to 76° by our own measure, which reads up to about 4° less than a reviewer's.
+   The hands cannot reach the thighs at the lowest point, so on the way out the torso rises while they travel back to them, the left hand just before the right.
+   Her long exhale of 6–8 s is split into shorter breaths, so that nobody tries to hold it.
 
 ## For developers
 

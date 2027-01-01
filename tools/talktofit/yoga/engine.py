@@ -85,12 +85,14 @@ class OnWall:
 @dataclass(frozen=True)
 class OnBody:
     """The palm stays at one place of the body, for example on the hips, or on the other palm in front of the chest, and moves along with it. `at` is where
-    the middle of the palm is, from the neck in the axes of the chest or from the hips in those of the pelvis, as (out, up, forward) like `fingers`, where the fingers point, and `palm`, where the palm looks."""
+    the middle of the palm is, from the neck in the axes of the chest, from the hips in those of the pelvis, or from the hip joint in those of the thigh, where up is from the knee to the hip and forward is where
+    the knee points, as (out, up, forward) like `fingers`, where the fingers point, and `palm`, where the palm looks."""
     at: tuple
     fingers: tuple
     palm: tuple
     el: tuple = (1, -1, 0)
     part: str = 'chest'
+    over: float = 0  # metres that a hand comes up in the middle of its way along a thigh, which is thickest there
 
 
 @dataclass(frozen=True)
@@ -164,6 +166,13 @@ def belly(b):
     q = b.rig.rest / b.rig.h; trunk = np.isin(b.rig.weight.argmax(1), [i for i, j in enumerate(b.rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))])
     skin = Skinned(b.rig, np.nonzero(trunk & (abs(q[:, 0]) < .03) & (q[:, 2] > .02) & (q[:, 1] > .575) & (q[:, 1] < .665))[0]); return lambda M: float(skin(M)[:, 1].mean())
 
+def rounding(rig, M):
+    """How far the middle of the back is above the straight line from the sacrum to the upper back, at least, in a figure on hands and knees or in a fold."""
+    trunk = np.isin(rig.weight.argmax(1), [i for i, j in enumerate(rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))]); rest = rig.rest / rig.h
+    middle = trunk & (abs(rest[:, 0]) < .025) & (rest[:, 2] < -.02); skin = rig.pose(M)
+    low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .70, .72, .78))
+    line = (high - low) / np.linalg.norm(high - low); up = np.array([line[1], -line[0]]) * np.sign(line[1]); return min((q - low) @ up for q in back)
+
 class Figure(Body):
     """TalktoFit's body, with feet and hands that find the ground by themselves."""
     def __init__(self, rig):
@@ -181,6 +190,15 @@ class Figure(Body):
         self.head_skin = Skinned(rig, np.nonzero(own == J.index('head'))[0])
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
         self.curves = 'spine1' in J      # a body of spine.py
+
+    def into_legs(self, M, w):
+        """How deep the heel and the fingers of the right hand are in the skin of the legs and the pelvis, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
+        J, own, tri = self.rig.joints, self.rig.weight.argmax(1), self.rig.tri; part = lambda *names: np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)])
+        q = self.rig.pose(M); normal = np.zeros_like(q); cross = np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]])
+        for i in range(3): np.add.at(normal, tri[:, i], cross)
+        hand = q[part('gripL', 'carpL')]; near = part('thigh', 'pelvis') & (q > hand.min(0) - .05).all(1) & (q < hand.max(0) + .05).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
+        i = ((hand[:, None] - skin[None]) ** 2).sum(2).argmin(1); deep = ((skin[i] - hand) * normal[i]).sum(1)
+        far = (hand - w['wristL']) @ unit(hand.mean(0) - w['wristL']); middle = (far.min() + far.max()) / 2; return [float(np.sort(deep[half])[-5]) for half in (far < middle, far > middle)]
 
     def chain(self, hips, P, C):
         """The joints of a spine that curves from the pelvis P to the chest C: [(name, turn, move)], from the pelvis up."""
@@ -407,6 +425,10 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, pole = feet[k]; line = unit(ankle - hip); knee, _ = fast.two_bone(hip, ankle, f.thigh, f.shin, pole)
             middle = hip + line * ((knee - hip) @ line); r = knee - middle; side = unit(np.cross(line, r)); toes = F @ (X * -sd); side = side * (1 if side @ toes > 0 else -1)
             feet[k] = ankle, F, unit(rot(np.cross(r, side), math.degrees(inward / np.linalg.norm(r))) @ r)
+    def thigh(k):
+        """The axes of a thigh and its hip joint."""
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, _, pole = feet[k]; up = unit(hip - fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0]); ahead = unit(pole - up * (pole @ up))
+        return np.column_stack([np.cross(up, ahead), up, ahead]), hip
     waist = f.waist(hips, P, C); shifts, hands = {}, {}; arms = []
     for sd, k in SIDES:
         x_ = own('hand' + k); extra = lerp(V(*a.shoulders[k]), V(*b.shoulders[k]), x); spots = []
@@ -420,9 +442,12 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         for q, turn in ((a.hands[k], a.turn), (b.hands[k], b.turn)):
             if isinstance(q, Free): spots.append(f.free(q, k, sd, shoulder, C if q.chest else yaw(p.turn))); continue
             if isinstance(q, OnBody):
-                A, joint, from_ = (C, 'waist', 'neck') if q.part == 'chest' else (P, 'hips', 'hips'); side = lambda v: V(sd * v[0], *v[1:]); up = -unit(side(q.palm)); ahead = side(q.fingers); ahead = unit(ahead - up * (ahead @ up))
+                if q.part == 'thigh':
+                    A, origin = thigh(k); joint = from_ = 'hips'
+                else: A, origin, joint, from_ = (C, waist, 'waist', 'neck') if q.part == 'chest' else (P, hips, 'hips', 'hips')
+                side = lambda v: V(sd * v[0], *v[1:]); up = -unit(side(q.palm)); ahead = side(q.fingers); ahead = unit(ahead - up * (ahead @ up))
                 flat = around(k, V(-sd, 0, 0), f)(Z); place = f.p[from_] - f.p[joint] + side(q.at) * S + up * f.lay(k, flat, 0, 0)[1]
-                spots.append(((waist if joint == 'waist' else hips) + A @ place, A @ np.column_stack([np.cross(up, ahead), up, ahead]) @ flat, unit(A @ side(q.el)))); continue
+                spots.append((origin + A @ place, A @ np.column_stack([np.cross(up, ahead), up, ahead]) @ flat, unit(A @ side(q.el)))); continue
             T = yaw(turn); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ around(k, V(-sd, 0, 0), f)(Z); low = f.lay(k, around(k, V(-sd, 0, 0), f)(Z), 0, 0)[1]
             el = unit(T @ V(sd * q.el[0], *q.el[1:]))
             if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
@@ -436,10 +461,14 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
             off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
         at = lerp(g0, g1, way) + V(sd * out, up, 0)
+        if all(isinstance(q.hands[k], OnBody) and q.hands[k].part == 'thigh' for q in (a, b)): at = at + thigh(k)[0][:, 2] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_)
         # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.
         if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall):
             away = .10 * S * math.sin(math.pi * x_) ** .5; at = at - yaw(b.turn) @ Z * away; near = b.hands[k] if x_ > .5 else a.hands[k]
             if away < .002 and isinstance(near, OnWall): on['hand' + k] = near
+        # The palm gives way a little on a prop too. The floor does not need this, because nothing may be 1 mm in a prop that it does not rest on.
+        near, goal = (b.hands[k], g1) if x_ > .5 else (a.hands[k], g0)
+        if isinstance(near, Palm) and near.y > 0 and np.linalg.norm(at - goal) < .003: on['hand' + k] = near
         Q = slerp(Q0, Q1, way)
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))

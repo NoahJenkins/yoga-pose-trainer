@@ -11,7 +11,7 @@ import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 import numpy as np
-from engine import ROOT, Figure, Motion, Palm, angle, angles, belly
+from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, rounding
 import muscles
 import poses
 from body import around
@@ -169,14 +169,8 @@ def contacts(motion):
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
 NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
-           'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
-
-def rounding(rig, M):
-    """How far the middle of the back is above the straight line from the sacrum to the upper back, at least, in a figure on hands and knees."""
-    trunk = np.isin(rig.weight.argmax(1), [i for i, j in enumerate(rig.joints) if j.startswith(('pelvis', 'spine', 'chest'))]); rest = rig.rest / rig.h
-    middle = trunk & (abs(rest[:, 0]) < .025) & (rest[:, 2] < -.02); skin = rig.pose(M)
-    low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .70, .72, .78))
-    line = (high - low) / np.linalg.norm(high - low); up = np.array([line[1], -line[0]]) * np.sign(line[1]); return min((q - low) @ up for q in back)
+           'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
+           'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""

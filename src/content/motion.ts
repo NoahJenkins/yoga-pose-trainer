@@ -51,6 +51,12 @@ export const REQUIRED: Record<string, Support & {
     ready: true,
     modified: { ends: [...pair("heel", "ball"), "handR"], hold: [...pair("heel", "ball"), "handR"] },
   },
+  "half-forward-fold": {
+    ends: pair("heel", "ball"),
+    hold: pair("heel", "ball", "hand"),
+    modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball") },
+  },
+  "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
 };
 
 interface Measure {
@@ -154,6 +160,49 @@ export const MEASURES: Record<string, Measure[]> = {
   "chair-pose__ribs-flaring": [
     { what: "knee", more: true, from: -2, to: 2, text: "the squat is as deep as before" },
     { what: "depth", more: true, from: -0.005, to: 0.005, text: "the hips are as high as before" },
+  ],
+  "half-forward-fold": [
+    { what: "chest", from: 15, to: 25, text: "the torso is about 20° above horizontal" },
+    { what: "knee", from: 145, to: 160, text: "the knees are bent to about 155°, or a little more to reach the support" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long and flat, with no more than its natural hollow" },
+    { what: "elbow", from: 150, to: 177, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 15, text: "the head continues the spine" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "half-forward-fold__modified": [
+    { what: "chest", from: 40, to: 50, text: "the torso stops about 45° above the floor" },
+    { what: "knee", from: 140, to: 160, text: "the knees are bent" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long and flat, with no more than its natural hollow" },
+    { what: "neck", from: 0, to: 15, text: "the head continues the spine" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+  ],
+  "half-forward-fold__upper-back-rounded": [
+    { what: "round", more: true, from: 10, to: 15, text: "the upper back is 10–15° rounder" },
+    { what: "knee", more: true, from: -3, to: 3, text: "the knees stay as they are" },
+    { what: "elbow", from: 150, to: 177, text: "the elbows are soft" },
+  ],
+  "standing-forward-fold": [
+    { what: "chest", from: -30, to: -20, text: "the torso is 20–30° below horizontal" },
+    { what: "knee", from: 140, to: 150, text: "the knees are bent to about 140–150°" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long, with no more than its natural hollow" },
+    { what: "elbow", from: 140, to: 177, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "standing-forward-fold__modified": [
+    { what: "chest", from: 0, to: 50, text: "the torso stops near 45° or parallel to the floor" },
+    { what: "knee", from: 140, to: 155, text: "the knees are bent" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is long, with no more than its natural hollow" },
+    { what: "elbow", from: 150, to: 177, text: "the elbows are soft" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrists bend back by at most 85°, as on hands and knees" },
+  ],
+  "standing-forward-fold__legs-straightened": [
+    { what: "knee", from: 165, to: 170, text: "the knees are straightened to about 165–170° and not locked" },
+    { what: "round", more: true, from: 5, to: 10, text: "the upper back is slightly rounder" },
+    { what: "chest", more: true, from: -10, to: 10, text: "the torso stays about as it is" },
   ],
   "warrior-ii": [
     { what: "stance", from: 0.9, to: 1.1, text: "the stance is 90–110 cm wide" },
@@ -457,7 +506,7 @@ function deep(body: Skin, inner: number[], skin: number[], limit: number): numbe
   return 0;
 }
 
-type Box = { center: number[]; axes: number[][]; half: number[]; round: boolean; soft: boolean };
+type Box = { center: number[]; axes: number[][]; half: number[]; round: boolean; soft: boolean; wood: boolean };
 
 /** A prop part, as the player draws it: [shape, width, depth, colour, from, to]. */
 function boxOf(part: number[]): Box {
@@ -470,7 +519,7 @@ function boxOf(part: number[]): Box {
   const x = up[1]! > -0.9999 ? [1 - k * up[0]! ** 2, -up[0]!, -k * up[0]! * up[2]!] : [1, 0, 0];
   const z = up[1]! > -0.9999 ? [-k * up[0]! * up[2]!, -up[2]!, 1 - k * up[2]! ** 2] : [0, 0, -1];
   const center = [0, 1, 2].map((axis) => (ends[axis]! + ends[axis + 3]!) / 2);
-  return { center, axes: [x, up, z], half: [width / 2, length / 2, depth / 2], round: shape === 0, soft: color === CLOTH };
+  return { center, axes: [x, up, z], half: [width / 2, length / 2, depth / 2], round: shape === 0, soft: color === CLOTH, wood: color === WOOD };
 }
 
 /** The height of the upper or lower end of a prop part that stands upright. */
@@ -506,6 +555,8 @@ function unsteady(boxes: Box[]): string[] {
 
 /** The colour of blankets and cushions, from tools/talktofit/yoga/props.py. */
 const CLOTH = 0xa6a6a6;
+/** The colour of a chair, from the same file. */
+const WOOD = 0x999999;
 
 /** How far from a prop a point is certainly not near it. It is more than every limit. */
 const FAR = 0.04;
@@ -748,9 +799,13 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
   problems.push(...unsteady(boxes));
   const names = clip.header.props ?? [];
-  // A prop also counts when one that the body uses stands on it.
+  // A prop also counts when one that the body uses stands on it. A chair is one prop, so its back counts when the seat does.
   const reached = (i: number): number =>
-    Math.min(used[i]!, ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])));
+    Math.min(
+      used[i]!,
+      ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])),
+      ...boxes.flatMap((seat, j) => (boxes[i]!.wood && seat.wood && standsOn(boxes[i]!, seat) ? [used[j]!] : [])),
+    );
   if (!required.ready) used.map((_, i) => reached(i)).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
 
   const at = (frame: number, form: Record<string, number> = weights) => {

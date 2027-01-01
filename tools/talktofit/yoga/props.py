@@ -8,9 +8,9 @@ WALL_THICK = .03
 
 def box(x, z, width, depth, low, high, colour): return [BOX, width, depth, colour, x, low, z, x, high, z]
 
-def block(x, z, height=.15, across=.23, y=0):
-    """A yoga block of 23 x 15 x 10 cm. `height` .10, .15, or .23 is its low, medium, or high side. It stands at the height `y`."""
-    return [box(x, z, across, .10 if height == .15 else .15, y, y + height, BLOCK)]
+def block(x, z, height=.15, across=.23, y=0, turned=False):
+    """A yoga block of 23 x 15 x 10 cm. `height` .10, .15, or .23 is its low, medium, or high side. It stands at the height `y`. `turned` puts its long side along z."""
+    size = across, .10 if height == .15 else .15; return [box(x, z, *(size[::-1] if turned else size), y, y + height, BLOCK)]
 
 def head_stack(z, low):
     """A firm support for the head: a block on its medium side, on a block on its low, wide side, on one folded blanket that is
