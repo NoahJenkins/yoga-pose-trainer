@@ -30,10 +30,12 @@ def blanket(x, z, width, depth, low, high):
     """A folded blanket, flat between two heights."""
     return [box(x, z, width, depth, low, high, CLOTH)]
 
-def chair(x, z, back=-1, seat=.45):
-    """A stable chair without wheels. `back` is the side of its backrest: -1 for -z, 1 for +z."""
+def chair(x, z, back=-1, seat=.45, open=False):
+    """A stable chair without wheels. `back` is the side of its backrest: -1 for -z, 1 for +z. An `open` backrest is a frame, which hides less of a hand on the seat."""
     legs = [box(x + a, z + b, .04, .04, 0, seat - .04, WOOD) for a in (-.18, .18) for b in (-.18, .18)]
-    return [box(x, z, .42, .42, seat - .04, seat, WOOD), box(x, z + back * .19, .42, .04, seat, seat + .42, WOOD), *legs]
+    rest = [box(x, z + back * .19, .42, .04, seat, seat + .42, WOOD)]
+    if open: rest = [box(x, z + back * .19, .42, .04, seat + .34, seat + .42, WOOD), *(box(x + a, z + back * .19, .04, .04, seat, seat + .34, WOOD) for a in (-.19, .19))]
+    return [box(x, z, .42, .42, seat - .04, seat, WOOD), *rest, *legs]
 
 def wall(at, facing='z', width=1.6, height=2.0):
     """A wall whose surface is at x or z = `at`. The room is on the side of the origin."""

@@ -63,6 +63,7 @@ export const REQUIRED: Record<string, Support & {
     modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball") },
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
+  "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
 };
 
 interface Measure {
@@ -274,6 +275,29 @@ export const MEASURES: Record<string, Measure[]> = {
   "warrior-ii__shoulders-shrugged": [
     { what: "chest", from: 85, to: 90, text: "the torso is upright" },
     { what: "elbow", from: 160, to: 176, text: "the elbows are soft" },
+  ],
+  "triangle-pose": [
+    { what: "chest", from: 35, to: 45, text: "the torso is 35–45° above horizontal" },
+    { what: "bentKnee", from: 168, to: 175, text: "the front knee is almost straight, but soft" },
+    { what: "straightKnee", from: 168, to: 175, text: "the back knee is almost straight, but soft" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "stance", from: 0.9, to: 1.1, text: "the stance is as wide as in Warrior II" },
+    { what: "chestUp", from: 3, to: 15, text: "the chest opens partly upward" },
+    { what: "round", from: 0, to: 6, text: "the back is long" },
+  ],
+  "triangle-pose__modified": [
+    { what: "chest", from: 48, to: 60, text: "the torso stays higher" },
+    { what: "bentKnee", from: 155, to: 170, text: "the front knee is softer" },
+    { what: "straightKnee", from: 165, to: 175, text: "the back knee is almost straight, but soft" },
+    { what: "kneeIn", from: -0.01, to: 0.01, text: "the front knee points to the middle toes" },
+    { what: "stance", from: 0.75, to: 0.95, text: "the stance is shorter" },
+    { what: "chestUp", from: 3, to: 15, text: "the chest opens partly upward" },
+  ],
+  "triangle-pose__chest-leaning-down": [
+    { what: "chestUp", more: true, from: -15, to: -10, text: "the chest turns 10–15° toward the floor" },
+    { what: "round", more: true, from: 4, to: 9, text: "the back is a little rounder" },
+    { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
+    { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
   ],
 };
 
@@ -702,8 +726,11 @@ export interface MotionInput {
  */
 export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified, mirrorOf }: MotionInput, look: (frame: number) => boolean = () => true): string[] {
   const entry = REQUIRED[poseId];
-  const required = (modified && entry?.modified) || entry;
-  if (!required) return [`has no required contact points: add ${poseId} to REQUIRED in src/content/motion.ts`];
+  const own = (modified && entry?.modified) || entry;
+  if (!own) return [`has no required contact points: add ${poseId} to REQUIRED in src/content/motion.ts`];
+  /** On the other side, the other hand rests. */
+  const other = (part: Part) => part.replace(/[LR]$/, (side) => (side === "L" ? "R" : "L")) as Part;
+  const required = mirrorOf ? { ...own, ends: own.ends.map(other), hold: own.hold.map(other) } : own;
   const { enter, hold, exit } = clips;
   // Without this, the frames after the hold would ship unchecked.
   if (!exit) return ["has no exit, which every pose of Wanda has"];
@@ -897,14 +924,17 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
 
   problems.push(...unsteady(boxes));
   const names = clip.header.props ?? [];
-  // A prop also counts when one that the body uses stands on it. A chair is one prop, so its back counts when the seat does.
+  // A prop also counts when one that the body uses stands on it.
   const reached = (i: number): number =>
-    Math.min(
-      used[i]!,
-      ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])),
-      ...boxes.flatMap((seat, j) => (boxes[i]!.wood && seat.wood && standsOn(boxes[i]!, seat) ? [used[j]!] : [])),
-    );
-  if (!required.ready) used.map((_, i) => reached(i)).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
+    Math.min(used[i]!, ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])));
+  /** A chair is one prop, so all its parts count when one does. */
+  const whole = (i: number, found = new Set([i])): Set<number> => {
+    boxes.forEach((part, j) => {
+      if (!found.has(j) && part.wood && boxes[i]!.wood && (standsOn(part, boxes[i]!) || standsOn(boxes[i]!, part))) whole(j, found.add(j));
+    });
+    return found;
+  };
+  if (!required.ready) used.map((_, i) => Math.min(...[...whole(i)].map(reached))).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
 
   const at = (frame: number, form: Record<string, number> = weights) => {
     skin.pose(frame, form);

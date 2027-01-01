@@ -45,7 +45,7 @@ Signed off by Claude on January 1, 2027: Warrior I, all forms, pictures, and the
 - to straighten the front knee more slowly on the way out (81° per second, and 97° in "Front knee forward");
 - to keep the hands clear of the body when the page changes the form halfway through another change: they go up to 26 mm into it for a moment.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Extended Triangle Pose, all forms on both bodies: point 16 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -113,6 +113,15 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    arms swing up when the learner changes the form (`swing()` in the player). The pelvis tips 6–7° and the ribs go 2–3 cm forward. Its mark is now the lower ribs and the lower back instead of the whole torso. On the way out the arms come down in two steps, in about 2 s. The way out takes 4.5 s instead of her 4 s, so that the step is calm.
    A first version was refused: the back foot lifted a second time after its toes had landed, the hand on the wall was 12 cm behind the shoulder, which turned it out by up to 122°, the arms shrank when the page changed the form, and they came down too fast.
    The check now finds the first three.
+16. **Extended Triangle Pose:** Wanda's text put the hand on a high block with the torso 35–45° above horizontal. Both cannot be true with straight legs: a block of 23 cm gives only 15–24°. As in Half Forward Fold, the default keeps her
+   number, which is the milder range, and the hand is on the seat of a chair (45 cm). The torso is at 39° (female) and 44° (male). Keyframe 3, the first cue, the wrong form, and the alt text now say chair. No safety wording changed.
+   The stance is as wide as in Warrior II and stays, so no foot steps. The knees are at 170° and 172°. The pelvis is open to the back leg, the chest turns up by about 7°, and the left hand stays on the hip.
+   The chair stands on the chest side of the shin, with its back away from the figure. Its back is an open frame, so that the hand and the front leg stay visible. A note says to use a stable chair without wheels where it cannot slide. It is not Wanda's text.
+   The modification is her first one, raised in the same way: a medium block (15 cm) on the seat, a stance that is 19 cm shorter, and a front knee of 160°. The torso is then at 53–56°. Its text now says so, and the note says to put the block in the middle of the seat.
+   Her second one, the upper hand on the hip, is already in every form.
+   In "Chest leaning down" the chest turns about 14–15° to the floor and the back is 6° rounder. The legs, the pelvis, and the hand stay.
+   On the way in and out the arm points down to the seat halfway, so that the trunk never waits for the hand. The trunk turns by at most 30° per second.
+   The obliques of the lower side work, because they turn the chest up, and those of the upper side stretch. The hamstrings of the front leg stretch.
 
 ## For developers
 

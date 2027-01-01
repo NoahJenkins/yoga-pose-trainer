@@ -566,14 +566,14 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Start in a wide stance with one foot pointing toward the front of the mat.
   - Keep both legs long with soft knees.
   - Reach forward over the front leg, then tilt from the hip.
-  - Rest your lower hand on a block or your shin.
+  - Rest your lower hand on a chair seat, a block, or your shin.
   - Look forward or down if looking up strains your neck.
 - **common_mistakes**:
   - Locking the front knee.
   - Rounding the spine and collapsing toward the floor.
   - Holding the breath while balancing.
 - **modifications**:
-  - Put the lower hand on a high block or a chair seat so the torso stays higher.
+  - Shorten your stance and put the lower hand on a block on a chair seat so the torso stays higher.
   - Put the upper hand on your hip instead of raising it.
 - **contraindications**:
   - Avoid or modify if: you have a heart condition, high or low blood pressure, glaucoma, or a retinal condition; use a high support, keep the upper hand on the hip, and rise slowly.
@@ -583,7 +583,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **keyframes**:
   1. 2 s — Start: wide Warrior II-style stance with both legs nearly straight (about 170–175°), right foot forward, left foot turned out; arms lowered to hips; gaze forward.
   2. 3 s — Entry (inhale): reach the right hand forward over the right leg; left hand stays on hip.
-  3. 4 s — Entry (exhale): hinge at the hips and tilt the torso toward the right to about 35–45° above horizontal; place right hand on a high block beside the right shin; weight on both feet.
+  3. 4 s — Entry (exhale): hinge at the hips and tilt the torso toward the right to about 35–45° above horizontal; place right hand on the seat of a chair beside the right shin; weight on both feet.
   4. 8 s — Pose (continuous breathing): hold with a long spine; left hand remains on the hip, chest opens partly upward; gaze forward to the side of the mat. Optional version extends the left arm vertically.
   5. 5 s — Exit: press through both feet, reach forward, and return the torso slowly to upright; return hands to hips in the starting stance.
 - **caution_flags**: `arms-overhead`
@@ -592,7 +592,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **wrong_form_variants**:
   - label: Chest leaning down
     source_mistake: Rounding the spine and collapsing toward the floor.
-    animation: Rotate the chest about 10–15° toward the floor and slightly round the upper back, while the lower hand stays on the high block.
+    animation: Rotate the chest about 10–15° toward the floor and slightly round the upper back, while the lower hand stays on the chair seat.
     correction: Lengthen both sides of your waist and use a higher support if needed.
 
 - **text_only_mistakes**:
@@ -610,7 +610,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
     - Cue: Reach forward over the front leg, then tilt from the hip.
     - Caution: Use a high support and rise slowly if you have heart, blood-pressure, or balance concerns.
 
-- **alt_text**: A figure in a wide stance tilts sideways to the right, resting the right hand on a high yoga block with the left hand on the hip.
+- **alt_text**: A figure in a wide stance tilts sideways to the right, resting the right hand on the seat of a chair with the left hand on the hip.
 
 
 ### Standing Forward Fold

@@ -88,6 +88,19 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Torso leaning forward | female | [sheet](sheets/warrior-ii__wrong__torso-leaning-forward-female.webp), [loop](sheets/warrior-ii__wrong__torso-leaning-forward-female-loop.webp) | approved | `2ba3e451fc8a` |
 | Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/warrior-ii__wrong__shoulders-shrugged-female.webp), [loop](sheets/warrior-ii__wrong__shoulders-shrugged-female-loop.webp) | approved | `e115a47b39b6` |
 
+## Extended Triangle Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/triangle-pose-male.webp), [loop](sheets/triangle-pose-male-loop.webp) | pending-review | `3b7109f9cfe4` |
+| Correct form, left side | male | [sheet](sheets/triangle-pose__left-male.webp), [loop](sheets/triangle-pose__left-male-loop.webp) | pending-review | `ed3e3987022a` |
+| Modification: Shorten your stance and put the lower hand on a block on a chair seat so the torso stays higher. | male | [sheet](sheets/triangle-pose__modified-male.webp), [loop](sheets/triangle-pose__modified-male-loop.webp) | pending-review | `960d61e67f52` |
+| Don't do this — wrong form: Chest leaning down | male | [sheet](sheets/triangle-pose__wrong__chest-leaning-down-male.webp), [loop](sheets/triangle-pose__wrong__chest-leaning-down-male-loop.webp) | pending-review | `60b8c341441b` |
+| Correct form | female | [sheet](sheets/triangle-pose-female.webp), [loop](sheets/triangle-pose-female-loop.webp) | pending-review | `5020a7c3ab56` |
+| Correct form, left side | female | [sheet](sheets/triangle-pose__left-female.webp), [loop](sheets/triangle-pose__left-female-loop.webp) | pending-review | `4cb2cac69be3` |
+| Modification: Shorten your stance and put the lower hand on a block on a chair seat so the torso stays higher. | female | [sheet](sheets/triangle-pose__modified-female.webp), [loop](sheets/triangle-pose__modified-female-loop.webp) | pending-review | `598d622f7f14` |
+| Don't do this — wrong form: Chest leaning down | female | [sheet](sheets/triangle-pose__wrong__chest-leaning-down-female.webp), [loop](sheets/triangle-pose__wrong__chest-leaning-down-female-loop.webp) | pending-review | `180404417dc6` |
+
 ## Standing Forward Fold
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

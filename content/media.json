@@ -229,7 +229,21 @@
         "reviewHash": "1be29fcf010ffda85ceffcb8cef353c5a67436ece04d318769e3ccd27a5300c1"
       }
     },
-    "triangle-pose__chest-leaning-down": { "region": "chest" },
+    "triangle-pose__chest-leaning-down": {
+      "region": "chest",
+      "male": {
+        "stillUrl": "/poses/triangle-pose/male/wrong-chest-leaning-down.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/triangle-pose__wrong__chest-leaning-down-male.bin",
+        "contentHash": "60b8c341441b32b820e673d710c60e8fff1c687395ba26910192d08219d21b35"
+      },
+      "female": {
+        "stillUrl": "/poses/triangle-pose/female/wrong-chest-leaning-down.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/triangle-pose__wrong__chest-leaning-down-female.bin",
+        "contentHash": "180404417dc64aa44ea231f979b1c961b8cb14bc2f9ee81832ab134fa8316864"
+      }
+    },
     "standing-forward-fold__legs-straightened": {
       "region": "knees",
       "male": {
@@ -1744,6 +1758,174 @@
         "reviewedBy": "Claude",
         "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20",
         "stillsReviewHash": "8f5d20587010084f81de4f947cdef06675c38d785e7dde582d7e5b0fc8554664"
+      }
+    },
+    "triangle-pose": {
+      "male": {
+        "posterUrl": "/poses/triangle-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/triangle-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/triangle-pose/male/keyframe-1.webp",
+          "/poses/triangle-pose/male/keyframe-2.webp",
+          "/poses/triangle-pose/male/keyframe-3.webp",
+          "/poses/triangle-pose/male/keyframe-4.webp",
+          "/poses/triangle-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/triangle-pose-male.bin",
+        "contentHash": "3b7109f9cfe40f7ca8fe2337c4aa41eb57adabe13e2becf4040ff5627ff94740",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/triangle-pose__left-male.bin",
+          "contentHash": "ed3e3987022aaa010acf1bd822c3295569d3c1d3821904748f9dc7ee6906a3ce",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 660
+            }
+          },
+          "props": [
+            "chair"
+          ],
+          "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/triangle-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/triangle-pose__modified-male.bin",
+            "contentHash": "960d61e67f52ca66327cb0ea7715c6eb4f3455757ffa8dc596be3ff213157c0e",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "chair",
+              "block"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Put the block in the middle of the seat."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/triangle-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/triangle-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/triangle-pose/female/keyframe-1.webp",
+          "/poses/triangle-pose/female/keyframe-2.webp",
+          "/poses/triangle-pose/female/keyframe-3.webp",
+          "/poses/triangle-pose/female/keyframe-4.webp",
+          "/poses/triangle-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/triangle-pose-female.bin",
+        "contentHash": "5020a7c3ab56f6cfe0fdb75d571d5ddd8044b304c372746103148787cb588aa1",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/triangle-pose__left-female.bin",
+          "contentHash": "4cb2cac69be328f2953ca675d293fc7508bb6f67ae21760db9af460a2c468f95",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 660
+            }
+          },
+          "props": [
+            "chair"
+          ],
+          "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/triangle-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/triangle-pose__modified-female.bin",
+            "contentHash": "598d622f7f146d483047b98d717809f617f03f81a216cc9657412c483a9fd2ea",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "chair",
+              "block"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide. Put the block in the middle of the seat."
+          }
+        ]
       }
     }
   }
