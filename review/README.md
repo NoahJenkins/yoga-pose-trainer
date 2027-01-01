@@ -65,7 +65,15 @@ Signed off by Claude on January 1, 2027: Wide-Legged Forward Fold, all forms, pi
 - to mark the inner thighs or the feet in the wrong form instead of the hips, and the same on both bodies;
 - to bend the wrist of the female hand on the hip less (86° now).
 
-**Waiting for review:** Staff Pose, all forms on both bodies: point 19 below.
+Signed off by Claude on January 1, 2027: Staff Pose, all forms, pictures, and notes on both bodies, at commit 32932a6. For its next change the reviewer asks
+
+- to move the rolled blanket another 2–3 cm toward the hips, or make it slightly thicker: it touches the upper calf, with a gap under the knee crease;
+- to put more of the bend low in the spine in "Lower back rounded", and not to make it stronger on the female body;
+- to put the middle of the seat contact under the hip joints or slightly behind them, also in the next sitting poses (2–3 cm in front now);
+- to move the blocks 1–2 cm closer, if the hips stay clear: the thumb side of the hands hangs over the inner edge;
+- not to raise the shoulders more in "Shoulders shrugged" without higher blocks (the female wrist bends 81°).
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
