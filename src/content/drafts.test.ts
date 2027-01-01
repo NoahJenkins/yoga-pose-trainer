@@ -9,14 +9,14 @@ import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
 import { checkMotion, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
-import { clipRecords } from "./schema";
-import { buildContent, type MediaFile } from "./source";
+import { clipRecords, picturesOf, type Pose } from "./schema";
+import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** The real clips of content/media.json. `npm run check:clips` checks the movement of all of them. */
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "downward-facing-dog", "warrior-ii"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -42,6 +42,38 @@ describe("the first poses", () => {
     }
     expect(() => checkClips([pose], read)).not.toThrow();
     expect(REQUIRED).toHaveProperty(id);
+  });
+
+  it("count the sign-off of Codex only for the files of Cat–Cow that it reviewed", async () => {
+    type Files = Map<string, Uint8Array<ArrayBuffer>>;
+    const gate = (change: (pose: Pose, files: Files) => void) => {
+      const pose = structuredClone(published.find(({ id }) => id === "cat-cow")!);
+      const pictures = [pose.media, pose.media.female].flatMap(picturesOf);
+      const urls = clipRecords(pose).flatMap(({ record }) => [record.animationUrl!, ...(record.stillUrl ? [record.stillUrl] : [])]);
+      const files: Files = new Map();
+      change(pose, files);
+      const changed = (url: string) => {
+        const bytes = files.get(url);
+        return bytes ? { bytes, hash: createHash("sha256").update(bytes).digest("hex") } : read(url);
+      };
+      return checkAssets([pose], [...new Set([...urls, ...pictures])], changed);
+    };
+    await expect(gate(() => {})).resolves.toBeUndefined();
+    const refused = /names the reviewer "Codex", but only Claude signs off/;
+    await expect(gate(({ media }) => (media.reviewHash = "0".repeat(64)))).rejects.toThrow(refused);
+    await expect(gate(({ media }) => (media.female.stillsReviewHash = "0".repeat(64)))).rejects.toThrow(refused);
+    // Another file whose hash the record has, with everything else as it was reviewed. `reviewHash` does not cover the clip file.
+    for (const body of bodies) {
+      const other = (pose: Pose, files: Files, reviewer: string) => {
+        const record = clipRecord(pose, body, 0)!;
+        const bytes = read(record.animationUrl!)!.bytes.slice();
+        bytes[bytes.length - 1]! ^= 1;
+        files.set(record.animationUrl!, bytes);
+        Object.assign(record, { contentHash: createHash("sha256").update(bytes).digest("hex"), reviewedBy: reviewer });
+      };
+      await expect(gate((pose, files) => other(pose, files, "Codex"))).rejects.toThrow(refused);
+      await expect(gate((pose, files) => other(pose, files, "Claude"))).resolves.toBeUndefined();
+    }
   });
 
   it("reach learners only with an approval", () => {
@@ -290,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "downward-facing-dog", "warrior-ii"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-ii"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -356,6 +388,19 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       ],
       ["does not round the whole back in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { rounded: [-0.005, -0.005] })), /the whole back rounds upward in Cat/],
       ["takes the shoulders behind the wrists in Cat", () => formOf("cat-cow", "", (header) => Object.assign(header.measured!, { handsAhead: [-0.02, 0.11] })), /the shoulders stay over the wrists/],
+      [
+        "drags a hand over the floor on the way out",
+        () =>
+          formOf("tabletop", "", (header, clip, joints) => {
+            const matrices = clip.floats("good");
+            const heights: number[] = [];
+            for (let i = 12 * joints.indexOf("gripL") + 7; i < matrices.length; i += 12 * joints.length) heights.push(i);
+            const low = Math.min(...heights.map((i) => matrices[i]!));
+            for (const i of heights) matrices[i] = low;
+            expect(header.contacts!.filter(([part]) => part === "handL")).toHaveLength(1);
+          }, Array.from({ length: 40 }, (_, i) => 440 + i)),
+        /handL slides at frame 4\d\d/,
+      ],
       ["lets go of the floor in the hold", () => formOf("downward-facing-dog", "", (header) => header.contacts!.forEach((contact) => /^ballL/.test(contact[0]) && (contact[3] = contact[3].map(([from]) => [from, from])))), /ballL must support the body/],
     ])("is wrong when it %s", (_, result, message) => expect(result()).toMatch(message));
   });
@@ -383,6 +428,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["mountain-pose__shoulders-raised", "3 cm"],
     ["cat-cow__mostly-the-neck-moves", "10°"],
     ["cat-cow__sagging-between-shoulders", "2–3 cm"],
+    ["tabletop__hands-too-far-forward", "6–8 cm"],
+    ["tabletop__back-slightly-sagging", "3–4 cm"],
     ["downward-facing-dog__legs-too-straight-back-rounded", "165°"],
     ["downward-facing-dog__legs-too-straight-back-rounded", "5–10°"],
     ["downward-facing-dog__weight-shifted-toward-hands", "4–5 cm"],
@@ -408,7 +455,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(9);
+    expect(withNumber).toHaveLength(11);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

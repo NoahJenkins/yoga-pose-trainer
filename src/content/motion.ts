@@ -35,6 +35,7 @@ export const REQUIRED: Record<string, Support & {
   "mountain-pose": { ends: pair("heel", "ball"), hold: pair("heel", "ball") },
   "childs-pose": { ends: pair("knee", "shin", "foot"), hold: [...pair("knee", "shin", "foot", "hand"), "head"] },
   "cat-cow": { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand") },
+  tabletop: { ends: pair("knee", "shin", "foot"), hold: pair("knee", "shin", "foot", "hand") },
   "downward-facing-dog": {
     ends: pair("knee", "shin", "foot", "hand"),
     hold: pair("ball", "hand"),
@@ -77,6 +78,23 @@ export const MEASURES: Record<string, Measure[]> = {
   ],
   "cat-cow__sagging-between-shoulders": [
     { what: "handsAhead", from: -0.04, to: 0.04, text: "the shoulders stay over the wrists" },
+  ],
+  tabletop: [
+    { what: "elbow", from: 160, to: 177, text: "the elbows are soft" },
+    { what: "knee", from: 85, to: 95, text: "the knees are bent to about 90°" },
+    { what: "handsAhead", from: -0.02, to: 0.02, text: "the wrists are under the shoulders" },
+    { what: "rounded", from: -0.035, to: 0.01, text: "the back is flat, with no more than its natural hollow" },
+    { what: "chest", from: 0, to: 12, text: "the torso is parallel to the floor" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "tabletop__hands-too-far-forward": [
+    { what: "handsAhead", from: 0.06, to: 0.08, text: "the hands are 6–8 cm forward of the shoulders" },
+    { what: "knee", from: 85, to: 95, text: "the knees stay under the hips" },
+  ],
+  "tabletop__back-slightly-sagging": [
+    { what: "bellyHeight", more: true, from: -0.04, to: -0.03, text: "the belly lowers by about 3–4 cm" },
+    { what: "handsAhead", from: -0.02, to: 0.02, text: "the wrists stay under the shoulders" },
+    { what: "neck", from: 0, to: 15, text: "the neck stays neutral" },
   ],
   "downward-facing-dog": [
     { what: "knee", from: 135, to: 145, text: "the knees are bent to about 140°" },
@@ -132,6 +150,12 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "elbow", from: 160, to: 176, text: "the elbows are soft" },
   ],
 };
+
+/** What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. */
+const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"] };
+
+/** Approved before the check of hands that drag while they land or leave: its hands do, by 8–10 mm. Take it out with the next change of the pose. */
+const HANDS_DRAG = ["childs-pose"];
 
 type Points = Float32Array;
 /** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
@@ -625,6 +649,11 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       note(`${name} sinks into its support`, -gap, LIMITS.sink, frame);
     }
 
+    // A hand that is near the floor must not drag over it, also when the clip does not say that it rests there.
+    for (const name of ["handL", "handR"] as const) {
+      if (!touching.has(name) && !HANDS_DRAG.includes(poseId)) touching.set(name, new Set(parts.contact[name].filter((v) => Math.abs(points[3 * v + 1]!) < 0.004)));
+    }
+
     let low = Infinity;
     for (let i = 1; i < points.length; i += 3) low = Math.min(low, points[i]!);
     note("the body sinks into the floor", -low, LIMITS.floor, frame);
@@ -665,6 +694,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
+        // A hand that comes down or goes up moves up and down too, and that is no slide.
+        if (!rests(name as Part, frame)) moved[1] = 0;
         note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
       }
     }
@@ -709,8 +740,9 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     /** The way of each part from the correct form to the wrong form where the hold starts. */
     let first: number[][] | undefined;
     // The page blends from one form to the other, so a hand or foot that rests in both must have one place.
+    const misplaced = MISPLACED[wrongId ?? ""] ?? [];
     const planted = contacts.filter(([name, kind, height]) =>
-      required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
+      !misplaced.some((limb) => name.startsWith(limb)) && required.hold.includes(name as Part) && clip.header.contacts!.some((other) => other[0] === name && other[1] === kind && other[2] === height),
     );
     // Every frame when numbers are compared, so that nothing hides between two of them.
     for (let frame = hold.startFrame; frame <= hold.endFrame; frame += compared ? 1 : 15) {

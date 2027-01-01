@@ -4,7 +4,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 '__modified' the beginner modification, and '__wrong__<label>' a wrong form. docs/ASSET-PIPELINE.md explains how to add a pose.
 """
 import props
-from engine import Clip, Flat, Free, Key, Kneel, Moment, OnWall, Palm, angles, both, fit, found, mirrored, np, pose as solve, replace
+from engine import Clip, Flat, Free, Key, Kneel, Moment, OnWall, Palm, angles, belly, both, fit, found, mirrored, np, pose as solve, replace
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -136,6 +136,40 @@ def cat_cow_pose(f):
         '__modified': cat_cow(f, .03, props=[('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, .03))]),
         '__wrong__mostly-the-neck-moves': cat_cow(f, cow=lambda table, cow: (table, table.but(nod=table.nod - 10))),
         '__wrong__sagging-between-shoulders': cat_cow(f, cow=lambda table, cow: (sag(table), sag(cow))),
+    }
+
+
+# --- Tabletop
+
+def tabletop(f, y=0, change=lambda table: table, **more):
+    """From upright kneeling the trunk hinges at the hips until both palms are on the ground. On the way out the hips go back a little, and one hand is off the ground before the other leaves it."""
+    hands = beside(f); table = shins_down(f, fours(f, y=y, hands=hands, forward=-.01, elbow=168, bend=40), drop=y)
+    level = lambda key, elbow=168: fit(f, lambda lean: key.but(lean=lean), (key.lean,), dict(elbowL=elbow)); table = level(table.but(nod=-1, hands={k: replace(t, clear=.12) for k, t in table.hands.items()}))      # again, because the shins are lower now
+    kneel = table.but(hands=both(lambda sd: Free((.28, -1, .04), tw=88)), lean=0, bend=8, nod=-5, shoulders=both(lambda sd: (0, 0, 0))); held = change(table)
+    land, back = level(held, 154), level(held.but(hips=(0, .5, -.05)), 150)      # soft elbows, so that a hand does not drag when it lands or leaves
+    one = back.but(hands=dict(back.hands, L=Free((.30, -1, -.55), (.3, .3, -1), 108, 150)))      # the other palm still rests
+    return Clip([Moment(2, kneel), Moment(3.3, land), Moment(.7, held)], 8, [Moment(.6, back), Moment(1, one), Moment(2.4, kneel, dict(handR=(0, .9)))],
+                [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')], camera=(62, 12), **more)
+
+@pose('tabletop', modification=0, rig='palm-bend-spine')
+def tabletop_pose(f):
+    def forward(table):
+        """The hands go 7 cm forward, and the shoulders stay."""
+        w = solve(f, table, table)[1]; ahead = lambda now: 100 * (now['wristL'] - now['shoulderL'])[2]
+        return fit(f, lambda z, lean: table.but(hands={k: replace(t, z=z) for k, t in table.hands.items()}, lean=lean), (table.hands['L'].z + .07, table.lean), {ahead: ahead(w) + 7, 'elbowL': 168})
+    def sag(table):
+        """The pelvis tips forward and the back arches, so that the belly comes down. The head stays in line with the chest."""
+        low = belly(f); start = low(solve(f, table, table)[0])
+        drop = lambda bend: fit(f, lambda lean: table.but(lean=lean, bend=bend), (table.lean + (table.bend - bend) / 2,), dict(elbowL=168))
+        a, b = table.bend - 50, table.bend
+        for _ in range(12):
+            mid = (a + b) / 2; key = drop(mid); a, b = (mid, b) if start - low(solve(f, key, key)[0]) > .035 else (a, mid)
+        return key
+    return {
+        '': tabletop(f),
+        '__modified': tabletop(f, .03, props=[('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, .03))]),
+        '__wrong__hands-too-far-forward': tabletop(f, change=forward),
+        '__wrong__back-slightly-sagging': tabletop(f, change=sag),
     }
 
 

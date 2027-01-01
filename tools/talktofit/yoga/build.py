@@ -10,7 +10,7 @@ for name in ('OPENBLAS_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS'): os.environ.setde
 import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
-from engine import ROOT, Figure, Motion, Palm, angle, angles
+from engine import ROOT, Figure, Motion, Palm, angle, angles, belly
 import muscles
 import poses
 from rig import Rig
@@ -166,7 +166,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
 
 def rounding(rig, M):
@@ -199,7 +199,7 @@ def measured(motion, id):
         bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
         belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
         rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
-        handsAhead=lambda: span([(w['wrist' + k] - w['shoulder' + k])[2] for w in held for k in 'LR'], 4),
+        handsAhead=lambda: span([(w['wrist' + k] - w['shoulder' + k])[2] for w in held for k in 'LR'], 4), bellyHeight=lambda: span([low(M) for low in [belly(b)] for M in motion.M[E:H + 1]], 4),
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),

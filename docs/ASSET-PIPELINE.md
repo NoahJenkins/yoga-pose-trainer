@@ -83,6 +83,7 @@ python3 -m venv .venv
 - **Contacts:** the header says which part touches what, and when. The check measures it on the skin. A foot that stands has a
   `heel` and a `ball`, and a raised heel leaves only the `ball`. `foot` is the foot of a figure that kneels, `knee` only its kneecap, and
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
+- **Hands that land or leave:** `Palm.clear` lifts the hand before it moves along the floor or turns, so that the fingers do not drag.
 - **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
@@ -138,7 +139,7 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
   trunk, or head must stay out of every prop that it does not rest on. A point is in
   another part only if the skin of the body goes around it twice, because the nearest skin alone misleads beside a joint;
 - that a wrong form is visible but mild, and that the hands and feet that rest during the hold have the same place as in the
-  correct form, because the page blends from one to the other; and that a left side mirrors the right side;
+  correct form, because the page blends from one to the other, except where that place is the mistake (`MISPLACED`); and that a left side mirrors the right side;
 - the size budgets of the clips and of every picture;
 - that every sheet, loop, and still is the one that was drawn from today's clip, body, props, text, and player.
   `review/pictures.json` says from what each was drawn, and [SIGNOFF.md](../review/SIGNOFF.md) shows the clip of the pictures. So after a

@@ -134,8 +134,8 @@ export function signOffList(forms: Form[], drawn: Drawn): string {
   const lines = [
     "# Sign-off list",
     "",
-    "`npm run review:render` writes this file. Every line needs its own yes or no from Claude or Codex, in the safety review that",
-    "Noah asks for, with the checklist in section 6 of [content/poses.md](../content/poses.md). [README.md](README.md) says how to",
+    "`npm run review:render` writes this file. Every line needs its own yes or no from Claude, in the safety review,",
+    "with the checklist in section 6 of [content/poses.md](../content/poses.md). [README.md](README.md) says how to",
     "look at the clips, what to decide, and how to record an approval. The sheet shows every keyframe, and the way in and out, from",
     "the front, the side, and three-quarters, and a wrong form also from the back.",
     "The loop shows frames in the order they play: from the entrance into the hold, and two times over the seam of the hold.",

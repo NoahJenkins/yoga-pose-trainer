@@ -1,6 +1,6 @@
 # Architecture
 
-Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose, Child's Pose, Cat–Cow, Downward-Facing Dog, and Warrior II have clips and pictures with a safety sign-off, and drafts of other poses wait in [review/](../review/README.md). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
+Status: app shell, Home, pose library, pose detail, 3D viewer, study sessions, progress page, and settings built; Mountain Pose, Child's Pose, Cat–Cow, Tabletop, Downward-Facing Dog, and Warrior II have clips and pictures with a safety sign-off, and drafts of other poses wait in [review/](../review/README.md). Emma's UX spec (v1.2) is in [docs/design/ux.md](design/ux.md). Where the two documents differ,
 Emma's spec wins for UX, visual design, and product behavior; Wanda's content wins for pose instructions and safety. Wanda is an AI role: Claude signs off clips and pictures, as described in item 7 of [3D asset pipeline](#3d-asset-pipeline).
 The final decisions recorded here take precedence over earlier suggestions in Emma's spec, notably the
 TalktoFit viewer and characters, storage, and playback details.
@@ -131,7 +131,7 @@ since its review, or if `public/data/clips/` or `public/poses/` holds any other 
   still of the record, and the rig, skin, and equipment files of the clip. A wrong form also covers its correct form: that clip
   file and all that its `reviewHash` covers. The poster, thumbnail, and keyframe stills have one `stillsReviewHash` for each body, which
   also covers the approved clip that they show. When any of it changes, the build
-  fails and prints the new hash. Set it only after a new safety review of the change. The build accepts only the reviewers `Claude` and `Codex`.
+  fails and prints the new hash. Set it only after a new safety review of the change. The build accepts the reviewer `Claude`, and `Codex` for its sign-off of Cat–Cow on January 1, 2027.
 - **Changed poster, thumbnail, or keyframe stills** (`holdBackStills`): these do not stop the site. The build publishes the placeholder in
   place of all of them for that body, with `stillsHeldBack`, leaves their files out, and prints the hash that the next approval needs. The
   approved clip keeps its own approval and still plays. This is also how an approval from before `stillsReviewHash` behaves. The still of a
@@ -267,7 +267,7 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    modification, and exit, plus a recording or several consecutive frames to check transitions.
    **Who signs off:** Wanda is an AI role, and since December 31, 2026 Claude does her safety sign-off, by Noah's decision, in a separate
    session that Noah asks for. The agent that builds a clip and the factory's reviewers never sign off. Since
-   January 1, 2027 a Codex subagent may do it instead, when Noah asks for it. An approval names who really reviewed, `Claude` or `Codex`.
+   January 1, 2027 a fresh Claude subagent does it for every pose, without a session that Noah opens. Codex reviews only performance and security. An approval names the reviewer `Claude`.
    The reviewer checks every default, mirrored, and modified clip, and every mistake variant, for both male and female
    bodies against section 6 of [content/poses.md](../content/poses.md). Record approval per clip file and per
    mistake variant with the reviewed hashes. Only approved clips load for learners; every other pose shows

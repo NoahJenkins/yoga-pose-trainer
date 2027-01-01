@@ -7,10 +7,10 @@ Clips and pictures without an approval are here, never in `public/`: `review/dat
 ## Who signs off
 
 Claude does, by Noah's decision of December 31, 2026. Wanda is an AI role: her text in `content/poses.md` stays the source for poses and
-safety, but she no longer signs off. Claude reviews the drafts in a separate session that Noah asks for.
-Since January 1, 2027 a Codex subagent may review them instead, when Noah asks for it. The agent that made a draft, and the
-factory's reviewers, never sign off and never invent an approval. An approval has the name of who really reviewed, `Claude` or `Codex`, and the reviewed hashes,
-never Wanda's name, and the build refuses any other name.
+safety, but she no longer signs off. Since January 1, 2027 a fresh Claude
+subagent reviews the drafts of every pose, without asking Noah each time. Codex reviews only performance and security. The agent that made a draft, and the
+factory's reviewers, never sign off and never invent an approval. An approval has the reviewer name `Claude` and the reviewed hashes,
+never Wanda's name, and the build refuses any other name, except `Codex` for its sign-off of Cat–Cow on that day.
 
 ## For the reviewer
 
@@ -20,6 +20,9 @@ Their files are in `public/`, and their sheets stay here.
 
 Signed off by Codex on January 1, 2027: Cat–Cow, all forms and pictures on both bodies, at commit 7bd7f9d. It is on a body whose spine curves. Codex refused an
 earlier version, whose shoulders went behind the wrists in Cat. To watch if this body changes: the shins are up to 5.8 mm above the floor in Cat (limit 6 mm).
+
+Signed off by Claude on January 1, 2027: Tabletop, all forms and pictures on both bodies, at commit 8a19b84. It is on the same body as Cat–Cow. To watch if it changes:
+the trunk comes up in 2.1–2.4 s on the way out, and the reviewer asks not to make that faster.
 
 **Waiting for review:** nothing.
 
@@ -49,6 +52,10 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In the modification at the wall, the head stays above the heart.
 8. **Warrior II:** the feet step out one after the other. The head turns about 62°, short of the front hand, and the pelvis turns 12° to the front foot.
    The modification has a shorter stance and a front knee of about 142°. The skin at the armpit has a jagged edge when the arms are up, which hides nothing.
+9. **Tabletop:** the elbows are at about 168°, softer than Wanda's 175°, so that they never look locked. The arms are longer than the thighs, so the trunk slopes about 7° up to the
+   shoulders. The natural hollow of the lower back stays, about 1 cm (male) and 3 cm (female). On the way out the hips go 5 cm back, and the first hand is about 15 cm up before the second palm leaves the floor.
+   A first version was refused, because both hands left together and the fingers dragged.
+   In "Hands too far forward" the hands are 7 cm ahead and the shoulders stay, so the page slides the hands when the learner changes the form. In "Back slightly sagging" the belly comes down 3.5 cm.
 
 ## For developers
 
@@ -67,9 +74,9 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 An approved clip needs its own pictures for people who prefer less motion: poster, thumbnail, and one still for each keyframe, or the
 `stillUrl` of a modification or wrong form. The placeholder does not count.
 
-To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude` or `Codex`) and
+To publish an approved clip, move its files to `public/` and set `animationStatus` to `approved`, with `reviewedBy` (`Claude`) and
 `contentHash` (SHA-256 of the file). Then run `npm run build`: it prints the `reviewHash` to set, and the `stillsReviewHash` of new pictures, which also need `stillsReviewedBy`.
 Every clip, body, and wrong form has its own approval. When its file, text, muscles, props, note, pictures, or equipment
-change, the build fails until Claude or Codex has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
+change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
 not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.

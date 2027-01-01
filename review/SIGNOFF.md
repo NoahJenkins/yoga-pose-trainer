@@ -1,7 +1,7 @@
 # Sign-off list
 
-`npm run review:render` writes this file. Every line needs its own yes or no from Claude or Codex, in the safety review that
-Noah asks for, with the checklist in section 6 of [content/poses.md](../content/poses.md). [README.md](README.md) says how to
+`npm run review:render` writes this file. Every line needs its own yes or no from Claude, in the safety review,
+with the checklist in section 6 of [content/poses.md](../content/poses.md). [README.md](README.md) says how to
 look at the clips, what to decide, and how to record an approval. The sheet shows every keyframe, and the way in and out, from
 the front, the side, and three-quarters, and a wrong form also from the back.
 The loop shows frames in the order they play: from the entrance into the hold, and two times over the seam of the hold.
@@ -70,3 +70,16 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Front knee slightly inward | female | [sheet](sheets/warrior-ii__wrong__front-knee-slightly-inward-female.webp), [loop](sheets/warrior-ii__wrong__front-knee-slightly-inward-female-loop.webp) | approved | `779584d8f5d4` |
 | Don't do this — wrong form: Torso leaning forward | female | [sheet](sheets/warrior-ii__wrong__torso-leaning-forward-female.webp), [loop](sheets/warrior-ii__wrong__torso-leaning-forward-female-loop.webp) | approved | `2ba3e451fc8a` |
 | Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/warrior-ii__wrong__shoulders-shrugged-female.webp), [loop](sheets/warrior-ii__wrong__shoulders-shrugged-female-loop.webp) | approved | `e115a47b39b6` |
+
+## Tabletop Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/tabletop-male.webp), [loop](sheets/tabletop-male-loop.webp) | approved | `6b86c6ece644` |
+| Modification: Pad the knees with a folded blanket. | male | [sheet](sheets/tabletop__modified-male.webp), [loop](sheets/tabletop__modified-male-loop.webp) | approved | `a7042c1b5905` |
+| Don't do this — wrong form: Hands too far forward | male | [sheet](sheets/tabletop__wrong__hands-too-far-forward-male.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-male-loop.webp) | approved | `775872e25139` |
+| Don't do this — wrong form: Back slightly sagging | male | [sheet](sheets/tabletop__wrong__back-slightly-sagging-male.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-male-loop.webp) | approved | `12031f7ef6d7` |
+| Correct form | female | [sheet](sheets/tabletop-female.webp), [loop](sheets/tabletop-female-loop.webp) | approved | `f5f52893ac63` |
+| Modification: Pad the knees with a folded blanket. | female | [sheet](sheets/tabletop__modified-female.webp), [loop](sheets/tabletop__modified-female-loop.webp) | approved | `53cbc14bc4ad` |
+| Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | approved | `34245aa48247` |
+| Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | approved | `14a97f77b503` |
