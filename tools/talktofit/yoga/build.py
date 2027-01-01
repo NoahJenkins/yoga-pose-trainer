@@ -11,7 +11,7 @@ import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 import numpy as np
-from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, rounding
+from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, rounding, unit
 import muscles
 import poses
 from body import around
@@ -172,7 +172,7 @@ NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), '
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
-           'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
+           'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneePast', 'kneeIn', 'handAbove', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
 def measured(motion, id):
     """What only the solver knows, for the check: how far a hand or foot stays from its target, and Wanda's numbers during the hold."""
@@ -205,6 +205,10 @@ def measured(motion, id):
                 foot = own == J.index('foot' + k); back = foot & (rest[:, 2] < rest[foot][:, 2].min() + .28 * np.ptp(rest[foot][:, 2])); cap = np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & (abs(rest[:, 1] - b.p['knee' + k][1]) < .05)
                 toes = flat(w['turns'][k] @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); out.append((skin[back][:, 1].min(), (skin[cap] @ toes).max() - (skin[foot] @ toes).max()))
         return out
+    def hand_above(k):
+        """How far the lowest skin of the hand on the side of the front leg is above its knee joint, along the thigh."""
+        hand = np.isin(b.rig.weight.argmax(1), [b.rig.joints.index(name + k) for name in ('carp', 'grip')])
+        return [((b.rig.pose(M)[hand] - w['knee' + k]) @ unit(w['hip' + k] - w['knee' + k])).min() for w, M in zip(held, motion.M[E:H + 1])]
     nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
     numbers = dict(
         knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
@@ -215,6 +219,7 @@ def measured(motion, id):
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
+        kneePast=lambda: [round(float(max(knee(w, front[0], 0) for w in motion.W)), 4)] * 2, handAbove=lambda: span(hand_above(front[0]), 4),      # the first one in the whole clip
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), depth=lambda: span([w['hips'][1] for w in held], 4),
         kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
         chestUp=lambda: span([chest_up(w) for w in held], 1), shoulderTurn=lambda: span(outward(motion), 1),

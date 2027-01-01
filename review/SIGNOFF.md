@@ -150,3 +150,16 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/chair-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/chair-pose__wrong__knees-slightly-inward-female-loop.webp) | approved | `ca7b8b7ae166` |
 | Don't do this — wrong form: Weight toward toes | female | [sheet](sheets/chair-pose__wrong__weight-toward-toes-female.webp), [loop](sheets/chair-pose__wrong__weight-toward-toes-female-loop.webp) | approved | `f77df23fda15` |
 | Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/chair-pose__wrong__ribs-flaring-female.webp), [loop](sheets/chair-pose__wrong__ribs-flaring-female-loop.webp) | approved | `23f23b80d5f1` |
+
+## Extended Side Angle Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/extended-side-angle-male.webp), [loop](sheets/extended-side-angle-male-loop.webp) | approved | `ccb4c4ee1139` |
+| Correct form, left side | male | [sheet](sheets/extended-side-angle__left-male.webp), [loop](sheets/extended-side-angle__left-male-loop.webp) | approved | `463b32acc08c` |
+| Modification: Practice a shallower version with the back close to a wall. | male | [sheet](sheets/extended-side-angle__modified-male.webp), [loop](sheets/extended-side-angle__modified-male-loop.webp) | approved | `42e5b0c020ba` |
+| Don't do this — wrong form: Chest turning downward | male | [sheet](sheets/extended-side-angle__wrong__chest-turning-downward-male.webp), [loop](sheets/extended-side-angle__wrong__chest-turning-downward-male-loop.webp) | approved | `17467b1bdf1e` |
+| Correct form | female | [sheet](sheets/extended-side-angle-female.webp), [loop](sheets/extended-side-angle-female-loop.webp) | approved | `c294f8050c7a` |
+| Correct form, left side | female | [sheet](sheets/extended-side-angle__left-female.webp), [loop](sheets/extended-side-angle__left-female-loop.webp) | approved | `4f1245047e48` |
+| Modification: Practice a shallower version with the back close to a wall. | female | [sheet](sheets/extended-side-angle__modified-female.webp), [loop](sheets/extended-side-angle__modified-female-loop.webp) | approved | `052d073976d1` |
+| Don't do this — wrong form: Chest turning downward | female | [sheet](sheets/extended-side-angle__wrong__chest-turning-downward-female.webp), [loop](sheets/extended-side-angle__wrong__chest-turning-downward-female-loop.webp) | approved | `c71fa6785b99` |

@@ -441,3 +441,67 @@ def triangle_pose(f):
         return fit(f, lambda out: key.but(twist=key.twist - 10, bend=key.bend + 7, shoulders=dict(key.shoulders, L=(out, 0, 0))), (.015,), {'elbowL': 164})
     return {'': triangle(f), '__left': triangle(f, side_to=mirrored), '__modified': triangle(f, height=.55, front=160, side=4, ahead=.22, elbow=160),
             '__wrong__chest-leaning-down': triangle(f, wrong=down)}
+
+
+# --- Extended Side Angle
+
+def forearm_down(f, key, theta=5, behind=-.04):
+    """The right forearm (L) lies across the front thigh, `theta` degrees from straight across it, with the elbow `behind` metres from its middle and the hand hanging on the inside. The upper arm
+    goes straight to the shoulder, so the elbow is where that meets the thigh, on the side of the knee. The skin gives way by 3 mm."""
+    c, s = np.cos(np.radians(theta)), np.sin(np.radians(theta)); d = np.array([c, -s, 0]); high = .11; grip = np.linalg.norm(f.grip['L']); hangs = np.array([c, -s, -.3]) / np.hypot(1, .3); palm = np.array([-.3 * c, .3 * s, -1]) / np.hypot(1, .3)
+    for _ in range(20):
+        w = solve(f, key, key)[1]; up = (w['hipL'] - w['kneeL']) / np.linalg.norm(w['hipL'] - w['kneeL']); toes = w['turns']['L'] @ np.array([0, 0, 1.]); ahead = toes - up * (toes @ up); ahead /= np.linalg.norm(ahead)
+        A = np.column_stack([np.cross(up, ahead), up, ahead]); shoulder = A.T @ (w['shoulderL'] - w['hipL'])
+        left = f.upper ** 2 - (shoulder[0] - behind) ** 2 - (shoulder[2] - high) ** 2
+        elbow = np.array([behind, shoulder[1] - np.sqrt(max(left, 0)), high]); at = (elbow + d * f.fore + hangs * grip) / f.S + palm * PALM; pole = elbow - (shoulder + elbow + d * f.fore) / 2
+        key = key.but(hands=dict(key.hands, L=OnBody((-at[0], at[1], at[2]), (-hangs[0], *hangs[1:]), (-palm[0], *palm[1:]), (-pole[0], pole[1], pole[2]), 'thigh')))
+        deep = f.deepest(solve(f, key, key)[0], ('fore0L', 'fore1L', 'fore2L'), ('thighL', 'shinL')); high += .8 * (deep - .003)
+        if abs(deep - .003) < .0005: break
+    if np.sqrt(f.upper ** 2 - min(left, 0)) > f.upper + .001: print(f'the elbow is {1000 * (np.sqrt(f.upper ** 2 - left) - f.upper):.1f} mm too far from the shoulder')
+    return key
+
+def palm_down(f, key, down=.26):
+    """The right palm (L) lies across the front thigh, `down` metres below the hip joint, with a soft arm, so that the fingertips end above the kneecap. The skin gives way by 3 mm."""
+    front, slope = .11, 0.
+    for _ in range(12):
+        key = key.but(hands=dict(key.hands, L=OnBody((-.01, -down, front), (-1.5, -1, slope), (0, -slope, -1), (1, .2, .2), 'thigh'))); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, key, key)))
+        if max(abs(heel), abs(fingers)) < .0015: break
+        front += .5 * (heel + fingers) / f.S; slope += .5 * (fingers - heel) / .10
+    return key
+
+PALM = .03      # from the middle of the hand to the skin of the palm
+def side_angle(f, trunk, knee=120, back=.58, front=None, turn=-15, side=12, twist=14, rest=forearm_down, side_to=lambda key: key, wrong=lambda key: key, **more):
+    """The right foot (L) is in front, towards -x, and the chest opens to +z, as in Warrior II. The stance stays. The front knee bends over the ankle, or as far as it gets with the `front` foot at a fixed place, the pelvis tilts over the front thigh, and the forearm comes to rest on it."""
+    hands = on_hips(f); ahead = lambda axis: lambda w: 100 * (w['kneeL'] - w['ankleL'])[axis]; goals = {'kneeL': knee, 'kneeR': 171}; feet = lambda front, out: dict(L=Flat(-front, 0, -90, knee=(-1, 0, out)), R=Flat(back, .07, -8))
+    tilted = lambda tilt: Key(feet=feet(.42, .05), hands=hands, hips=(.15, .82, 0), turn=turn, lean=3, pside=tilt, side=side, twist=twist, bend=2, nod=-3, breath=(-.8, .6))
+    down = fit(f, tilted, (80 - trunk,), dict(trunk=trunk)); legs_down = lambda goals, at: fit(f, lambda x, y, out, front=front: down.but(feet=feet(front, out), hips=(x, y, 0)), at, goals)
+    down = legs_down({**goals, ahead(2): 0}, (.12, .74, .05)) if front else legs_down({**goals, ahead(2): 0, ahead(0): 0}, (.12, .74, .05, .36))
+    held = rest(f, down); stand = held.feet; legs = lambda key, front: fit(f, lambda x, y: key.but(hips=(x, y, 0)), (.05, .78), {'kneeL': front, 'kneeR': 172})
+    def bend(key):
+        """The front knee bends to `knee`, but never past the ankle. The tilt of the pelvis lifts the back hip, so the knee bends less over the ankle while the trunk is up."""
+        key = legs(key, knee); w = solve(f, key, key)[1]
+        return key if ahead(0)(w) >= 0 else fit(f, lambda x, y: key.but(hips=(x, y, 0)), (.05, .78), {ahead(0): 0, 'kneeR': 172})
+    start = legs(Key(feet=stand, hands=hands, turn=turn, twist=3, bend=4, nod=-4), 170); bent = bend(start.but(lean=1.5, twist=10, bend=2, nod=-3))
+    # Halfway, the arm reaches over the front thigh, so that the forearm arrives from above.
+    over = bend(mid(bent, down, .5).but(hands=dict(hands, L=Free((.8, -.75, .45), (.5, -.3, -1), 50, 172))))
+    low, high, sd = ('R', 'L', -1) if side_to is mirrored else ('L', 'R', 1); turned = lambda *moments: [Moment(seconds, side_to(key)) for seconds, key in moments]
+    return Clip(turned((2, start), (3, bent), (2, over), (2, wrong(held))), 8, turned((1.4, over), (1.4, bent), (1.6, start)),
+                [(0, 'inhale'), (1.5, 'exhale'), (3.5, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale'), (19.5, 'exhale')],
+                soft_hips=True, compact=True, sides={('Obliques', 'working'): low, ('Obliques', 'stretched'): high, ('Lats', 'stretched'): high}, **dict(dict(camera=(-20 * sd, 10)), **more))
+
+@pose('extended-side-angle', modification=1, rig='palm-bend-spine')
+def extended_side_angle(f):
+    def chest_down(key):
+        """The chest turns to the floor. The legs, the pelvis, and the forearm stay, and the shoulder follows the arm."""
+        elbow = solve(f, key, key)[1]['elbowL']; gap = lambda axis: lambda w: 100 * (w['elbowL'] - elbow)[axis]
+        return fit(f, lambda out, up, ahead: key.but(twist=key.twist - 15, shoulders=dict(key.shoulders, L=(out, up, ahead))), (.01, .01, .01), {gap(0): 0, gap(1): 0, gap(2): 0})
+    # Shallower: a smaller bend and a shorter stance, with the palm on the thigh, and the back close to a wall.
+    # On the male body, whose thigh is thicker and arm longer, the forearm would come down on the kneecap. So the trunk is 2.5° higher, and the shoulder draws in by 2 cm.
+    def on_thigh(f, key):
+        return forearm_down(f, key.but(shoulders=dict(key.shoulders, L=(-.02 * (trunk > 37), 0, 0))))
+    trunk = 37; key = side_angle(f, trunk, rest=on_thigh).enter[-1].key; w = solve(f, key, key)[1]; thigh = w['hipL'] - w['kneeL']
+    if (w['elbowL'] - w['kneeL']) @ thigh / np.linalg.norm(thigh) < .07: trunk = 39.5
+    # The wall is 3 cm behind the elbows while the hands are on the hips.
+    easy = side_angle(f, 56, 140, front=.38, side=6, rest=palm_down); wall = min(f.rig.pose(solve(f, m.key, m.key)[0])[:, 2].min() for m in easy.enter) - .03; note = 'Stand with your back close to the wall, so that it can steady you. Do not lean your weight on it. Rest your hand above your knee, not on it.'
+    return {'': side_angle(f, trunk, rest=on_thigh), '__left': side_angle(f, trunk, rest=on_thigh, side_to=mirrored), '__modified': replace(easy, props=[('wall', props.wall(wall))], note=note),
+            '__wrong__chest-turning-downward': side_angle(f, trunk, rest=on_thigh, wrong=chest_down)}

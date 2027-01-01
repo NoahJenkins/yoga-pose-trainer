@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(["warrior-i", "warrior-ii", "triangle-pose"].includes(id));
+      expect(mirrored).toBe(["warrior-i", "warrior-ii", "triangle-pose", "extended-side-angle"].includes(id));
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -439,6 +439,18 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(pose.steps.map((_, i) => at(keyframeFrame(pose, record, i))).slice(1)).toEqual(["inhale", "exhale", "inhale"]);
   });
 
+  it("wants the wall close behind the easier version of Extended Side Angle", () => {
+    const wall = (by: number) => (header: ClipHeader) => header.parts!.forEach((part) => [6, 9].forEach((at) => ((part as number[])[at]! -= by)));
+    expect(formOf("extended-side-angle", "modified", wall(0))).toBe("");
+    expect(formOf("extended-side-angle", "modified", wall(0.05))).toMatch(/the pose does not use a prop \(wall\)/);
+  });
+
+  it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
+    const measure = (what: string, value: number) => (header: ClipHeader) => void Object.assign(header.measured!, { [what]: [value, value] });
+    expect(formOf("extended-side-angle", "modified", measure("kneePast", 0.1))).toMatch(/never goes past the ankle/);
+    expect(formOf("extended-side-angle", "modified", measure("handAbove", -0.03))).toMatch(/above the kneecap/);
+  });
+
   it("wants the other hand on the chair on the other side of Triangle", () => {
     const pose = drafts.find(({ id }) => id === "triangle-pose")!;
     const open = (record: { animationUrl?: string }) => readClip(read(record.animationUrl!)!.bytes.slice().buffer);
@@ -510,6 +522,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["chair-pose__ribs-flaring", "2–3 cm"],
     ["half-forward-fold__upper-back-rounded", "10–15°"],
     ["triangle-pose__chest-leaning-down", "10–15°"],
+    ["extended-side-angle__chest-turning-downward", "10–15°"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
@@ -530,7 +543,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(20);
+    expect(withNumber).toHaveLength(21);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
