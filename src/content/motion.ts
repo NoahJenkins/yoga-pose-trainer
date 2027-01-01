@@ -25,6 +25,8 @@ interface Support {
    * may be in the air at a time, and only while it moves.
    */
   steps?: Limb[][];
+  /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
+  ready?: true;
 }
 
 /** What must rest on the floor or a prop. A pose without an entry cannot have a clip. */
@@ -43,6 +45,12 @@ export const REQUIRED: Record<string, Support & {
     modified: { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   },
   "warrior-ii": { ends: pair("heel", "ball"), hold: pair("heel", "ball"), steps: [["heel"], ["ball"]] },
+  "chair-pose": {
+    ends: pair("heel", "ball"),
+    hold: pair("heel", "ball"),
+    ready: true,
+    modified: { ends: [...pair("heel", "ball"), "handR"], hold: [...pair("heel", "ball"), "handR"] },
+  },
 };
 
 interface Measure {
@@ -119,6 +127,34 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "hip", more: true, from: -5, to: 5, text: "the hips stay as they are" },
     { what: "elbow", from: 150, to: 173, text: "the elbows are soft" },
   ],
+  "chair-pose": [
+    { what: "knee", from: 120, to: 130, text: "the knees are bent to about 120–130°" },
+    { what: "chest", from: 60, to: 65, text: "the torso leans 25–30° from vertical" },
+    { what: "kneesToToes", from: -0.06, to: 0, text: "the knees are behind or approximately above the toes" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+    { what: "heelsUp", from: 0, to: 0.004, text: "the entire feet are on the ground" },
+  ],
+  "chair-pose__modified": [
+    { what: "knee", from: 145, to: 160, text: "the bend is very shallow" },
+    { what: "chest", from: 70, to: 80, text: "the torso leans less" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist of the hand on the wall bends back by at most 85°, as on hands and knees" },
+    { what: "kneesToToes", from: -0.1, to: 0, text: "the knees are behind the toes" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+  ],
+  "chair-pose__knees-slightly-inward": [
+    { what: "kneesIn", more: true, from: 0.02, to: 0.03, text: "both knees are 2–3 cm inward" },
+    { what: "depth", more: true, from: -0.005, to: 0.005, text: "the height stays" },
+    { what: "heelsUp", from: 0, to: 0.004, text: "both feet stay flat" },
+  ],
+  "chair-pose__weight-toward-toes": [
+    { what: "heelsUp", from: 0.01, to: 0.02, text: "both heels are 1–2 cm up" },
+    { what: "kneesToToes", more: true, from: 0.02, to: 0.06, text: "the knees go slightly forward" },
+    { what: "chest", more: true, from: -2, to: 2, text: "the torso goes along" },
+  ],
+  "chair-pose__ribs-flaring": [
+    { what: "knee", more: true, from: -2, to: 2, text: "the squat is as deep as before" },
+    { what: "depth", more: true, from: -0.005, to: 0.005, text: "the hips are as high as before" },
+  ],
   "warrior-ii": [
     { what: "stance", from: 0.9, to: 1.1, text: "the stance is 90–110 cm wide" },
     { what: "bentKnee", from: 116, to: 124, text: "the front knee is bent to about 120°" },
@@ -151,8 +187,14 @@ export const MEASURES: Record<string, Measure[]> = {
   ],
 };
 
-/** What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. */
-const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"] };
+/**
+ * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
+ * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
+ */
+const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"] };
+
+/** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
+const LIFTED: Record<string, Limb[]> = { "chair-pose__weight-toward-toes": ["heel"] };
 
 type Points = Float32Array;
 /** The skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
@@ -180,6 +222,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   "cat-cow__sagging-between-shoulders": [
     // On hands and knees and in Cow, but not in Cat.
     { from: 0.02, to: 0.03, at: [0, 4], text: "the chest sinks 2–3 cm between the shoulder blades", by: (before, now, { chest }) => -shift(before, now, chest.flat(), 1) },
+  ],
+  "chair-pose__ribs-flaring": [
+    { from: 0.02, to: 0.03, text: "the ribs go 2–3 cm forward", by: (before, now, { marked }) => shift(before, now, marked, 2) },
   ],
   "warrior-ii__shoulders-shrugged": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
@@ -564,7 +609,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   const steps = (["L", "R"] as const).map((side) => (required.steps ?? []).map((limbs) => limbs.map((limb): Part => `${limb}${side}`)));
   const stepping = new Set(steps.flat(2));
   for (const part of new Set([...required.ends, ...required.hold])) {
-    const [ends, held] = [required.ends.includes(part), required.hold.includes(part)];
+    const lifted = (LIFTED[wrongId ?? ""] ?? []).some((limb) => part.startsWith(limb));
+    const [ends, held] = [required.ends.includes(part), required.hold.includes(part) && !lifted];
     const always = ends && held && !stepping.has(part);
     for (let frame = 0; frame <= last; frame++) {
       const needed = always || (ends && (frame === 0 || frame === last)) || (held && frame >= hold.startFrame && frame <= hold.endFrame);
@@ -705,12 +751,19 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   // A prop also counts when one that the body uses stands on it.
   const reached = (i: number): number =>
     Math.min(used[i]!, ...boxes.flatMap((upper, j) => (standsOn(upper, boxes[i]!) ? [reached(j)] : [])));
-  used.map((_, i) => reached(i)).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
+  if (!required.ready) used.map((_, i) => reached(i)).forEach((nearest) => note(`the pose does not use a prop (${names.join(", ")})`, nearest, 0.03, hold.startFrame));
 
   const at = (frame: number, form: Record<string, number> = weights) => {
     skin.pose(frame, form);
     return points.slice();
   };
+  if (required.ready) {
+    // How much of the seat of the body is above a surface that it could sit down on.
+    at(hold.startFrame);
+    const above = (box: Box) => parts.seat.filter((v) => [0, 2].every((axis) => Math.abs(points[3 * v + axis]! - box.center[axis]!) < box.half[axis]!) && points[3 * v + 1]! > end(box, 1)).length / parts.seat.length;
+    const most = Math.max(0, ...boxes.map(above));
+    if (!(most > 0.3)) problems.push(`the hips are not above a prop that stands ready (${(100 * most).toFixed(0)}%)`);
+  }
   const start = at(hold.startFrame);
   note("the entrance jumps into the hold", farthest(at(enter.endFrame), start), LIMITS.seam, enter.endFrame);
   note("the hold does not end where it starts", farthest(at(hold.endFrame), start), LIMITS.loop, hold.endFrame);

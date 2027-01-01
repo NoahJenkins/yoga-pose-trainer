@@ -9,10 +9,12 @@ import os
 for name in ('OPENBLAS_NUM_THREADS', 'VECLIB_MAXIMUM_THREADS'): os.environ.setdefault(name, '1')
 import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import cache
 import numpy as np
 from engine import ROOT, Figure, Motion, Palm, angle, angles, belly
 import muscles
 import poses
+from body import around
 from rig import Rig
 
 OUT, SITE, RIGS, MEDIA = ROOT / 'review/data/clips', ROOT / 'public/data/clips', ROOT / 'public/data/rigs', ROOT / 'content/media.json'
@@ -167,7 +169,7 @@ def contacts(motion):
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
 NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
-           'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
+           'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront')}
 
 def rounding(rig, M):
     """How far the middle of the back is above the straight line from the sacrum to the upper back, at least, in a figure on hands and knees."""
@@ -193,6 +195,16 @@ def measured(motion, id):
     def over(w, k):
         """How far the trunk leans towards the front foot."""
         t = w['neck'] - w['hips']; ahead = flat(w['ankle' + k] - w['hips']); return np.degrees(np.arctan2(t @ ahead / np.linalg.norm(ahead), t[1]))
+    @cache
+    def feet():
+        """How high the lowest point of each heel is, and how far the kneecap is ahead of the tips of the toes, along the foot."""
+        own = b.rig.weight.argmax(1); J = b.rig.joints; rest = b.rig.rest; out = []
+        for w, M in zip(held, motion.M[E:H + 1]):
+            skin = b.rig.pose(M)
+            for k in 'LR':
+                foot = own == J.index('foot' + k); back = foot & (rest[:, 2] < rest[foot][:, 2].min() + .28 * np.ptp(rest[foot][:, 2])); cap = np.isin(own, [J.index('shin' + k), J.index('thigh' + k)]) & (abs(rest[:, 1] - b.p['knee' + k][1]) < .05)
+                toes = flat(w['turns'][k] @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); out.append((skin[back][:, 1].min(), (skin[cap] @ toes).max() - (skin[foot] @ toes).max()))
+        return out
     nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
     numbers = dict(
         knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
@@ -203,9 +215,22 @@ def measured(motion, id):
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),
+        wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), depth=lambda: span([w['hips'][1] for w in held], 4),
+        kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
         overFront=lambda: span([over(w, k) for w, k in zip(held, front)], 1))
     return dict(reach=round(max(w['slack'] for w in motion.W), 5), chest=span([angles(w)['trunk'] for w in held], 1), neck=span([w['bent'] for w in held], 1),
-                **{name: numbers[name]() for name in NUMBERS.get(id, ())})
+                **{name: numbers[name]() for name in NUMBERS.get(id, ()) if name != 'wrist' or wrists(motion)})      # only where a hand carries weight
+
+WRIST = 85      # degrees that the wrist of a hand that carries weight may bend back
+def wrists(motion):
+    """How far the wrist of each hand that rests on something bends back: [(degrees, frame, side)]. 0 is straight."""
+    b = motion.b; out = []; J = b.rig.joints
+    for sd, k in ((-1, 'L'), (1, 'R')):
+        fingers = -around(k, np.array([-sd, 0., 0]), b)(np.array([0, 0, 1.])).T @ np.array([0, 0, 1.])
+        for i, (w, M) in enumerate(zip(motion.W, motion.M)):
+            if 'hand' + k not in w['on']: continue
+            fore = w['wrist' + k] - w['elbow' + k]; hand = M[J.index('grip' + k), :, :3] @ fingers; out.append((float(np.degrees(np.arccos(fore @ hand / np.linalg.norm(fore) / np.linalg.norm(hand)))), i, k))
+    return out
 
 def scene(rig, motion, parts):
     """Bounds, shadows, and camera, as in upstream. The shadows are those of the held pose."""
@@ -235,7 +260,7 @@ def build(job):
     id, sex = job; make, modification, rig = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
-        motion = Motion(f, clip); parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))

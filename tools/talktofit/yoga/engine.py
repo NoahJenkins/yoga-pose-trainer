@@ -82,6 +82,16 @@ class OnWall:
     far: float
     el: tuple = (.9, -1, 0)
 
+@dataclass(frozen=True)
+class OnBody:
+    """The palm stays at one place of the body, for example on the hips, or on the other palm in front of the chest, and moves along with it. `at` is where
+    the middle of the palm is, from the neck in the axes of the chest or from the hips in those of the pelvis, as (out, up, forward) like `fingers`, where the fingers point, and `palm`, where the palm looks."""
+    at: tuple
+    fingers: tuple
+    palm: tuple
+    el: tuple = (1, -1, 0)
+    part: str = 'chest'
+
 
 @dataclass(frozen=True)
 class Key:
@@ -409,12 +419,16 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         shoulder = waist + C @ (f.p['shoulder' + k] - f.p['waist'] + shift)
         for q, turn in ((a.hands[k], a.turn), (b.hands[k], b.turn)):
             if isinstance(q, Free): spots.append(f.free(q, k, sd, shoulder, C if q.chest else yaw(p.turn))); continue
+            if isinstance(q, OnBody):
+                A, joint, from_ = (C, 'waist', 'neck') if q.part == 'chest' else (P, 'hips', 'hips'); side = lambda v: V(sd * v[0], *v[1:]); up = -unit(side(q.palm)); ahead = side(q.fingers); ahead = unit(ahead - up * (ahead @ up))
+                flat = around(k, V(-sd, 0, 0), f)(Z); place = f.p[from_] - f.p[joint] + side(q.at) * S + up * f.lay(k, flat, 0, 0)[1]
+                spots.append(((waist if joint == 'waist' else hips) + A @ place, A @ np.column_stack([np.cross(up, ahead), up, ahead]) @ flat, unit(A @ side(q.el)))); continue
             T = yaw(turn); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ around(k, V(-sd, 0, 0), f)(Z); low = f.lay(k, around(k, V(-sd, 0, 0), f)(Z), 0, 0)[1]
             el = unit(T @ V(sd * q.el[0], *q.el[1:]))
             if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
             else: spots.append((T @ V(sd * q.out * S, q.y * S, q.far - low), T @ pitch(-90) @ T.T @ Q, el))
         (g0, Q0, e0), (g1, Q1, e1) = spots; far = [min(1, np.linalg.norm(g - q @ f.grip[k] - shoulder) / f.arm) for g, q, _ in spots]; rests = b.hands[k] if x_ == 1 or a.hands[k] == b.hands[k] else a.hands[k] if x_ == 0 else None
-        if rests is not None and not isinstance(rests, Free): on['hand' + k] = rests
+        if rests is not None and not isinstance(rests, (Free, OnBody)): on['hand' + k] = rests
         # A hand that moves on the floor is lifted a little.
         slides = type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k]
         up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
