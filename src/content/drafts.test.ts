@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -641,6 +641,14 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("staff-pose", "", aside(-0.2))).toMatch(/the left sitting bone is not over its support/);
   });
 
+  it.each(bodies)("wants both sitting bones on the chair of Garland Pose too, and the weight over the feet until then, %s", (body) => {
+    const aside = (by: number) => (header: ClipHeader) => header.parts!.forEach((part) => [4, 7].forEach((at) => ((part as number[])[at]! += by)));
+    expect(formOf("garland-pose", "", aside(0), [165, 185, 425], body)).toBe("");
+    expect(formOf("garland-pose", "", aside(0.2), [165], body)).toMatch(/the right sitting bone is not over its support while the trunk leans/);
+    const back = (header: ClipHeader) => void Object.assign(header.measured!, { beforeHeels: [-0.01, 0.15] });
+    expect(formOf("garland-pose", "", back, [], body)).toMatch(/the weight is over the feet/);
+  });
+
   it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
     const measure = (what: string, value: number) => (header: ClipHeader) => void Object.assign(header.measured!, { [what]: [value, value] });
     expect(formOf("extended-side-angle", "modified", measure("kneePast", 0.1))).toMatch(/never goes past the ankle/);
@@ -739,6 +747,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["supine-twist__opposite-shoulder-lifting", "2–3 cm"],
     ["savasana__tense-shoulders", "2–3 cm"],
     ["tree-pose__hip-pushed-sideways", "3–4 cm"],
+    ["garland-pose__knees-slightly-inward", "2–3 cm"],
     ["low-lunge__front-knee-too-far-forward", "3–4 cm"],
     ["low-lunge__lower-back-slightly-arched", "2–3 cm"],
     ["standing-forward-fold__legs-straightened", "165–170°"],

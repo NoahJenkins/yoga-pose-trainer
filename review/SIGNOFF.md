@@ -278,3 +278,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Draw in only one knee at a time while the other foot stays on the mat. | female | [sheet](sheets/knees-to-chest__modified-female.webp), [loop](sheets/knees-to-chest__modified-female-loop.webp) | approved | `39417743c984` |
 | Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
 | Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |
+
+## Supported Garland Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/garland-pose-male.webp), [loop](sheets/garland-pose-male-loop.webp) | pending-review | `3f31e2d46c77` |
+| Modification: Place a folded blanket under the heels if they lift off the floor. | male | [sheet](sheets/garland-pose__modified-male.webp), [loop](sheets/garland-pose__modified-male-loop.webp) | pending-review | `ddc7df6c3dca` |
+| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-male-loop.webp) | pending-review | `ee072edc8ba2` |
+| Correct form | female | [sheet](sheets/garland-pose-female.webp), [loop](sheets/garland-pose-female-loop.webp) | pending-review | `0977cc6b7bdc` |
+| Modification: Place a folded blanket under the heels if they lift off the floor. | female | [sheet](sheets/garland-pose__modified-female.webp), [loop](sheets/garland-pose__modified-female-loop.webp) | pending-review | `69f00ed7de18` |
+| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-female-loop.webp) | pending-review | `6f8c312575e6` |

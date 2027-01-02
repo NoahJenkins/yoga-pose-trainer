@@ -32,6 +32,8 @@ interface Support {
   rolls?: true;
   /** One thigh folds up to the trunk while the other kneels, so the skin of the buttock has only the front of a thigh near it, 11 cm away. The hands leave the floor on the way in, also when one holds a prop later. */
   lunges?: true;
+  /** The figure sits down with its trunk leaned forward, and gets up so. Then the undersides of the thighs rest a moment before the sitting bones, and the thighs of the squat turn outward. */
+  sits?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
@@ -111,6 +113,8 @@ export const REQUIRED: Record<string, Support & {
     hold: ["seat", ...pair("foot")],
     modified: { ends: ["seat", ...pair("heel", "ball")], hold: ["seat", ...pair("heel", "ball")] },
   },
+  // Sits down on a chair and stands up again.
+  "garland-pose": { ends: pair("heel", "ball"), hold: ["seat", ...pair("heel", "ball")], sits: true },
   "staff-pose": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "hand")] },
   "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "extended-side-angle": {
@@ -537,6 +541,28 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chestTilt", more: true, from: 10, to: 15, text: "the upper back is rounded about 10–15° forward" },
     { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
   ],
+  "garland-pose": [
+    { what: "knee", from: 88, to: 100, text: "the knees are bent to about 90–100°" },
+    { what: "hipsAbove", from: 0, to: 0.09, text: "the hips are at or slightly above the height of the knees" },
+    { what: "chest", from: 60, to: 70, text: "the torso leans 20–30° forward" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+    { what: "feetTurned", from: 20, to: 30, text: "the toes are turned out 20–30°" },
+    { what: "heelsUp", from: 0, to: 0.004, text: "both feet stay flat" },
+    { what: "beforeHeels", from: 0.03, to: 0.17, text: "the weight is over the feet, well in front of the backs of the heels, whenever the figure does not sit" },
+  ],
+  "garland-pose__modified": [
+    { what: "knee", from: 88, to: 100, text: "the knees are bent to about 90–100°" },
+    { what: "hipsAbove", from: 0, to: 0.09, text: "the hips are at or slightly above the height of the knees" },
+    { what: "chest", from: 60, to: 70, text: "the torso leans 20–30° forward" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees point to the middle toes" },
+    { what: "heelsUp", from: 0.014, to: 0.026, text: "the heels rest on the folded blanket" },
+    { what: "beforeHeels", from: 0.03, to: 0.17, text: "the weight is over the feet, well in front of the backs of the heels, whenever the figure does not sit" },
+  ],
+  "garland-pose__knees-slightly-inward": [
+    { what: "kneesIn", more: true, from: 0.02, to: 0.03, text: "both knees are 2–3 cm inward" },
+    { what: "chest", more: true, from: -1, to: 1, text: "the torso stays" },
+    { what: "heelsUp", from: 0, to: 0.004, text: "both feet stay flat" },
+  ],
   "staff-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
@@ -704,6 +730,8 @@ export const LIMITS = {
   /** How far a supporting part may be from its surface, or in it. The skin is stiff, so a little is right. */
   float: 0.006,
   sink: 0.006,
+  /** How far a sitting bone may be from a chair while the trunk still leans forward on the way in or out, and the thighs rest already. */
+  leaned: 0.01,
   /** How deep any part may be in the floor, or in a prop that it can rest on. */
   floor: 0.006,
   prop: 0.006,
@@ -1230,6 +1258,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     }
     skin.pose(frame, weights);
     const touching = new Map<string, Set<number>>();
+    const inHold = frame >= hold.startFrame && frame <= hold.endFrame;
 
     const active = contacts.filter(([, , , ranges]) => ranges.some(([from, to]) => from <= frame && frame <= to));
     if (active.length === 0) note("no part supports the body", 1, 0, frame);
@@ -1251,7 +1280,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       if (name === "seat") {
         for (const side of [-1, 1]) {
           const under = parts.contact.seat.filter((v) => side * points[3 * v]! > SITTING_BONE[0] && side * points[3 * v]! < SITTING_BONE[1]);
-          note(`the ${side < 0 ? "right" : "left"} sitting bone is not over its support`, Math.min(...under.map((v) => over(points, v))), LIMITS.float, frame);
+          const leans = required.sits && !inHold;
+          note(`the ${side < 0 ? "right" : "left"} sitting bone is not over its support${leans ? " while the trunk leans" : ""}`, Math.min(...under.map((v) => over(points, v))), leans ? LIMITS.leaned : LIMITS.float, frame);
         }
       }
       if (name.startsWith("thigh")) {
@@ -1271,7 +1301,6 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     let low = Infinity;
     for (let i = 1; i < points.length; i += 3) low = Math.min(low, points[i]!);
     note("the body sinks into the floor", -low, LIMITS.floor, frame);
-    const inHold = frame >= hold.startFrame && frame <= hold.endFrame;
     boxes.forEach((box, i) => {
       const nearest = closest(box, points);
       note("the body goes into a prop", -nearest, LIMITS.prop, frame);
@@ -1300,7 +1329,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
-    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges ? REACH_GROIN : REACH), groin, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges || required.sits ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
     note("an upper arm goes into a leg", Math.max(arm(parts.armL, parts.limbL), arm(parts.armR, parts.limbR), arm(parts.armL, parts.limbR), arm(parts.armR, parts.limbL)), inside.arms, frame);

@@ -141,7 +141,7 @@ Signed off by Claude on January 2, 2027: Low Lunge, all forms, pictures, and the
 - to split the breath on the way out, which is one exhale of 6.5 s;
 - to make the mark of the arched back larger in the three-quarter view.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Garland Pose, all forms, pictures, and notes on both bodies. See point 28.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -301,6 +301,13 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In "Front knee too far forward" the hips go forward until the knee is 3.5 cm past the ankle, with the heel down. In "Lower back slightly arched" the lower ribs come 2–3 cm forward.
    In "No knee padding" the blanket gets flatter until it is gone. Wanda's text says "without changing the body position", but then the knee would hang 4 cm above the floor. So the knee and the hips come down with it, and the top of the back foot lies about 1 cm farther along. The front foot stays.
    The check looked at whether a hand slides only when the hand already rested at the end of a short time. It now also wants it to rest at the start, so that a hand that comes down is not taken for one that slides.
+28. **Supported Garland Pose:** a shallow squat down to the front half of a chair, with the palms together. The feet stay flat, with the ankles 43–45 cm apart and the toes 22° out.
+   - The seat is 51 cm high for the male body and 48 cm for the female body, because the text wants the hips at or slightly above the knees and the knees at 90–100°. On one height, one of the two bodies cannot have both. The note says how to choose a chair.
+   - The trunk leans to 46° above the floor just before the figure sits, and again before it gets up, and not only to the 60–70° of the hold. Without that, the weight would be behind the heels while only the feet carry it. It is at least 3 cm in front of the backs of the heels until the seat rests. On the seat the trunk comes upright in 1.7 s.
+   - While the trunk leans, the undersides of the thighs rest a moment before the sitting bones, which are then up to 10 mm above the seat. In the hold the limit is 6 mm, as in the other seated poses.
+   - On the way, the knees bend to 85–86°, a little more than in the hold, because the shins lean forward over the feet. The knees follow the line of the toes: once they bend by more than 50°, they are at most 2 cm to its inside. Nearer to standing they are farther inside, because a straight leg from the hip to a wide foot is.
+   - The modification is the text's second one: a folded blanket of 2 cm under both heels, with the balls of the feet on the floor. The sole is rigid, so it tilts as a whole, and the chair is 1 cm higher, because the knees are higher too. The first one, a chair that keeps the squat shallow, is what the correct form shows already. A higher seat was tried: the thighs then slope down to its front edge, and the figure would sit on that edge.
+   - The stance, the chair, and the blanket are in the clip from the start. The chair stands 12–15 cm behind the calves, so that the figure does not touch it while it stands.
 
 ## For developers
 

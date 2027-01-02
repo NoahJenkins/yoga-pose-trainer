@@ -38,6 +38,8 @@ class Flat:
     pivots: bool = False  # the foot turns without a step, and stays on the ground
     level: float = 1  # the share of a step from a kneeling leg after which the foot is level, and it comes up soon, over the edge of a blanket. Until the shin is almost upright, the foot trails behind it. The way back to the knee is the same
     around: float = 0  # metres that the foot swings to the outside in such a step, past the blanket, so that the knee folds less. It is back before the foot comes to a block in front
+    tracks: float = 0  # in a wide squat, the degrees that the knee may turn to the outside from where the toes point, so that it stays over the line of the toes on the way down. `knee` is not used then
+    under: float = 0  # height of a folded blanket under the heel, which rests on it in every frame. `heel` must tilt the foot as far as that: see heels_on()
 
 @dataclass(frozen=True)
 class Kneel:
@@ -608,7 +610,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
             if trails: trailing[k] = task, up, 4 + 12 * math.sin(math.pi * x_)      # degrees over which the foot starts to trail, so that it does so smoothly
         else:
             on['ball' + k] = task.y
-            if abs(task.heel) < .5: on['heel' + k] = task.y
+            if abs(task.heel) < .5 or task.under: on['heel' + k] = task.y + task.under
         ahead = lambda q: V(*q.knee) if q.knee else yaw(q.turn) @ Z
         feet[k] = ankle, F, aim(unit(ahead(A)), unit(ahead(B)), x_)
     if a.rests == b.rests: on |= a.rests
@@ -624,6 +626,13 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
             ankle, F = f.plant(replace(task, heel=heel), k); ankle = ankle + V(0, up, 0); shin = yaw(task.turn).T @ (fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0] - ankle)
             bent = math.degrees(math.atan2(shin[2], shin[1])) - TRAIL; heel += .5 * (soft * np.logaddexp(task.heel / soft, bent / soft) - heel)
         feet[k] = ankle, F, pole
+    for sd, k in SIDES:
+        if not min(getattr(q.feet[k], 'tracks', 0) for q in (a, b)): continue
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; toes = F @ Z; most = b.feet[k].tracks; line = unit(ankle - hip); low, high = -most, 4. * most
+        bend = lambda turn: fast.two_bone(hip, ankle, f.thigh, f.shin, yaw(sd * turn) @ toes)[0]; inside = lambda turn: -sd * (np.cross(toes, bend(turn) - ankle)[1])
+        for _ in range(24): turn = (low + high) / 2; low, high = (turn, high) if inside(turn) > 0 else (low, turn)
+        # A leg that is almost straight has its knee beside that line, and points it where the toes do.
+        knee = bend(0); bent = math.degrees(math.acos(min(1, unit(knee - hip) @ unit(ankle - knee)))); feet[k] = ankle, F, yaw(sd * most * math.tanh(low / most) * float(ease(min(1, max(0, bent - 6) / 50)))) @ toes
     for sd, k in SIDES:
         if k in knees:
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; line = unit(ankle - hip); out = knees[k] - hip

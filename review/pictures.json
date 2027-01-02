@@ -629,6 +629,86 @@
     "from": "684080f6497e780eaf8f668cbfb4a78095660db20c830f54e2a3cf0c1ed4fa55",
     "file": "fce44a1cffa5053effd316071f65ef0d29591cdfb647e65beb519e8102f2d317"
   },
+  "poses/garland-pose/female/keyframe-1.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "b7e2fe8b934f9d20392a22398639c23afc94c027ada1a15a474836b7a7fa1ee5",
+    "file": "ed49829f1bea76975d18c4e895fb89f5e05e3aca592d36552c4997c998c5f375"
+  },
+  "poses/garland-pose/female/keyframe-2.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "c2be4a27779fcb58c9b514a22b5afe7641e152ff514fc956a096ed9b15910b1f",
+    "file": "3cc06d99c53bbb74693d200e70755a8345662cda28761b9fee4fbabee35817ff"
+  },
+  "poses/garland-pose/female/keyframe-3.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "d2bf178774e6bb58a3dacfe9fa411af374cd8a7b76d8b82b6d636e4b3690a39c",
+    "file": "a40c185a267f95b3901b47742c72f56feace20e87821b0b618e1d58cb44fa092"
+  },
+  "poses/garland-pose/female/keyframe-4.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "863e5fdcb4c51d3eb694aad045d3af154e3a03ae8e66bbec9b0c667460ad2869",
+    "file": "114530c7fa5c7b6f35dcdb9798622cf71b0e676627ffde933e959d287a5b8416"
+  },
+  "poses/garland-pose/female/modification-2.webp": {
+    "clip": "69f00ed7de18ea32c7b80882f00960048e780167ff0f8194d45235835679733c",
+    "from": "8bf2af14a54a7fc50f553a474d6bb764ff47ae5c29752696760e86859bfda33b",
+    "file": "cae3d18dd5fb081a7f1ec87092fb4ae238f1592ee90d5ff3263a65267e259b05"
+  },
+  "poses/garland-pose/female/poster.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "d2bf178774e6bb58a3dacfe9fa411af374cd8a7b76d8b82b6d636e4b3690a39c",
+    "file": "a40c185a267f95b3901b47742c72f56feace20e87821b0b618e1d58cb44fa092"
+  },
+  "poses/garland-pose/female/thumbnail.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "9b9bd813ce9be23ea466a1c51e9a781a2b5f9c3e2ad71a5809b0e96f89865198",
+    "file": "d8fd2f321a503983551b5005e9b70267290f9e10b45eb83a2db2dd23d8be24fe"
+  },
+  "poses/garland-pose/female/wrong-knees-slightly-inward.webp": {
+    "clip": "6f8c312575e64424925f4faa52ee6e0a3cde93d3b41d0e6923189b4c0e28bf15",
+    "from": "c443a1384fc2d4e46a912de847cedf6b1251f5977628ef47169730a61f37f09f",
+    "file": "0cea23aa822db454bb7d34772f27c51e26d3304447fa2fad904bdd2f4472740a"
+  },
+  "poses/garland-pose/male/keyframe-1.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "e28b5755b36e5e000ec02f1a973ff57032dbe5b47f7d0de13169804caefffe35",
+    "file": "0e252199dc4961f5233a6d02ecfd38a1f59a4da97aff3615197e91df05a0642a"
+  },
+  "poses/garland-pose/male/keyframe-2.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "a40b972f9372dcb66d14eeffbf3f2aa8c194830f48137bf1c085657ee2fa8d61",
+    "file": "79a9817b0d282852d1157ebb6f636f4f56022c78068b160e58acf3bf2df66e61"
+  },
+  "poses/garland-pose/male/keyframe-3.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "8fff0c99c2cfff74d48211283db56cf4e43dbbeae885567f08e5e5a22f25b9ba",
+    "file": "dee974f916a35aba4cc06bff5e2162c2c3ad5b60ec7cf9d0c3052b05cb5798cc"
+  },
+  "poses/garland-pose/male/keyframe-4.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "4bbf2678af387f0ac3204dfa35fe68f9c8dfce959cf480931a0a726e338e53fc",
+    "file": "33a49ed1c181f2fdc208042f4bdef4148b804a19597c63c854e7cfa0d2f18a77"
+  },
+  "poses/garland-pose/male/modification-2.webp": {
+    "clip": "ddc7df6c3dca88ddd81e6010d662b33c1c5ac1fa94a41e3d3882b55b49e2e3f1",
+    "from": "f5ab62cb4dedf9fd8fa3f4bf3338ed85fb719c19cd63d4a5ba6a2f3cd9d081c9",
+    "file": "829da99800b3849a52ac93fbf51b13eb85e03f45c91e0aa18b3d53b08c5c703d"
+  },
+  "poses/garland-pose/male/poster.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "8fff0c99c2cfff74d48211283db56cf4e43dbbeae885567f08e5e5a22f25b9ba",
+    "file": "dee974f916a35aba4cc06bff5e2162c2c3ad5b60ec7cf9d0c3052b05cb5798cc"
+  },
+  "poses/garland-pose/male/thumbnail.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "3a0303c3a6b5abdb4d8a71da09a997497d93182e6e5f75478c968db9166ee666",
+    "file": "91991786df7ac9454608e14c582500da22a6a332df4d0f2f2d7d5b8683b01d66"
+  },
+  "poses/garland-pose/male/wrong-knees-slightly-inward.webp": {
+    "clip": "ee072edc8ba22bc2a0e4069f92cc7b1dcc57042eebc47fc4b093f4ffa0209f9d",
+    "from": "722e0f10e98595ae5fd6afed0b40254616b8b57f42af102f54c662f71e3be3c8",
+    "file": "4301f4fd6ee48f8be8fa253afe0d36fef1cd663431a1cccc96251d4cb7d02e42"
+  },
   "poses/half-forward-fold/female/keyframe-1.webp": {
     "clip": "39ae61f60d7941dd66b3f4f1817f3f3abe11f4a08039b18fd111c2f96e2cb6fc",
     "from": "ab48aab859c2c63675c57e3e72dbfee376b54f8823bd2ec7e1e15e0811eaddeb",
@@ -2468,6 +2548,66 @@
     "clip": "17467b1bdf1e792d8f777b21ae876920a7e637523df2c67fe5d965e872be9376",
     "from": "99d6ba051c2bd9b5743c4cb0b298946134e8c4badc98eca8dbb527194e32a2a1",
     "file": "5e2b6b4bc9677302d24a38c803d3eff6ffcab6212f901bce5909923e7a51e3b5"
+  },
+  "sheets/garland-pose-female-loop.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "6b943f1cda3526e7103dfd6e487444025356d14126f2d89f3fead6b86519e301",
+    "file": "ae107f15b42deb12904217e6660dd4a2bdd3fa001cb2ba93458c2243c5185ec1"
+  },
+  "sheets/garland-pose-female.webp": {
+    "clip": "0977cc6b7bdce57aeaf96c8fb4f97bdd3e7673bce5b3c22b2021b072ba2db34c",
+    "from": "8bdd8aef9e95875d0fd4a6fa8170548e17d5d01e27ec1c7f510c3a62634db42b",
+    "file": "845f97f797106c1ba906b3b66d7e8bfb86e3c0ce117bb123b03ae030b4d63017"
+  },
+  "sheets/garland-pose-male-loop.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "539566d053bc42bfafe52eedb25352e453d9c7795258fd2c51aae28449618fbc",
+    "file": "9f560b0500e32948f839a6208259c394932231d788b42cbe5a0655ee8d89d2ec"
+  },
+  "sheets/garland-pose-male.webp": {
+    "clip": "3f31e2d46c777af40443657026b740bd4b3d6d769b2f8197f384a19466db01eb",
+    "from": "6ffcc131b8788aa320137e5b4536106deebb1a524a23cc3f0f015228321a9913",
+    "file": "f8df4941c345a620ccdd823abbb2cb4ab518d3dd16e9c8ffbf73053319e4dcdc"
+  },
+  "sheets/garland-pose__modified-female-loop.webp": {
+    "clip": "69f00ed7de18ea32c7b80882f00960048e780167ff0f8194d45235835679733c",
+    "from": "984cf2b3811cd8272d85938f4a79f2078ced2beeb230d3addee69c26ed126d42",
+    "file": "6df232f9cb3ba94c8524b8cb1ebcf28de374fe3715ed5e9d1e1d70cd15c136c8"
+  },
+  "sheets/garland-pose__modified-female.webp": {
+    "clip": "69f00ed7de18ea32c7b80882f00960048e780167ff0f8194d45235835679733c",
+    "from": "2f8d2395ccab1b22fee48fd561f6c20130330c697fda6dc465226e293d475832",
+    "file": "5feae98b9b9312aed79529072705d7fc14030c0a3a1736bc22d71e85e553c2af"
+  },
+  "sheets/garland-pose__modified-male-loop.webp": {
+    "clip": "ddc7df6c3dca88ddd81e6010d662b33c1c5ac1fa94a41e3d3882b55b49e2e3f1",
+    "from": "98a210283fc1ff33c9d89829ef43aa4c8759da8e9c14761734bd32e5785d2b4c",
+    "file": "a270df045ce23b2f516069f5501916e1f5cdaf6081b68dabc70fd1e5cae1da52"
+  },
+  "sheets/garland-pose__modified-male.webp": {
+    "clip": "ddc7df6c3dca88ddd81e6010d662b33c1c5ac1fa94a41e3d3882b55b49e2e3f1",
+    "from": "3e2d631ca647024e99f1465c1686864de9d32fb168b228b857ad133d75ad775a",
+    "file": "9222c1c7689e7b0754d41f34f88647a55a836cd2aa9d694405cf9e992a2421a0"
+  },
+  "sheets/garland-pose__wrong__knees-slightly-inward-female-loop.webp": {
+    "clip": "6f8c312575e64424925f4faa52ee6e0a3cde93d3b41d0e6923189b4c0e28bf15",
+    "from": "195fd4e83786800683f86da8b7bfcfca5bba00ad46aeccaf9999daec5afa0931",
+    "file": "425a0948e6f40b2fb1dd413d9925b0b4a5de90d8684a47ba134a1d31aee05319"
+  },
+  "sheets/garland-pose__wrong__knees-slightly-inward-female.webp": {
+    "clip": "6f8c312575e64424925f4faa52ee6e0a3cde93d3b41d0e6923189b4c0e28bf15",
+    "from": "c1c20018ec9d5687fbfd2dd3fee62e8c3e8374b31755e92c99081adf79b300af",
+    "file": "4d5d611f41d30988a87f4ffbfb4eaea558121c7bfc7f76392d47d95b2f8edf03"
+  },
+  "sheets/garland-pose__wrong__knees-slightly-inward-male-loop.webp": {
+    "clip": "ee072edc8ba22bc2a0e4069f92cc7b1dcc57042eebc47fc4b093f4ffa0209f9d",
+    "from": "0e3565b026a64fc2abbf68f2b166975e754d89faa7daa6e0ccf09d3c62077d92",
+    "file": "ab219bd8791b8fae599dfce991489e109ec99b69f14a640036aeea7f9cfa7307"
+  },
+  "sheets/garland-pose__wrong__knees-slightly-inward-male.webp": {
+    "clip": "ee072edc8ba22bc2a0e4069f92cc7b1dcc57042eebc47fc4b093f4ffa0209f9d",
+    "from": "08d16c911c1e07e5b6888ef9ae357b338b29600477e927abc688a146904858d2",
+    "file": "61dfb0e8737854489573ffb75796397d091c39367c930e97f9a8fa65180acef2"
   },
   "sheets/half-forward-fold-female-loop.webp": {
     "clip": "39ae61f60d7941dd66b3f4f1817f3f3abe11f4a08039b18fd111c2f96e2cb6fc",
