@@ -873,6 +873,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
   const { knee, ankle } = legCentres(name);
   // A figure sits on the skin under the sitting bones, which moves with the pelvis and the thighs.
   const contact = { head: take(/^head$/), seat: take(/^(pelvis|thigh[LR])$/), pelvis: take(/^pelvis$/), back: take(/^chest$/) } as Record<Part, number[]>;
+  const tall = Math.max(...rest.map(([, y]) => y));
   for (const side of ["L", "R"] as const) {
     const foot = take(new RegExp(`^foot${side}$`));
     // How far each point is from the back of the heel to the tips of the toes, on the body at rest.
@@ -894,9 +895,8 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
     const upper = take(new RegExp(`^upper${side}$`));
     const top = Math.max(...upper.map((v) => rest[v]![1]));
-    contact[`upper${side}`] = upper.filter((v) => rest[v]![1] > top - 0.07 * Math.max(...rest.map(([, y]) => y)));
+    contact[`upper${side}`] = upper.filter((v) => rest[v]![1] > top - 0.07 * tall);
   }
-  const tall = Math.max(...rest.map(([, y]) => y));
   const some = (pattern: RegExp, step: number) => take(pattern, { step, onlyFirm: true });
   /** The skin around the top of an upper arm. */
   const shoulder = (side: 1 | -1) => {
