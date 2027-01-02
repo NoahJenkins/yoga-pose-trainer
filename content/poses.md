@@ -701,7 +701,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **easier**: `knees-to-chest`
 - **harder**: `locust-pose`
 - **keyframes**:
-  1. 2 s — Start: lying supine, both knees bent about 90–100°, feet flat and hip-width, heels about 20–30 cm from hips; arms beside torso, palms down; gaze toward ceiling.
+  1. 2 s — Start: lying supine, both knees bent, feet flat and hip-width, heels about 20–30 cm from hips; arms beside torso, palms down; gaze toward ceiling.
   2. 4 s — Entry (inhale): press through feet and lift pelvis about 10–15 cm from the mat; spine extends gently; knees stay directly above ankles.
   3. 6 s — Pose (continuous breathing): hold low bridge; weight on feet, upper back, and shoulders, with no added pressure on the neck; head stays centered.
   4. 4 s — Exit (exhale): lower the spine gradually from upper back to sacrum until the starting position is restored.

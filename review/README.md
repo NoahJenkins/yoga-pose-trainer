@@ -163,6 +163,12 @@ Signed off by Claude on January 2, 2027: Cobra Pose (Low), all forms, pictures, 
 - to bring the hands a little closer, because the elbows are 7–9 cm (male) and 9–10 cm (female) away from the trunk;
 - to end where the figure starts: the elbows differ by 1.4° there.
 
+Signed off by Claude on January 2, 2027: Bridge Pose (Low), all forms, pictures, and notes on both bodies, at commit 98bbef6. For its next change the reviewer asks
+
+- that `npm run check:clips` also measures an upper arm against the soft skin at the side of the trunk. It looks only at firm skin, and the man's left arm is about 5 cm in his side at a few points, where no view shows it;
+- that the man's blanket stays as low as it is, because a higher one would bend his neck more in the hold;
+- for a way down without the short pause halfway, if it is easy.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -389,3 +395,12 @@ ends the approval of its wrong forms and pictures.
    - The modification is the text's first one: the top of the chest rises by 4.6–5.1 cm. The second one is Sphinx Pose, which will have its own clip.
    - In the wrong form the chest is 2.8–5.4 cm higher, from its lower edge to its top, and the elbows are 20–23° straighter, at 106–119°. A higher chest alone hardly straightens them, because the shoulders also move back. So the shoulders go up to the ears by 5 cm too, against her cue "Keep shoulders down".
    - `npm run check:clips` now knows a figure that lies face down, and a prop that carries the body only before and after the hold (`around`).
+33. **Bridge Pose (Low):** the feet, the arms, the upper back, and the back of the head stay on the mat, and the pelvis lifts between them.
+   - The lowest skin of the pelvis comes up by 12.5 cm, and the text asks for 10–15 cm. In the modification it comes up by 7 cm, and the text asks for 5–10 cm.
+   - The text asked for knees bent about 90–100° at the start, with the heels 20–30 cm from the hips. Both do not go together: with the heels at 20 cm the knees are at about 48°, and at 90° the knees could not be above the ankles in the hold. So the angle left the text, and the distance and "knees directly above ankles" stayed. This is not safety wording.
+   - In the hold the knees are 2–3 cm short of the ankles, and 6–7 cm in the modification, because lower hips take the knees back.
+   - The neck bends by 14–17° in the hold, because the chest slopes up from the shoulders. In the modification it bends by 0–7°. The face looks straight up, within 4°. At the start and the end the head is tipped back by 21–23° (male) and 14–15° (female) and rests, with the hips down.
+   - The man has a folded blanket of 6.5 cm below his head, and the woman has none, because his back is thicker than his skull. The text has no blanket in this pose. A note next to his pose says so and that it may be left out. The note is not Wanda's text.
+   - On the way down the back is rounder, so that it comes to the mat from the top to the sacrum, as the text says. It takes 4.8 s and not 4 s, because the skin of the back slid on the mat at 4 s.
+   - The modification is the text's first one. The supported bridge with a block has no clip.
+   - In the first wrong form the head turns by 14° on the same support, and the text says about 15°. In the second one the knees go outward by 3.5 cm, and the feet stay.

@@ -89,6 +89,96 @@
     "from": "7a26a0508ac5eaab6464f6438f138089a15384d35ffa2c361e8420e41daf8ceb",
     "file": "45770e99cab053385db5736e8088131a5eb922eb710acf6593997aacd2695e86"
   },
+  "poses/bridge-pose/female/keyframe-1.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "dc5167b35449e90db8994bbf0790fe20a163cd89ad6525c1c2409e5bd006c22c",
+    "file": "19ec18ac2b0f6023bfdeed04f472eaeb4fb754ac783f9671a4fb0f9d8d9f91ea"
+  },
+  "poses/bridge-pose/female/keyframe-2.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "844dcdb33dcc76a507ce4f0c3b6b7c5de0f98d51bc328f9d4c4b361643fc3a27",
+    "file": "cbae78395d39e7c9cc03d59b6702fd167b60b15df7275a7992da6dc619583393"
+  },
+  "poses/bridge-pose/female/keyframe-3.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "36d8ca6e27a42f91f2d994783479fcbb59edd6753b24e89b22f64391aea633e9",
+    "file": "78eccef7d38f7ada9d980cbdfc0c00cf10338d5f9132e6e960e7866d891c6c66"
+  },
+  "poses/bridge-pose/female/keyframe-4.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "ec5b8cebcb66578abe2201aa480a9641ccd65102901fa7060b0deb0a793896c4",
+    "file": "18ff69732c169e89d611d19a9b7236fc39de306e3770ee46a5002c8d56eb0b1f"
+  },
+  "poses/bridge-pose/female/modification-1.webp": {
+    "clip": "77de89d532c226e3c173e096e69fc2f7064b1bff8f6382b079906b65022890f1",
+    "from": "be457382c7badf71d9eaa0c08fc36b8c8735004f3b4d4ee1d94133ac1a30755d",
+    "file": "e21bd203f8666eba00c74e19b08e3d4b4869ace0efcf6a44e087eeba2031d3b8"
+  },
+  "poses/bridge-pose/female/poster.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "36d8ca6e27a42f91f2d994783479fcbb59edd6753b24e89b22f64391aea633e9",
+    "file": "78eccef7d38f7ada9d980cbdfc0c00cf10338d5f9132e6e960e7866d891c6c66"
+  },
+  "poses/bridge-pose/female/thumbnail.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "eb7eb1a11b2dc91636ccba53905403d06b28fde737bbfef607bd313ab241580e",
+    "file": "fd063c1800d38277d86c908d4f23c3f8051285b275ab98d6a3c996653c7280cf"
+  },
+  "poses/bridge-pose/female/wrong-head-turned-slightly.webp": {
+    "clip": "feec7d65d9cfcaa5e5007186a2edfce535800bfc32f1780a298e8426b57691ac",
+    "from": "a377ad4a36a04f5873de7474204a81e113ed2144a05a005d6081b98025e382c4",
+    "file": "db0dfabd4dd5bf055cfb269ee1408b056dca286ef311adcfbaf652b2e13226b8"
+  },
+  "poses/bridge-pose/female/wrong-knees-slightly-apart.webp": {
+    "clip": "ea41365897061098281cf3b24670bb6b31ee433e981098d3ed6820c4857356e0",
+    "from": "15b777db2a7d073f1b17d3be8e9a51ae234c1fe9e3eb69b9d75c4114f7476508",
+    "file": "a0e577401e22754f183e1bf0cdf6b46c4d2e3c23a5a7527e721c624a5f8805d5"
+  },
+  "poses/bridge-pose/male/keyframe-1.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "a28bc57311631729cf5896a9e97871d87874004cfa52a19edad6aa58a6abef64",
+    "file": "cd98ebfd04d1ec7433a1945884bed59ddbcefa20c20cb5d82b7945a8cf9faf8a"
+  },
+  "poses/bridge-pose/male/keyframe-2.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "5e61883277086e863b361b824ad021ea1d15823aa201442e9537e6e7f4e474f6",
+    "file": "318363fd8340f0aed1b6049b146b4aba7a858019419ea7123253f2e4f2a55946"
+  },
+  "poses/bridge-pose/male/keyframe-3.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "df53f947f599a27081b745acefa9e44db20b5cf7a40709e0363d90ec992ecabf",
+    "file": "af87aa4bf4c5721a9ae185b33d5082f10d7764c6bc050e70b4f510851b577b21"
+  },
+  "poses/bridge-pose/male/keyframe-4.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "655c691a15249944d331e826515ab6ea09d73cf55c5f81e0bb5040ef175aa412",
+    "file": "b92c52227986710ea965e2eb6432bd04fa076c5267643812e2251ed647d39c4c"
+  },
+  "poses/bridge-pose/male/modification-1.webp": {
+    "clip": "21bab2b269b3ef1b8fe0a10f50c79172a3f0bb78f641774d0fdca379df9bb809",
+    "from": "4b3b22aa3ced183b5cd500a2b3388a865d8e53609ca9ccda856419690a0e910f",
+    "file": "a2313af3de0805629058caced5c85230891d7cfde85a40e1f46cdafc52b61501"
+  },
+  "poses/bridge-pose/male/poster.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "df53f947f599a27081b745acefa9e44db20b5cf7a40709e0363d90ec992ecabf",
+    "file": "af87aa4bf4c5721a9ae185b33d5082f10d7764c6bc050e70b4f510851b577b21"
+  },
+  "poses/bridge-pose/male/thumbnail.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "be3844c967b3a92c2c2c0d1f4c67cc7180b87dc3d7b7adf0a9ba2e4ffba15d35",
+    "file": "2583497b6a9968d7ba8bda437ec91a947e45ec3e8354a5c5ed793a2a82d96f4e"
+  },
+  "poses/bridge-pose/male/wrong-head-turned-slightly.webp": {
+    "clip": "3c922a25c5ab1597e79abf2e02bc3efad5458d9284d804a68bcc46ca4c53bb4b",
+    "from": "b5e2ccaf178c3b345d6292bcda99c0debd60fbf4ebeccd2df7bbb4fc888d431e",
+    "file": "b55f6b522b57ea3ac26c5f60e19c130592ea452b0a660b0b12de29516abed9e5"
+  },
+  "poses/bridge-pose/male/wrong-knees-slightly-apart.webp": {
+    "clip": "c69776f57c6b6ad5374add97a7b000364053efa4c14ce503d2b174e38e62352f",
+    "from": "433b38a12028033b5b5ff02f6789233624035e9eae284758d819b4f1054e2077",
+    "file": "32bcdf163dae370af7cacb4d11440acf750c374f1ebff2f6a6cb862fbcdb7d30"
+  },
   "poses/cat-cow/female/keyframe-1.webp": {
     "clip": "dec07183c1ed990a3bd1d8c020fbcdd9485d4aa772282b5a22effc84c42eac02",
     "from": "cd9098308a2add6144a9d405fec02f4c321a18b3dc8c01e1addc91a2c85bf95b",
@@ -2368,6 +2458,86 @@
     "clip": "b7c360c5d41ba03b3d8a7cf5e81a57a2fa025ae1e254c9562d90fe9aefc8dadc",
     "from": "98425f608d70f787b80cb914d844ed13370357787065ea6119d53f6553d7d6ee",
     "file": "fb6fba819458ea4b3af93ba4add8fe3deec4be9e34f47617c4dc6af79fde7a67"
+  },
+  "sheets/bridge-pose-female-loop.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "9d1326a05ffa502bf27479be2ad8eb34114660106faba11df0f96cb0909d2fc9",
+    "file": "1d248260f703a68ad2406f3e78935ba70305e4ddc72d289b8c311effdd1dabd7"
+  },
+  "sheets/bridge-pose-female.webp": {
+    "clip": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+    "from": "168b3cd40cdda378dedc6e91c184bb45a611ab959eaf16b0d3c2bcddcfd3473c",
+    "file": "5e871e75b4ff5c6a7d93c10b0f802d82309e52999a4123dc0b352aed58bc95d1"
+  },
+  "sheets/bridge-pose-male-loop.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "688c33b61ff6814b7fffad299dddc8c59d7f617fd368a2a35490edc9769cb24d",
+    "file": "965592a1cc11060a139743e2b82a1de0f76a3da7dd3719a31a70555f8918cfd3"
+  },
+  "sheets/bridge-pose-male.webp": {
+    "clip": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+    "from": "ae826ce027d74c507986b381a35a86975b1677da332de34c607695cb3dcc1c6f",
+    "file": "bc56825d233f1f7e30098c9ab0d13f068f3e8e29124fd6b3ac706e6086b1ceee"
+  },
+  "sheets/bridge-pose__modified-female-loop.webp": {
+    "clip": "77de89d532c226e3c173e096e69fc2f7064b1bff8f6382b079906b65022890f1",
+    "from": "3fed6d32f3ccafba5e0b09e250f5e9e4565996be9259b3d042081583353f6315",
+    "file": "9e8478e8d91ff039a05de07688d28b9f625909f38f39dc6bc0a125b0fcb03cd1"
+  },
+  "sheets/bridge-pose__modified-female.webp": {
+    "clip": "77de89d532c226e3c173e096e69fc2f7064b1bff8f6382b079906b65022890f1",
+    "from": "13da85f1af6e9eb2ca609fe5fd20e3248c9a23ae61c4c55d21ce8a99fadbaa6f",
+    "file": "4dbb8237788dc1d31d4cdae30e4679ac5d7e6bb03119333b67d3ec4adfd5db75"
+  },
+  "sheets/bridge-pose__modified-male-loop.webp": {
+    "clip": "21bab2b269b3ef1b8fe0a10f50c79172a3f0bb78f641774d0fdca379df9bb809",
+    "from": "c0688c9c6a05a6cb4d3e12ac82a35cd3c6801b5ca99242c727c66169f613597d",
+    "file": "f5ed0d89fa04236f4bc97b69f0bb28708841ee0b77f6ada3ed5455d8b2b472c5"
+  },
+  "sheets/bridge-pose__modified-male.webp": {
+    "clip": "21bab2b269b3ef1b8fe0a10f50c79172a3f0bb78f641774d0fdca379df9bb809",
+    "from": "c136487cc95c8f066479c3213a186aedb015d3ae3b7fad77e21bf8b63150f536",
+    "file": "a0d703356348bf739ab1226aaacf3f5853d023bb0ea49429e4fa5441586a57b9"
+  },
+  "sheets/bridge-pose__wrong__head-turned-slightly-female-loop.webp": {
+    "clip": "feec7d65d9cfcaa5e5007186a2edfce535800bfc32f1780a298e8426b57691ac",
+    "from": "f81f2e5e862db613e5ff2b32c044459c436471f4d9b12ea8997f225e034e2c29",
+    "file": "35fd9f7018eb28efb2ae4692e21d644930df1b86cc6c867577a63422fa14ded6"
+  },
+  "sheets/bridge-pose__wrong__head-turned-slightly-female.webp": {
+    "clip": "feec7d65d9cfcaa5e5007186a2edfce535800bfc32f1780a298e8426b57691ac",
+    "from": "c7fadf9920f0941ae4efd0267481632bbc2a95b5bcf3c2c05d2fc3d710324c62",
+    "file": "f66be68b9cc94098e8e9bde175d831f6de7096da4ee1102000a396b9e9d0ac28"
+  },
+  "sheets/bridge-pose__wrong__head-turned-slightly-male-loop.webp": {
+    "clip": "3c922a25c5ab1597e79abf2e02bc3efad5458d9284d804a68bcc46ca4c53bb4b",
+    "from": "2678369e19e123f0e1e43d8c77c801a0c124cc49e0d97a5cd8e161987e41cd9d",
+    "file": "4b2b8561eb34affcb82e730ef9601fe36db6149290871f5c9ed2e60893fca801"
+  },
+  "sheets/bridge-pose__wrong__head-turned-slightly-male.webp": {
+    "clip": "3c922a25c5ab1597e79abf2e02bc3efad5458d9284d804a68bcc46ca4c53bb4b",
+    "from": "8dab178f91ef7072687a65a61bce3638d7050b27832b93940e5b837c671c7977",
+    "file": "dbe75a3aa981a1891e911fae814022fd668c9ec0978ed4e1e7f6420aef019520"
+  },
+  "sheets/bridge-pose__wrong__knees-slightly-apart-female-loop.webp": {
+    "clip": "ea41365897061098281cf3b24670bb6b31ee433e981098d3ed6820c4857356e0",
+    "from": "8346b52d89a670dbdb6c72b8ec844897af8f012a367dc67c16c66c6646464b31",
+    "file": "139ecc3b7f1fcf90ab30cd103efffebbee8866b1f14eeddee735c6370c19f344"
+  },
+  "sheets/bridge-pose__wrong__knees-slightly-apart-female.webp": {
+    "clip": "ea41365897061098281cf3b24670bb6b31ee433e981098d3ed6820c4857356e0",
+    "from": "cf31d3a5b71426b4ff260ff1b5c4d57eb5553a0fe2fdb7dd06eac09a9376536d",
+    "file": "292e67520bd7fb20fbd91dffd5e92b47a8cdbf066608fd8d3830c5098d6e3c5c"
+  },
+  "sheets/bridge-pose__wrong__knees-slightly-apart-male-loop.webp": {
+    "clip": "c69776f57c6b6ad5374add97a7b000364053efa4c14ce503d2b174e38e62352f",
+    "from": "5d30ed0b99e81f6c3c88d3071c9ed26c69976a6b1308f36555fdeb6aec2675a5",
+    "file": "6e107c859c57850ce0ebe2dd9e5cef1782ca2898838efe18448603174168a0ac"
+  },
+  "sheets/bridge-pose__wrong__knees-slightly-apart-male.webp": {
+    "clip": "c69776f57c6b6ad5374add97a7b000364053efa4c14ce503d2b174e38e62352f",
+    "from": "5678623fcab165810e48f95d09f8213e31c6282a979f7ec699c606dff97b9126",
+    "file": "7bb15ed2ad95bb022f88a6f8009e5c67b4a58859418b52298f61c47a23337460"
   },
   "sheets/cat-cow-female-loop.webp": {
     "clip": "dec07183c1ed990a3bd1d8c020fbcdd9485d4aa772282b5a22effc84c42eac02",

@@ -34,6 +34,8 @@ interface Support {
   lunges?: true;
   /** The figure sits down with its trunk leaned forward, and gets up so. Then the undersides of the thighs rest a moment before the sitting bones, and the thighs of the squat turn outward. */
   sits?: true;
+  /** The pelvis lifts from the mat while the feet stand, so the skin between the buttocks has only the thighs near it, 16 cm away. */
+  lifts?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** The props carry the body only before and after the hold, such as the blanket under the forehead in Cobra. */
@@ -53,6 +55,8 @@ export const REQUIRED: Record<string, Support & {
   tabletop: { ends: pair("knee", "shin", "foot"), hold: pair("knee", "shin", "foot", "hand") },
   "thread-the-needle": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand"), "upperL", "head"], steps: [["hand"]], modified: { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand"), steps: [["hand"]] } },
   "puppy-pose": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand", "fore"), "head"], steps: [["hand"]] },
+  // The pelvis lifts between the feet and the upper back.
+  "bridge-pose": { ends: ["pelvis", "back", "head", ...pair("heel", "ball", "hand")], hold: ["back", "head", ...pair("heel", "ball", "hand")], lifts: true },
   // Lies face down. Its `back` is the front of its chest here, which comes up, as the forehead does.
   "cobra-pose": { ends: ["pelvis", "back", "head", ...pair("thigh", "foot", "hand")], hold: ["pelvis", ...pair("thigh", "foot", "hand")], around: true },
   "downward-facing-dog": {
@@ -213,6 +217,32 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "hipsAhead", from: -0.04, to: 0.02, text: "the hips stay above the knees, within a few centimetres" },
     { what: "spineTurn", from: 30, to: 45, text: "the upper back turns gently, by at most 45° from the pelvis" },
     { what: "neck", from: 0, to: 30, text: "the neck is strained only a little" },
+  ],
+  "bridge-pose": [
+    { what: "pelvisUp", from: 0.1, to: 0.15, text: "the pelvis lifts about 10–15 cm from the mat" },
+    { what: "kneeAhead", from: -0.06, to: 0.03, text: "the knees are above the ankles, within a few centimetres" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees are in line with the hips and feet" },
+    { what: "headTurned", from: 0, to: 2, text: "the head stays centered" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 20, text: "there is no pressure on the neck" },
+  ],
+  "bridge-pose__modified": [
+    { what: "pelvisUp", from: 0.05, to: 0.1, text: "the hips lift only 5–10 cm" },
+    { what: "kneeAhead", from: -0.08, to: 0.03, text: "the knees are above the ankles, within a few centimetres" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees are in line with the hips and feet" },
+    { what: "headTurned", from: 0, to: 2, text: "the head stays centered" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 20, text: "there is no pressure on the neck" },
+  ],
+  "bridge-pose__head-turned-slightly": [
+    { what: "headTurned", from: 13, to: 17, text: "the head turns about 15° to one side" },
+    { what: "pelvisUp", more: true, from: -0.005, to: 0.005, text: "the hips stay at the same height" },
+    { what: "kneesIn", from: -0.01, to: 0.01, text: "the knees are in line with the hips and feet" },
+  ],
+  "bridge-pose__knees-slightly-apart": [
+    { what: "kneesIn", more: true, from: -0.04, to: -0.03, text: "both knees go about 3–4 cm outward" },
+    { what: "pelvisUp", more: true, from: -0.005, to: 0.005, text: "the hips stay at the same height" },
+    { what: "headTurned", from: 0, to: 2, text: "the head stays centered" },
   ],
   "cobra-pose": [
     { what: "trunkUp", from: 15, to: 20, text: "the torso rises about 15–20° from the floor" },
@@ -710,7 +740,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "low-lunge__no-knee-padding": ["foot"], "puppy-pose__lower-back-slightly-sagging": ["head"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "bridge-pose__head-turned-slightly": ["head"], "low-lunge__no-knee-padding": ["foot"], "puppy-pose__lower-back-slightly-sagging": ["head"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -1465,7 +1495,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
-    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges || required.sits ? REACH_GROIN : REACH), groin, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges || required.sits || required.lifts ? REACH_GROIN : REACH), groin, frame);
     const hands = HAND_IN_BODY[approved] ?? inside.arms;
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, hands), deep(skin, foreR, solid, hands)), hands, frame);
     const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));

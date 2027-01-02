@@ -975,3 +975,19 @@ def cobra(f):
         return Clip([Moment(2, start), Moment(4, held)], 6, [Moment(2.8, near), Moment(1.2, start)], [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (9, 'inhale'), (12, 'exhale')],
                     props=[('blanket', props.blanket(0, brow + .06, .30, .17, 0, FOREHEAD))], note=COBRA_NOTE, camera=(70, 12))
     return {'': lift(16), '__modified': lift(6), '__wrong__elbows-too-far-straightened': lift(22.5, .042)}      # the trunk comes up by 3–5 cm more, and that alone hardly straightens the elbows: the shoulders do the rest
+
+
+# --- Bridge
+
+@pose('bridge-pose', modification=0, rig='palm-bend-spine-hips')
+def bridge(f):
+    """The feet, the arms, the upper back, and the back of the head stay, and the pelvis lifts between them. The chest slopes then, so the head needs a lower blanket than in the other poses on the back, or none."""
+    male = f.arm > .50; pillow = .065 if male else 0.; start, _ = supine(f)
+    start = start.but(back=(0, pillow), feet={k: replace(foot, z=.51 if male else .47, knee=(0, 1, .3)) for k, foot in start.feet.items()}, hands={k: replace(hand, el=(1, -.37, 0)) for k, hand in start.hands.items()})
+    neck = solve(f, start, start)[1]['neck'][2] / f.S; start = start.but(up=(0., neck))
+    def lift(high, **more):
+        """The skin of the pelvis comes up by `high` metres. On the way down the back gets round, so that it comes to the mat from the top to the sacrum."""
+        up = start.but(up=(high, neck + .005), bend=-5, **more); down = start.but(up=(.5 * high, neck), bend=3)
+        return Clip([Moment(2, start), Moment(4, up)], 6, [Moment(2.8, down), Moment(2, start)], [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (9, 'inhale'), (12, 'exhale')],
+                    props=[('blanket', props.blanket(0, neck * f.S - .17, .36, .25, 0, pillow))] if male else [], camera=(68, 14), soft_hips=True, note='A thin folded blanket under your head, about 6 cm high, keeps your face level. Leave it out if your head rests well on the mat.' if male else None)
+    return {'': lift(.125), '__modified': lift(.07), '__wrong__head-turned-slightly': lift(.125, look=15), '__wrong__knees-slightly-apart': lift(.125, knees_in=dict(L=-.035, R=-.035))}

@@ -169,7 +169,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'cobra-pose': ('elbow', 'knee', 'trunkUp', 'wrist'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'spineTurn', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'cobra-pose': ('elbow', 'knee', 'trunkUp', 'wrist'), 'bridge-pose': ('pelvisUp', 'kneeAhead', 'kneesIn', 'headTurned', 'face', 'elbow'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'spineTurn', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'low-lunge': ('bentKnee', 'kneeAhead', 'kneeIn', 'straightKnee', 'backHip', 'longElbow'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
@@ -269,6 +269,8 @@ def measured(motion, id):
         hollow=lambda: span([hollow(b.rig, M) for M in motion.M[E:H + 1:15]], 4),
         handsAhead=lambda: span([(w['wrist' + k] - w['shoulder' + k])[2] for w in held for k in 'LR'], 4), bellyHeight=lambda: span([low(M) for low in [belly(b)] for M in motion.M[E:H + 1]], 4),
         hipsAhead=lambda: span([(w['hip' + k] - w['knee' + k])[2] for w in held for k in 'LR'], 4), handsWalk=lambda: span([(w['wrist' + k] - motion.W[0]['wrist' + k])[2] for w in held for k in 'LR'], 4),
+        pelvisUp=lambda: span([low(M) - low(motion.M[0]) for low in [lambda M: b.back_skin['pelvis'](M)[:, 1].min()] for M in motion.M[E:H + 1]], 4),      # of a figure on its back
+        headTurned=lambda: span([abs(np.degrees(np.arctan2(H[0, 2], H[1, 2]))) for H in heads], 1),      # the face of a figure on its back, from straight up to a side
         trunkUp=lambda: span([angles(w)['trunk'] - angles(motion.W[0])['trunk'] for w in held], 1),      # how much steeper the trunk is than in the first frame
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
