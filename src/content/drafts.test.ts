@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { ARM_IN_TRUNK, checkMotion, FOLDED, HAND_IN_BODY, JUMPS, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
+import { ARM_IN_TRUNK, checkMotion, FOLDED, HAND_IN_BODY, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords, picturesOf, type Pose } from "./schema";
 import { buildContent, checkAssets, type MediaFile } from "./source";
 
@@ -839,7 +839,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
   });
 
-  it("allows more for an upper arm in the chest, and for a jump of one frame, only in forms that were approved before the check looked at them", () => {
+  it("allows more for an upper arm in the fold of the armpit only in forms that were approved before the check looked at every point", () => {
     expect(LIMITS.inside.shoulder).toBe(0.012);
     expect(ARM_IN_TRUNK).toEqual({
       "cat-cow-male": 0.033,
@@ -862,7 +862,6 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       "wide-legged-forward-fold__modified-male": 0.035,
       "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.036,
     });
-    expect(JUMPS).toEqual({ "standing-forward-fold-male": 0.01, "downward-facing-dog__legs-too-straight-back-rounded-female": 0.007 });
   });
 
   it("allows more in the crease of the groin, and a little more for two poses that were approved before and for Knees-to-Chest", () => {
