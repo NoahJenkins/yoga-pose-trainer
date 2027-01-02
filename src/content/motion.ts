@@ -10,8 +10,8 @@ import type { ClipRecord } from "./schema.ts";
 
 type Side = "L" | "R";
 /** `foot` is any part of a foot, such as its top when the figure kneels. A foot that stands has a `heel` and a `ball`.
- * `knee` is only the skin around the kneecap, `shin` the middle 60% between the knee and the ankle, and `thigh` rests on a block. `fore` is a forearm. */
-type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "thigh" | "hand" | "fore";
+ * `knee` is only the skin around the kneecap, `shin` the middle 60% between the knee and the ankle, and `thigh` rests on a block. `fore` is a forearm, and `upper` the skin around a shoulder joint, for a figure that rests on the side of its shoulder. */
+type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "thigh" | "hand" | "fore" | "upper";
 /** A figure on its back rests on its `pelvis` and its `back`, which is the skin around the shoulder blades. A figure that sits rests on its `seat`. */
 type Part = `${Limb}${Side}` | "head" | "seat" | "pelvis" | "back";
 const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, `${name}R`]);
@@ -49,6 +49,7 @@ export const REQUIRED: Record<string, Support & {
   "childs-pose": { ends: pair("knee", "shin", "foot"), hold: [...pair("knee", "shin", "foot", "hand"), "head"] },
   "cat-cow": { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand") },
   tabletop: { ends: pair("knee", "shin", "foot"), hold: pair("knee", "shin", "foot", "hand") },
+  "thread-the-needle": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand"), "upperL", "head"], steps: [["hand"]], modified: { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand"), steps: [["hand"]] } },
   "puppy-pose": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand", "fore"), "head"], steps: [["hand"]] },
   "downward-facing-dog": {
     ends: pair("knee", "shin", "foot", "hand"),
@@ -189,6 +190,23 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "rounded", from: -0.035, to: 0.01, text: "the back is flat, with no more than its natural hollow" },
     { what: "chest", from: 0, to: 12, text: "the torso is parallel to the floor" },
     { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "thread-the-needle": [
+    { what: "hipsAhead", from: -0.02, to: 0.055, text: "the hips stay above the knees, within about 5 cm" },
+    { what: "chestAside", from: 60, to: 85, text: "the chest turns to the side, and not past it" },
+    { what: "shoulderUnder", from: 0.1, to: 0.22, text: "the lower shoulder is down on its blanket" },
+    { what: "armBelow", from: 0.05, to: 0.35, text: "the threaded arm lies below the other one" },
+    { what: "neck", from: 0, to: 20, text: "the neck is not forced" },
+  ],
+  "thread-the-needle__modified": [
+    { what: "hipsAhead", from: -0.02, to: 0.055, text: "the hips stay above the knees, within about 5 cm" },
+    { what: "chestAside", from: 15, to: 50, text: "the chest turns less than in the full form" },
+    { what: "shoulderUnder", from: 0.24, to: 0.4, text: "the lower shoulder stays up" },
+    { what: "neck", from: 0, to: 20, text: "the neck is not forced" },
+  ],
+  "thread-the-needle__head-support-removed": [
+    { what: "hipsAhead", from: -0.02, to: 0.055, text: "the hips stay above the knees, within about 5 cm" },
+    { what: "neck", from: 0, to: 30, text: "the neck is strained only a little" },
   ],
   "puppy-pose": [
     { what: "hipsAhead", from: -0.02, to: 0.02, text: "the hips are over the knees" },
@@ -714,6 +732,10 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   "savasana__tense-shoulders": [
     { from: 0.02, to: 0.03, text: "the shoulders rise by about 2–3 cm toward the ears", by: (before, now, { shoulders }) => -shift(before, now, shoulders, 2) },
   ],
+  "thread-the-needle__head-support-removed": [
+    { from: 0.03, to: 0.05, text: "the head sinks by about 3–5 cm", by: (before, now, { head }) => -shift(before, now, head, 1) },
+    { from: 0.03, to: 0.05, text: "the lower shoulder sinks by about 3–5 cm", by: (before, now, { shoulder }) => -shift(before, now, shoulder.L, 1) },
+  ],
   "supine-twist__opposite-shoulder-lifting": [
     { from: 0.02, to: 0.03, text: "the left shoulder lifts by about 2–3 cm", by: (before, now, { shoulder }) => shift(before, now, shoulder.L, 1) },
     { from: -0.005, to: 0.005, text: "the right shoulder stays on the mat", by: (before, now, { shoulder }) => shift(before, now, shoulder.R, 1) },
@@ -870,6 +892,9 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     contact[`thigh${side}`] = take(new RegExp(`^thigh${side}$`));
     contact[`fore${side}`] = take(new RegExp(`^fore\\d?${side}$`));
     contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
+    const upper = take(new RegExp(`^upper${side}$`));
+    const top = Math.max(...upper.map((v) => rest[v]![1]));
+    contact[`upper${side}`] = upper.filter((v) => rest[v]![1] > top - 0.07 * Math.max(...rest.map(([, y]) => y)));
   }
   const tall = Math.max(...rest.map(([, y]) => y));
   const some = (pattern: RegExp, step: number) => take(pattern, { step, onlyFirm: true });
@@ -1356,7 +1381,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       const nearest = closest(box, points);
       note("the body goes into a prop", -nearest, LIMITS.prop, frame);
       for (const [part, list] of nearest < 0 ? Object.entries(parts.free) : []) {
-        const rests = active.some(([name, kind, height]) => (name === part || (part === "forearm" && name.startsWith("fore"))) && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
+        const rests = active.some(([name, kind, height]) => (name === part || (part === "forearm" && name.startsWith("fore")) || (part === "arms" && name.startsWith("upper"))) && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
         if (rests) continue;
         const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
         note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);

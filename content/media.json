@@ -679,7 +679,21 @@
       }
     },
     "legs-up-the-wall__hips-moved-toward-wall": { "region": "hips" },
-    "thread-the-needle__head-support-removed": { "region": "neck" },
+    "thread-the-needle__head-support-removed": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/thread-the-needle/male/wrong-head-support-removed.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/thread-the-needle__wrong__head-support-removed-male.bin",
+        "contentHash": "ab94186669258a34ee6440a191d36fd87a42ea35e425482104e647c8a4c10b2f"
+      },
+      "female": {
+        "stillUrl": "/poses/thread-the-needle/female/wrong-head-support-removed.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/thread-the-needle__wrong__head-support-removed-female.bin",
+        "contentHash": "96ee1e0635ddd7b8a1eac0c2e54da0efdbeb214ee05f45e8b4f57606420ab98b"
+      }
+    },
     "puppy-pose__lower-back-slightly-sagging": {
       "region": "back",
       "male": {
@@ -4016,6 +4030,176 @@
               "bolster"
             ],
             "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead."
+          }
+        ]
+      }
+    },
+    "thread-the-needle": {
+      "male": {
+        "posterUrl": "/poses/thread-the-needle/male/poster.webp",
+        "thumbnailUrl": "/poses/thread-the-needle/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/thread-the-needle/male/keyframe-1.webp",
+          "/poses/thread-the-needle/male/keyframe-2.webp",
+          "/poses/thread-the-needle/male/keyframe-3.webp",
+          "/poses/thread-the-needle/male/keyframe-4.webp",
+          "/poses/thread-the-needle/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/thread-the-needle-male.bin",
+        "contentHash": "bf4da4a237049306e2102da9a1004fd4136dffb69b13efec1aa3979da5309b1d",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "bolster",
+          "blanket"
+        ],
+        "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 10 cm high: lay one just behind your hands, where your shoulder comes down, and one between your fingertips for the side of your head.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/thread-the-needle__left-male.bin",
+          "contentHash": "0f810182f147e1783dfd302f61d7d905f1da904786c6b54ab5986483fff2cc48",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 630
+            }
+          },
+          "props": [
+            "bolster",
+            "blanket"
+          ],
+          "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 10 cm high: lay one just behind your hands, where your shoulder comes down, and one between your fingertips for the side of your head."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/thread-the-needle/male/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/thread-the-needle__modified-male.bin",
+            "contentHash": "3312f70edd32d8a78a3cba37b6578048d76f89858f25e76f082111266d450cf2",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Fold a thin blanket under your knees and shins. Rest the back of your hand on the floor on the other side, and keep your shoulder and your head up."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/thread-the-needle/female/poster.webp",
+        "thumbnailUrl": "/poses/thread-the-needle/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/thread-the-needle/female/keyframe-1.webp",
+          "/poses/thread-the-needle/female/keyframe-2.webp",
+          "/poses/thread-the-needle/female/keyframe-3.webp",
+          "/poses/thread-the-needle/female/keyframe-4.webp",
+          "/poses/thread-the-needle/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/thread-the-needle-female.bin",
+        "contentHash": "4dc354cd6319ea8239827906fc85039d0a8fcebdab676d529ddb433c18fbedab",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "bolster",
+          "blanket"
+        ],
+        "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 10 cm high: lay one just behind your hands, where your shoulder comes down, and one between your fingertips for the side of your head.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/thread-the-needle__left-female.bin",
+          "contentHash": "ebcca128c19bd04daa14a60e66df0ce0be6e38178bc7dd64a74a9f5735f7f77d",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 630
+            }
+          },
+          "props": [
+            "bolster",
+            "blanket"
+          ],
+          "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 10 cm high: lay one just behind your hands, where your shoulder comes down, and one between your fingertips for the side of your head."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/thread-the-needle/female/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/thread-the-needle__modified-female.bin",
+            "contentHash": "307d6da961e261e288f5f342de7a82cc72fd5dbd077ed47878092e65421980a4",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 239
+              },
+              "hold": {
+                "startFrame": 240,
+                "endFrame": 480
+              },
+              "exit": {
+                "startFrame": 481,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Fold a thin blanket under your knees and shins. Rest the back of your hand on the floor on the other side, and keep your shoulder and your head up."
           }
         ]
       }

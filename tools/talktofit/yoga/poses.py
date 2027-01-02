@@ -285,6 +285,57 @@ def tabletop_pose(f):
     }
 
 
+# --- Thread the Needle
+
+def deltoid(f, M, w, k='L'):
+    """The skin around a shoulder joint."""
+    skin = f.rig.pose(M)[f.rig.weight.argmax(1) == f.rig.joints.index('upper' + k)]; return skin[np.linalg.norm(skin - w['shoulder' + k], axis=1) < .095 * f.S]
+
+ACROSS = Free((-.14, .5, 1), (1, .45, 0), 66, 60, chest=True)      # the arm hangs from the turned chest, with the hand below the breastbone
+GLIDE = Free((-.23, .32, 1), (1, .5, 0), 30, 22, chest=True)       # the same arm, farther to the left, with the palm up
+
+def threaded(f, table, top, out=.40, twist=66, side=8, look=8):
+    """The right arm lies below the left one, and the right shoulder and the side of the head rest at the height `top`. The chest turns to the left, and the neck bends to the side until both of them rest.
+    The left hand stands `out` from the middle so that the head has room beside it. The pelvis turns a little to the right and the hips go 3 cm forward, so that the head comes down ahead of the thumbs and between the fingers of hands and knees. It does not shift to the side, because the shins would roll. `L` is the right side of the figure."""
+    hands = dict(L=Palm(.47, .25, inward=100, up=20, clear=.06, el=(0, .2, -1)), R=replace(table.hands['R'], x=out, z=table.hands['R'].z + .06, inward=-60, el=(1, 0, -.2))); a, b = -45., 45.
+    for _ in range(14):
+        tilt = (a + b) / 2; key = found(f, table.but(hands=hands, turn=-12, twist=twist, side=side, look=look, tilt=tilt, bend=28, nod=0, lean=118, hips=(0, .5, .03), forehead=top, shoulders=dict(L=(-.01, 0, .03), R=(0, 0, .03)), rests=dict(upperL=top), breath=(-.3, .2)))
+        M, w = solve(f, key, key); a, b = (a, tilt) if deltoid(f, M, w)[:, 1].min() > top else (tilt, b)
+    return key
+
+def two_blankets(f, low, high, sd=1):
+    """One folded blanket behind the hands for the shoulder, and one ahead of the thumbs and between the fingers for the head. In hands and knees no single one has room for both between the hands. `sd` -1 is for the other side."""
+    male = f.arm > .50
+    return [*props.blanket(sd * -.145, .295, .29, .17, low, high), *props.blanket(0, .755 if male else .735, .34 if male else .25, .24, low, high)]
+
+NEEDLE_NOTE = 'Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 10 cm high: lay one just behind your hands, where your shoulder comes down, and one between your fingertips for the side of your head.'
+
+@pose('thread-the-needle', modification=1, rig='palm-bend-spine-hips')
+def thread_the_needle(f):
+    table = shins_down(f, fours(f, y=PAD, hands=beside(f) + .012, forward=-.01, elbow=158, bend=35), drop=PAD); table = table.but(hands=dict(L=replace(table.hands['L'], clear=.19), R=replace(table.hands['R'], clear=.07)))
+    def thread(top=.10, side=lambda key: key, above=False, **more):
+        """The arm goes below the other one only after the chest has turned, so that it stays clear of the ribs. With `above`, the shoulder and the head stay up, without blankets for them."""
+        held = threaded(f, table, .10); wide = table.but(hands={**table.hands, 'R': held.hands['R']})
+        part = lambda x, lean, hand, rest=held: wide.but(**{n: lerp(getattr(wide, n), getattr(rest, n), x) for n in ('turn', 'twist', 'side', 'look', 'tilt', 'bend')}, hips=tuple(lerp(np.array(wide.hips), np.array(rest.hips), x)), nod=0, lean=lean, hands={**held.hands, 'L': hand})
+        over = lambda x, hand: fit(f, lambda lean: part(x, lean, hand), (table.lean + 8,), {'elbowR': 162})      # the chest comes down as it turns, or the left arm would not reach the floor
+        across = over(.4, ACROSS); first = [Moment(2, table), Moment(.9, wide), Moment(1.95, across)]; last = [Moment(1.9, wide), Moment(1, table)]
+        if above:
+            forward = dict(L=(0, .02, .045), R=(0, 0, 0))      # the right shoulder reaches forward, or the arm would press into the chest, which turns less here
+            held = fit(f, lambda lean, x: part(.6, lean, replace(held.hands['L'], x=x, z=.42)).but(shoulders=forward), (table.lean + 10, .36), {'elbowL': 160, 'elbowR': 160}).but(breath=(-.3, .2)); under = []
+            glide = over(.55, GLIDE).but(shoulders={k: tuple(.7 * v for v in at) for k, at in forward.items()})
+        else:
+            held = threaded(f, table, top); glide = over(.5, GLIDE)
+            under = [('bolster', [*two_blankets(f, .065, top, sd=1 if side is not mirrored else -1), *two_blankets(f, 0, .065, sd=1 if side is not mirrored else -1)][0 if top > .065 else 2:])]      # the upper layers first, because the wrong form is without them
+        moments = [*first, Moment(1.15, glide), Moment(2, held)], [Moment(1.2, glide), Moment(.9, across), *last]
+        enter, leave = ([Moment(m.seconds, side(m.key)) for m in some] for some in moments)
+        return Clip(enter, 8, leave, [(0, 'inhale'), (2, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale')], props=[*under, ('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD))], soft_hips=True, **dict(dict(camera=(62, 14), note=NEEDLE_NOTE), **more))
+    return {
+        '': thread(), '__left': thread(side=mirrored, camera=(-62, 14)),
+        '__modified': thread(above=True, note='Fold a thin blanket under your knees and shins. Rest the back of your hand on the floor on the other side, and keep your shoulder and your head up.'),
+        '__wrong__head-support-removed': thread(top=.065, bare=2),
+    }
+
+
 # --- Puppy Pose
 
 PUPPY_NOTE = 'Fold a thick blanket, about 6 cm high, under your knees and shins. Lay the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.'

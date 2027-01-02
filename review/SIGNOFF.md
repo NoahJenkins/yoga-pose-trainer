@@ -279,6 +279,19 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
 | Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |
 
+## Thread the Needle
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/thread-the-needle-male.webp), [loop](sheets/thread-the-needle-male-loop.webp) | pending-review | `f50c5b5a84c1` |
+| Correct form, left side | male | [sheet](sheets/thread-the-needle__left-male.webp), [loop](sheets/thread-the-needle__left-male-loop.webp) | pending-review | `59e072982b14` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | male | [sheet](sheets/thread-the-needle__modified-male.webp), [loop](sheets/thread-the-needle__modified-male-loop.webp) | pending-review | `975319a855ab` |
+| Don't do this — wrong form: Head support removed | male | [sheet](sheets/thread-the-needle__wrong__head-support-removed-male.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-male-loop.webp) | pending-review | `c0f4ce6f1df0` |
+| Correct form | female | [sheet](sheets/thread-the-needle-female.webp), [loop](sheets/thread-the-needle-female-loop.webp) | pending-review | `fb274657ef6a` |
+| Correct form, left side | female | [sheet](sheets/thread-the-needle__left-female.webp), [loop](sheets/thread-the-needle__left-female-loop.webp) | pending-review | `4299664009a8` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | female | [sheet](sheets/thread-the-needle__modified-female.webp), [loop](sheets/thread-the-needle__modified-female-loop.webp) | pending-review | `1ca3f1eb935b` |
+| Don't do this — wrong form: Head support removed | female | [sheet](sheets/thread-the-needle__wrong__head-support-removed-female.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-female-loop.webp) | pending-review | `cb3fc4fda746` |
+
 ## Puppy Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
