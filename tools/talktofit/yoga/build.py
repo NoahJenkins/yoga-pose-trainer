@@ -169,7 +169,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('trunkDown', 'hipsAhead', 'bellyHeight', 'handsWalk'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'low-lunge': ('bentKnee', 'kneeAhead', 'kneeIn', 'straightKnee', 'backHip', 'longElbow'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
@@ -268,6 +268,7 @@ def measured(motion, id):
         rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
         hollow=lambda: span([hollow(b.rig, M) for M in motion.M[E:H + 1:15]], 4),
         handsAhead=lambda: span([(w['wrist' + k] - w['shoulder' + k])[2] for w in held for k in 'LR'], 4), bellyHeight=lambda: span([low(M) for low in [belly(b)] for M in motion.M[E:H + 1]], 4),
+        hipsAhead=lambda: span([(w['hip' + k] - w['knee' + k])[2] for w in held for k in 'LR'], 4), handsWalk=lambda: span([(w['wrist' + k] - motion.W[0]['wrist' + k])[2] for w in held for k in 'LR'], 4),
         headToArms=lambda: span([to_arms(w, H) for w, H in zip(held, heads)], 1), round=lambda: span([tilt(w['pelvis'], w['chest']) for w in held], 1),
         ahead=lambda: span([(w['shoulderL'] + w['shoulderR'])[2] / 2 for w in held], 4), stance=lambda: span([np.linalg.norm(flat(w['ankleL'] - w['ankleR'])) for w in held], 4),
         kneeAhead=lambda: span([knee(w, k, 0) for w, k in zip(held, front)], 4), kneeIn=lambda: span([knee(w, k, 1) for w, k in zip(held, front)], 4),

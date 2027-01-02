@@ -5,7 +5,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 """
 from functools import cache
 import props
-from engine import OTHER, Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnLeg, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace, pitch, roll, yaw
+from engine import OTHER, Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnLeg, OnWall, Palm, Rounded, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace, pitch, roll, yaw
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -150,11 +150,11 @@ def standing_forward_fold(f):
 
 # --- Hands and knees
 
-def fours(f, apart=.10, y=0, hands=.165, forward=-.015, elbow=158, bend=0, blocks=0):
+def fours(f, apart=.10, y=0, hands=.165, forward=-.015, elbow=158, bend=0, blocks=0, start=84):
     """Wrists under the shoulders, knees under the hips, and the back as flat as the length of the arms allows."""
     make = lambda lean, z: Key(feet=both(lambda sd: Kneel(sd * apart, 0, y=y)), hands=both(lambda sd: Palm(sd * hands, z, y=blocks)), hips=(0, .5, 0),
                                lean=lean, bend=bend, nod=5, shoulders=both(lambda sd: (0, 0, forward)))
-    return fit(f, make, (84, .5), {'elbowL': elbow, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0})
+    return fit(f, make, (start, .5), {'elbowL': elbow, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0})
 
 
 # --- Child's Pose
@@ -287,34 +287,43 @@ def tabletop_pose(f):
 
 # --- Puppy Pose
 
-PUPPY_NOTE = 'Fold a blanket under your knees and shins. Put the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.'
+PUPPY_NOTE = 'Fold a thick blanket, about 6 cm high, under your knees and shins. Lay the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.'
+KNEES = .06      # the folded blanket under the knees and shins. It lets the trunk slope more than a thin one, with the same neck
 
-def puppy(f, far=.30, out=.03, top=.10, under=0, bend=0, nod=-18, sag=0, prop=None, note=PUPPY_NOTE, **more):
+def puppy(f, far=.30, out=.03, top=.10, under=0, bend=None, nod=-18, sag=0, prop=None, note=PUPPY_NOTE, **more):
     """From hands and knees the hands walk forward, one after the other, while the hips stay over the knees. Then the chest comes down between the arms until the forearms rest at the height `under` and the forehead at `top`.
-    `far` is how far the hands walk, and `sag` how much lower the belly is than in the correct form. A thick pad below the knees lets the trunk slope more, with the same neck."""
-    skin, own, names = f.rig.pose, f.rig.weight.argmax(1), f.rig.joints; fore = np.isin(own, [i for i, j in enumerate(names) if j.startswith('fore')]); h = beside(f)
-    hand = lambda sd, at, x=0: Palm(sd * (h + x), at, y=under, el=(.6, -1, -.3))
-    table = shins_down(f, fours(f, y=PAD, hands=h, forward=-.01, elbow=165, bend=35, blocks=under), drop=PAD); z = table.hands['L'].z; table = table.but(hands=both(lambda sd: hand(sd, z)))
-    def rest(bend):
-        """The shoulders come down until the forearms touch."""
-        down = 0.
-        for _ in range(20):
-            key = found(f, table.but(hands=both(lambda sd: hand(sd, z + far, out)), bend=bend, nod=nod, forehead=top, lean=120, shoulders=both(lambda sd: (0, .5 * down, down)), rests=dict(foreL=under, foreR=under), breath=(-.5, .3)))
-            M = solve(f, key, key)[0]; low = skin(M)[fore][:, 1].min() - under + .002
-            if abs(low) < .0005: break
-            down += .8 * low
-        return key, belly(f)(M)
-    held, high = rest(bend)
+    `far` is how far the hands walk, and `sag` how much lower the belly is than in the correct form. The back is as long as on hands and knees: with more of a hollow, the belly goes into the thighs."""
+    bend = bend or (38 if f.arm > .50 else 30)
+    own, names = f.rig.weight.argmax(1), f.rig.joints; fore = Rounded(f.rig, np.flatnonzero(np.isin(own, [i for i, j in enumerate(names) if j.startswith('fore')])))
+    h = beside(f) + (.005 if f.arm > .50 else .037)      # the thumbs stay beside the block
+    hand = lambda sd, at, x=0: Palm(sd * (h + x), at, y=under, el=(.6, -1, -.3), around=.03, clear=.05)
+    table = shins_down(f, fours(f, .17, y=KNEES, hands=h, forward=-.01, elbow=158, bend=35, blocks=under, start=60 if under else 84), drop=KNEES); z = table.hands['L'].z; table = table.but(hands=both(lambda sd: hand(sd, z)))
+    def rest(bend, correct=None):
+        """The shoulders come down until the forearms touch. A sagging back pushes the head forward: half of that goes into the hips, and the head moves by the rest. `correct` is the skin of the head in the correct form."""
+        down = along = 0.
+        for _ in range(30):
+            key = found(f, table.but(hands=both(lambda sd: hand(sd, z + far, out)), bend=bend, nod=nod, forehead=top, lean=120, shoulders=both(lambda sd: (0, .5 * down, down)), hips=(0, table.hips[1], along), rests=dict(foreL=under, foreR=under), breath=(-.2, .12)))
+            M = solve(f, key, key)[0]; low = fore(M)[:, 1].min() - under; head = f.head_skin(M); off = 0 if correct is None else (correct - head)[correct[:, 1] < top + .006][:, 2].mean() - along
+            if max(abs(low), abs(off)) < .0005: break
+            down += .8 * low; along += .4 * off
+        return key, belly(f)(M), head
+    held, high, correct = rest(bend)
     if sag:
         a, b = bend - 45., bend
-        for _ in range(12): mid = (a + b) / 2; held, now = rest(mid); a, b = (mid, b) if high - now > sag else (a, mid)
-    walk = lambda left, right, elbow: fit(f, lambda lean: table.but(hands=dict(L=hand(-1, z + left, left / far * out), R=hand(1, z + right, right / far * out)), lean=lean, bend=20 + bend / 2, nod=-4), (table.lean + (12 if left + right < far else 28),), {(lambda w: max(angles(w)['elbowL'], angles(w)['elbowR'])): elbow})      # the chest sinks as far as the straighter arm needs, so that it does not pull the hips forward
+        for _ in range(12): mid = (a + b) / 2; held, now, _ = rest(mid, correct); a, b = (mid, b) if high - now > sag else (a, mid)
+    def walk(left, right, elbow):
+        """The chest sinks as far as the straighter arm needs for its `elbow`, so that it does not pull the hips forward."""
+        low, high = table.lean, table.lean + 50
+        for _ in range(14):
+            lean = (low + high) / 2; key = table.but(hands=dict(L=hand(-1, z + left, left / far * out), R=hand(1, z + right, right / far * out)), lean=lean, bend=35, nod=-4); a = angles(solve(f, key, key)[1])
+            low, high = (lean, high) if max(a['elbowL'], a['elbowR']) > elbow else (low, lean)
+        return key
     steps = [walk(far / 2, 0, 160), walk(far / 2, far, 158), walk(far, far, 156)]
-    return Clip([Moment(2, table), Moment(1.2, steps[0]), Moment(1.5, steps[1]), Moment(1.3, steps[2]), Moment(3, held)], 8, [Moment(1.6, steps[2]), Moment(1.1, steps[1]), Moment(1.3, steps[0]), Moment(1, table)],
-                [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (7, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=[('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD)), prop(f, held)], note=note, camera=(62, 12), **more)
+    return Clip([Moment(2, table), Moment(1.2, steps[0]), Moment(1.5, steps[1]), Moment(1.3, steps[2]), Moment(3, held)], 8, [Moment(1.2, steps[2]), Moment(1.1, steps[1]), Moment(1.6, steps[0]), Moment(1.1, table)],
+                [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (7, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=[('blanket', props.blanket(0, -.085 * f.S, .55, .53 * f.S, 0, KNEES)), prop(f, held)], note=note, camera=(62, 12), soft_hips=True, **more)
 
 def under_forehead(f, key):
-    M = solve(f, key, key)[0]; skin = f.head_skin(M); return 'block', props.block(0, skin[skin[:, 1] < key.forehead + .006][:, 2].mean(), key.forehead)
+    M = solve(f, key, key)[0]; skin = f.head_skin(M); return 'block', props.block(0, skin[skin[:, 1] < key.forehead + .006][:, 2].mean(), key.forehead, turned=True)      # its narrow side leaves the hands room
 
 CUSHION = .12      # a firm cushion, 70 x 50 cm, that carries the hands, the forearms, and the forehead
 
@@ -322,10 +331,10 @@ def cushion_for_arms(f, key):
     M, w = solve(f, key, key); own = f.rig.weight.argmax(1); arm = f.rig.pose(M)[np.isin(own, [i for i, j in enumerate(f.rig.joints) if j.startswith(('fore', 'grip', 'carp'))])]
     return 'bolster', props.blanket(0, (arm[:, 2].min() + arm[:, 2].max()) / 2, .70, .50, 0, CUSHION)
 
-@pose('puppy-pose', modification=0, rig='palm-bend-spine')
+@pose('puppy-pose', modification=0, rig='palm-bend-spine-hips')
 def puppy_pose(f):
-    soft = 'Fold a blanket under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.'
-    return {'': puppy(f, prop=under_forehead), '__modified': puppy(f, far=.20, top=CUSHION, under=CUSHION, bend=30, nod=-5, prop=cushion_for_arms, note=soft), '__wrong__lower-back-slightly-sagging': puppy(f, sag=.025, prop=under_forehead, span=(.56, .68))}
+    soft = 'Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.'
+    return {'': puppy(f, prop=under_forehead), '__modified': puppy(f, far=.20, top=CUSHION, under=CUSHION, nod=-5, prop=cushion_for_arms, note=soft), '__wrong__lower-back-slightly-sagging': puppy(f, sag=.022, prop=under_forehead, span=(.56, .68))}
 
 
 # --- Downward-Facing Dog

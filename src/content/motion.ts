@@ -10,8 +10,8 @@ import type { ClipRecord } from "./schema.ts";
 
 type Side = "L" | "R";
 /** `foot` is any part of a foot, such as its top when the figure kneels. A foot that stands has a `heel` and a `ball`.
- * `knee` is only the skin around the kneecap, `shin` the middle 60% between the knee and the ankle, and `thigh` rests on a block. */
-type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "thigh" | "hand";
+ * `knee` is only the skin around the kneecap, `shin` the middle 60% between the knee and the ankle, and `thigh` rests on a block. `fore` is a forearm. */
+type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "thigh" | "hand" | "fore";
 /** A figure on its back rests on its `pelvis` and its `back`, which is the skin around the shoulder blades. A figure that sits rests on its `seat`. */
 type Part = `${Limb}${Side}` | "head" | "seat" | "pelvis" | "back";
 const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, `${name}R`]);
@@ -23,7 +23,7 @@ interface Support {
   hold: Part[];
   /**
    * For feet that take a step on the way in and out: what of a foot rests while it stands, any one part of each group. Only one foot
-   * may be in the air at a time, and only while it moves.
+   * may be in the air at a time, and only while it moves. Hands that walk over the floor follow the same rules, but each may lift twice.
    */
   steps?: Limb[][];
   /** What slides over the floor on the way in and out, because Wanda asks for it, such as the feet in Bound Angle. */
@@ -49,6 +49,7 @@ export const REQUIRED: Record<string, Support & {
   "childs-pose": { ends: pair("knee", "shin", "foot"), hold: [...pair("knee", "shin", "foot", "hand"), "head"] },
   "cat-cow": { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand") },
   tabletop: { ends: pair("knee", "shin", "foot"), hold: pair("knee", "shin", "foot", "hand") },
+  "puppy-pose": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand", "fore"), "head"], steps: [["hand"]] },
   "downward-facing-dog": {
     ends: pair("knee", "shin", "foot", "hand"),
     hold: pair("ball", "hand"),
@@ -188,6 +189,23 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "rounded", from: -0.035, to: 0.01, text: "the back is flat, with no more than its natural hollow" },
     { what: "chest", from: 0, to: 12, text: "the torso is parallel to the floor" },
     { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "puppy-pose": [
+    { what: "hipsAhead", from: -0.02, to: 0.02, text: "the hips are over the knees" },
+    { what: "handsWalk", from: 0.2, to: 0.3, text: "the hands walk 20–30 cm forward" },
+    { what: "chest", from: -35, to: -20, text: "the torso slopes down by about 25–35°, or a little less, so that the neck stays neutral" },
+    { what: "neck", from: 0, to: 20, text: "the neck stays nearly in line with the spine" },
+  ],
+  "puppy-pose__modified": [
+    { what: "hipsAhead", from: -0.02, to: 0.02, text: "the hips are over the knees" },
+    { what: "handsWalk", from: 0.15, to: 0.22, text: "the hands walk only a little forward" },
+    { what: "chest", from: -20, to: -10, text: "the torso slopes down less than in the full form" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "puppy-pose__lower-back-slightly-sagging": [
+    { what: "bellyHeight", more: true, from: -0.03, to: -0.02, text: "the belly lowers by about 2–3 cm" },
+    { what: "hipsAhead", from: -0.02, to: 0.02, text: "the hips stay over the knees" },
+    { what: "neck", from: 0, to: 20, text: "the neck stays nearly in line with the spine" },
   ],
   "tabletop__hands-too-far-forward": [
     { what: "handsAhead", from: 0.06, to: 0.08, text: "the hands are 6–8 cm forward of the shoulders" },
@@ -649,7 +667,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "low-lunge__no-knee-padding": ["foot"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "low-lunge__no-knee-padding": ["foot"], "puppy-pose__lower-back-slightly-sagging": ["head"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -850,6 +868,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     contact[`knee${side}`] = take(new RegExp(`^(shin|thigh)${side}$`)).filter((v) => Math.abs(along(v)) < 0.2);
     contact[`shin${side}`] = take(new RegExp(`^shin${side}$`)).filter((v) => along(v) > 0.2 && along(v) < 0.8);
     contact[`thigh${side}`] = take(new RegExp(`^thigh${side}$`));
+    contact[`fore${side}`] = take(new RegExp(`^fore\\d?${side}$`));
     contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
   }
   const tall = Math.max(...rest.map(([, y]) => y));
@@ -1223,7 +1242,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   // A foot that takes a step is the only one in the air, and it is there only for the step. This looks at every frame.
   const lifts = steps.map((side) => side.map((group) => Array.from({ length: last + 1 }, (_, frame) => !group.some((part) => rests(part, frame)))));
   for (let frame = 0; frame <= last && stepping.size > 0; frame++) {
-    if (lifts.every((side) => side.some((up) => up[frame]))) note("both feet are in the air", 1, 0, frame);
+    if (lifts.every((side) => side.some((up) => up[frame]))) note(`both ${stepping.has("handL") ? "hands" : "feet"} are in the air`, 1, 0, frame);
   }
   // A foot goes up only once on the way in and once on the way out. A second time is a hop, which a few pictures of a movement do not show.
   steps.forEach((side, i) =>
@@ -1231,7 +1250,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       const up = lifts[i]![j]!;
       for (const [way, from, to] of [["in", enter.startFrame, hold.startFrame], ["out", hold.endFrame, last]] as const) {
         const times = up.slice(from + 1, to + 1).filter((lifted, k) => lifted && !up[from + k]).length;
-        if (times > 1) problems.push(`${group.at(-1)} lifts ${times} times on the way ${way}`);
+        if (times > (group[0]!.startsWith("hand") ? 2 : 1)) problems.push(`${group.at(-1)} lifts ${times} times on the way ${way}`);
       }
     }),
   );
@@ -1256,7 +1275,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         const middleFrame = Math.round((from + to) / 2);
         skin.pose(middleFrame, weights);
         const low = Math.min(...list.map((v) => points[3 * v + 1]!));
-        if (low < LIMITS.lift) note(`${name} drags over the floor in a step`, 1, 0, middleFrame);
+        const height = contacts.find(([part, kind, , ranges]) => part === name && kind === "y" && ranges.some(([a, b]) => a < from && from <= b + 1))?.[2] ?? 0;
+        if (low - height < LIMITS.lift) note(`${name} drags over ${height > 0 ? "its prop" : "the floor"} in a step`, 1, 0, middleFrame);
         from = to;
       }
     }),
@@ -1336,7 +1356,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       const nearest = closest(box, points);
       note("the body goes into a prop", -nearest, LIMITS.prop, frame);
       for (const [part, list] of nearest < 0 ? Object.entries(parts.free) : []) {
-        const rests = active.some(([name, kind, height]) => name === part && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
+        const rests = active.some(([name, kind, height]) => (name === part || (part === "forearm" && name.startsWith("fore"))) && (kind === "wall" || Math.abs(end(box, 1) - height) < 0.002));
         if (rests) continue;
         const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
         note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
