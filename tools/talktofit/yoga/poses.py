@@ -32,6 +32,7 @@ def mountain_pose(f):
     # The pelvis tilts, the lower back arches, and the whole chest with the lower ribs goes 2.5 cm forward. The feet stay.
     tall = found(f, TALL); w = solve(f, tall, tall)[1]; ahead = lambda now: 100 * (now['waist'] - w['waist'])[2]
     ribs = fit(f, lambda z: tall.but(hips=(0, tall.hips[1] - .003, tall.hips[2] + z), lean=6, bend=-5, nod=-1), (.01,), {ahead: 2.5})
+    if f.arm < .50: ribs = ribs.but(hands=both(lambda sd: Free((.20, -1, .0), tw=22)))      # clear of the thighs, which go forward
     return {
         '': mountain(),
         '__modified': mountain(STAND.but(feet=wide), TALL.but(feet=wide), props=[('wall', props.wall(back))]),
@@ -302,6 +303,7 @@ def dog_at_wall(f):
     def make(far, y):
         hands = both(lambda sd: OnWall(beside(f), y, far * f.S)); return Key(feet=feet, hands=hands, turn=-90, lean=62, bend=2, nod=0, knee=163)
     held = fit(f, make, (.63, 1.45), {'elbowL': 165, 'armL': 160}); far = held.hands['L'].far; stand = STAND.but(feet=feet, turn=-90, bend=3, nod=0)
+    if f.arm < .50: stand = stand.but(hands=both(lambda sd: Free((.22, -1, .02), tw=88)))      # the thighs of the female body are wider, and the hands would hang in them
     raised = stand.but(hands=both(lambda sd: Free((.35, -.5, .85), (.7, -1, 0), 80, 120)))
     return Clip([Moment(2, stand), Moment(2, raised), Moment(4, held)], 8, [Moment(3, raised), Moment(2, stand)],
                 [(0, 'exhale'), (2, 'inhale'), (4, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale'), (17, 'exhale')], props=[('wall', props.wall(-far, 'x'))], camera=(25, 10))

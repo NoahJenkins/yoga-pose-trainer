@@ -786,15 +786,12 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
   "downward-facing-dog": { lap: 0.016, groin: 0.057 },
 };
 
-/** Forms that Claude approved before the check looked at every point of a hand and a forearm, with what they have. Take them out when the pose changes. */
+/** Forms, each with its body, that Claude approved before the check looked at every point of a hand and a forearm, with what they have. Take them out when the pose changes. */
 export const HAND_IN_BODY: Record<string, number> = {
-  // The hands that hang beside the female body at the start go into the thighs.
-  "downward-facing-dog__modified": 0.024,
-  "mountain-pose__ribs-pushed-forward": 0.014,
-  "knees-to-chest__hands-on-knees": 0.013,
-  "standing-forward-fold": 0.014,
-  "standing-forward-fold__legs-straightened": 0.014,
-  "wide-legged-forward-fold__stance-a-little-too-wide": 0.013,
+  "knees-to-chest__hands-on-knees-male": 0.013,
+  "standing-forward-fold-male": 0.014,
+  "standing-forward-fold__legs-straightened-male": 0.014,
+  "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.013,
 };
 
 /** Legs that lie crossed, or a foot on the other leg, press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
@@ -1364,7 +1361,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
     note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges || required.sits ? REACH_GROIN : REACH), groin, frame);
-    const hands = HAND_IN_BODY[wrongId ?? (modified ? `${poseId}__modified` : poseId)] ?? inside.arms;
+    const hands = HAND_IN_BODY[`${wrongId ?? (modified ? `${poseId}__modified` : poseId)}-${/female$/.test(clip.header.rig) ? "female" : "male"}`] ?? inside.arms;
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, hands), deep(skin, foreR, solid, hands)), hands, frame);
     const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
     note("an upper arm goes into a leg", Math.max(arm(parts.armL, parts.limbL), arm(parts.armR, parts.limbR), arm(parts.armL, parts.limbR), arm(parts.armR, parts.limbL)), inside.arms, frame);

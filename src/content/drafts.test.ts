@@ -798,12 +798,10 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("allows more for the hands only in forms that were approved before the check looked at every point of them", () => {
     expect(HAND_IN_BODY).toEqual({
-      "downward-facing-dog__modified": 0.024,
-      "mountain-pose__ribs-pushed-forward": 0.014,
-      "knees-to-chest__hands-on-knees": 0.013,
-      "standing-forward-fold": 0.014,
-      "standing-forward-fold__legs-straightened": 0.014,
-      "wide-legged-forward-fold__stance-a-little-too-wide": 0.013,
+      "knees-to-chest__hands-on-knees-male": 0.013,
+      "standing-forward-fold-male": 0.014,
+      "standing-forward-fold__legs-straightened-male": 0.014,
+      "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.013,
     });
   });
 
