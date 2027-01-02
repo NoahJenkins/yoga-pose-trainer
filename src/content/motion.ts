@@ -84,6 +84,12 @@ export const REQUIRED: Record<string, Support & {
     rolls: true,
     modified: { ends: ["pelvis", "back", "head", ...pair("heel", "ball")], hold: ["pelvis", "back", "head", "shinL", "heelR", "ballR", ...pair("hand")], rolls: true },
   },
+  // The right sole rests on the left calf, and in the kickstand the right toes stay on the floor.
+  "tree-pose": {
+    ends: pair("heel", "ball"),
+    hold: ["heelR", "ballR", "footL"],
+    modified: { ends: [...pair("heel", "ball"), "handL"], hold: ["heelR", "ballR", "ballL", "handL"] },
+  },
   savasana: {
     ends: ["pelvis", "back", "head", ...pair("foot", "hand")],
     hold: ["pelvis", "back", "head", ...pair("foot", "hand")],
@@ -119,6 +125,29 @@ interface Measure {
 
 /** Wanda's numbers for the hold that the solver measures, by the id of a pose, of a modification with other numbers, or of a wrong form. */
 export const MEASURES: Record<string, Measure[]> = {
+  "tree-pose": [
+    { what: "straightKnee", from: 171, to: 177, text: "the standing knee is soft, at about 175°" },
+    { what: "kneeOut", from: 45, to: 80, text: "the raised knee points 45–80° outward from forward" },
+    { what: "footBelow", from: 0.045, to: 0.12, text: "the raised foot is below the knee of the standing leg, never on it" },
+    { what: "soleToLeg", from: 0, to: 20, text: "the sole of the raised foot rests against the calf" },
+    { what: "pelvisLevel", from: -1, to: 1, text: "the pelvis is level" },
+    { what: "chest", from: 84, to: 92, text: "the torso is upright" },
+    { what: "overFoot", from: 0, to: 0.015, text: "the weight is over the standing foot" },
+  ],
+  "tree-pose__modified": [
+    { what: "straightKnee", from: 171, to: 177, text: "the standing knee is soft, at about 175°" },
+    { what: "kneeOut", from: 45, to: 80, text: "the raised knee points 45–80° outward from forward" },
+    { what: "pelvisLevel", from: -1, to: 1, text: "the pelvis is level" },
+    { what: "chest", from: 84, to: 92, text: "the torso is upright" },
+    { what: "overFoot", from: 0, to: 0.025, text: "most of the weight is over the standing foot" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
+  ],
+  "tree-pose__hip-pushed-sideways": [
+    { what: "hipsAside", more: true, from: -0.04, to: -0.03, text: "the pelvis goes 3–4 cm to the side of the raised leg" },
+    { what: "straightKnee", from: 171, to: 177, text: "the standing knee stays soft" },
+    { what: "overFoot", from: 0.015, to: 0.035, text: "the weight is beside the middle of the standing foot, but still over the foot" },
+    { what: "footBelow", from: 0.045, to: 0.12, text: "the raised foot stays below the knee" },
+  ],
   "childs-pose": [
     { what: "chest", from: 20, to: 30, text: "the chest rises 20–30° above the floor" },
     { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine, so the head turns at most 15° from the chest" },
@@ -566,7 +595,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -696,8 +725,8 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
   "downward-facing-dog": { lap: 0.016, groin: 0.057 },
 };
 
-/** Legs that lie crossed press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
-const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003 };
+/** Legs that lie crossed, or a foot on the other leg, press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
+const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003, "tree-pose": 0.006 };
 
 /** How far from every edge of its block the middle of a thigh must rest, in metres. On an edge it could slip off, and the edge would press on it. */
 const ON_BLOCK = 0.03;
@@ -1131,8 +1160,18 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     }),
   );
 
+  /** How far a point is from the skin of a leg, or Infinity if that is far away. Below 0 it is in it. */
+  const toLeg = (leg: number[]) => (from: Float32Array, v: number) => {
+    let [nearest, least] = [-1, 0.03 ** 2];
+    for (const u of leg) {
+      const d = (from[3 * u]! - from[3 * v]!) ** 2 + (from[3 * u + 1]! - from[3 * v + 1]!) ** 2 + (from[3 * u + 2]! - from[3 * v + 2]!) ** 2;
+      if (d < least) [nearest, least] = [u, d];
+    }
+    return nearest < 0 ? Infinity : [0, 1, 2].reduce((sum, axis) => sum + (from[3 * v + axis]! - from[3 * nearest + axis]!) * skin.normals[3 * nearest + axis]!, 0);
+  };
   /** How far a point of the skin is over the floor or over the prop that a contact names. */
-  const gapTo = (kind: string, height: number) => {
+  const gapTo = (kind: string, height: number, name = "") => {
+    if (kind === "leg") return toLeg(name.endsWith("L") ? parts.calfR : parts.calfL);
     if (kind === "y" && height === 0) return (from: Float32Array, v: number) => from[3 * v + 1]!;
     const surfaces = boxes.filter((box) => kind === "wall" || Math.abs(end(box, 1) - height) < 0.002);
     return surfaces.length > 0 && ((from: Float32Array, v: number) => Math.min(...surfaces.map((box) => distance(box, from[3 * v]!, from[3 * v + 1]!, from[3 * v + 2]!))));
@@ -1152,7 +1191,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     const active = contacts.filter(([, , , ranges]) => ranges.some(([from, to]) => from <= frame && frame <= to));
     if (active.length === 0) note("no part supports the body", 1, 0, frame);
     for (const [name, kind, height] of active) {
-      const over = gapTo(kind, height);
+      const over = gapTo(kind, height, name);
       if (!over) {
         note(`${name} rests on an invisible prop`, 1, 0, frame);
         continue;

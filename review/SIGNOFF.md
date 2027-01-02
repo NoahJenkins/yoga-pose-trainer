@@ -134,6 +134,19 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | female | [sheet](sheets/savasana__modified-female.webp), [loop](sheets/savasana__modified-female-loop.webp) | approved | `b9a7e5b015ea` |
 | Don't do this — wrong form: Tense shoulders | female | [sheet](sheets/savasana__wrong__tense-shoulders-female.webp), [loop](sheets/savasana__wrong__tense-shoulders-female-loop.webp) | approved | `cf9f2bef01f5` |
 
+## Tree Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/tree-pose-male.webp), [loop](sheets/tree-pose-male-loop.webp) | pending-review | `bb8c0c5cb92a` |
+| Correct form, left side | male | [sheet](sheets/tree-pose__left-male.webp), [loop](sheets/tree-pose__left-male-loop.webp) | pending-review | `642ecdc7e8d0` |
+| Modification: Keep the toes of the raised leg on the floor as a kickstand and touch a wall or chair. | male | [sheet](sheets/tree-pose__modified-male.webp), [loop](sheets/tree-pose__modified-male-loop.webp) | pending-review | `5a7ff91c2a8e` |
+| Don't do this — wrong form: Hip pushed sideways | male | [sheet](sheets/tree-pose__wrong__hip-pushed-sideways-male.webp), [loop](sheets/tree-pose__wrong__hip-pushed-sideways-male-loop.webp) | pending-review | `7a42b45c0878` |
+| Correct form | female | [sheet](sheets/tree-pose-female.webp), [loop](sheets/tree-pose-female-loop.webp) | pending-review | `186881f97987` |
+| Correct form, left side | female | [sheet](sheets/tree-pose__left-female.webp), [loop](sheets/tree-pose__left-female-loop.webp) | pending-review | `214373e3a83d` |
+| Modification: Keep the toes of the raised leg on the floor as a kickstand and touch a wall or chair. | female | [sheet](sheets/tree-pose__modified-female.webp), [loop](sheets/tree-pose__modified-female-loop.webp) | pending-review | `95a72ed8e1eb` |
+| Don't do this — wrong form: Hip pushed sideways | female | [sheet](sheets/tree-pose__wrong__hip-pushed-sideways-female.webp), [loop](sheets/tree-pose__wrong__hip-pushed-sideways-female-loop.webp) | pending-review | `c4828dd391e3` |
+
 ## Tabletop Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

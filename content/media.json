@@ -307,7 +307,21 @@
         "reviewHash": "0a050fb73ee0530b8e3e0ad83b8e0e4004bca9cfba8ba119f08780487ad7a29b"
       }
     },
-    "tree-pose__hip-pushed-sideways": { "region": "hips" },
+    "tree-pose__hip-pushed-sideways": {
+      "region": "hips",
+      "male": {
+        "stillUrl": "/poses/tree-pose/male/wrong-hip-pushed-sideways.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/tree-pose__wrong__hip-pushed-sideways-male.bin",
+        "contentHash": "7a42b45c08789a49683f7830dc599170d02bfd8059895afe6cabe68db5c32a5e"
+      },
+      "female": {
+        "stillUrl": "/poses/tree-pose/female/wrong-hip-pushed-sideways.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/tree-pose__wrong__hip-pushed-sideways-female.bin",
+        "contentHash": "c4828dd391e3d31ecec951c20081b1ab0d3e9db7fbcc8a0e62420bc5f55c1086"
+      }
+    },
     "tabletop__hands-too-far-forward": {
       "region": "wrists",
       "male": {
@@ -3298,6 +3312,160 @@
         "reviewedBy": "Claude",
         "reviewHash": "7b0d8df33cd6cb6a1007d40117c4b8bbfcc205ca4844ed8b4b721af761319e55",
         "stillsReviewHash": "9d03194b200a065fad6b29abb9063ca79a21013ddf27ab1a1eade007c10daf5c"
+      }
+    },
+    "tree-pose": {
+      "male": {
+        "posterUrl": "/poses/tree-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/tree-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/tree-pose/male/keyframe-1.webp",
+          "/poses/tree-pose/male/keyframe-2.webp",
+          "/poses/tree-pose/male/keyframe-3.webp",
+          "/poses/tree-pose/male/keyframe-4.webp",
+          "/poses/tree-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/tree-pose-male.bin",
+        "contentHash": "bb8c0c5cb92a9011d80bff0c60f051b2de2a465d8c2e3eab4f669caa09e0401c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/tree-pose__left-male.bin",
+          "contentHash": "642ecdc7e8d00f0fc084320a1e6a3ac88ff9a0aaca3d91fbf06916fb960d9d55",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 600
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/tree-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/tree-pose__modified-male.bin",
+            "contentHash": "5a7ff91c2a8e94f6df3ea53a6a40f4a2f9f133379ac342b36765795f7646c17d",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/tree-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/tree-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/tree-pose/female/keyframe-1.webp",
+          "/poses/tree-pose/female/keyframe-2.webp",
+          "/poses/tree-pose/female/keyframe-3.webp",
+          "/poses/tree-pose/female/keyframe-4.webp",
+          "/poses/tree-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/tree-pose-female.bin",
+        "contentHash": "186881f979870eb59a6fae6f44dba953f5d689a7bcecf5f19abf51ef403dfb9c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/tree-pose__left-female.bin",
+          "contentHash": "214373e3a83de4a32348c95bfb22aad8daf972e5584279b7ff7f1cd68d91b108",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 600
+            }
+          },
+          "props": []
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/tree-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/tree-pose__modified-female.bin",
+            "contentHash": "95a72ed8e1eb379defb3f5f504f5405b67e4a83260b3e789daa7aad816538ae3",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
+          }
+        ]
       }
     }
   }
