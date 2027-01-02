@@ -352,12 +352,14 @@ Every clip, body, and wrong form has its own approval. When its file, text, musc
 change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
 not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.
-31. **Thread the Needle:** the right arm goes below the left one with the palm up, and the right shoulder and the side of the head rest at a height of 10 cm. The other side is mirrored.
-   - Two folded blankets stand for the one cushion of the text. In hands and knees no cushion has room for both the shoulder and the head, because the hands and thumbs are there. One blanket lies behind the hands for the shoulder, and one between the fingertips for the head. The note says so.
-   - The left hand first steps about 18 cm out, beside the head, and stays there as the support, which the text allows. Without that step, the head comes down on the hand.
-   - The line across the chest turns to about 80° from level, so that one shoulder is nearly above the other. About 66° of that is set in the spine, which is a lot for a "gentle" rotation. The low height of the shoulder asks for it. The pelvis turns 12° the other way, and the hips stay over the knees, within about 5 cm.
-   - The neck bends 10° (male) and 17° (female) from the line of the chest.
-   - The chest turns and sinks before the arm goes below it, and the hand glides just above the floor. The back of the hand lands together with the shoulder.
-   - The modification is the text's second one: the shoulder joint stays 25 cm up, the chest turns 47°, and the head rests on nothing. Its own note says to keep both up. The right shoulder reaches 4.5 cm forward; without that, the arm of the male body pressed 4–5 cm into the chest.
-   - In the wrong form the upper 3.5 cm of both blankets are gone, and the head and the shoulder sink by 3–5 cm. So 6.5 cm of support is left, as the text asks for a thinner cushion. The neck bends 19° (male) and 25° (female).
-   - `npm run check:clips` now knows a shoulder that rests (`upperL`, `upperR`).
+31. **Thread the Needle:** the right arm goes below the left one with the palm up, and the right shoulder and the side of the head rest at a height of 15 cm. The other side is mirrored.
+   - Two folded blankets stand for the one cushion of the text. In hands and knees no cushion has room for both the shoulder and the head, because the hands and thumbs are there. One blanket lies behind the hands for the shoulder, and one between the fingertips for the head. The note says so, and also that the shoulder blanket moves for the other side.
+   - The middle of the shoulder and that of the head rest 5 cm or more from every edge of their blankets.
+   - The left hand first steps out, by 6 cm (male) and 10 cm (female), and 9 cm ahead. It stays there as the support, which the text allows. Without that step, the head comes down on the hand. The note tells the reader to do it first.
+   - The upper back turns 42° from the pelvis, and the pelvis turns 12° the other way. So the line across the chest is at 50° from level, and the left shoulder is not above the right one. A first version turned 66° at a support of 10 cm, which is not the "gentle rotation" of the text.
+   - The hips stay over the knees, within 3.5 cm. The neck bends 9° from the line of the chest.
+   - The chest turns and sinks before the arm goes below it, and the hand glides just above the floor. The back of the hand lands together with the shoulder. The way out takes as long as the way in, 7 s without the pause on hands and knees, and the chest turns by 25° per second at most.
+   - The supporting elbow is never straighter than 168°, and its wrist bends back by 84° at most, as on hands and knees.
+   - The modification is the text's second one: the shoulder joint stays 31–33 cm up, the upper back turns 25°, and the head rests on nothing. Its own note says to keep both up.
+   - In the wrong form the upper 3.5 cm of both blankets are gone, and the head and the shoulder sink by 3–5 cm. So 11.5 cm of support is left, as the text asks for a thinner cushion. The neck bends 12° (male) and 18° (female).
+   - `npm run check:clips` now knows a shoulder that rests (`upperL`, `upperR`). It also measures an upper arm in the chest at every point, and refuses a trunk or head that jumps in one frame. 19 older clips have an upper arm deeper in the chest than the limit, and 2 have a small jump. They are listed by name in `ARM_IN_TRUNK` and `JUMPS` in [motion.ts](../src/content/motion.ts) until they are made again.

@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, FOLDED, HAND_IN_BODY, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
+import { ARM_IN_TRUNK, checkMotion, FOLDED, HAND_IN_BODY, JUMPS, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords, picturesOf, type Pose } from "./schema";
 import { buildContent, checkAssets, type MediaFile } from "./source";
 
@@ -839,6 +839,32 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
   });
 
+  it("allows more for an upper arm in the chest, and for a jump of one frame, only in forms that were approved before the check looked at them", () => {
+    expect(LIMITS.inside.shoulder).toBe(0.012);
+    expect(ARM_IN_TRUNK).toEqual({
+      "cat-cow-male": 0.033,
+      "cat-cow__modified-male": 0.028,
+      "cat-cow__sagging-between-shoulders-male": 0.031,
+      "childs-pose-male": 0.029,
+      "childs-pose__modified-male": 0.029,
+      "downward-facing-dog-male": 0.031,
+      "downward-facing-dog__legs-too-straight-back-rounded-male": 0.031,
+      "downward-facing-dog__weight-shifted-toward-hands-male": 0.031,
+      "half-forward-fold-male": 0.03,
+      "half-forward-fold__upper-back-rounded-male": 0.02,
+      "standing-forward-fold__modified-male": 0.026,
+      "tabletop-male": 0.04,
+      "tabletop__back-slightly-sagging-female": 0.015,
+      "tabletop__back-slightly-sagging-male": 0.041,
+      "tabletop__hands-too-far-forward-male": 0.038,
+      "tabletop__modified-male": 0.04,
+      "wide-legged-forward-fold-male": 0.034,
+      "wide-legged-forward-fold__modified-male": 0.035,
+      "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.036,
+    });
+    expect(JUMPS).toEqual({ "standing-forward-fold-male": 0.01, "downward-facing-dog__legs-too-straight-back-rounded-female": 0.007 });
+  });
+
   it("allows more in the crease of the groin, and a little more for two poses that were approved before and for Knees-to-Chest", () => {
     expect(LIMITS.groin).toBeLessThanOrEqual(0.046);
     expect(FOLDED).toEqual({ "childs-pose": { groin: 0.057 }, "downward-facing-dog": { lap: 0.016, groin: 0.057 }, "knees-to-chest": { groin: 0.05 } });
@@ -848,6 +874,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["floats", () => problems(move(1, 0.02)), /(heel|ball)L floats above its support/],
     ["sinks", () => problems(move(1, -0.02)), /sinks into the floor/],
     ["jumps", () => problems(move(0, 0.1, 0.6), pose.id, Array.from({ length: 361 }, (_, i) => i)), /too fast|jumps/],
+    ["starts to shift from one frame to the next", () => problems(move(0, 0.1, 0.6), pose.id, Array.from({ length: 361 }, (_, i) => i)), /the trunk or head jumps/],
     ["lacks a support", () => childs((header) => (header.contacts = header.contacts!.filter(([part]) => part !== "handL"))), /handL must support the body/],
     ["lacks the support of a foot on the way in and out", () => problems(open(unsupport(/L$/))), /heelL must support the body, but does not at frame 0/],
     ["lacks it for a moment", () => problems(open(unsupport(/^ballR/, [40, 50]))), /ballR must support the body, but does not at frame 40/],

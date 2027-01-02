@@ -169,7 +169,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'spineTurn', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'low-lunge': ('bentKnee', 'kneeAhead', 'kneeIn', 'straightKnee', 'backHip', 'longElbow'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
@@ -289,6 +289,7 @@ def measured(motion, id):
         feetTurned=lambda: span([abs(np.degrees(np.arctan2(*w['turns'][k][[0, 2], 2]))) for w in held for k in 'LR'], 1), beforeHeels=lambda: span([poses.before_heels(b, w) for w in motion.W if 'seat' not in w['on']], 4),
         feetOut=lambda: span([np.degrees(np.arctan2(sd * w['turns'][k][0, 2], w['turns'][k][1, 2])) for w in held for sd, k in ((-1, 'L'), (1, 'R'))], 1),      # how far the toes of a foot that points up fall to the outside
         chestAside=lambda: span([np.degrees(np.arctan2(abs(w['chest'][0, 2]), -w['chest'][1, 2])) for w in held], 1),
+        spineTurn=lambda: span([angle(w['hipR'], w['hipL'], w['hipL'] + w['chest'][:, 0]) for w in held], 1),
         shoulderUnder=lambda: span([min(w['shoulderL'][1], w['shoulderR'][1]) for w in held], 3), armBelow=lambda: span([abs(w['elbowL'][1] - w['elbowR'][1]) for w in held], 3),
         chestTurned=lambda: span([abs(np.degrees(np.arctan2(*w['chest'][:2, 2]))) for w in held], 1), armsOut=lambda: span([np.degrees(np.arctan2(abs((w['wrist' + k] - w['shoulder' + k])[0]), (w['wrist' + k] - w['shoulder' + k])[2])) for w in held for k in 'LR'], 1),
         shoulderUp=lambda: span([w['shoulder' + k][1] - w['hips'][1] for w in held for k in 'LR'], 4), pelvisTilt=lambda: span([np.degrees(np.arcsin(w['pelvis'][2, 1])) for w in held], 1), chestTilt=lambda: span([np.degrees(np.arcsin(w['chest'][2, 1])) for w in held], 1), hipsAbove=lambda: span([w['hip' + k][1] - w['knee' + k][1] for w in held for k in 'LR'], 4), handsOff=lambda: span(hands_off(motion), 4), feetAhead=lambda: span(feet_ahead(motion), 4), solesIn=lambda: span(soles(motion)[0], 1), solesApart=lambda: span(soles(motion)[1], 4), kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
