@@ -275,7 +275,8 @@ test.describe("what is published", () => {
           await expect(picture).toHaveAttribute("alt", altText);
           await loaded(picture);
           if (side === "back") break;
-          const front = await page.locator("main").innerHTML();
+          // The address of a picture has the id of the pose, which is the simple name of Savasana. No learner sees or hears it.
+          const front = (await page.locator("main").innerHTML()).replace(/ src="[^"]*"/g, "");
           for (const word of [name, sanskritName, sanskritSimple]) expect(front.toLowerCase()).not.toContain(word.toLowerCase());
           await button(page, "Show answer for this card").click();
           await expect(heading(page, new RegExp(`^${name}`), 2)).toBeVisible();

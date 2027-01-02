@@ -108,6 +108,13 @@ Signed off by Claude on January 1, 2027: Supine Spinal Twist, all forms and both
 - to lower `LIMITS.stop` from 5 mm to about 1.5 mm. First the modification of Warrior II needs a calmer last frame, which now moves 4.8 mm.
 - to raise the far end of the bolster a little, so that the lower ankle rests too.
 
+Signed off by Claude on January 1, 2027: Corpse Pose (Savasana), all forms, pictures, and the note on both bodies, at commit 8ada124. For its next change the reviewer asks
+
+- to breathe out halfway through the exit, which is one inhale of 5 s now;
+- to let the back of the thighs rest on the bolster too, which now carries only the top of the calves;
+- to keep both sides of the pelvis on the mat while only one leg is straight: the side of the bent leg comes up by 10–13 mm;
+- to add Wanda's "roll to one side before getting up slowly" to the note, because the clip ends on the back.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -237,6 +244,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The modification is Wanda's second one, with one leg: only the right leg comes up and goes over, and the left foot stays. Her first one, a prop under the knees to limit the range, is already in the pose, because her keyframes ask for the bolster.
    In the wrong form the left shoulder comes up by 2–3 cm. The chest turns by only 2–3° for that, and the shoulder blade does the rest. With more turn in the chest the head would leave its place.
    On the way in and out the pelvis turns in place, and the skin under it slips to the side by 4–6 cm, so that the spine stays in line. There the check looks at the middle of the whole pelvis instead of the skin that touches.
+24. **Corpse Pose:** the calmest clip. Only the legs move: the heels slide forward over the mat, one after the other, and come back in the same way. Nothing leaves the mat. The knees end at 172°, the feet fall outward by 22°, and the heels are 20–22 cm apart.
+   The arms rest in one place the whole time, 25° from the torso with the palms up. Wanda has them beside the body at the start and 20–30° away in the pose. This is close enough to both, and moving them would only disturb the rest.
+   The same folded blanket as in Knees-to-Chest is under the head, with the same note. Here Wanda's text asks for a support.
+   The modification is Wanda's first one: a round bolster of 15 cm under the knees, which bend to 145°. It stands ready between the bent legs and the pelvis. The blanket for warmth is on the page in words, because it would hide the body.
+   In the wrong form the shoulders are 2–3 cm closer to the ears in the whole clip, and the arms come along, so that the hands still rest. Wanda's text has no muscles for this pose, so the correct form shows no color.
+   On the way in and out the skin under the pelvis moves along with the thighs, so the check looks at the middle of the pelvis, as in the twist.
 
 ## For developers
 

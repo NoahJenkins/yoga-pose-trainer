@@ -28,7 +28,7 @@ interface Support {
   steps?: Limb[][];
   /** What slides over the floor on the way in and out, because Wanda asks for it, such as the feet in Bound Angle. */
   slides?: Limb[];
-  /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, and only its middle shows whether the figure slides. */
+  /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, or that skin moves along with the thighs. Then only its middle shows whether the figure slides. */
   rolls?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
@@ -83,6 +83,12 @@ export const REQUIRED: Record<string, Support & {
     hold: ["pelvis", "back", "head", "shinL", ...pair("hand")],
     rolls: true,
     modified: { ends: ["pelvis", "back", "head", ...pair("heel", "ball")], hold: ["pelvis", "back", "head", "shinL", "heelR", "ballR", ...pair("hand")], rolls: true },
+  },
+  savasana: {
+    ends: ["pelvis", "back", "head", ...pair("foot", "hand")],
+    hold: ["pelvis", "back", "head", ...pair("foot", "hand")],
+    slides: ["foot"],
+    rolls: true,
   },
   "easy-pose": {
     ends: ["seat", ...pair("foot")],
@@ -424,6 +430,31 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chestTurned", from: 1.5, to: 8, text: "the chest turns after the knees" },
     { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
   ],
+  savasana: [
+    { what: "knee", from: 165, to: 178, text: "the legs are extended, and the knees are slightly soft" },
+    { what: "elbow", from: 140, to: 170, text: "the arms are soft" },
+    { what: "armsOut", from: 20, to: 30, text: "the arms are about 20–30° from the torso" },
+    { what: "feetOut", from: 10, to: 35, text: "the feet fall slightly outward" },
+    { what: "stance", from: 0.17, to: 0.33, text: "the legs rest hip-width apart" },
+    { what: "chest", from: -8, to: 8, text: "the back lies on the mat" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  savasana__modified: [
+    { what: "knee", from: 135, to: 155, text: "the knees rest over the bolster" },
+    { what: "elbow", from: 140, to: 170, text: "the arms are soft" },
+    { what: "armsOut", from: 20, to: 30, text: "the arms are about 20–30° from the torso" },
+    { what: "feetOut", from: 10, to: 35, text: "the feet fall slightly outward" },
+    { what: "stance", from: 0.17, to: 0.33, text: "the legs rest hip-width apart" },
+    { what: "chest", from: -8, to: 8, text: "the back lies on the mat" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "savasana__tense-shoulders": [
+    { what: "knee", more: true, from: -1, to: 1, text: "the legs stay" },
+    { what: "chest", more: true, from: -1, to: 1, text: "the back stays on the mat" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+  ],
   "knees-to-chest__head-lifted": [
     { what: "bentHip", more: true, from: -1, to: 1, text: "the legs stay" },
     { what: "chest", more: true, from: -1, to: 1, text: "the back stays on the mat" },
@@ -535,7 +566,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -578,6 +609,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   ],
   "knees-to-chest__head-lifted": [
     { from: 0.03, to: 0.05, text: "the head rises by about 3–5 cm", by: (before, now, { head }) => shift(before, now, head, 1) },
+  ],
+  "savasana__tense-shoulders": [
+    { from: 0.02, to: 0.03, text: "the shoulders rise by about 2–3 cm toward the ears", by: (before, now, { shoulders }) => -shift(before, now, shoulders, 2) },
   ],
   "supine-twist__opposite-shoulder-lifting": [
     { from: 0.02, to: 0.03, text: "the left shoulder lifts by about 2–3 cm", by: (before, now, { shoulder }) => shift(before, now, shoulder.L, 1) },

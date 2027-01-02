@@ -909,6 +909,86 @@
     "from": "f47cad5a2e4ed168f44e082b3274a097f9a84352f5ee4b2f485f55fd880dcfd1",
     "file": "c888ab867bb324c63615ce85eaf16f103431bfe986d52b9aba6133df628f9915"
   },
+  "poses/savasana/female/keyframe-1.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "4b2b079970bd98396f894e10d9451b651dbbd719de00a7f01f8b929fb62cb370",
+    "file": "524f186df4f09d8f0af94146db0a5b564812f35e1540a01af3b4e520eda34f13"
+  },
+  "poses/savasana/female/keyframe-2.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "c3eead4fb4f64dc30c18878c0750fd7fc509adbad5c1d4eaf8b7d4c4720a78e0",
+    "file": "139e225b1bce82466fe30c85bb45722085c220d213e327037d1163c0b0d4141e"
+  },
+  "poses/savasana/female/keyframe-3.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "eb2c14cfdb02c716e98ab4281828d316ab273b2d53eeab3965b0c6bd9d12a83f",
+    "file": "38a4d675f27382f8699ae29cdbb0b83074832920533b74d0acff4663f1213dc9"
+  },
+  "poses/savasana/female/keyframe-4.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "244769b44b4fdefb461957688b7cd74ed7d0c95475cd6f81fd996b6501d464e0",
+    "file": "9cc42ab69e5d48040fe28c24e5f4ea8083bcab82c42b59de22c9d45d8a826550"
+  },
+  "poses/savasana/female/modification-1.webp": {
+    "clip": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
+    "from": "c711b7a79d93c3d5863afc7a8ceb39831a74a0f0e9b6c3963957381197e732c0",
+    "file": "a0ffa27e2592f95d6b8c33871c2ea8b2f1a49aa7852b30dd87fc61ad71d2a2d5"
+  },
+  "poses/savasana/female/poster.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "eb2c14cfdb02c716e98ab4281828d316ab273b2d53eeab3965b0c6bd9d12a83f",
+    "file": "38a4d675f27382f8699ae29cdbb0b83074832920533b74d0acff4663f1213dc9"
+  },
+  "poses/savasana/female/thumbnail.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "86b9507ba496af39c8408f5495104dc8c302336448e689e74980ef55d44aea5c",
+    "file": "18944244f58f1d6e4588b0685bc8ba1a859cd390e2e13c334dc09f9f8151a3b5"
+  },
+  "poses/savasana/female/wrong-tense-shoulders.webp": {
+    "clip": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867",
+    "from": "fa55f12d8c6e99e6ce6f4a8a82a5e813cf3f5ee30f26a8fcfeed539560363b9e",
+    "file": "f276ce4f120013158b6da619b71b570a5e56c0fefdc3499c1750c2eaf280cb2d"
+  },
+  "poses/savasana/male/keyframe-1.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "92e313869e6cc8df43904df1664e804fbc15735838f1c6773efc1ccdc523b4e6",
+    "file": "bc401dfd45e855f889c8f06958a4bef49249196cdfe3afd5f720f6f730f72823"
+  },
+  "poses/savasana/male/keyframe-2.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "41007b2ccb6b0013b56ffbfddbaa9256e8bb0ac12115b104fc236889df809793",
+    "file": "42526f4018d99d2164b11c236c43358019bc69771cfb88ce07197d0d77f2f3d0"
+  },
+  "poses/savasana/male/keyframe-3.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "d9d63d4c2199808c88506a520633bb9d07b6f04cb318f52c5ee8c710f344a6b3",
+    "file": "4f7f886b46bc68ea74cb69405e76917b7d4cb946cc5b4b7e50dcc3c22550e67e"
+  },
+  "poses/savasana/male/keyframe-4.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "039881695c97778a32fa9ce70298a4d1127185f6306a8a107cf131e7bed1bdcb",
+    "file": "8b5e2bda88f1848cd528b50fc6b45f175cec829c5c5adf870c60dd2fc84ea67f"
+  },
+  "poses/savasana/male/modification-1.webp": {
+    "clip": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
+    "from": "e22f9897cb2a6029dd8160a9096ef9726047f85635652e29ca9f5d8bc52e0be2",
+    "file": "a2b3f250c731c00322c15c776ecfc7bd6bf2fd3331e1ae2b92954b48aa41fed9"
+  },
+  "poses/savasana/male/poster.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "d9d63d4c2199808c88506a520633bb9d07b6f04cb318f52c5ee8c710f344a6b3",
+    "file": "4f7f886b46bc68ea74cb69405e76917b7d4cb946cc5b4b7e50dcc3c22550e67e"
+  },
+  "poses/savasana/male/thumbnail.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "2bdf514410e209d8539e06b3faae1679f7da478540b5c470d3e55ee548db81d6",
+    "file": "f24f3e222895dbbcc473d8dc71b9282f1e6e3ee183d2e6d93ccb76969e7ecd0c"
+  },
+  "poses/savasana/male/wrong-tense-shoulders.webp": {
+    "clip": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f",
+    "from": "cb63142d67b5dcd228b363e0a4176ef6d2edc08a58897078d85764339884fa10",
+    "file": "92f3950350a7e62e090e9719663cfe95fa04dba9aaad5ca6dce06b25324d894c"
+  },
   "poses/staff-pose/female/keyframe-1.webp": {
     "clip": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",
     "from": "e6b3468e88f3ce5da6460c8347eed440b2a1f87936658054a3ae662d353d1275",
@@ -2408,6 +2488,66 @@
     "clip": "dea2d0aa319c3eba2358793e6283417585dbac956127853b4b9de391a825aebe",
     "from": "bd77638f1b490f4f79aee48fc19bcd27bd71a1ae9dc6ee5bdafc5b36c83d2cb8",
     "file": "b3b0b1b1b9ced359ca393a95bf934664d6cc499c283d6af6f9ccd7a7eaf8ba69"
+  },
+  "sheets/savasana-female-loop.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "e2495e6d547be3db4d535864fa1230554469c56aea48a5d3f1287c5f1113e0d7",
+    "file": "ac5c7aced47cde6eb38729bbdb1360d749581687205e68131e5237c9f637d66c"
+  },
+  "sheets/savasana-female.webp": {
+    "clip": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+    "from": "0f69afb388fae49c249c4c662e0971fdc71a020ffabbad062af31ecacc4631f6",
+    "file": "0e1ead5999b10bc52bce0a89b3bc70910a45ab5f3c7256e96fd95e431499d3c9"
+  },
+  "sheets/savasana-male-loop.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "bfb8f90477fad589f69d2cb82a3adfbf00d722390d7739175f1cc6a22f33189c",
+    "file": "5dc3a311f03addb7e824ff2aeac0aaae6c6f27c02ff4c7f89f24ea2fd89c07a3"
+  },
+  "sheets/savasana-male.webp": {
+    "clip": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+    "from": "529a06699dd7f106960a95b5125c071c0ce9593ba128ef1ae024462ad4837f0b",
+    "file": "2222acbcbf4254704a6c4574a7eede01e42196247a21678ba9157f9828ac0b6f"
+  },
+  "sheets/savasana__modified-female-loop.webp": {
+    "clip": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
+    "from": "8c4deddf0c03031a11df9a534a04bb7f6ed6881c150be216fe975cd3c61cf3fd",
+    "file": "721172203f5b6e0aadc785dbd2796536503d5dfeb1746d8933a257a252c5d2ad"
+  },
+  "sheets/savasana__modified-female.webp": {
+    "clip": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
+    "from": "1448985358095d24fa681980fc26f8e98f1c957f97a9e3a0877afbc9281ff1fd",
+    "file": "234dfedbfd8e4ed7fedf70b7f4f4fb57e5226b21e31c066c59c38f5448f0d1bf"
+  },
+  "sheets/savasana__modified-male-loop.webp": {
+    "clip": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
+    "from": "128ed8d418640ca69668991fb62ccf35ef13bfc8731d3dc4a11731aec66a6829",
+    "file": "ae0168d1653132138440ac22c8fedb187dedbb24e41fdcfc12542721708ac43c"
+  },
+  "sheets/savasana__modified-male.webp": {
+    "clip": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
+    "from": "0da25cb442641fb4b74259b24a1236eaad338b2ee099647c4604764a91c4f4ec",
+    "file": "c679c9ce2d8b69f1c6103715c893c2abe39f57e11c9ea52988c13f95b0d556cf"
+  },
+  "sheets/savasana__wrong__tense-shoulders-female-loop.webp": {
+    "clip": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867",
+    "from": "1cf7a2fa27da485f1111c3a1ac8e71880c5c70bb8e4ad47e0451fa0ab8c73029",
+    "file": "a126f06d7f58fd86e5269b81c1eaca6bb2f424dc0e5e81e3813876c7ef060319"
+  },
+  "sheets/savasana__wrong__tense-shoulders-female.webp": {
+    "clip": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867",
+    "from": "b4c30614f1430af2929cab691e9ea78334eb579e1cbe498f707b224cdf8f2990",
+    "file": "b8f00add7755e524a10515c2b3261196fafb456853e8e076d44098a36d938c4c"
+  },
+  "sheets/savasana__wrong__tense-shoulders-male-loop.webp": {
+    "clip": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f",
+    "from": "004a9a6e3f8ff9aa175622803c38029eb28da2c2f0e4ccafde3e51eceb04e6e7",
+    "file": "62b78c08dcbc3e94ae4da87b9ce63c167d9895e931bfca1f2ba2dc9771d0fbfc"
+  },
+  "sheets/savasana__wrong__tense-shoulders-male.webp": {
+    "clip": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f",
+    "from": "8eacb6ca93e7351c4f11fc3c4eafd5625a3fbc2673fdba21886ed05bd39a676d",
+    "file": "3d3a559d1d820b8267bfb1d944bdd4255c3ed9d82b768dff3070d7f958c3c1d9"
   },
   "sheets/staff-pose-female-loop.webp": {
     "clip": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",

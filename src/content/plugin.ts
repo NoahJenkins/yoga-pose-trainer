@@ -53,6 +53,8 @@ export function contentPlugin(): Plugin {
     const files = assets();
     // The files of a held-back test pose are not in use, and only that pose may miss from the preview.
     if (mode === "fixture") for (const url of files.keys()) if (isHeldBack(url, media, poses)) files.delete(url);
+    // The test clips replace every file of their pose, so its real files are not in use.
+    if (fixtures) for (const [url, path] of files) if (path.startsWith(publicDir) && (poseOf(url) ?? "") in fixtures.poses) files.delete(url);
     const open = (url: string) => {
       const path = files.get(url);
       if (!path) return undefined;
@@ -123,15 +125,21 @@ export function contentPlugin(): Plugin {
   };
 }
 
+/** The pose that a picture or a clip belongs to. */
+const poseOf = (url: string) => /^\/(?:poses\/([^/]+)\/|data\/clips\/(.+?)(?:__.+)?-(?:male|female)\.bin$)/.exec(url)?.slice(1).find(Boolean);
+
 /** Whether a clip or picture belongs to a pose that has media but is not published. */
 function isHeldBack(url: string, media: MediaFile, poses: Pose[]): boolean {
-  const id = /^\/(?:poses\/([^/]+)\/|data\/clips\/(.+?)(?:__.+)?-(?:male|female)\.bin$)/.exec(url)?.slice(1).find(Boolean);
+  const id = poseOf(url);
   return id !== undefined && id in media.poses && !poses.some((pose) => pose.id === id);
 }
 
 /** The content's media, with the clips of the test poses. */
 export function withFixtures(media: MediaFile, fixtures: Pick<MediaFile, "poses"> & { mistakeVariants: object }): MediaFile {
-  const mistakeVariants = { ...media.mistakeVariants };
+  // Of a wrong form of a test pose only the marked part of the body stays, because its real clips are not in use.
+  const mistakeVariants = Object.fromEntries(
+    Object.entries(media.mistakeVariants).map(([id, variant]) => [id, id.split("__")[0]! in fixtures.poses ? { region: variant.region } : variant]),
+  );
   for (const [id, bodies] of Object.entries(fixtures.mistakeVariants)) {
     mistakeVariants[id] = { ...mistakeVariants[id]!, ...bodies };
   }
