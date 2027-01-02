@@ -1439,6 +1439,106 @@
     "from": "47b59c5bc2e3f3f8c6e388d6d1319deabe684ae3c525b51073b57e97096adb7e",
     "file": "be6637910cfd9f9d4c434f9720186ded545b4e329a3cc53214c6e6f732887fa4"
   },
+  "poses/seated-forward-fold/female/keyframe-1.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "ecd1d677bf3b864bc8e57c1575c74259e6ad505b14ff820790e670d75afd1505",
+    "file": "b06ed69ac4795315d542bcc7f33058cfb9f9a4fd900fa07364d60f2a73db2bc5"
+  },
+  "poses/seated-forward-fold/female/keyframe-2.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "2ca3c756c96126c6f28d5d6c423425cd43df4e05bba9232bfd991f0063c92a49",
+    "file": "1099b4a80839c2cf893f31bf203dfe282ba242f95d62b4092aef1624f1e5d9db"
+  },
+  "poses/seated-forward-fold/female/keyframe-3.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "5c2550196c106aab91ee73c5a64f6a57aa5fc785a88a451e831b83acfb8f4bdb",
+    "file": "74fa144a690a4825e88a59cf925e896dd3e6efc50919155acbc4f6910fcc3f8c"
+  },
+  "poses/seated-forward-fold/female/keyframe-4.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "3520fc9b2cd7e3b2d7e77286742b159db312f9d2b491d7d40414b4af3cc02f61",
+    "file": "e47abc3182ad1a65ff95dac28d21543535dd34115588467352937ca180691045"
+  },
+  "poses/seated-forward-fold/female/keyframe-5.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "380dddaeb7361b84a70309a1b67ed1e7e5463b598138be5ecc956ae40492c227",
+    "file": "d503c39f7c72625710b0ebced3b9bf182c07b31d64d559c66f1525ac2e5b0e13"
+  },
+  "poses/seated-forward-fold/female/modification-1.webp": {
+    "clip": "02ab3b7396680538a47cf3b9080d405b3d6ede1caaddab2e3a90f4b00b1b095c",
+    "from": "0e79ca6177d17287341a01c8a23ce824f4615965cbfed28982de723b7602b7e9",
+    "file": "9a362b849936a72eadfb610ec0354ac35d3011a5c0238e0dd7ec5cbd0812b6d4"
+  },
+  "poses/seated-forward-fold/female/poster.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "3520fc9b2cd7e3b2d7e77286742b159db312f9d2b491d7d40414b4af3cc02f61",
+    "file": "e47abc3182ad1a65ff95dac28d21543535dd34115588467352937ca180691045"
+  },
+  "poses/seated-forward-fold/female/thumbnail.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "c4f99d72dbfd6d2771ffa2d8eb670b3eca5fc329287fd91bd83e037b13934894",
+    "file": "a5120d944769cba809679c77b709958f7063bc579f4528fa162273655770087f"
+  },
+  "poses/seated-forward-fold/female/wrong-back-rounded-forward.webp": {
+    "clip": "596d85ee4e27fd51870125ff0602503261e52a2600702c50fcdf4b73bef90a56",
+    "from": "72e7a66ebae2422b6fd7d49e8dc521b7cbd2f1f0615c0649a2541e3587fd1a90",
+    "file": "99faae5acf1b53e628c5f7aa02aa5ba916a6a6ddbeec0fd3c4e3bea2e410e50f"
+  },
+  "poses/seated-forward-fold/female/wrong-pulling-on-the-strap.webp": {
+    "clip": "20315aee65006cd8ddecf5a5c19eb793ed837b9e3e9a8ad88756b11d3439ffb9",
+    "from": "517ec58519c661f45298ca8d268ee70995f931d8ac0ac0416e75f568cb5ba295",
+    "file": "fe04576032898740b30e7ab072a7f205b1c09893282ac2b1aca1adfaddb01cc9"
+  },
+  "poses/seated-forward-fold/male/keyframe-1.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "4b3d68abdcf842f166727799744700fe8c1a5bfa34aa22f6993080835af67616",
+    "file": "98785e22cedf9bf68eb0775bd5139f5d8f28b4f1f951ec2ad8d572c0364d87ea"
+  },
+  "poses/seated-forward-fold/male/keyframe-2.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "1e84ca726a00d468041e221afa9e16114a38683a01f84252f28f2ab0cf82801c",
+    "file": "7836f87a974ef38507b6c053bb68982b100637e23bc2e90b9858964c62e51f4d"
+  },
+  "poses/seated-forward-fold/male/keyframe-3.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "b2aad56f2148ced7ccff04db438cdb649826dcbf07b2689ae314a6ec83e0176f",
+    "file": "b8ac627a6c2b964427ef7829b749af6940c713f71374b20e8aad0c7348500675"
+  },
+  "poses/seated-forward-fold/male/keyframe-4.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "c44cf18302d5b29747f7ba31fe74ce38f7f77ee13e0e400b216f04517da3d58e",
+    "file": "085d3fa40eca8385d6e5ccfef91479dd8820dac20e5885b14f28af194cab456b"
+  },
+  "poses/seated-forward-fold/male/keyframe-5.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "7b43937ad96e47c0acff1c7b1245e374c310ddc0fb4f110d6361c5b54c70fd7f",
+    "file": "05b163cd7a0cc5c85d2d3aa3bbb117ad32a68a8570f273b3a39810bbf32d3fbe"
+  },
+  "poses/seated-forward-fold/male/modification-1.webp": {
+    "clip": "fa7207c4feb30a82f3b958084704013959b96523677c03b4a65ab2d2fc475be8",
+    "from": "854359316a899fa5a78d74850b9383ff40ad6304d122e56ecab0637b5eb8a8c1",
+    "file": "80c99d3d820d11f10caf818391299c3d1763701266c8d63b2d8b81cbeafa5056"
+  },
+  "poses/seated-forward-fold/male/poster.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "c44cf18302d5b29747f7ba31fe74ce38f7f77ee13e0e400b216f04517da3d58e",
+    "file": "085d3fa40eca8385d6e5ccfef91479dd8820dac20e5885b14f28af194cab456b"
+  },
+  "poses/seated-forward-fold/male/thumbnail.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "c0c2e600fb5289b34c786d30049fba0c546d812e03ef372d62529ebbc9d47d56",
+    "file": "ad8b1ae99db90228c279c5d92ebaa3df01e3570c56b15b3342d6e52b10717391"
+  },
+  "poses/seated-forward-fold/male/wrong-back-rounded-forward.webp": {
+    "clip": "3210531145de78d6e36a94bf63dceddbe08273d63b831cf56dfe8631e2ca47c8",
+    "from": "2fe520b57e2c3d3f87945c99d0890c85fca166a52d0f7fb2def829770055c4d4",
+    "file": "9f916cce73a47fea6afb4f977de2b7391eeef8e437aa455f53bd2120b78d0050"
+  },
+  "poses/seated-forward-fold/male/wrong-pulling-on-the-strap.webp": {
+    "clip": "04dfe62fcbecc7172ba5cc59f498c8e43c52b12db9f64e5a17991156c450904a",
+    "from": "415c4ba9c8472e8b9d2e1ef46bc2615ad06e825a2bff1685db24d12bb8542656",
+    "file": "803afab0126ca6ade2471c0c4e9ba06debf34fc8de0bbb9ac4a77ab32201ecbd"
+  },
   "poses/sphinx-pose/female/keyframe-1.webp": {
     "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
     "from": "f25ddd26886ffec860cd9ea6301b6c8c0cc026578118cfa1b27a55ac73a0f50c",
@@ -3638,6 +3738,86 @@
     "clip": "f33f69481e3cd67f3d0caba0535bafb762cbfa9af8adc919eb27b57595ea1a67",
     "from": "bd97b65fe4801034a74ff7ad735d714904aca1a89ec76661ef07bc768beb9885",
     "file": "818772afd956852525ed89249de54c9a7cde8718a2a016806225a2adb1b54de5"
+  },
+  "sheets/seated-forward-fold-female-loop.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "a3a05f4e570c9003ba2f61a96bf2c60df294e0ca533515028a19c6d6f77c62d1",
+    "file": "5cfa22bb5dec09e5ff87ce4a63d1b6b05caf78a9942885078ea5b910f2c0a706"
+  },
+  "sheets/seated-forward-fold-female.webp": {
+    "clip": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+    "from": "2c4c065bdbe24de410f7126b55240579013ad88cfd6150648016ca29c717b296",
+    "file": "f3acdfc5da3d5a6b1d61ed7931e719368b9df58e5cef192e56c70dcc17e8f30b"
+  },
+  "sheets/seated-forward-fold-male-loop.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "67f8f32bd3a5b0ef0e85ffd63f3516881e6b9ef039eba87b3408a20a9c412868",
+    "file": "376fbf5093f96d775d90c72b3ca8992e8bc7edf94b08fa1a5eb8984d5207e580"
+  },
+  "sheets/seated-forward-fold-male.webp": {
+    "clip": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+    "from": "4927eb32ebdc0ab0eeb370abddee50ef99c8d413aaf1120db37beb2354a532a5",
+    "file": "797aa0311e605e6b922f842721511d738dad34b9931c7d9bf0b6387c7ec07e63"
+  },
+  "sheets/seated-forward-fold__modified-female-loop.webp": {
+    "clip": "02ab3b7396680538a47cf3b9080d405b3d6ede1caaddab2e3a90f4b00b1b095c",
+    "from": "3c9863b54a9c99b9ba898e0e4610b783b83583bd51f4532bb3be999190010df1",
+    "file": "ec9464eec51d57891e384735f11b1463804270a7401346ef87050bf036887cf8"
+  },
+  "sheets/seated-forward-fold__modified-female.webp": {
+    "clip": "02ab3b7396680538a47cf3b9080d405b3d6ede1caaddab2e3a90f4b00b1b095c",
+    "from": "b40036b45ce9124f1a38361bbc615a8c48a4b618942b5f227b2e445769c89a09",
+    "file": "dbd249dc7947bbc04a62dd58ee87c8ca4d1b66a82d755cf3874023604b2ccc86"
+  },
+  "sheets/seated-forward-fold__modified-male-loop.webp": {
+    "clip": "fa7207c4feb30a82f3b958084704013959b96523677c03b4a65ab2d2fc475be8",
+    "from": "02537473abd0ccf64df3833270284304bda0a65ddce84516e999438b00a6bfc9",
+    "file": "a7d2959ecf2b15dd72a8e0994f3ec08cfcc3732a444efc9f1d3567de8348df09"
+  },
+  "sheets/seated-forward-fold__modified-male.webp": {
+    "clip": "fa7207c4feb30a82f3b958084704013959b96523677c03b4a65ab2d2fc475be8",
+    "from": "677ddd5cad0a4c3fa732de61e846dca8ca143208e12011dc3bc7cb67b48231e4",
+    "file": "fe3ff5e3164b15c0710558accad589c51b3255c9e4ebd374ca9a13ac7d12d0f8"
+  },
+  "sheets/seated-forward-fold__wrong__back-rounded-forward-female-loop.webp": {
+    "clip": "596d85ee4e27fd51870125ff0602503261e52a2600702c50fcdf4b73bef90a56",
+    "from": "a788c0a76e8d522947ed86bc0c4bb002709e31f07daa5366360b6406176b3e9a",
+    "file": "011ec16be0fb1ddb95c987ff15b90cb1eb838a98d22fbcb9333f20a23cab4cf2"
+  },
+  "sheets/seated-forward-fold__wrong__back-rounded-forward-female.webp": {
+    "clip": "596d85ee4e27fd51870125ff0602503261e52a2600702c50fcdf4b73bef90a56",
+    "from": "a4f3296040e53f26059f304980405b6b2be474ad395e9e3167986141fee07654",
+    "file": "86920180051cc02ac4e9ce59b0f88413acba2adf5fb4c2c074a148700152f0a1"
+  },
+  "sheets/seated-forward-fold__wrong__back-rounded-forward-male-loop.webp": {
+    "clip": "3210531145de78d6e36a94bf63dceddbe08273d63b831cf56dfe8631e2ca47c8",
+    "from": "6162e93d61387b0d143f579d3c804e308810a8c48c4df2c7dc8f1df34ae67762",
+    "file": "53670efc8369d863a9648bddc4571c2fd61af72241069d66bb9612f3c088e809"
+  },
+  "sheets/seated-forward-fold__wrong__back-rounded-forward-male.webp": {
+    "clip": "3210531145de78d6e36a94bf63dceddbe08273d63b831cf56dfe8631e2ca47c8",
+    "from": "64090c3c3275dc8b77f222196d17bdc8c503c66058edfe29bb7e00ffe757444f",
+    "file": "43cc8e52c2e52f51f73ed894c22e8268315504199aac1bf39e7d2b8a6c2e38c0"
+  },
+  "sheets/seated-forward-fold__wrong__pulling-on-the-strap-female-loop.webp": {
+    "clip": "20315aee65006cd8ddecf5a5c19eb793ed837b9e3e9a8ad88756b11d3439ffb9",
+    "from": "6e725f7557fe531e3d70bad316f7e07320fd24390c4b4ac6c41dee5a1216c60f",
+    "file": "78c8dd79da3e4088a847a5d8bdcc6c37416820911ba989fd0a8f0a87f991a766"
+  },
+  "sheets/seated-forward-fold__wrong__pulling-on-the-strap-female.webp": {
+    "clip": "20315aee65006cd8ddecf5a5c19eb793ed837b9e3e9a8ad88756b11d3439ffb9",
+    "from": "31e7466ccae245b0a8dc2c727092b9465edaf5b3e85900014819905454b60a23",
+    "file": "9ef2edfd21d617335182224b98e49f7f6739bc52044e76a4e2dde06f8c8c2678"
+  },
+  "sheets/seated-forward-fold__wrong__pulling-on-the-strap-male-loop.webp": {
+    "clip": "04dfe62fcbecc7172ba5cc59f498c8e43c52b12db9f64e5a17991156c450904a",
+    "from": "b8764eb720b9202467b71c577912d5299ea6531511e5a850789feb4873207981",
+    "file": "96a32b5cc25bed3d2e5fb014a42231dc0ad38d01729f09289f58b75f9bbc3bd9"
+  },
+  "sheets/seated-forward-fold__wrong__pulling-on-the-strap-male.webp": {
+    "clip": "04dfe62fcbecc7172ba5cc59f498c8e43c52b12db9f64e5a17991156c450904a",
+    "from": "288baed70bd466645f6bd87231471f99a22502a4e30f4a7ac9a4415a7c64fcc4",
+    "file": "655e22c9c05f708b7240d1509fff7a49b9ae4faf7a0903d70ed1788f6d440bd5"
   },
   "sheets/sphinx-pose-female-loop.webp": {
     "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",

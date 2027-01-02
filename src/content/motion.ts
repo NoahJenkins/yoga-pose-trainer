@@ -127,6 +127,7 @@ export const REQUIRED: Record<string, Support & {
   },
   // Sits down on a chair and stands up again.
   "garland-pose": { ends: pair("heel", "ball"), hold: ["seat", ...pair("heel", "ball")], sits: true },
+  "seated-forward-fold": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot")] },
   "staff-pose": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "hand")] },
   "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "extended-side-angle": {
@@ -675,6 +676,33 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -1, to: 1, text: "the torso stays" },
     { what: "heelsUp", from: 0, to: 0.004, text: "both feet stay flat" },
   ],
+  "seated-forward-fold": [
+    { what: "chest", from: 50, to: 60, text: "the torso is 50–60° above horizontal" },
+    { what: "round", from: -10, to: 15, text: "the back is long" },
+    { what: "knee", from: 150, to: 158, text: "the knees are bent to about 155°" },
+    { what: "slack", from: 0.06, to: 0.2, text: "the strap is loose" },
+    { what: "neck", from: 0, to: 12, text: "the neck follows the spine" },
+    { what: "elbow", from: 65, to: 120, text: "the elbows are bent, so that the hands do not pull" },
+  ],
+  "seated-forward-fold__modified": [
+    { what: "chest", from: 50, to: 65, text: "the torso is 50–60° above horizontal, or a little more upright" },
+    { what: "round", from: -10, to: 15, text: "the back is long" },
+    { what: "knee", from: 125, to: 145, text: "both knees are bent more" },
+    { what: "slack", from: 0.06, to: 0.2, text: "the strap is loose" },
+    { what: "neck", from: 0, to: 12, text: "the neck follows the spine" },
+  ],
+  "seated-forward-fold__pulling-on-the-strap": [
+    { what: "slack", from: 0, to: 0.02, text: "the strap has lost its slack" },
+    { what: "elbow", more: true, from: -15, to: -10, text: "the elbows are 10–15° farther back" },
+    { what: "chest", more: true, from: -5, to: 0, text: "the fold is at most 5° deeper" },
+    { what: "knee", more: true, from: -2, to: 2, text: "the legs stay" },
+  ],
+  "seated-forward-fold__back-rounded-forward": [
+    { what: "round", more: true, from: 10, to: 15, text: "the back is 10–15° rounder" },
+    { what: "pelvisTilt", more: true, from: -5, to: 2, text: "the hips stay" },
+    { what: "slack", from: 0.06, to: 0.2, text: "the strap is loose" },
+    { what: "knee", more: true, from: -2, to: 2, text: "the legs stay" },
+  ],
   "staff-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
@@ -867,6 +895,10 @@ export const LIMITS = {
    * How deep an arm, a hand, the trunk, or the head may be in a prop that it does not rest on: not at all, but the last frame of a rest and the
    * next one differ by some tenths of a millimetre. */
   clear: 0.001,
+  /**
+   * How deep the middle line of a strap may be in the skin, which gives way in a fist, how far it may be from the middle of a hand that holds it, and how much
+   * its length may change, because the player moves its pieces in straight lines from one stored pose to the next. */
+  strap: { body: 0.004, hand: 0.03, length: 0.006 },
   /** How much folded blanket may be under a block: more is soft, and the block can tip. */
   cloth: 0.04,
   /** How far a prop may stick out over what it stands on, such as the seat of a chair over its legs. */
@@ -1272,6 +1304,24 @@ function closest(box: Box, points: Float32Array): number {
   return nearest;
 }
 
+/** How deep the middle line of a prop part is under the skin. */
+function buried(body: Skin, { center, axes, half }: Box): number {
+  const { points, normals } = body;
+  let most = 0;
+  for (const share of [-1, -0.5, 0, 0.5]) {
+    const [x, y, z] = [0, 1, 2].map((axis) => center[axis]! + share * half[1]! * axes[1]![axis]!) as [number, number, number];
+    let nearest = 0;
+    let least = Infinity;
+    for (let i = 0; i < points.length; i += 3) {
+      const d = (points[i]! - x) ** 2 + (points[i + 1]! - y) ** 2 + (points[i + 2]! - z) ** 2;
+      if (d < least) [least, nearest] = [d, i];
+    }
+    const depth = (points[nearest]! - x) * normals[nearest]! + (points[nearest + 1]! - y) * normals[nearest + 1]! + (points[nearest + 2]! - z) * normals[nearest + 2]!;
+    if (depth > most && layers(body, x, y, z) > 0.5) most = depth;
+  }
+  return most;
+}
+
 /** Distance from a point to the surface of a prop part. It is negative inside. */
 function distance({ center, axes, half, round }: Box, x: number, y: number, z: number): number {
   // This runs for every point of the skin in every frame, so it makes no arrays.
@@ -1332,7 +1382,9 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
   const { points } = skin;
   // A wrong form without some of the props rests on the floor.
-  const boxes = (clip.header.parts ?? []).slice(wrong?.header.bare).map(boxOf);
+  const boxes = (clip.header.parts ?? []).slice(wrong?.header.bare).filter((part) => part.length === 10).map(boxOf);
+  /** The pieces of a strap that moves with the hands. */
+  const strap = (clip.header.parts ?? []).filter((part) => part.length === 4);
   /** The worst value of each kind of problem, with its frame. */
   const worst = new Map<string, { value: number; frame: number; limit: number }>();
   const note = (what: string, value: number, limit: number, frame: number) => {
@@ -1437,6 +1489,29 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   /** The name of this form and body in the lists of exceptions. */
   const approved = `${wrongId ?? (modified ? `${poseId}__modified` : poseId)}-${/female$/.test(clip.header.rig) ? "female" : "male"}`;
   const used = boxes.map(() => Infinity);
+  /** How long the strap is in the first frame that is measured. */
+  let long: number | undefined;
+  /** Checks the strap in the pose that the skin has now. `free` is for a form that is not complete yet, while the page changes it. */
+  const checkStrap = (frame: number, free = "") => {
+    if (strap.length === 0) return;
+    const pieces = strap.map((part, i) => boxOf([...part, ...skin.ends.subarray(6 * i, 6 * i + 6)]));
+    note(`the strap goes into the body${free}`, Math.max(...pieces.map((piece) => buried(skin, piece))), LIMITS.strap.body, frame);
+    note(`the strap goes into the floor${free}`, -Math.min(...pieces.map((piece) => end(piece, -1))), LIMITS.clear, frame);
+    for (const side of ["L", "R"] as const) {
+      const palm = middle(points, parts.contact[`hand${side}`]);
+      note(`hand${side} does not hold the strap${free}`, Math.min(...pieces.map((piece) => distance(piece, palm[0]!, palm[1]!, palm[2]!))), LIMITS.strap.hand, frame);
+      const sole = parts.contact[`foot${side}`];
+      note(`the strap is not around foot${side}${free}`, Math.min(...pieces.map((piece) => sole.reduce((least, v) => Math.min(least, distance(piece, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity))), LIMITS.float, frame);
+    }
+    if (free) return;
+    const length = pieces.reduce((sum, { half }) => sum + 2 * half[1]!, 0);
+    long ??= length;
+    note("the strap gets longer or shorter", Math.abs(length - long), LIMITS.strap.length, frame);
+    // Every end meets another one, but for the two ends of the strap.
+    const ends = pieces.flatMap((_, i) => [0, 3].map((at) => [...skin.ends.subarray(6 * i + at, 6 * i + at + 3)]));
+    const loose = ends.filter((one, i) => !ends.some((other, j) => i !== j && apart(one, other) < 0.002)).length;
+    if (loose !== 2) note("the strap is not in one piece", 1, 0, frame);
+  };
   /** The last frames, the newest first. */
   const past: { points: Float32Array; touching: Map<string, Set<number>> }[] = [];
 
@@ -1506,6 +1581,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       const onOther = boxes.some((other) => standsOn(box, other));
       if (bottom > 0.002 && !onOther) note("a prop hangs in the air", nearest, LIMITS.float, frame);
     });
+
+    checkStrap(frame);
 
     const { legL, legR, legs, trunk, foreL, foreR, solid, thighL, thighR, calfL, calfR, seat, armL, armR, body } = parts;
     const { inside } = LIMITS;
@@ -1656,6 +1733,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       const now = at(hold.startFrame, step === count ? { wrong: 1 } : { good: 1 - weight, wrong: weight });
       note("the change to the wrong form is too fast, in metres per second", (farthest(previous, now) * count) / 2.5, LIMITS.speed, hold.startFrame);
       note("a hand or forearm goes into the body in the change to the wrong form", Math.max(deep(skin, foreL, solid, LIMITS.inside.arms), deep(skin, foreR, solid, LIMITS.inside.arms)), LIMITS.inside.arms, hold.startFrame);
+      if (step < count) checkStrap(hold.startFrame, " in the change to the wrong form");
       previous = now;
     }
     if (most < LIMITS.mild[0]) problems.push(`the wrong form looks like the correct form (${mm(most)})`);

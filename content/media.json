@@ -642,8 +642,36 @@
         "reviewHash": "2ab24e0b28d0edf58a9c4d2b082d11a390b33e5a8965c13035c55f420edcf429"
       }
     },
-    "seated-forward-fold__pulling-on-the-strap": { "region": "arms" },
-    "seated-forward-fold__back-rounded-forward": { "region": "back" },
+    "seated-forward-fold__pulling-on-the-strap": {
+      "region": "arms",
+      "male": {
+        "stillUrl": "/poses/seated-forward-fold/male/wrong-pulling-on-the-strap.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__pulling-on-the-strap-male.bin",
+        "contentHash": "04dfe62fcbecc7172ba5cc59f498c8e43c52b12db9f64e5a17991156c450904a"
+      },
+      "female": {
+        "stillUrl": "/poses/seated-forward-fold/female/wrong-pulling-on-the-strap.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__pulling-on-the-strap-female.bin",
+        "contentHash": "20315aee65006cd8ddecf5a5c19eb793ed837b9e3e9a8ad88756b11d3439ffb9"
+      }
+    },
+    "seated-forward-fold__back-rounded-forward": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/seated-forward-fold/male/wrong-back-rounded-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__back-rounded-forward-male.bin",
+        "contentHash": "3210531145de78d6e36a94bf63dceddbe08273d63b831cf56dfe8631e2ca47c8"
+      },
+      "female": {
+        "stillUrl": "/poses/seated-forward-fold/female/wrong-back-rounded-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__back-rounded-forward-female.bin",
+        "contentHash": "596d85ee4e27fd51870125ff0602503261e52a2600702c50fcdf4b73bef90a56"
+      }
+    },
     "bound-angle__feet-pulled-closer": {
       "region": "knees",
       "male": {
@@ -4676,6 +4704,126 @@
               "blanket"
             ],
             "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily."
+          }
+        ]
+      }
+    },
+    "seated-forward-fold": {
+      "male": {
+        "posterUrl": "/poses/seated-forward-fold/male/poster.webp",
+        "thumbnailUrl": "/poses/seated-forward-fold/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/seated-forward-fold/male/keyframe-1.webp",
+          "/poses/seated-forward-fold/male/keyframe-2.webp",
+          "/poses/seated-forward-fold/male/keyframe-3.webp",
+          "/poses/seated-forward-fold/male/keyframe-4.webp",
+          "/poses/seated-forward-fold/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold-male.bin",
+        "contentHash": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "strap"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/seated-forward-fold/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/seated-forward-fold__modified-male.bin",
+            "contentHash": "fa7207c4feb30a82f3b958084704013959b96523677c03b4a65ab2d2fc475be8",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "strap"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/seated-forward-fold/female/poster.webp",
+        "thumbnailUrl": "/poses/seated-forward-fold/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/seated-forward-fold/female/keyframe-1.webp",
+          "/poses/seated-forward-fold/female/keyframe-2.webp",
+          "/poses/seated-forward-fold/female/keyframe-3.webp",
+          "/poses/seated-forward-fold/female/keyframe-4.webp",
+          "/poses/seated-forward-fold/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/seated-forward-fold-female.bin",
+        "contentHash": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "strap"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/seated-forward-fold/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/seated-forward-fold__modified-female.bin",
+            "contentHash": "02ab3b7396680538a47cf3b9080d405b3d6ede1caaddab2e3a90f4b00b1b095c",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "strap"
+            ]
           }
         ]
       }

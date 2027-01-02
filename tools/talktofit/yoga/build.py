@@ -13,7 +13,7 @@ from functools import cache
 import numpy as np
 from engine import ROOT, Figure, Motion, OnLeg, Palm, angle, angles, belly, hollow, rounding, unit
 import muscles
-import poses, props
+import poses, props, strap
 from body import around
 from rig import Rig
 
@@ -48,7 +48,7 @@ def write(path, header, arrays):
 STEP = 2 ** -15      # the stored poses are rounded to this, 0.03 mm
 def read(data):
     start = struct.unpack('<I', data[4:8])[0]; header = json.loads(data[8:start]); layout = header.pop('layout')
-    return header, {k: np.frombuffer(data[start + o:start + o + n], '<u2' if n % 4 or k not in ('depth', 'good', 'wrong') else '<f4') for k, (o, n) in layout.items()}
+    return header, {k: np.frombuffer(data[start + o:start + o + n], '<u2' if n % 4 or k not in ('depth', 'good', 'wrong', 'goodParts', 'wrongParts') else '<f4') for k, (o, n) in layout.items()}
 
 def same(a, b):
     """Whether two files have the same movement. Another processor or Python writes the same one with -0 for 0, or with another last digit."""
@@ -169,7 +169,7 @@ def contacts(motion):
     return [[*where, r] for where, r in runs.items()]
 
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
-NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'cobra-pose': ('elbow', 'knee', 'trunkUp', 'wrist'), 'sphinx-pose': ('elbow', 'knee', 'trunkUp', 'elbowsAhead', 'shoulderToEars'), 'bridge-pose': ('pelvisUp', 'kneeAhead', 'kneesIn', 'headTurned', 'face', 'elbow'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'spineTurn', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
+NUMBERS = {'seated-forward-fold': ('knee', 'elbow', 'round', 'pelvisTilt', 'slack'), 'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'puppy-pose': ('hipsAhead', 'bellyHeight', 'handsWalk'), 'cobra-pose': ('elbow', 'knee', 'trunkUp', 'wrist'), 'sphinx-pose': ('elbow', 'knee', 'trunkUp', 'elbowsAhead', 'shoulderToEars'), 'bridge-pose': ('pelvisUp', 'kneeAhead', 'kneesIn', 'headTurned', 'face', 'elbow'), 'thread-the-needle': ('hipsAhead', 'chestAside', 'spineTurn', 'shoulderUnder', 'armBelow'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
            'low-lunge': ('bentKnee', 'kneeAhead', 'kneeIn', 'straightKnee', 'backHip', 'longElbow'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
@@ -261,8 +261,11 @@ def measured(motion, id):
         hand = np.isin(b.rig.weight.argmax(1), [b.rig.joints.index(name + k) for name in ('carp', 'grip')])
         return [((b.rig.pose(M)[hand] - w['knee' + k]) @ unit(w['hip' + k] - w['knee' + k])).min() for w, M in zip(held, motion.M[E:H + 1])]
     nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
+    def slack():
+        """How much longer the piece of the strap between each hand and its foot is than the straight line."""
+        loose = strap.slack(b.rig, np.array([motion.M[0], *motion.M[E:H + 1:10]]), *motion.clip.strap); return loose[1:].ravel()
     numbers = dict(
-        knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1), longElbow=lambda: span([max(angles(w)['elbow' + k] for k in 'LR') for w in held], 1),
+        slack=lambda: span(slack(), 4), knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1), longElbow=lambda: span([max(angles(w)['elbow' + k] for k in 'LR') for w in held], 1),
         bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
         belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
         rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
@@ -399,17 +402,18 @@ def build(job):
     for form, clip in make(f).items():
         motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; asides = [one for one in sideways(motion) if not SIDEWAYS[0] <= one[0] <= SIDEWAYS[1]]; assert not asides, f'{id}{form} {sex}: a wrist bends to the side by {max(asides, key=lambda one: abs(one[0]))} (degrees, frame, hand), and a real one from {SIDEWAYS[0]} to {SIDEWAYS[1]}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
         bend, at, side = max(ankles(motion)); assert bend <= ROLLS.get(id, ANKLE), f'{id}{form} {sex}: the ankle of foot{side} bends the foot {bend:.0f} degrees toward the shin at frame {at}, and a real one at most {ANKLE}'; bend, at, side = max(knees(motion), default=(0, 0, '')); assert bend <= KNEE, f'{id}{form} {sex}: knee{side} bends {bend:.0f} degrees in the air at frame {at}, and a real one about {KNEE}'; inside, at, side = min(tips(motion, parts), default=(1, 0, '')); assert inside >= TIP, f'{id}{form} {sex}: the push of hand{side} can tip its block at frame {at}, {100 * inside:.1f} cm inside the edge, and not {100 * TIP:.0f}'
+        moving, ends = strap.strap(f.rig, M, *clip.strap) if clip.strap else ([], None); track = lambda way: {way + 'Parts': (np.round(ends / STEP) * STEP + 0.).astype('<f4')} if clip.strap else {}
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
         if wrong:
             region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {}), **({'bare': clip.bare} if clip.bare else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.span)))
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {}), **({'bare': clip.bare} if clip.bare else {})}, dict(depth=depth, wrong=M, **track('wrong'), **spots(f, region, clip.mark, clip.upper, clip.span)))
         else:
             g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
             header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,
-                           breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], **({'softHips': True} if clip.soft_hips else {}), props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts], **scene(f.rig, motion, parts))
-            write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, faces=faces))
+                           breath=[[round(at * Motion.FPS), phase] for at, phase in clip.breath], muscles=[m for m, _ in g], **({'softHips': True} if clip.soft_hips else {}), props=[n for n, _ in clip.props], parts=[[round(x, 4) for x in p] for p in parts + moving], **scene(f.rig, motion, parts))
+            write(OUT / f'{name}.bin', header, dict(depth=depth, good=M, **track('good'), faces=faces))
         data = (OUT / f'{name}.bin').read_bytes()
         # An approved clip is in public/ already, and review/ holds only what still needs its approval.
         if (SITE / f'{name}.bin').exists() and same(data, approved := (SITE / f'{name}.bin').read_bytes()): data = approved; (OUT / f'{name}.bin').unlink()
