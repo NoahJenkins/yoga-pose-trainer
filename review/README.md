@@ -123,10 +123,15 @@ Signed off by Claude on January 2, 2027: Tree Pose, all forms, pictures, and the
 - to lay the fingers of the female hand on the hip: they stick out by about 5 cm, and only the palm rests;
 - to smooth the jagged skin in the female armpit, which Warrior II has too.
 
-**Waiting for review:** new arms in three approved poses. See point 26.
+Signed off by Claude on January 2, 2027, at commit e2ec9af: new arms for the modification of Warrior I, and for all forms of Supine Spinal Twist and Corpse Pose, with their pictures and notes on both bodies. See point 26. For their next change the reviewers ask
 
-- Warrior I: only the modification, with its picture, on both bodies. The other clips and pictures are the approved ones.
-- Supine Spinal Twist and Corpse Pose: all forms and pictures on both bodies.
+- to bring the wall hand or the elbow of Warrior I a few centimetres forward at the start, where the shoulder turns out by 75–79° while the upper arm is 29° behind the chest, and to keep its forearm at 170° or less;
+- to keep the face within 3° of straight up again in the male Corpse Pose (4.6° now) and twist (5.8°);
+- to lift the male elbow less in Corpse Pose, and to keep more room between the male hand and the blankets in the twist (1 cm now);
+- to let `SIDEWAYS` in the builder see hands that rest on the body too: the hand on the hip bends 28–29° to the thumb;
+- to repair the jagged skin in the armpit of the mesh, mainly the female one.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -268,7 +273,7 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The wall hand is at shoulder height, straight out to the side, with the fingers almost up. In the first draft the fingers pointed forward, and the forearm was turned 65° farther than an arm can. The builder now stops at 180°, where the palm looks down.
    In the wrong form the pelvis goes 3.5 cm to the side of the raised leg, and the chest stays. Wanda's text says "the pelvis of the raised-leg side … sideways", without a direction. The weight is then about 2 cm beside the middle of the foot, and still over the foot.
    The red color is on one side: the standing leg works, and the raised leg stretches.
-26. **New arms in three approved poses:** the check from point 25 found forearms that were turned farther than an arm can. Only the arms change.
+26. **New arms in three approved poses:** the check from point 25 found forearms that were turned farther than an arm can. Only the arms change, and the trunk moves along by less than 1 cm.
    In the modification of Warrior I the forearm at the wall was at 242–259°. It is at most 172° now, with the hand higher and the fingers up and a little forward. The upper arm is at most 29° behind the chest, as before.
    A first version had the fingers straight up, and the reviewer refused it: in the hold the wrist bent 45–47° to the side of the little finger, and a wrist reaches 30–40°. The builder measures this now and stops above 30°. All other poses stay below 23°. In a second version the male forearm went 4.5 mm into the wall while the weight shifted. The clip check took the forearm for a part of the hand that rests there. It measures the forearm by itself now.
    In Supine Spinal Twist and Corpse Pose the palms looked up while the elbows pointed outward, so the forearms were turned 13–55° past the palm up. The elbows point to the mat now, and the forearms are at -5° to 6°. The builder stops below -10°.
