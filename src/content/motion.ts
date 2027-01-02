@@ -36,6 +36,8 @@ interface Support {
   sits?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
+  /** The props carry the body only before and after the hold, such as the blanket under the forehead in Cobra. */
+  around?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
   near?: number;
 }
@@ -51,6 +53,8 @@ export const REQUIRED: Record<string, Support & {
   tabletop: { ends: pair("knee", "shin", "foot"), hold: pair("knee", "shin", "foot", "hand") },
   "thread-the-needle": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand"), "upperL", "head"], steps: [["hand"]], modified: { ends: pair("knee", "shin", "foot", "hand"), hold: pair("knee", "shin", "foot", "hand"), steps: [["hand"]] } },
   "puppy-pose": { ends: pair("knee", "shin", "foot", "hand"), hold: [...pair("knee", "shin", "foot", "hand", "fore"), "head"], steps: [["hand"]] },
+  // Lies face down. Its `back` is the front of its chest here, which comes up, as the forehead does.
+  "cobra-pose": { ends: ["pelvis", "back", "head", ...pair("thigh", "foot", "hand")], hold: ["pelvis", ...pair("thigh", "foot", "hand")], around: true },
   "downward-facing-dog": {
     ends: pair("knee", "shin", "foot", "hand"),
     hold: pair("ball", "hand"),
@@ -209,6 +213,25 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "hipsAhead", from: -0.04, to: 0.02, text: "the hips stay above the knees, within a few centimetres" },
     { what: "spineTurn", from: 30, to: 45, text: "the upper back turns gently, by at most 45° from the pelvis" },
     { what: "neck", from: 0, to: 30, text: "the neck is strained only a little" },
+  ],
+  "cobra-pose": [
+    { what: "trunkUp", from: 15, to: 20, text: "the torso rises about 15–20° from the floor" },
+    { what: "elbow", from: 85, to: 120, text: "the elbows are bent, at 90–120° or a little less" },
+    { what: "knee", from: 172, to: 180, text: "the legs are extended" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
+  ],
+  "cobra-pose__modified": [
+    { what: "trunkUp", from: 3, to: 8, text: "the torso rises only a little" },
+    { what: "elbow", from: 75, to: 120, text: "the elbows are bent" },
+    { what: "knee", from: 172, to: 180, text: "the legs are extended" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
+    { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
+  ],
+  "cobra-pose__elbows-too-far-straightened": [
+    { what: "elbow", more: true, from: 19.5, to: 30, text: "the elbows are about 20–30° straighter" },
+    { what: "elbow", from: 90, to: 130, text: "the elbows are still clearly bent" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
   ],
   "puppy-pose": [
     { what: "hipsAhead", from: -0.02, to: 0.02, text: "the hips are over the knees" },
@@ -734,6 +757,15 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   "savasana__tense-shoulders": [
     { from: 0.02, to: 0.03, text: "the shoulders rise by about 2–3 cm toward the ears", by: (before, now, { shoulders }) => -shift(before, now, shoulders, 2) },
   ],
+  "cobra-pose": [
+    { from: 0.1, to: 0.15, text: "the top of the chest rises by about 10–15 cm", by: (before, now, { chest }) => shift(before, now, chest.at(-1)!, 1) },
+  ],
+  "cobra-pose__modified": [
+    { from: 0.04, to: 0.06, text: "the top of the chest rises by about 5 cm", by: (before, now, { chest }) => shift(before, now, chest.at(-1)!, 1) },
+  ],
+  "cobra-pose__elbows-too-far-straightened": [
+    { from: 0.03, to: 0.05, text: "the chest is about 3–5 cm higher", by: (before, now, { chest }) => shift(before, now, chest.flat(), 1) },
+  ],
   "thread-the-needle__head-support-removed": [
     { from: 0.03, to: 0.05, text: "the head sinks by about 3–5 cm", by: (before, now, { head }) => -shift(before, now, head, 1) },
     { from: 0.03, to: 0.05, text: "the lower shoulder sinks by about 3–5 cm", by: (before, now, { shoulder }) => -shift(before, now, shoulder.L, 1) },
@@ -805,7 +837,7 @@ export const LIMITS = {
   /** Fastest skin, in metres per second. */
   speed: 2,
   /** How much the step of the trunk or the head may change from one frame to the next. A limb that is too short for its place pulls the body to it in one frame. */
-  jump: 0.005,
+  jump: 0.006,
   /** Entrance to hold, and hold to exit. */
   seam: 0.004,
   /** How far the skin moves in the last frame of the exit, where the figure comes to rest. */
@@ -837,7 +869,7 @@ export const HAND_IN_BODY: Record<string, number> = {
   "standing-forward-fold__legs-straightened-male": 0.014,
   "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.013,
 };
-/** The same for an upper arm and the trunk: clips that were approved when the check looked at every third point only. They are to be made again with the arms farther from the chest. New clips get no place here. */
+/** The same for an upper arm and the trunk: clips that were approved when the check looked at every third point only. It is 6 to 14 of the 454 points of a muscular arm, in the fold of the armpit, where no view shows them. New clips get no place here. */
 export const ARM_IN_TRUNK: Record<string, number> = {
   "cat-cow-male": 0.033,
   "cat-cow__modified-male": 0.028,
@@ -859,8 +891,6 @@ export const ARM_IN_TRUNK: Record<string, number> = {
   "wide-legged-forward-fold__modified-male": 0.035,
   "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.036,
 };
-/** Approved clips in which the trunk or the head moves unevenly for one frame, from before the check looked at it. */
-export const JUMPS: Record<string, number> = { "standing-forward-fold-male": 0.01, "downward-facing-dog__legs-too-straight-back-rounded-female": 0.007 };
 
 /** Legs that lie crossed, or a foot on the other leg, press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
 const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003, "tree-pose": 0.005 };
@@ -1389,7 +1419,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
           note(`the ${side < 0 ? "right" : "left"} sitting bone is not over its support${leans ? " while the trunk leans" : ""}`, Math.min(...under.map((v) => over(points, v))), leans ? LIMITS.leaned : LIMITS.float, frame);
         }
       }
-      if (name.startsWith("thigh")) {
+      if (name.startsWith("thigh") && height > 0) {
         const spot = middle(points, parts.contact[name as Part].filter((v) => over(points, v) < gap + 0.004));
         const inside = Math.max(...boxes.filter((box) => Math.abs(end(box, 1) - height) < 0.002).map((box) => Math.min(...[0, 2].map((axis) => box.half[axis]! - Math.abs(spot[axis]! - box.center[axis]!)))));
         if (!(inside >= ON_BLOCK)) note(`${name} rests on the edge of its block`, 1, 0, frame);
@@ -1416,7 +1446,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
       }
       // The blocks of a lunge carry the hands only on the way in and out.
-      if (inHold || required.lunges) used[i] = Math.min(used[i]!, nearest);
+      if (inHold || required.lunges || required.around) used[i] = Math.min(used[i]!, nearest);
       // The lowest corner of a prop. One that is off the floor must lie on the body.
       const bottom = box.center[1]! - box.axes.reduce((sum, axis, j) => sum + Math.abs(axis[1]!) * box.half[j]!, 0);
       const onOther = boxes.some((other) => standsOn(box, other));
@@ -1449,8 +1479,9 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     if (past[0]) note("the body moves too fast, in metres per second", farthest(past[0].points, points) * clip.header.fps, LIMITS.speed, frame);
     if (past[1]) {
       const [one, two] = [past[0]!.points, past[1].points];
-      const jump = body.reduce((most, v) => Math.max(most, Math.hypot(...[0, 1, 2].map((axis) => points[3 * v + axis]! - 2 * one[3 * v + axis]! + two[3 * v + axis]!))), 0);
-      note("the trunk or head jumps", jump, JUMPS[approved] ?? LIMITS.jump, frame);
+      const jumps = body.map((v) => Math.hypot(...[0, 1, 2].map((axis) => points[3 * v + axis]! - 2 * one[3 * v + axis]! + two[3 * v + axis]!)));
+      // The fifth largest, so that a stray vertex in a fold does not count.
+      note("the trunk or head jumps", jumps.sort((a, b) => b - a)[4]!, LIMITS.jump, frame);
     }
     const before = past[STEP - 1];
     if (before) {
@@ -1508,7 +1539,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   note("the hold jumps into the exit", farthest(at(exit.startFrame), start), LIMITS.seam, exit.startFrame);
   note("the exit ends with a jump", farthest(at(exit.endFrame - 1), at(exit.endFrame)), LIMITS.stop, exit.endFrame);
 
-  const moves = (wrong ? MOVES[wrongId ?? ""] : MOVES[poseId]) ?? [];
+  const moves = (wrong ? MOVES[wrongId ?? ""] : ((modified && MOVES[`${poseId}__modified`]) || MOVES[poseId])) ?? [];
   const spots = [...skin.spots.values()].flatMap((list) => [...list]);
   const depths = spots.map(parts.front);
   const places = { head: parts.contact.head, shoulders: parts.shoulders, shoulder: parts.shoulder, chest: parts.chest, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };

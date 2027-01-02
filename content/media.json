@@ -114,7 +114,25 @@
         "reviewHash": "8709883069f582db23d37c40829af49b094bffacdc337ed769e4149155d3b564"
       }
     },
-    "cobra-pose__elbows-too-far-straightened": { "region": "elbows" },
+    "cobra-pose__elbows-too-far-straightened": {
+      "region": "elbows",
+      "male": {
+        "stillUrl": "/poses/cobra-pose/male/wrong-elbows-too-far-straightened.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/cobra-pose__wrong__elbows-too-far-straightened-male.bin",
+        "contentHash": "50ad08fd133c9cd5166a6c6fd31dd56d22970b39379f438fbbae15120bae02f8",
+        "reviewedBy": "Claude",
+        "reviewHash": "6f11b57a6960ed2b02ba500339eaa7160c0cec2d96b859dfe65d7a4989ac52bb"
+      },
+      "female": {
+        "stillUrl": "/poses/cobra-pose/female/wrong-elbows-too-far-straightened.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/cobra-pose__wrong__elbows-too-far-straightened-female.bin",
+        "contentHash": "3f9eae2b92021f893842854d82c2cd2afa49adcdaf24f2e97fbe48d1179d58a1",
+        "reviewedBy": "Claude",
+        "reviewHash": "97bd080c584dc3fe00b06b52078fa9f52a26705dcef0eea933ad6c245b75a1ae"
+      }
+    },
     "warrior-i__front-knee-forward": {
       "region": "knees",
       "male": {
@@ -4238,6 +4256,136 @@
         "reviewedBy": "Claude",
         "reviewHash": "eb49797d53b33a60931ff9c92fb869cd22c598d77a828b0a420a6e4e48134c95",
         "stillsReviewHash": "659e9d599cb93ca94eb3cb84b5f5e011a76e2444cf6c10c51c0537c70e295ab8"
+      }
+    },
+    "cobra-pose": {
+      "male": {
+        "posterUrl": "/poses/cobra-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/cobra-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cobra-pose/male/keyframe-1.webp",
+          "/poses/cobra-pose/male/keyframe-2.webp",
+          "/poses/cobra-pose/male/keyframe-3.webp",
+          "/poses/cobra-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/cobra-pose-male.bin",
+        "contentHash": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 480
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/cobra-pose/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cobra-pose__modified-male.bin",
+            "contentHash": "d38adf512e1415c101c87c381a381699b3aa0644726c8b9296576d3dd3fa046e",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 480
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+            "reviewedBy": "Claude",
+            "reviewHash": "2df9d7783fff8ace84d9939c1ca64ec0f2795e98646582e598d10d28a597a1bf"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "72d53b4d32896f8d46e6633db5b0039681be16edbe185da770d0a4e1ef8a9f3f",
+        "stillsReviewHash": "4e6058181fc07324d85811d375fe5f2968d7672967f087940478024aa984e587"
+      },
+      "female": {
+        "posterUrl": "/poses/cobra-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/cobra-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/cobra-pose/female/keyframe-1.webp",
+          "/poses/cobra-pose/female/keyframe-2.webp",
+          "/poses/cobra-pose/female/keyframe-3.webp",
+          "/poses/cobra-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/cobra-pose-female.bin",
+        "contentHash": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 480
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/cobra-pose/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/cobra-pose__modified-female.bin",
+            "contentHash": "43407a2b2454cb47e476dcecd575a6e3801d23b2e92aaa003642b4ffa8542f83",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 480
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+            "reviewedBy": "Claude",
+            "reviewHash": "ee3df528a3ef0022e9b65de0e0cf69bbfcfb427e34f4bda874f6c058e734addd"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "a41e9546394edc6eb4e9dd366a4666a96b9ef223ae8d2c2954bdf6ef1f78e60a",
+        "stillsReviewHash": "4fee7b6669ad0fa8c5be81c627c299639944cd6b4c38008f155b22d95b30a0c0"
       }
     }
   }

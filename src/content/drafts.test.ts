@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { ARM_IN_TRUNK, checkMotion, FOLDED, HAND_IN_BODY, JUMPS, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
+import { ARM_IN_TRUNK, checkMotion, FOLDED, HAND_IN_BODY, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords, picturesOf, type Pose } from "./schema";
 import { buildContent, checkAssets, type MediaFile } from "./source";
 
@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -680,6 +680,27 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("thread-the-needle", "modified", raise(0.005))).not.toMatch(/upperL/);
   });
 
+  it("wants Cobra to lie on the floor below its chest, and its forehead on the blanket before and after the hold", () => {
+    for (const part of ["pelvis", "thighL", "thighR", "footL", "handR"]) {
+      const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
+      expect(formOf("cobra-pose", "", without)).toMatch(new RegExp(`${part} must support the body`));
+    }
+    for (const part of ["back", "head"]) {
+      const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
+      expect(formOf("cobra-pose", "", without)).toMatch(new RegExp(`${part} must support the body, but does not at frame 0`));
+    }
+    const ahead = (by: number) => (header: ClipHeader) => [6, 9].forEach((at) => ((header.parts![0] as number[])[at]! += by));
+    expect(formOf("cobra-pose", "", ahead(0), [0])).toBe("");
+    expect(formOf("cobra-pose", "", ahead(0.3), [0])).toMatch(/head floats above its support/);
+    const raise = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      joints.forEach((name, joint) => {
+        if (/^(thigh|shin)/.test(name)) for (let i = 12 * joint + 7; i < matrices.length; i += 12 * joints.length) matrices[i]! += 0.03;
+      });
+    };
+    expect(formOf("cobra-pose", "", raise)).toMatch(/thigh[LR] floats above its support/);
+  });
+
   it("wants the hands of Puppy Pose to walk one at a time, and clearly above the cushion", () => {
     expect(formOf("puppy-pose", "", unsupport(/^handR/, [70, 90]), [80])).toMatch(/both hands are in the air/);
     const lower = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
@@ -801,6 +822,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["garland-pose__knees-slightly-inward", "2–3 cm"],
     ["puppy-pose__lower-back-slightly-sagging", "2–3 cm"],
     ["thread-the-needle__head-support-removed", "3–5 cm"],
+    ["cobra-pose__elbows-too-far-straightened", "3–5 cm"],
+    ["cobra-pose__elbows-too-far-straightened", "20–30°"],
     ["low-lunge__front-knee-too-far-forward", "3–4 cm"],
     ["low-lunge__lower-back-slightly-arched", "2–3 cm"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
@@ -823,7 +846,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(36);
+    expect(withNumber).toHaveLength(37);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
@@ -839,7 +862,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     });
   });
 
-  it("allows more for an upper arm in the chest, and for a jump of one frame, only in forms that were approved before the check looked at them", () => {
+  it("allows more for an upper arm in the fold of the armpit only in forms that were approved before the check looked at every point", () => {
     expect(LIMITS.inside.shoulder).toBe(0.012);
     expect(ARM_IN_TRUNK).toEqual({
       "cat-cow-male": 0.033,
@@ -862,7 +885,6 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       "wide-legged-forward-fold__modified-male": 0.035,
       "wide-legged-forward-fold__stance-a-little-too-wide-male": 0.036,
     });
-    expect(JUMPS).toEqual({ "standing-forward-fold-male": 0.01, "downward-facing-dog__legs-too-straight-back-rounded-female": 0.007 });
   });
 
   it("allows more in the crease of the groin, and a little more for two poses that were approved before and for Knees-to-Chest", () => {

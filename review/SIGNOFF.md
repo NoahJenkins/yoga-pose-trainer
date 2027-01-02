@@ -54,6 +54,17 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Legs too straight, back rounded | female | [sheet](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.webp), [loop](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female-loop.webp) | approved | `325188b31bb5` |
 | Don't do this — wrong form: Weight shifted toward hands | female | [sheet](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female.webp), [loop](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female-loop.webp) | approved | `49665469de10` |
 
+## Cobra Pose (Low)
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/cobra-pose-male.webp), [loop](sheets/cobra-pose-male-loop.webp) | approved | `ee8f141d2de9` |
+| Modification: Keep the lift smaller, about 5 cm, and use very little pressure through the hands. | male | [sheet](sheets/cobra-pose__modified-male.webp), [loop](sheets/cobra-pose__modified-male-loop.webp) | approved | `d38adf512e14` |
+| Don't do this — wrong form: Elbows too far straightened | male | [sheet](sheets/cobra-pose__wrong__elbows-too-far-straightened-male.webp), [loop](sheets/cobra-pose__wrong__elbows-too-far-straightened-male-loop.webp) | approved | `50ad08fd133c` |
+| Correct form | female | [sheet](sheets/cobra-pose-female.webp), [loop](sheets/cobra-pose-female-loop.webp) | approved | `987ed95d9677` |
+| Modification: Keep the lift smaller, about 5 cm, and use very little pressure through the hands. | female | [sheet](sheets/cobra-pose__modified-female.webp), [loop](sheets/cobra-pose__modified-female-loop.webp) | approved | `43407a2b2454` |
+| Don't do this — wrong form: Elbows too far straightened | female | [sheet](sheets/cobra-pose__wrong__elbows-too-far-straightened-female.webp), [loop](sheets/cobra-pose__wrong__elbows-too-far-straightened-female-loop.webp) | approved | `3f9eae2b9202` |
+
 ## Warrior I
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
