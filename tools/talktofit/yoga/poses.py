@@ -285,6 +285,49 @@ def tabletop_pose(f):
     }
 
 
+# --- Puppy Pose
+
+PUPPY_NOTE = 'Fold a blanket under your knees and shins. Put the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.'
+
+def puppy(f, far=.30, out=.03, top=.10, under=0, bend=0, nod=-18, sag=0, prop=None, note=PUPPY_NOTE, **more):
+    """From hands and knees the hands walk forward, one after the other, while the hips stay over the knees. Then the chest comes down between the arms until the forearms rest at the height `under` and the forehead at `top`.
+    `far` is how far the hands walk, and `sag` how much lower the belly is than in the correct form. A thick pad below the knees lets the trunk slope more, with the same neck."""
+    skin, own, names = f.rig.pose, f.rig.weight.argmax(1), f.rig.joints; fore = np.isin(own, [i for i, j in enumerate(names) if j.startswith('fore')]); h = beside(f)
+    hand = lambda sd, at, x=0: Palm(sd * (h + x), at, y=under, el=(.6, -1, -.3))
+    table = shins_down(f, fours(f, y=PAD, hands=h, forward=-.01, elbow=165, bend=35, blocks=under), drop=PAD); z = table.hands['L'].z; table = table.but(hands=both(lambda sd: hand(sd, z)))
+    def rest(bend):
+        """The shoulders come down until the forearms touch."""
+        down = 0.
+        for _ in range(20):
+            key = found(f, table.but(hands=both(lambda sd: hand(sd, z + far, out)), bend=bend, nod=nod, forehead=top, lean=120, shoulders=both(lambda sd: (0, .5 * down, down)), rests=dict(foreL=under, foreR=under), breath=(-.5, .3)))
+            M = solve(f, key, key)[0]; low = skin(M)[fore][:, 1].min() - under + .002
+            if abs(low) < .0005: break
+            down += .8 * low
+        return key, belly(f)(M)
+    held, high = rest(bend)
+    if sag:
+        a, b = bend - 45., bend
+        for _ in range(12): mid = (a + b) / 2; held, now = rest(mid); a, b = (mid, b) if high - now > sag else (a, mid)
+    walk = lambda left, right, elbow: fit(f, lambda lean: table.but(hands=dict(L=hand(-1, z + left, left / far * out), R=hand(1, z + right, right / far * out)), lean=lean, bend=20 + bend / 2, nod=-4), (table.lean + (12 if left + right < far else 28),), {(lambda w: max(angles(w)['elbowL'], angles(w)['elbowR'])): elbow})      # the chest sinks as far as the straighter arm needs, so that it does not pull the hips forward
+    steps = [walk(far / 2, 0, 160), walk(far / 2, far, 158), walk(far, far, 156)]
+    return Clip([Moment(2, table), Moment(1.2, steps[0]), Moment(1.5, steps[1]), Moment(1.3, steps[2]), Moment(3, held)], 8, [Moment(1.6, steps[2]), Moment(1.1, steps[1]), Moment(1.3, steps[0]), Moment(1, table)],
+                [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (7, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=[('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD)), prop(f, held)], note=note, camera=(62, 12), **more)
+
+def under_forehead(f, key):
+    M = solve(f, key, key)[0]; skin = f.head_skin(M); return 'block', props.block(0, skin[skin[:, 1] < key.forehead + .006][:, 2].mean(), key.forehead)
+
+CUSHION = .12      # a firm cushion, 70 x 50 cm, that carries the hands, the forearms, and the forehead
+
+def cushion_for_arms(f, key):
+    M, w = solve(f, key, key); own = f.rig.weight.argmax(1); arm = f.rig.pose(M)[np.isin(own, [i for i, j in enumerate(f.rig.joints) if j.startswith(('fore', 'grip', 'carp'))])]
+    return 'bolster', props.blanket(0, (arm[:, 2].min() + arm[:, 2].max()) / 2, .70, .50, 0, CUSHION)
+
+@pose('puppy-pose', modification=0, rig='palm-bend-spine')
+def puppy_pose(f):
+    soft = 'Fold a blanket under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.'
+    return {'': puppy(f, prop=under_forehead), '__modified': puppy(f, far=.20, top=CUSHION, under=CUSHION, bend=30, nod=-5, prop=cushion_for_arms, note=soft), '__wrong__lower-back-slightly-sagging': puppy(f, sag=.025, prop=under_forehead, span=(.56, .68))}
+
+
 # --- Downward-Facing Dog
 
 def dog(f, table, held, pose=None):
