@@ -13,6 +13,13 @@ type Handler = (request: { url: string }, response: object, next: (error?: Error
 let root = "";
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+/** The clips and stills that wait for their approval, anywhere in content/media.json. A pose can have some of them next to approved ones. */
+const waiting = new Set<unknown>();
+JSON.stringify(mediaJson, (_, value) => {
+  if (value?.animationStatus === "pending-review") for (const url of [value.animationUrl, value.stillUrl]) waiting.add(url);
+  return value;
+});
+
 /** The development server for a copy of the project where some poses are held back. It answers with the JSON of a file. */
 function serve(mode: "fixture" | "review" | "development", heldBack: string[], change: () => void = () => {}) {
   root = mkdtempSync(join(tmpdir(), "yoga-content-"));
@@ -23,8 +30,8 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
     const [from, to] = [join(root, "review"), join(root, "public")];
     if (heldBack.includes(id) || existsSync(join(to, "poses", id)) || !existsSync(join(from, "poses", id))) continue;
     if (!JSON.stringify(mediaJson.poses[id as keyof typeof mediaJson.poses]).includes('"animationStatus":"approved"')) continue;
-    cpSync(join(from, "poses", id), join(to, "poses", id), { recursive: true });
-    for (const name of readdirSync(join(from, "data/clips")).filter((name) => name.startsWith(`${id}-`) || name.startsWith(`${id}__`)))
+    cpSync(join(from, "poses", id), join(to, "poses", id), { recursive: true, filter: (file) => !waiting.has(file.slice(from.length)) });
+    for (const name of readdirSync(join(from, "data/clips")).filter((name) => (name.startsWith(`${id}-`) || name.startsWith(`${id}__`)) && !waiting.has(`/data/clips/${name}`)))
       cpSync(join(from, "data/clips", name), join(to, "data/clips", name));
   }
   // Nothing of a held-back pose may ship, so its approved files are not in public/, as in scripts/check-draft.sh.

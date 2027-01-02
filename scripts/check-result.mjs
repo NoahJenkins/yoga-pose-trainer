@@ -2,7 +2,7 @@
 // of them succeeded, the browser tests that passed in the parts are as many as `rest` counted, and the parts of the clips, each of
 // which reports "39 of 156", are every clip. The numbers show on the pull request.
 const needs = JSON.parse(process.env.NEEDS);
-const names = new Set(["rest", "clips-1", "clips-2", "clips-3", "clips-4", "browser-1", "browser-2", "browser-3", ...Object.keys(needs)]);
+const names = new Set(["rest", "clips-1", "clips-2", "clips-3", "clips-4", "clips-5", "clips-6", "clips-7", "clips-8", "browser-1", "browser-2", "browser-3", ...Object.keys(needs)]);
 const jobs = Object.fromEntries([...names].map((name) => [name, needs[name] ?? { result: "missing" }]));
 const partsOf = (kind) => Object.entries(jobs).filter(([name]) => name.startsWith(`${kind}-`));
 const parts = partsOf("browser");

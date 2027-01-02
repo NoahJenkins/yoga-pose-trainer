@@ -20,7 +20,8 @@ for id; do
   # Nothing of a held-back pose may ship, so its approved files wait in review/, as docs/ARCHITECTURE.md says.
   mkdir -p review/data/clips review/poses
   find public/data/clips \( -name "$id-*.bin" -o -name "${id}__*.bin" \) -exec mv {} review/data/clips/ \;
-  [[ ! -d public/poses/$id ]] || mv "public/poses/$id" review/poses/
+  # Some pictures of the pose may already wait in review/, so its folders are merged.
+  [[ ! -d public/poses/$id ]] || { cp -R "public/poses/$id" review/poses/; rm -r "public/poses/$id"; }
 done
 # Measures only what the check before it has not.
 npm run check:clips -- ${CLIPS:+"--part=$CLIPS"}

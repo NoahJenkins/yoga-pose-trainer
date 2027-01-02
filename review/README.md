@@ -146,8 +146,6 @@ Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pict
 - to keep the forward lean before the figure sits and gets up, because the balance depends on it;
 - to look again at four or five points of the skin at the groin of the male figure, which jump by 5–18 mm in one frame (frame 166 of the modification).
 
-About the exceptions for hands in `src/content/motion.ts` the reviewer asks to fix Downward-Facing Dog at a wall soon, to look again at "Ribs pushed forward" of Mountain Pose on the female body, where up to six points are 24 mm deep, and to limit each exception to the body that needs it.
-
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -316,8 +314,10 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    - On the way, the knees bend to 85–86°, a little more than in the hold, because the shins lean forward over the feet. The knees follow the line of the toes: once they bend by more than 50°, they are at most 2.4 cm to its inside. Nearer to standing they are farther inside, because a straight leg from the hip to a wide foot is.
    - The modification is the text's second one: a folded blanket of 2 cm under both heels, with the balls of the feet on the floor. The sole is rigid, so it tilts as a whole, and the chair is 1 cm higher, because the knees are higher too. The blanket ends 4 cm or more in front of the legs of the chair, and the note says to keep it clear of them. In the first version it went through them on the female body. The first one, a chair that keeps the squat shallow, is what the correct form shows already. A higher seat was tried: the thighs then slope down to its front edge, and the figure would sit on that edge.
    - The stance, the chair, and the blanket are in the clip from the start. The chair stands 11–14 cm behind the calves, so that the figure does not touch it while it stands.
-   - After the first review, `npm run check:clips` tests every point of the hands and forearms against every point of the body, and it finds props that go into each other. The limit stays 12 mm. The denser test finds 12.0–13.7 mm in five approved clips, where soft skin touches.
-     It also found one real fault in an approved clip: in Downward-Facing Dog at a wall, the hands of the female body hang 24 mm inside the thighs while it stands. These six have exceptions in `src/content/motion.ts` (`HAND_IN_BODY`), and the clip at the wall is to be fixed.
+   - After the first review, `npm run check:clips` tests every point of the hands and forearms against every point of the body, and it finds props that go into each other. The limit stays 12 mm. The denser test finds 12.0–13.2 mm in four approved clips of the male body, where soft skin touches. These have exceptions in `src/content/motion.ts` (`HAND_IN_BODY`).
+29. **Hands beside the thighs, female body:** the denser test of point 28 found two approved clips where hanging hands go into the thighs. In Downward-Facing Dog at a wall they were up to 24 mm deep while the figure stands, and in "Ribs pushed forward" of Mountain Pose 14 mm, with a few points at 24 mm.
+   The arms now hang about 2–4 cm farther out in those moments. Nothing else changed, and the clips of the male body are the same files as before.
+   A fresh Claude reviewer approved both clips and both pictures on January 2, 2027. For a later version: the hands of the correct form of Mountain Pose, female body, are up to 10 mm in the thighs. That is within the limit, but the same small change would fix it.
 
 ## For developers
 
