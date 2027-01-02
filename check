@@ -3,6 +3,7 @@
 #   ./check                every check
 #   ./check rest           every check except those of the two lines below
 #   ./check clips          only the movement of the clips, and the build with held-back poses, which uses its result
+#   ./check clips 1/4      part 1 of 4 of the same
 #   ./check browser 1/3    only the browser tests, part 1 of 3
 # GitHub runs these parts side by side for each change: see .github/workflows/check.yml.
 set -euo pipefail
@@ -10,12 +11,12 @@ cd "$(dirname "$0")"
 
 # The number of words comes first, so that "browser 1/3" given as one word is refused.
 case "$# $*" in
-  "0 " | "1 rest" | "1 clips" | "2 browser "[1-9]/[1-9]) ;;
-  *) echo "Usage: ./check [rest | clips | browser <part>/<parts>]" >&2; exit 2 ;;
+  "0 " | "1 rest" | "1 clips" | "2 clips "[1-9]/[1-9] | "2 browser "[1-9]/[1-9]) ;;
+  *) echo "Usage: ./check [rest | clips [<part>/<parts>] | browser <part>/<parts>]" >&2; exit 2 ;;
 esac
 part=${1:-every}
 in_part() { [[ $part == every || $part == "$1" ]]; }
-# For scripts/check-result.mjs: how many browser tests there are, or how many passed in a part.
+# For scripts/check-result.mjs: how many browser tests there are, or how many of them or of the clips passed in a part.
 report() { [[ -z ${GITHUB_OUTPUT:-} ]] || echo "tests=$1" >> "$GITHUB_OUTPUT"; }
 
 if [[ -f package.json ]]; then
@@ -41,13 +42,17 @@ if [[ -f package.json ]]; then
     npm run check:budgets
   fi
   if in_part clips; then
-    npm run check:clips -- --fresh
+    results=$(mktemp)
+    npm run check:clips -- --fresh ${2:+"--part=$2"} | tee "$results"
+    # "39 of 156" for a part
+    report "$(sed -n 's/^\([0-9]* of [0-9]*\) clips passed.*/\1/p' "$results")"
+    rm "$results"
     npx playwright install --only-shell chromium
   fi
   # Browser tests run against the build above.
   if in_part every; then npm run test:e2e; fi
   # Holding back a pose in content/poses.md must not fail the checks above.
-  if in_part clips; then scripts/check-draft.sh; fi
+  if in_part clips; then CLIPS=${2:-} scripts/check-draft.sh; fi
   if in_part rest; then
     npm audit --audit-level=high
     report "$(npx playwright test --list | sed -n 's/^Total: \([0-9]*\) test.*/\1/p')"

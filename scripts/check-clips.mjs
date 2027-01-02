@@ -2,6 +2,7 @@
  * Checks every clip that content/media.json names, drafts in review/ and approved clips in public/, on both bodies:
  *   npm run check:clips [-- <pose id> ...]
  * Movements that passed before with the same files are not measured again. `--fresh` measures all.
+ * `--part=1/4` measures only the first of four parts of the clips, for jobs side by side. The files are checked in every part.
  * It checks the files (src/content/clips.ts), how they move (src/content/motion.ts), their hashes, and the size budgets.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -75,6 +76,8 @@ function move(job) {
 async function main() {
   const only = process.argv.slice(2).filter((option) => !option.startsWith("--"));
   const fresh = process.argv.includes("--fresh");
+  const [part, parts] = (process.argv.find((option) => option.startsWith("--part="))?.slice("--part=".length) ?? "1/1").split("/").map(Number);
+  if (!(part >= 1 && part <= parts)) throw new Error("--part must be like 1/4");
   const problems = [];
   const jobs = [];
   const named = new Set();
@@ -133,19 +136,21 @@ async function main() {
     problems.push(...stale);
   }
 
-  // The largest first, so that no worker has a long one left at the end.
+  // The largest first, so that no worker has a long one left at the end, and dealt out like cards, so that the parts take about as long.
+  const all = jobs.length;
+  const mine = jobs.toSorted((a, b) => b.size - a.size || (a.url < b.url ? -1 : 1)).filter((_, i) => i % parts === part - 1);
   let measured = 0;
   if (problems.every((problem) => problem.startsWith("review/"))) {
     const code = codeOf(root, ["src/content/motion.ts", "node_modules/three/package.json"]);
-    for (const job of jobs) job.key = motionKey(job, code);
+    for (const job of mine) job.key = motionKey(job, code);
     const known = new Set(!fresh && existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, "utf8")) : []);
-    const open = jobs.filter(({ key }) => !known.has(key));
+    const open = mine.filter(({ key }) => !known.has(key));
     measured = open.length;
-    const found = await inWorkers(open.toSorted((a, b) => b.size - a.size));
+    const found = await inWorkers([...open]);
     problems.push(...found);
     if (found.length === 0) {
       mkdirSync(dirname(CACHE), { recursive: true });
-      writeFileSync(CACHE, JSON.stringify([...new Set([...jobs.map(({ key }) => key), ...known])].slice(0, 500)));
+      writeFileSync(CACHE, JSON.stringify([...new Set([...mine.map(({ key }) => key), ...known])].slice(0, 500)));
     }
   }
   await server.close();
@@ -153,7 +158,7 @@ async function main() {
     console.error(`\n${problems.join("\n")}`);
     process.exit(1);
   }
-  console.log(`${jobs.length} clips passed: ${measured} measured now, ${jobs.length - measured} with the same files as in an earlier check`);
+  console.log(`${mine.length}${parts > 1 ? ` of ${all}` : ""} clips passed: ${measured} measured now, ${mine.length - measured} with the same files as in an earlier check`);
 }
 
 function inWorkers(jobs) {
