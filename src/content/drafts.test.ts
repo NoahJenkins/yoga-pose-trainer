@@ -8,7 +8,7 @@ import { Asset, readClip, type ClipHeader, type RigHeader } from "../vendor/talk
 import { availableClips, clipRecord, keyframeFrame } from "../viewer/clips";
 import { Skin } from "../vendor/talktofit/player/skin";
 import { checkClips } from "./clips";
-import { checkMotion, FOLDED, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
+import { checkMotion, FOLDED, HAND_IN_BODY, lacksMeasure, LIMITS, MEASURES, MOVES, REQUIRED } from "./motion";
 import { clipRecords, picturesOf, type Pose } from "./schema";
 import { buildContent, checkAssets, type MediaFile } from "./source";
 
@@ -649,6 +649,25 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("garland-pose", "", back, [], body)).toMatch(/the weight is over the feet/);
   });
 
+  it.each(bodies)("finds forearms in the thighs of Garland Pose, as in its first version, %s", (body) => {
+    const lower = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      joints.forEach((name, joint) => {
+        if (/^(fore\d?|grip.*|carp)[LR]$/.test(name)) for (let i = 12 * joint + 7; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
+      });
+    };
+    expect(formOf("garland-pose", "", lower(0), [162], body)).toBe("");
+    expect(formOf("garland-pose", "", lower(0.1), [162], body)).toMatch(/a hand or forearm goes into the body at frame 162/);
+  });
+
+  it("finds a blanket that goes through the legs of the chair, as in the first version of Garland Pose", () => {
+    const deeper = (by: number) => (header: ClipHeader) => {
+      header.parts = header.parts!.map((part) => (part[3] === 0xa6a6a6 ? changed(part, { 2: part[2]! + by, 6: part[6]! - by / 2, 9: part[9]! - by / 2 }) : part));
+    };
+    expect(formOf("garland-pose", "modified", deeper(0), [], "female")).toBe("");
+    expect(formOf("garland-pose", "modified", deeper(0.08), [], "female")).toMatch(/a prop that goes \d+\.\d mm into another \(limit 5\.0 mm\)/);
+  });
+
   it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
     const measure = (what: string, value: number) => (header: ClipHeader) => void Object.assign(header.measured!, { [what]: [value, value] });
     expect(formOf("extended-side-angle", "modified", measure("kneePast", 0.1))).toMatch(/never goes past the ankle/);
@@ -775,6 +794,17 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("allows at most 12 mm between any two parts of the body", () => {
     expect(Math.max(...Object.values(LIMITS.inside))).toBeLessThanOrEqual(0.012);
+  });
+
+  it("allows more for the hands only in forms that were approved before the check looked at every point of them", () => {
+    expect(HAND_IN_BODY).toEqual({
+      "downward-facing-dog__modified": 0.024,
+      "mountain-pose__ribs-pushed-forward": 0.014,
+      "knees-to-chest__hands-on-knees": 0.013,
+      "standing-forward-fold": 0.014,
+      "standing-forward-fold__legs-straightened": 0.014,
+      "wide-legged-forward-fold__stance-a-little-too-wide": 0.013,
+    });
   });
 
   it("allows more in the crease of the groin, and a little more for two poses that were approved before and for Knees-to-Chest", () => {

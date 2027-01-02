@@ -723,7 +723,7 @@ def heels_on(f, feet, high, deep=.045):
         task = replace(feet['R'], heel=tilt, under=high); ankle, F = f.plant(task, 'R'); skin = f.foot['R'] @ F.T + ankle; back = skin[:, 2].min(); return task, skin[skin[:, 2] < back + deep], back
     low, tilt = 0., 20.
     for _ in range(20): mid_ = (low + tilt) / 2; low, tilt = (mid_, tilt) if sole(mid_)[1][:, 1].min() < high - .005 else (low, mid_)
-    _, _, back = sole(tilt); return {k: replace(task, heel=tilt, under=high) for k, task in feet.items()}, ('blanket', props.blanket(0, back + deep - .11, .80, .22, 0, high))
+    _, _, back = sole(tilt); return {k: replace(task, heel=tilt, under=high) for k, task in feet.items()}, ('blanket', props.blanket(0, back + deep - .07, .80, .14, 0, high))
 
 @pose('garland-pose', modification=1, rig='palm-bend-spine-hips')
 def garland_pose(f):
@@ -732,12 +732,13 @@ def garland_pose(f):
     def squat(blanket=0, wrong=lambda key: key):
         seat = (.51 if f.arm > .50 else .48) + blanket / 2      # a little above the knees of each body, which are higher when the heels are
         feet = both(lambda sd: Flat(sd * .285, .06, sd * 22, tracks=18)); feet, *cloth = heels_on(f, feet, blanket) if blanket else (feet,); stand = CHAIR.but(feet=feet)
-        base = stand.but(hips=(0, seat + .1, 0), sit=seat - .0015, bend=9); edge = lambda z: z * f.S + .09      # where the seat ends in front, seen from the hips. Farther back, the thighs would press on that edge
-        down = fit(f, lambda lean, z: base.but(hips=(0, seat + .1, z), front=edge(z), lean=lean, bend=14, nod=-26), (36, -.36), {'trunk': 46, lambda w: 100 * before_heels(f, w): 3.5})
+        # The hands come up and the elbows go out a little, so that the forearms stay clear of the thighs while the trunk leans.
+        hands = both(lambda sd: OnBody((.002, -.06 if f.arm > .50 else -.09, .30), (0, 1, .35), (-1, 0, 0), (1, -.3, 0))); base = stand.but(hands=hands, hips=(0, seat + .1, 0), sit=seat - .0015, bend=9); edge = lambda z: z * f.S + .09      # where the seat ends in front, seen from the hips. Farther back, the thighs would press on that edge
+        down = fit(f, lambda lean, z: base.but(hips=(0, seat + .1, z), front=edge(z), lean=lean, bend=14, nod=-26), (36, -.36), {'trunk': 46, lambda w: 100 * before_heels(f, w): 5})
         # The pelvis rolls back on the sitting bones, so the hips go back only a little and nothing slides over the seat.
         z = down.hips[2] - .020 / f.S; held = fit(f, lambda lean: base.but(hips=(0, seat + .1, z), front=edge(z), lean=lean, nod=-26), (24,), {'trunk': 65}); down = down.but(front=held.front)
         return Clip([Moment(2, stand), Moment(3.3, down), Moment(1.7, wrong(held))], 6, [Moment(1.7, down), Moment(3.3, stand)], [(0, 'inhale'), (2, 'exhale'), (7, 'inhale'), (10, 'exhale'), (13, 'inhale')],
-                    props=[('chair', props.chair(0, held.front - .21, seat=seat)), *cloth], note=GARLAND_NOTE + (' Fold the blanket flat, so that both heels rest on it at the same height.' if blanket else ''), camera=(40, 12), soft_hips=True)
+                    props=[('chair', props.chair(0, held.front - .21, seat=seat)), *cloth], note=GARLAND_NOTE + (' Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair.' if blanket else ''), camera=(40, 12), soft_hips=True)
     return {'': squat(), '__modified': squat(blanket=.02), '__wrong__knees-slightly-inward': squat(wrong=lambda key: key.but(knees_in=dict(L=.023, R=.023)))}
 
 
