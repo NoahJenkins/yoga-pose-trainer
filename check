@@ -47,7 +47,8 @@ if [[ -f package.json ]]; then
     # "39 of 156" for a part
     report "$(sed -n 's/^\([0-9]* of [0-9]*\) clips passed.*/\1/p' "$results")"
     rm "$results"
-    npx playwright install --only-shell chromium
+    # Only the first part runs the browser tests, in scripts/check-draft.sh.
+    if [[ ${2:-1/1} == 1/* ]]; then npx playwright install --only-shell chromium; fi
   fi
   # Browser tests run against the build above.
   if in_part every; then npm run test:e2e; fi

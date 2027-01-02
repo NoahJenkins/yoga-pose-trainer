@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -35,7 +35,7 @@ describe("the first poses", () => {
       const { mirrored, modifications, mistakes } = availableClips(pose, body, true);
       expect(modifications.length).toBeGreaterThan(0);
       expect(mistakes).toEqual(pose.mistakeVariants);
-      expect(mirrored).toBe(["warrior-i", "warrior-ii", "triangle-pose", "extended-side-angle", "supine-twist", "tree-pose"].includes(id));
+      expect(mirrored).toBe(["warrior-i", "warrior-ii", "triangle-pose", "extended-side-angle", "supine-twist", "tree-pose", "low-lunge"].includes(id));
       const media = body === "male" ? pose.media : pose.media.female;
       expect(media.clips).toHaveProperty("exit");
       expect(media.keyframeStillUrls).toHaveLength(pose.steps.length);
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -573,6 +573,30 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     }
   });
 
+  it.each(bodies)("wants the knee of No knee padding on the bare floor, with the blanket gone, %s", (body) => {
+    const wrong = "low-lunge__no-knee-padding";
+    expect(formOf("low-lunge", wrong, () => {}, [], body)).toBe("");
+    expect(formOf("low-lunge", wrong, (header) => delete header.bare, [], body)).toMatch(/goes into a prop/);
+  });
+
+  it("wants the front foot and the back leg of Low Lunge to rest in the hold, and one hand on the chair of the modification", () => {
+    for (const [form, parts] of [["", ["kneeR", "shinR", "footR", "heelL", "ballL"]], ["modified", ["handL"]]] as const) {
+      for (const part of parts) {
+        const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
+        expect(formOf("low-lunge", form, without)).toMatch(new RegExp(`${part} must support the body`));
+      }
+    }
+  });
+
+  it("finds hands that sink into the floor while they stand on their fingertips", () => {
+    const lower = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (let i = 12 * joints.indexOf("gripL") + 7; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
+    };
+    expect(formOf("low-lunge", "", lower(0), [60, 75])).toBe("");
+    expect(formOf("low-lunge", "", lower(0.02), [60, 75])).toMatch(/sinks? into/);
+  });
+
   it("wants every part of the body to rest during the hold of Corpse Pose", () => {
     for (const part of ["pelvis", "back", "head", "footL", "footR", "handL", "handR"]) {
       const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
@@ -692,6 +716,8 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["supine-twist__opposite-shoulder-lifting", "2–3 cm"],
     ["savasana__tense-shoulders", "2–3 cm"],
     ["tree-pose__hip-pushed-sideways", "3–4 cm"],
+    ["low-lunge__front-knee-too-far-forward", "3–4 cm"],
+    ["low-lunge__lower-back-slightly-arched", "2–3 cm"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
@@ -712,7 +738,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(31);
+    expect(withNumber).toHaveLength(33);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

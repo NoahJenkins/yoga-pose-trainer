@@ -365,9 +365,51 @@
       }
     },
     "sphinx-pose__shoulders-shrugged": { "region": "shoulders" },
-    "low-lunge__front-knee-too-far-forward": { "region": "knees" },
-    "low-lunge__lower-back-slightly-arched": { "region": "back" },
-    "low-lunge__no-knee-padding": { "region": "knees" },
+    "low-lunge__front-knee-too-far-forward": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/low-lunge/male/wrong-front-knee-too-far-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__front-knee-too-far-forward-male.bin",
+        "contentHash": "c1b235c6d01bc49b575ffc673c18d8de37dff551773c9427a6b63ab838a2c02f"
+      },
+      "female": {
+        "stillUrl": "/poses/low-lunge/female/wrong-front-knee-too-far-forward.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__front-knee-too-far-forward-female.bin",
+        "contentHash": "cff81efc0bbb3cf224a3bfdb72008f3aa9b2f45e960674da3d110eae877a03e7"
+      }
+    },
+    "low-lunge__lower-back-slightly-arched": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/low-lunge/male/wrong-lower-back-slightly-arched.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__lower-back-slightly-arched-male.bin",
+        "contentHash": "6a3e39f0ec9723651e4bad838c70953a15263ad933dd32155dfcdad496c01f7b"
+      },
+      "female": {
+        "stillUrl": "/poses/low-lunge/female/wrong-lower-back-slightly-arched.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__lower-back-slightly-arched-female.bin",
+        "contentHash": "ccbc653a32ed1ff9c32028f56d633580fb9d9f75c88a9d3e9859bc9df64a94cc"
+      }
+    },
+    "low-lunge__no-knee-padding": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/low-lunge/male/wrong-no-knee-padding.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__no-knee-padding-male.bin",
+        "contentHash": "e0f4e3e6d4bf17689faea05c4851587e0629c537580a424cde782ab0d680d205"
+      },
+      "female": {
+        "stillUrl": "/poses/low-lunge/female/wrong-no-knee-padding.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge__wrong__no-knee-padding-female.bin",
+        "contentHash": "f75ae61d97f0b62c746b08b1c918210fd542ed9fd96983bb5da964449c941df4"
+      }
+    },
     "half-forward-fold__upper-back-rounded": {
       "region": "back",
       "male": {
@@ -3486,6 +3528,168 @@
         "reviewedBy": "Claude",
         "reviewHash": "169fac9acc142d9bdf686563c45b1bbc15760499b0bc31a700a9267782701865",
         "stillsReviewHash": "093705c6965d2ba0e2256c62b955d260aa3e553ae6d38d8636c9962ffe998afb"
+      }
+    },
+    "low-lunge": {
+      "male": {
+        "posterUrl": "/poses/low-lunge/male/poster.webp",
+        "thumbnailUrl": "/poses/low-lunge/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/low-lunge/male/keyframe-1.webp",
+          "/poses/low-lunge/male/keyframe-2.webp",
+          "/poses/low-lunge/male/keyframe-3.webp",
+          "/poses/low-lunge/male/keyframe-4.webp",
+          "/poses/low-lunge/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge-male.bin",
+        "contentHash": "8f395cbab4046db9adb45ca90c6589a58b20a12f7bf6673c8a25ae3fe59f60de",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 690
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/low-lunge__left-male.bin",
+          "contentHash": "749712f44b08715270f4fb84f2f9f33480cdcd6b781147b2a411162834944dbb",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 299
+            },
+            "hold": {
+              "startFrame": 300,
+              "endFrame": 540
+            },
+            "exit": {
+              "startFrame": 541,
+              "endFrame": 690
+            }
+          },
+          "props": [
+            "blanket"
+          ]
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/low-lunge/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/low-lunge__modified-male.bin",
+            "contentHash": "d9d49d0b672b652c56a13e46f9bf0aca9168f6e0f76e27fa298cc6bf61bf2f24",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 311
+              },
+              "hold": {
+                "startFrame": 312,
+                "endFrame": 552
+              },
+              "exit": {
+                "startFrame": 553,
+                "endFrame": 756
+              }
+            },
+            "props": [
+              "blanket",
+              "chair"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/low-lunge/female/poster.webp",
+        "thumbnailUrl": "/poses/low-lunge/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/low-lunge/female/keyframe-1.webp",
+          "/poses/low-lunge/female/keyframe-2.webp",
+          "/poses/low-lunge/female/keyframe-3.webp",
+          "/poses/low-lunge/female/keyframe-4.webp",
+          "/poses/low-lunge/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/low-lunge-female.bin",
+        "contentHash": "73807a810a3cc9050cc24bdce5c05f97ce9028c9d76281fde28b137425cc67e7",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 299
+          },
+          "hold": {
+            "startFrame": 300,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 690
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/low-lunge__left-female.bin",
+          "contentHash": "bb76c5ce3efdac0fba0e87db19506c0a3766c74588ef35530974995a72cb479b",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 299
+            },
+            "hold": {
+              "startFrame": 300,
+              "endFrame": 540
+            },
+            "exit": {
+              "startFrame": 541,
+              "endFrame": 690
+            }
+          },
+          "props": [
+            "blanket"
+          ]
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/low-lunge/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/low-lunge__modified-female.bin",
+            "contentHash": "0cdd623d74e85c8b385b8fdb7a1ddc66281bd93e2bcc0f395dc7f88e90f00635",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 311
+              },
+              "hold": {
+                "startFrame": 312,
+                "endFrame": 552
+              },
+              "exit": {
+                "startFrame": 553,
+                "endFrame": 756
+              }
+            },
+            "props": [
+              "blanket",
+              "chair"
+            ]
+          }
+        ]
       }
     }
   }

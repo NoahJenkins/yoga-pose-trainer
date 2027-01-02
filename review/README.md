@@ -131,7 +131,7 @@ Signed off by Claude on January 2, 2027, at commit e2ec9af: new arms for the mod
 - to let `SIDEWAYS` in the builder see hands that rest on the body too: the hand on the hip bends 28–29° to the thumb;
 - to repair the jagged skin in the armpit of the mesh, mainly the female one.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Low Lunge, point 27.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -279,6 +279,16 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In Supine Spinal Twist and Corpse Pose the palms looked up while the elbows pointed outward, so the forearms were turned 13–55° past the palm up. The elbows point to the mat now, and the forearms are at -5° to 6°. The builder stops below -10°.
    These elbows stay below 164°. Straighter, the skin of the forearm snaps by 9 mm, which the first version of the twist did at one frame.
    In the wrong form of the twist the chest turns by 1.9° (male) and 2.8° (female), and the shoulder blade does the rest.
+
+27. **Low Lunge:** the first lunge with one knee down. From hands and knees the right foot steps between the hands, and then the trunk comes up with the hands on the hips. The left knee, its shin, and the top of its foot stay down in every frame, on a folded blanket of 4 cm.
+   Wanda's text has the front knee at 100–110° and also above its ankle. Both are not possible here: with the other knee on the mat the hips are about as high as the front knee, which makes 87° (male) or 85° (female) with the knee above the ankle. Her cue and her caution name the ankle, so that one counts. For 100° the knee would be about 10 cm behind the ankle.
+   For the step the hands come up onto their fingertips, and the front knee goes outward a little. With flat palms the thigh would go 5–9 cm into the chest. Beside the front foot there is room because the hands are 3 cm wider than in Tabletop. The elbows bend to about 126° while the hands rock onto the fingertips.
+   The hands then go to the hips in a bow to the outside, past the front leg.
+   The modification is Wanda's first one, with its second choice: one hand on a stable chair and the other on the hip. In a first draft both hands were on high blocks. They keep the trunk so low that the belly went 3 cm into the thigh. The chair stands ready beside the front leg, and the hand goes there from the hip. The clip is 2.2 s longer for that.
+   In "Front knee too far forward" the hips go forward until the knee is 3.5 cm past the ankle, with the heel down. In "Lower back slightly arched" the lower ribs come 2–3 cm forward.
+   In "No knee padding" the blanket gets flatter until it is gone. Wanda's text says "without changing the body position", but then the knee would hang 4 cm above the floor. So the knee and the hips come down with it, and the top of the back foot lies about 1 cm farther along. The front foot stays.
+   On the female body 18 points of the left forearm jump by 8–11 mm in four single moments while the arms move. They are in the middle of the forearm and near the wrist.
+   The check looked at whether a hand slides only when the hand already rested at the end of a short time. It now also wants it to rest at the start, so that a hand that comes down is not taken for one that slides.
 
 ## For developers
 

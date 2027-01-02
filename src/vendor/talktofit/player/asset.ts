@@ -42,6 +42,8 @@ export interface ClipHeader extends Header {
   /** yoga: in a wrong form, the arms are somewhere else than in the correct form, and swing there from the shoulder. See `swing()` in skin.ts.
    * A number is how many degrees they go out to the sides on the way, around a leg. */
   armsSwing?: boolean | number
+  /** yoga: a wrong form without the props of the correct form. They get flatter until they are gone when the page changes the form. */
+  bare?: boolean
   /** yoga: names of the visible props, for example "block". */
   props?: string[]
   /** yoga: a clip for development and tests, which must never ship. */

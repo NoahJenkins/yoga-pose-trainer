@@ -30,6 +30,8 @@ interface Support {
   slides?: Limb[];
   /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, or that skin moves along with the thighs. Then only its middle shows whether the figure slides. */
   rolls?: true;
+  /** One thigh folds up to the trunk while the other kneels, so the skin of the buttock has only the front of a thigh near it, 11 cm away. The hands leave the floor on the way in, also when one holds a prop later. */
+  lunges?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
@@ -58,6 +60,14 @@ export const REQUIRED: Record<string, Support & {
     modified: { ends: [...pair("heel", "ball"), "handL"], hold: [...pair("heel", "ball"), "handL"], steps: [["heel"], ["ball"]] },
   },
   "warrior-ii": { ends: pair("heel", "ball"), hold: pair("heel", "ball"), steps: [["heel"], ["ball"]] },
+  // The right foot steps forward from its top to its sole.
+  "low-lunge": {
+    ends: pair("knee", "shin", "foot", "hand"),
+    hold: ["kneeR", "shinR", "footR", "heelL", "ballL"],
+    lunges: true,
+    // The hand beside the front leg holds the chair.
+    modified: { ends: pair("knee", "shin", "foot", "hand"), hold: ["kneeR", "shinR", "footR", "heelL", "ballL", "handL"], lunges: true },
+  },
   "chair-pose": {
     ends: pair("heel", "ball"),
     hold: pair("heel", "ball"),
@@ -296,6 +306,24 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", from: 85, to: 92, text: "the torso is upright" },
     { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
     { what: "shoulderTurn", from: -60, to: 80, text: "the shoulder of the hand on the wall is not turned out far" },
+  ],
+  "low-lunge": [
+    // Wanda writes 100–110° with the knee over the ankle. With the other knee on the mat, the hips are about as high as the front knee, which makes that about 90°.
+    { what: "bentKnee", from: 83, to: 110, text: "the front knee is bent to about a right angle" },
+    { what: "kneeAhead", from: -0.02, to: 0.01, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.015, to: 0.015, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "backHip", from: 155, to: 172, text: "the back hip extends gently" },
+  ],
+  "low-lunge__modified": [
+    { what: "bentKnee", from: 83, to: 110, text: "the front knee is bent to about a right angle" },
+    { what: "kneeAhead", from: -0.02, to: 0.01, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.015, to: 0.015, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "longElbow", from: 130, to: 168, text: "the elbow of the hand on the chair is soft" },
+  ],
+  "low-lunge__front-knee-too-far-forward": [
+    { what: "kneeAhead", more: true, from: 0.03, to: 0.04, text: "the front knee goes 3–4 cm forward" },
   ],
   "warrior-i__front-knee-forward": [
     { what: "kneeAhead", more: true, from: 0.03, to: 0.04, text: "the front knee is 3–4 cm forward" },
@@ -595,7 +623,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "low-lunge__no-knee-padding": ["foot"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -645,6 +673,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   "supine-twist__opposite-shoulder-lifting": [
     { from: 0.02, to: 0.03, text: "the left shoulder lifts by about 2–3 cm", by: (before, now, { shoulder }) => shift(before, now, shoulder.L, 1) },
     { from: -0.005, to: 0.005, text: "the right shoulder stays on the mat", by: (before, now, { shoulder }) => shift(before, now, shoulder.R, 1) },
+  ],
+  "low-lunge__lower-back-slightly-arched": [
+    { from: 0.02, to: 0.03, text: "the lower ribs go 2–3 cm forward", by: (before, now, { chest }) => shift(before, now, chest[0]!, 2) },
   ],
   "warrior-ii__shoulders-shrugged": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
@@ -1075,7 +1106,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   if (wrong) skin.addForm("wrong", wrong);
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
   const { points } = skin;
-  const boxes = (clip.header.parts ?? []).map(boxOf);
+  // A wrong form without the props rests on the floor.
+  const boxes = wrong?.header.bare ? [] : (clip.header.parts ?? []).map(boxOf);
   /** The worst value of each kind of problem, with its frame. */
   const worst = new Map<string, { value: number; frame: number; limit: number }>();
   const note = (what: string, value: number, limit: number, frame: number) => {
@@ -1105,7 +1137,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   for (const part of new Set([...required.ends, ...required.hold])) {
     const lifted = (LIFTED[wrongId ?? ""] ?? []).some((limb) => part.startsWith(limb));
     const [ends, held] = [required.ends.includes(part), required.hold.includes(part) && !lifted];
-    const always = ends && held && !stepping.has(part);
+    const always = ends && held && !stepping.has(part) && !(required.lunges && part.startsWith("hand"));
     for (let frame = 0; frame <= last; frame++) {
       const needed = always || (ends && (frame === 0 || frame === last)) || (held && frame >= hold.startFrame && frame <= hold.endFrame);
       if (!needed || rests(part, frame)) continue;
@@ -1256,7 +1288,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
-    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides ? REACH_GROIN : REACH), groin, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 
@@ -1276,7 +1308,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
         // A hand that comes down or goes up moves up and down too, and that is no slide.
-        if (!rests(name as Part, frame) || name === "back" || (name === "pelvis" && required.rolls)) moved[1] = 0;
+        if (!rests(name as Part, frame) || !rests(name as Part, frame - STEP) || name === "back" || (name === "pelvis" && required.rolls)) moved[1] = 0;
         note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
       }
     }
