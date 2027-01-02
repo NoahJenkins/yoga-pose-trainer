@@ -146,7 +146,7 @@ Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pict
 - to keep the forward lean before the figure sits and gets up, because the balance depends on it;
 - to look again at four or five points of the skin at the groin of the male figure, which jump by 5–18 mm in one frame (frame 166 of the modification).
 
-**Waiting for review:** two clips of the female body that were approved before, each with its still picture: Downward-Facing Dog at a wall, and "Ribs pushed forward" of Mountain Pose. See point 29.
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -316,7 +316,8 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    - The stance, the chair, and the blanket are in the clip from the start. The chair stands 11–14 cm behind the calves, so that the figure does not touch it while it stands.
    - After the first review, `npm run check:clips` tests every point of the hands and forearms against every point of the body, and it finds props that go into each other. The limit stays 12 mm. The denser test finds 12.0–13.2 mm in four approved clips of the male body, where soft skin touches. These have exceptions in `src/content/motion.ts` (`HAND_IN_BODY`).
 29. **Hands beside the thighs, female body:** the denser test of point 28 found two approved clips where hanging hands go into the thighs. In Downward-Facing Dog at a wall they were up to 24 mm deep while the figure stands, and in "Ribs pushed forward" of Mountain Pose 14 mm, with a few points at 24 mm.
-   The arms now hang 2–4 cm farther out in those moments. Nothing else changed, and the clips of the male body are the same files as before.
+   The arms now hang about 2–4 cm farther out in those moments. Nothing else changed, and the clips of the male body are the same files as before.
+   A fresh Claude reviewer approved both clips and both pictures on January 2, 2027. For a later version: the hands of the correct form of Mountain Pose, female body, are up to 10 mm in the thighs. That is within the limit, but the same small change would fix it.
 
 ## For developers
 
