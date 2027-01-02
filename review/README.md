@@ -146,7 +146,9 @@ Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pict
 - to keep the forward lean before the figure sits and gets up, because the balance depends on it;
 - to look again at four or five points of the skin at the groin of the male figure, which jump by 5–18 mm in one frame (frame 166 of the modification).
 
-**Waiting for review:** Puppy Pose, every form on both bodies, with its pictures. See point 30.
+Signed off by Claude on January 2, 2027: Puppy Pose, all forms, pictures, and the note on both bodies, at commit 0e783fc. Remarks for its next change: take about 2 s for the first part of the way out of the modified version, where the chest comes up 26° in 1.2 s, and never make it faster; say in the note that the low side of the block replaces the medium height in the text; keep the supporting elbow straighter while the other hand walks; and do not round the upper back of the male body more.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.

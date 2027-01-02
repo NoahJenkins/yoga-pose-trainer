@@ -684,15 +684,19 @@
       "region": "back",
       "male": {
         "stillUrl": "/poses/puppy-pose/male/wrong-lower-back-slightly-sagging.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/puppy-pose__wrong__lower-back-slightly-sagging-male.bin",
-        "contentHash": "8b7489c29d1ee883f278551cd1ca26754e3bfa6dd7967d684f5226b560db1244"
+        "contentHash": "8b7489c29d1ee883f278551cd1ca26754e3bfa6dd7967d684f5226b560db1244",
+        "reviewedBy": "Claude",
+        "reviewHash": "3b4b1da23b9276c219d068b1de722791d039dafc571aac831dc61346e3c8b7b3"
       },
       "female": {
         "stillUrl": "/poses/puppy-pose/female/wrong-lower-back-slightly-sagging.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/puppy-pose__wrong__lower-back-slightly-sagging-female.bin",
-        "contentHash": "54fe255e77ae75acc1aa97f5dd2537e8fc561fbc4c26dcb5f738c26e27b148a1"
+        "contentHash": "54fe255e77ae75acc1aa97f5dd2537e8fc561fbc4c26dcb5f738c26e27b148a1",
+        "reviewedBy": "Claude",
+        "reviewHash": "32118d13c38b4c2d39799b0d5af1ad43a8903a8bd9659815ed9bc1b8e9aab099"
       }
     },
     "locust-pose__slightly-higher-lift": { "region": "back" },
@@ -3907,7 +3911,7 @@
           "/poses/puppy-pose/male/keyframe-4.webp",
           "/poses/puppy-pose/male/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/puppy-pose-male.bin",
         "contentHash": "144caf01008382df60eff5977b323d3b65b990ace01f3f2ff12f3333a1ffb3a8",
         "clips": {
@@ -3932,7 +3936,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/puppy-pose/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/puppy-pose__modified-male.bin",
             "contentHash": "ca4405d02b7050478f5d48bf2ffe8e950ce9b1dc07f4325c8f4b8ced56bb2f10",
@@ -3954,9 +3958,15 @@
               "blanket",
               "bolster"
             ],
-            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead."
+            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.",
+            "reviewedBy": "Claude",
+            "reviewHash": "fa972a74175c5d957e3e34b053188739ac4b33e2102581903ddadab98d9521d1"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "2822c4410c92db780fe9cef8860f98ee7121577e916b3ee71b8b23c906e13077",
+        "stillsReviewHash": "bc29b422316ce8622e645f1dbb219411634c25b6778a6e2a83ffa2e6a59f5115"
       },
       "female": {
         "posterUrl": "/poses/puppy-pose/female/poster.webp",
@@ -3968,7 +3978,7 @@
           "/poses/puppy-pose/female/keyframe-4.webp",
           "/poses/puppy-pose/female/keyframe-5.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/puppy-pose-female.bin",
         "contentHash": "843e92444d3a2cf50f47dd965cf29f4a1596ee0619a8e54044bf9c70ddf7202e",
         "clips": {
@@ -3993,7 +4003,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/puppy-pose/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/puppy-pose__modified-female.bin",
             "contentHash": "6684ffd4f00ab32d788c396b1db8d7ba70bfc366aaa20871b08a7fd3188c46ac",
@@ -4015,9 +4025,15 @@
               "blanket",
               "bolster"
             ],
-            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead."
+            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.",
+            "reviewedBy": "Claude",
+            "reviewHash": "4868cc93d73119def77466741253c21b706d508803ae1af7a3571ecdb7468b8a"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "6fbd9fec30a2388be08e6679f26bb31ad66c954430b25781732a48c5327cd49b",
+        "stillsReviewHash": "7240f27454c611997287a1345332d75d488f55d0f53c434068dd28729fe81f63"
       }
     }
   }
