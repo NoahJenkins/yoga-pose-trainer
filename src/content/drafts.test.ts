@@ -671,6 +671,18 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("puppy-pose", form, raise(0.03))).toMatch(/foreL floats above its support/);
   });
 
+  it("wants the hands of Puppy Pose to walk one at a time, and clearly above the cushion", () => {
+    expect(formOf("puppy-pose", "", unsupport(/^handR/, [70, 90]), [80])).toMatch(/both hands are in the air/);
+    const lower = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      const size = 12 * joints.length;
+      joints.forEach((name, joint) => {
+        if (/^(grip.*|carp)[LR]$/.test(name)) for (let frame = 62; frame < 180; frame++) matrices[frame * size + 12 * joint + 7] = matrices[60 * size + 12 * joint + 7]!;
+      });
+    };
+    expect(formOf("puppy-pose", "modified", lower, [80])).toMatch(/hand[LR] drags over its prop in a step/);
+  });
+
   it("finds a blanket that goes through the legs of the chair, as in the first version of Garland Pose", () => {
     const deeper = (by: number) => (header: ClipHeader) => {
       header.parts = header.parts!.map((part) => (part[3] === 0xa6a6a6 ? changed(part, { 2: part[2]! + by, 6: part[6]! - by / 2, 9: part[9]! - by / 2 }) : part));
