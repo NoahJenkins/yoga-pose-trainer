@@ -176,6 +176,7 @@ class Key:
     thighs: float | None = None  # height of the blocks that the outer thighs rest on. Says only that they do: the numbers of the legs must fit
     rests: dict = field(default_factory=dict)  # {'shinL': height} of a leg that lies on a prop. Says only that it does: the prop must fit
     back: tuple | None = None  # heights of what the back and the head of a figure lie on: then `lean`, `nod`, and the height of the hips are found, so that the pelvis, the shoulder blades, and the head rest, with the given `bend` between them. Start with `lean` at -90
+    prone: float | None = None  # height of what the front of the pelvis and the thighs lie on, of a figure that lies face down, with its feet to -z and `lean` near 90: then the height of the hips is found
     head_up: float = 0  # metres that the back of the head of a figure that lies comes up, by the neck alone
     long: tuple = (0, 0)  # metres that the trunk and the neck get longer, because the figure has no spine that straightens. Only with free hands
     breath: tuple = (-1.6, 1.1)  # degrees that a full breath adds to `bend` and `nod`
@@ -291,6 +292,7 @@ class Figure(Body):
         self.seat_skin = Skinned(rig, np.nonzero(np.isin(own, [J.index('pelvis'), J.index('thighL'), J.index('thighR')]) & (q[:, 1] > self.p['hipL'][1] - .22 * self.S) & (q[:, 1] < self.p['hipL'][1] + .05 * self.S))[0])
         # The skin of the back, which a figure that lies rests on.
         behind = q[:, 2] < 0; self.back_skin = {n: Rounded(rig, np.nonzero(behind & np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)]))[0]) for n, names in dict(pelvis=('pelvis',), back=('chest',)).items()}
+        front = q[:, 2] > 0; self.front_skin = {n: Skinned(rig, np.nonzero(front & np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)]))[0]) for n, names in dict(pelvis=('pelvis', 'thigh'), chest=('spine', 'chest')).items()}      # of a figure that lies face down
         self.skull = Skinned(rig, np.nonzero(behind & (own == J.index('head')) & (q[:, 1] > self.p['neck'][1] + .09 * self.S))[0])      # not the nape
         # The back of the heel bends with the shin, so the height of an ankle that lies follows from the skin, as that of a knee that kneels.
         self.feet_skin = {k: Skinned(rig, np.nonzero(own == J.index('foot' + k))[0]) for k in 'LR'}; self.low_legs = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('foot' + k), J.index('shin' + k)]))[0]) for k in 'LR'}; self.ankle_y = dict(L=.07 * self.S, R=.07 * self.S)
@@ -551,6 +553,8 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
         if a.back is not None and b.back is not None:
             mat, pillow = b.back; low = {n: skin(M)[:, 1].min() - mat for n, skin in f.back_skin.items()}; head = f.skull(M)[:, 1].min() - pillow; off = max(off, *(abs(v) for v in low.values()), abs(head))
             pull = pull - V(0, low['pelvis'], 0); rest = rest - .8 * np.degrees(V(low['back'] - low['pelvis'], head - low['back'])) / (.45 * f.S, .2 * f.S); w['on'] |= dict(pelvis=mat, back=mat, head=pillow)
+        if a.prone is not None and b.prone is not None:
+            low = f.front_skin['pelvis'](M)[:, 1].min() - b.prone + PRESS; off = max(off, abs(low)); pull = pull - V(0, low, 0); w['on']['pelvis'] = b.prone
         if off < 4e-4: break
     w['rest'], w['pull'] = rest, pull; w['lean'] = b.lean + lean
     return M, w

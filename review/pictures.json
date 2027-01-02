@@ -359,6 +359,86 @@
     "from": "4ec8ae4c1152f377da6a02f713e4531925325b83010fa62de1ea27f7c0ed8058",
     "file": "249ee4c3d6744bd06ba6f312afa95e795a9efceab0a7a8975c4820d80e6be3d8"
   },
+  "poses/cobra-pose/female/keyframe-1.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "9ff3257f3fe107f61cc0f4d161a7d3f6f5934d81f9d58c94535bb31c1de555d6",
+    "file": "8ad1ace753190576cf807c01eca62cb7291f89a636c4ad90b9ef3688d3ed7e64"
+  },
+  "poses/cobra-pose/female/keyframe-2.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "850c1cda44f59b49189e24ea6919c9b02aa3d941f4cd242d4b893b3d3efa234e",
+    "file": "8fcbfa7e980e57c7e4b8542950c0fa1ec5d77da912b748ae38d243bce2793117"
+  },
+  "poses/cobra-pose/female/keyframe-3.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "1a66a04d1e2b31d370c9d3ccaa50970bb5328a3e7d493ee5bc6ee471485f7842",
+    "file": "f2ee8788bc5d4e72c92c8804f4670b4feba1951926ad658299d453457f9b2600"
+  },
+  "poses/cobra-pose/female/keyframe-4.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "563c0e3d986f7d0f652103d077175522034168e1666e1931e5f47643b11e3bc8",
+    "file": "f127404fa80c40d9ab1d0e6bcd64a502c92f5244d5b5c0f5847bf0e91eff3bc1"
+  },
+  "poses/cobra-pose/female/modification-1.webp": {
+    "clip": "43407a2b2454cb47e476dcecd575a6e3801d23b2e92aaa003642b4ffa8542f83",
+    "from": "193082c22c6593ed5128e6f2e89d6347cd3b6550769fa90c87b4957a44f1ce39",
+    "file": "1a4212e1f62d8f97ccc26be4e1068797ed9642c6864560ad15caa5e1f39fa607"
+  },
+  "poses/cobra-pose/female/poster.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "1a66a04d1e2b31d370c9d3ccaa50970bb5328a3e7d493ee5bc6ee471485f7842",
+    "file": "f2ee8788bc5d4e72c92c8804f4670b4feba1951926ad658299d453457f9b2600"
+  },
+  "poses/cobra-pose/female/thumbnail.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "86b0c0701c58e8d826dc0f36d313b96a8ff300ac22de2568c80eddc8383283df",
+    "file": "2f8a7cf35c6c7a06b861b1e3a862b58a5f10536bbefe1f803850c696839e157c"
+  },
+  "poses/cobra-pose/female/wrong-elbows-too-far-straightened.webp": {
+    "clip": "3f9eae2b92021f893842854d82c2cd2afa49adcdaf24f2e97fbe48d1179d58a1",
+    "from": "75aca8f2650ba00e48f23ff9dc4776d68791f4d4d49a427986e0bb222dc0effc",
+    "file": "fe5050ac90ae00740fb72f1c2dc5c0eaef5c7ec2f4bfb0ae2560b244f82beb8d"
+  },
+  "poses/cobra-pose/male/keyframe-1.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "bed3d403f86d545385246a546db38fcb0bc417370e768611254397984aff2ffa",
+    "file": "f1b58b82f0c2058e1ba6b8a4ca419d05bee22d35f602fa94cc6da0db1b485864"
+  },
+  "poses/cobra-pose/male/keyframe-2.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "26940e1bb573cd75385c5e79227ea58fc9488586135011184f440da69ba79571",
+    "file": "62950161c37c945dbd668d6a5b1a380225d1b7a0f291c6135783e32a912f1be3"
+  },
+  "poses/cobra-pose/male/keyframe-3.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "d8799cece28c2db7d1017af1bd94f652882f9e4835ada4e408ef6d76c0ae4d12",
+    "file": "6efe343f02d36b50f12dfe3c4413ddd44ff5b31eb72968e870ade881a180988d"
+  },
+  "poses/cobra-pose/male/keyframe-4.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "5d023d0e0ccab1718c1838624b8c3d53d7fe9b7100c35d9ca8e25e194e81b5f8",
+    "file": "cbaf99d5d91408777c66e0253fa1357afa9a5f3bafd76c0662439347edb09434"
+  },
+  "poses/cobra-pose/male/modification-1.webp": {
+    "clip": "d38adf512e1415c101c87c381a381699b3aa0644726c8b9296576d3dd3fa046e",
+    "from": "d07746209309dfae4b820cfc1ac7ee044e466bece3cf4e961e8481a301fdb2b8",
+    "file": "9aff49af00f94be883a556648a046d4db4eb60faac91f6a8e9cf77c528f9ea7f"
+  },
+  "poses/cobra-pose/male/poster.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "d8799cece28c2db7d1017af1bd94f652882f9e4835ada4e408ef6d76c0ae4d12",
+    "file": "6efe343f02d36b50f12dfe3c4413ddd44ff5b31eb72968e870ade881a180988d"
+  },
+  "poses/cobra-pose/male/thumbnail.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "aef362f7def5fbdbe2fa8683b276b48e72d98fd0ed5bf4b7de6657dcaf9cadbd",
+    "file": "37f623c4d162eccba8fb79b553a3af05a9d357639c71faee8cc51d88134f6b86"
+  },
+  "poses/cobra-pose/male/wrong-elbows-too-far-straightened.webp": {
+    "clip": "50ad08fd133c9cd5166a6c6fd31dd56d22970b39379f438fbbae15120bae02f8",
+    "from": "a6d1fb6b5ffb897ce5a91d9272eb8c2223cbebcb40d87e35a0324d3e7544930c",
+    "file": "9040355ef0c845b64e01b736543d06a288881e430cea900e7731ce6f830fb870"
+  },
   "poses/downward-facing-dog/female/keyframe-1.webp": {
     "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",
     "from": "f377bf4415fb243d1ad42796bf5a21822766fe068b5541e08b3d3f2549b82dc0",
@@ -2508,6 +2588,66 @@
     "clip": "71352eca4a4522a3070b2d11bb0050348259708d8181d78e6d6cab812e9d9e9d",
     "from": "44bd9d73195e08bb832f76d2b9f0f267d6e4e10ac2eb7dfa4facac020070970d",
     "file": "89b57109dbd1dec766a241e5ec430ed2652d88e61f8f455004e30e6c08e33a63"
+  },
+  "sheets/cobra-pose-female-loop.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "810cb5a97da7329bde8da591d91ad259761d0d972405eb43a92b1c11e28d027a",
+    "file": "555b43dec23f2a8267df9ce53df3082e7ee3f35fc357fe7eef703f6313c40d76"
+  },
+  "sheets/cobra-pose-female.webp": {
+    "clip": "987ed95d9677b3ee7a4eab03095c4a029f09ca5737584db83e1040388931a460",
+    "from": "ff9e38669c947cffe55e31dc2c4000a5881fa8a219f5a361716b07ca5e2ae69d",
+    "file": "3ba597e67b1702fb58d425164c1a6664a5935ae75faa7a816afb9316cdd705a4"
+  },
+  "sheets/cobra-pose-male-loop.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "003cb6c464d11af51e2f0673a5bbd88fa64538f856df233e69496586a29afbb6",
+    "file": "808fadbfce1369f092d32995033a5d9abb4653cd7d81afa69bd5a8003bcb69d4"
+  },
+  "sheets/cobra-pose-male.webp": {
+    "clip": "ee8f141d2de9d245cf20b548fb74a1d2673e69ff2234e2fed0f7d4765ad73b10",
+    "from": "141423d2522120eb0e8636cb5ecc3f705f33a04c68aad0e9a5ad9029707d3c27",
+    "file": "05798ab03dd242ae05ea34e33d706a2412bc5a3ffd56f9145bdf91af12770616"
+  },
+  "sheets/cobra-pose__modified-female-loop.webp": {
+    "clip": "43407a2b2454cb47e476dcecd575a6e3801d23b2e92aaa003642b4ffa8542f83",
+    "from": "24064cf1bbfb6e11003590b22c04c0c370413f762dd8aaf40ab59656838e359f",
+    "file": "db1d394b6efb4fb7d2b8f870a26f6f189dd836b1eda1e87e3fb214ac6ff9b9ce"
+  },
+  "sheets/cobra-pose__modified-female.webp": {
+    "clip": "43407a2b2454cb47e476dcecd575a6e3801d23b2e92aaa003642b4ffa8542f83",
+    "from": "95440bc86715262379b5523328d3982de24f2d192c766ee48ded2bbe932419aa",
+    "file": "2578b6e7722d921124be6a47fd6adf06ec89b5fa87cb2b97abbe1fc326d4b2a5"
+  },
+  "sheets/cobra-pose__modified-male-loop.webp": {
+    "clip": "d38adf512e1415c101c87c381a381699b3aa0644726c8b9296576d3dd3fa046e",
+    "from": "8f24a6017ef92c8118a3a6d4e86d74d9256f83e4ca42eeb4cda7c27a5a271314",
+    "file": "70ee70bbf93c6f015b04f38a14b782ac3fd9f6956ad729aec03a30d2b74b7820"
+  },
+  "sheets/cobra-pose__modified-male.webp": {
+    "clip": "d38adf512e1415c101c87c381a381699b3aa0644726c8b9296576d3dd3fa046e",
+    "from": "5b1d5679352680b5577df72a3faf062719e3b82c918d8368af9cbd30ef8c9c64",
+    "file": "a504145cbab08ebdef7ff2b4553a5f8072e9693479cfde2df64cc373c1b54b7e"
+  },
+  "sheets/cobra-pose__wrong__elbows-too-far-straightened-female-loop.webp": {
+    "clip": "3f9eae2b92021f893842854d82c2cd2afa49adcdaf24f2e97fbe48d1179d58a1",
+    "from": "901561890627397a598a4045bf37f26313c0ae9eb71f64109cb7520234839773",
+    "file": "86a94b864337b2ff1f22d7097175c5df3d2c670c87c594678d01176f75702a39"
+  },
+  "sheets/cobra-pose__wrong__elbows-too-far-straightened-female.webp": {
+    "clip": "3f9eae2b92021f893842854d82c2cd2afa49adcdaf24f2e97fbe48d1179d58a1",
+    "from": "136a7e9844edb1021e8c8a55752bde0e9470ec8879252fd6f724e280838327bd",
+    "file": "eb955f9bb0256b8b79b69a7a16b1594f6fdc913ef656409d7b44ab7cfa1d2528"
+  },
+  "sheets/cobra-pose__wrong__elbows-too-far-straightened-male-loop.webp": {
+    "clip": "50ad08fd133c9cd5166a6c6fd31dd56d22970b39379f438fbbae15120bae02f8",
+    "from": "a36a4810e9dc119ffedaf1f7087a84e50069fa95da6798464f68bfe2fe3bdc3b",
+    "file": "77cbda3718852df62293e29c6e8ba528a2af2bdd6f996172cc767b56fdc52e1a"
+  },
+  "sheets/cobra-pose__wrong__elbows-too-far-straightened-male.webp": {
+    "clip": "50ad08fd133c9cd5166a6c6fd31dd56d22970b39379f438fbbae15120bae02f8",
+    "from": "7da9ada082c69b180b6c7a0978ff05eb2fa6043820d39dd791c349527e8c32cf",
+    "file": "31b884215b7f6f2f17ff90f4b793f624ceaad370200c83014d9c9d23555e4ed0"
   },
   "sheets/downward-facing-dog-female-loop.webp": {
     "clip": "6518690d3adb34b54df1ca92bff5f59be84e5f003cdd7c246c923f001052ac5a",

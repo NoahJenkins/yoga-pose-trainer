@@ -943,3 +943,35 @@ def savasana(f):
         return Clip([Moment(2, wrong(start)), Moment(4, wrong(long), out)], 12, [Moment(5, wrong(start), back)], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (9, 'exhale'), (12, 'inhale'), (15, 'exhale'), (18, 'inhale')], props=pillow + props_(long), camera=(25, 30), note='A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.', **more)
     tense = lambda key: key.but(shoulders=both(lambda sd: (0, .026, 0)), hands={k: replace(hand, z=hand.z - .026 / f.S) for k, hand in key.hands.items()})      # the arms come along, and the tension is there from the start, so that the hands rest
     return {'': rest(), '__modified': rest(145, lambda key: [('bolster', roll_under(f, key))]), '__wrong__tense-shoulders': rest(wrong=tense)}
+
+
+# --- Lying face down
+
+FOREHEAD = .08      # the folded blanket under the forehead. The chest is thick: on the mat the neck would bend by 40°, and on a higher blanket the nose would rest too
+
+def bisect(low, high, falls):
+    """Where `falls` changes from true to false."""
+    for _ in range(18): mid = (low + high) / 2; low, high = (mid, high) if falls(mid) else (low, mid)
+    return high
+
+def face_down(f, hands):
+    """The tops of the feet, the thighs, the pelvis, the chest, and the forehead rest. The head points to +z. The pelvis tips so that it rests together with the thicker thighs."""
+    male = f.arm > .50; feet = lambda z: both(lambda sd: Lie(sd * .09, z, -152, knee=(0, -1, 0))); flat = Key(feet=feet(-.88), hands=hands, hips=(0, .14, 0), lean=97.3 if male else 94, prone=0, thighs=0, breath=(0, 0))
+    flat = flat.but(feet=feet(solve(f, flat, flat)[1]['ankleL'][2] / f.S + .0003))      # where the legs are as long as they get
+    lowest = lambda skin, key: skin(solve(f, key, key)[0])[:, 1].min()
+    flat = flat.but(bend=bisect(-60, 20, lambda bend: lowest(f.front_skin['chest'], flat.but(bend=bend)) > -.004))
+    return flat.but(nod=bisect(-30, 60, lambda nod: lowest(f.head_skin, flat.but(nod=nod)) > FOREHEAD - .0005), rests=dict(back=0, head=FOREHEAD))
+
+COBRA_NOTE = 'Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.'
+
+@pose('cobra-pose', modification=0, rig='palm-bend-spine')
+def cobra(f):
+    start = face_down(f, both(lambda sd: Palm(sd * .28, .285, el=(.15, 1, -1)))); low = angles(solve(f, start, start)[1])['trunk']
+    face = f.head_skin(solve(f, start, start)[0]); brow = face[face[:, 1] < FOREHEAD + .004][:, 2].mean()
+    def lift(rise, shrug=-.01):
+        """The chest comes up until the trunk rises by `rise` degrees, with a soft push of the hands. The neck stays in line with the back, and `shrug` is how far the shoulders come up to the ears."""
+        held = fit(f, lambda bend: start.but(bend=bend, nod=0, rests={}, breath=(-.8, .6), shoulders=both(lambda sd: (0, shrug, 0))), (start.bend - 20,), dict(trunk=low + rise))
+        near = start.but(nod=start.nod - 12, rests={})      # the chest comes down first, and then the forehead
+        return Clip([Moment(2, start), Moment(4, held)], 6, [Moment(2.8, near), Moment(1.2, start)], [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (9, 'inhale'), (12, 'exhale')],
+                    props=[('blanket', props.blanket(0, brow + .06, .30, .17, 0, FOREHEAD))], note=COBRA_NOTE, camera=(70, 12))
+    return {'': lift(16), '__modified': lift(6), '__wrong__elbows-too-far-straightened': lift(22.5, .042)}      # the trunk comes up by 3–5 cm more, and that alone hardly straightens the elbows: the shoulders do the rest
