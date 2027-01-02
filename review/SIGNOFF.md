@@ -279,14 +279,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/seated-forward-fold-male.webp), [loop](sheets/seated-forward-fold-male-loop.webp) | pending-review | `30054fcf7214` |
-| Modification: Sit on a folded blanket and bend both knees. | male | [sheet](sheets/seated-forward-fold__modified-male.webp), [loop](sheets/seated-forward-fold__modified-male-loop.webp) | pending-review | `fa7207c4feb3` |
-| Don't do this — wrong form: Pulling on the strap | male | [sheet](sheets/seated-forward-fold__wrong__pulling-on-the-strap-male.webp), [loop](sheets/seated-forward-fold__wrong__pulling-on-the-strap-male-loop.webp) | pending-review | `04dfe62fcbec` |
-| Don't do this — wrong form: Back rounded forward | male | [sheet](sheets/seated-forward-fold__wrong__back-rounded-forward-male.webp), [loop](sheets/seated-forward-fold__wrong__back-rounded-forward-male-loop.webp) | pending-review | `3210531145de` |
-| Correct form | female | [sheet](sheets/seated-forward-fold-female.webp), [loop](sheets/seated-forward-fold-female-loop.webp) | pending-review | `9674c3b00f9e` |
-| Modification: Sit on a folded blanket and bend both knees. | female | [sheet](sheets/seated-forward-fold__modified-female.webp), [loop](sheets/seated-forward-fold__modified-female-loop.webp) | pending-review | `02ab3b739668` |
-| Don't do this — wrong form: Pulling on the strap | female | [sheet](sheets/seated-forward-fold__wrong__pulling-on-the-strap-female.webp), [loop](sheets/seated-forward-fold__wrong__pulling-on-the-strap-female-loop.webp) | pending-review | `20315aee6500` |
-| Don't do this — wrong form: Back rounded forward | female | [sheet](sheets/seated-forward-fold__wrong__back-rounded-forward-female.webp), [loop](sheets/seated-forward-fold__wrong__back-rounded-forward-female-loop.webp) | pending-review | `596d85ee4e27` |
+| Correct form | male | [sheet](sheets/seated-forward-fold-male.webp), [loop](sheets/seated-forward-fold-male-loop.webp) | approved | `30054fcf7214` |
+| Modification: Sit on a folded blanket and bend both knees. | male | [sheet](sheets/seated-forward-fold__modified-male.webp), [loop](sheets/seated-forward-fold__modified-male-loop.webp) | approved | `fa7207c4feb3` |
+| Don't do this — wrong form: Pulling on the strap | male | [sheet](sheets/seated-forward-fold__wrong__pulling-on-the-strap-male.webp), [loop](sheets/seated-forward-fold__wrong__pulling-on-the-strap-male-loop.webp) | approved | `04dfe62fcbec` |
+| Don't do this — wrong form: Back rounded forward | male | [sheet](sheets/seated-forward-fold__wrong__back-rounded-forward-male.webp), [loop](sheets/seated-forward-fold__wrong__back-rounded-forward-male-loop.webp) | approved | `3210531145de` |
+| Correct form | female | [sheet](sheets/seated-forward-fold-female.webp), [loop](sheets/seated-forward-fold-female-loop.webp) | approved | `9674c3b00f9e` |
+| Modification: Sit on a folded blanket and bend both knees. | female | [sheet](sheets/seated-forward-fold__modified-female.webp), [loop](sheets/seated-forward-fold__modified-female-loop.webp) | approved | `02ab3b739668` |
+| Don't do this — wrong form: Pulling on the strap | female | [sheet](sheets/seated-forward-fold__wrong__pulling-on-the-strap-female.webp), [loop](sheets/seated-forward-fold__wrong__pulling-on-the-strap-female-loop.webp) | approved | `20315aee6500` |
+| Don't do this — wrong form: Back rounded forward | female | [sheet](sheets/seated-forward-fold__wrong__back-rounded-forward-female.webp), [loop](sheets/seated-forward-fold__wrong__back-rounded-forward-female-loop.webp) | approved | `596d85ee4e27` |
 
 ## Bound Angle Pose
 
