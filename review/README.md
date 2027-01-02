@@ -169,7 +169,7 @@ Signed off by Claude on January 2, 2027: Bridge Pose (Low), all forms, pictures,
 - that the man's blanket stays as low as it is, because a higher one would bend his neck more in the hold;
 - for a way down without the short pause halfway, if it is easy.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Sphinx Pose, all forms, pictures, and notes on both bodies. Point 34 below says where it differs from the text.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -404,3 +404,12 @@ ends the approval of its wrong forms and pictures.
    - On the way down the back is rounder, so that it comes to the mat from the top to the sacrum, as the text says. It takes 4.8 s and not 4 s, because the skin of the back slid on the mat at 4 s.
    - The modification is the text's first one. The supported bridge with a block has no clip.
    - In the first wrong form the head turns by 14° on the same support, and the text says about 15°. In the second one the knees go outward by 3.5 cm, and the feet stay.
+34. **Sphinx Pose:** the start and the end are those of Cobra, with the forearms on the floor beside the chest. Then the forearms step in under the shoulders, the left one first, while the other one carries and the chest comes up.
+   - The trunk gets 20–21° steeper, and the text says 20–25°. The elbows are 5–6 cm in front of the shoulders and bent by 101° (female) and 106° (male). More height does not go with that: then the upper arms are too short to reach the floor.
+   - The shoulders press away from the ears and toward the mat, by 1–2 cm and 1.5–3.7 cm. That gives the last 3° of height.
+   - The elbow of a forearm that stands moves over the floor while the chest moves, by up to 9 cm, because the upper arm is as long as before. The hand stays. In the hold nothing moves but the chest and the head, which breathe.
+   - The gaze meets the mat 64–68 cm ahead of the face, and the text says about 60 cm. The neck bends back by 1–5°.
+   - The forehead starts and ends on a folded blanket of 8 cm, as in Cobra, with the same note. The blanket is 18 cm wide here, so that the hands have room beside it. The neck bends by 25–26° there.
+   - The modification is the text's first one: the elbows are 12 cm in front of the shoulders, and the trunk gets 15–16° steeper. The second one, a blanket under the elbows or the hips, has no clip.
+   - In the wrong form the shoulders come 3 cm nearer to the ears. The chest is less than 1 cm lower, and the forearms stay. The shoulders also round forward by 2.6 cm, or the elbows would leave the floor.
+   - `npm run check:clips` now wants both forearms on the floor in the hold, and lets them slide only on the way in and out.

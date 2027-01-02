@@ -701,7 +701,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("cobra-pose", "", raise)).toMatch(/thigh[LR] floats above its support/);
   });
 
-  it("wants the forearms of Sphinx on the floor during the hold, and one of them while the other steps", () => {
+  it("wants the forearms of Sphinx on the floor during the hold, and one hand while the other steps", () => {
     for (const part of ["foreL", "foreR", "handL", "pelvis", "thighR", "footL"]) {
       const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
       expect(formOf("sphinx-pose", "", without)).toMatch(new RegExp(`${part} must support the body`));
