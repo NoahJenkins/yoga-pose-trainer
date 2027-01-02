@@ -422,15 +422,19 @@
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/sphinx-pose/male/wrong-shoulders-shrugged.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/sphinx-pose__wrong__shoulders-shrugged-male.bin",
-        "contentHash": "46f7f19b6213f06da3eb7b7e15b697c7572dd6df59e947858ba1eff5cee85d66"
+        "contentHash": "46f7f19b6213f06da3eb7b7e15b697c7572dd6df59e947858ba1eff5cee85d66",
+        "reviewedBy": "Claude",
+        "reviewHash": "988015115beb6651c12f52da36abd36ada8d9cf31f58a7dfe33a116aec655a2c"
       },
       "female": {
         "stillUrl": "/poses/sphinx-pose/female/wrong-shoulders-shrugged.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/sphinx-pose__wrong__shoulders-shrugged-female.bin",
-        "contentHash": "cfc3120889cab5de91f5e00a99912f69b961ce96809bcb2e9d95f57cee48cabf"
+        "contentHash": "cfc3120889cab5de91f5e00a99912f69b961ce96809bcb2e9d95f57cee48cabf",
+        "reviewedBy": "Claude",
+        "reviewHash": "3653b5e026132323f5ef2a01352f8537ebe2774ff84d285d2ee7022287d30386"
       }
     },
     "low-lunge__front-knee-too-far-forward": {
@@ -4572,7 +4576,7 @@
           "/poses/sphinx-pose/male/keyframe-3.webp",
           "/poses/sphinx-pose/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/sphinx-pose-male.bin",
         "contentHash": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
         "clips": {
@@ -4596,7 +4600,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/sphinx-pose/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/sphinx-pose__modified-male.bin",
             "contentHash": "9c883e3e55cc2bf540c64cd066eae2b7c020d163627dd1821066361126ccb3eb",
@@ -4617,9 +4621,15 @@
             "props": [
               "blanket"
             ],
-            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily."
+            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+            "reviewedBy": "Claude",
+            "reviewHash": "183aaf59e7dbd4de798fb1bec0d24f42a251f93d8972d2787fd9667b33647928"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "509d2c205d3a9230054c598e758a0a63318caa9a5b15b11e672d658776cd31a6",
+        "stillsReviewHash": "2c78152f9c002102fa8c863c28e8354e4308084849013b4cb93b9c31d68d6202"
       },
       "female": {
         "posterUrl": "/poses/sphinx-pose/female/poster.webp",
@@ -4630,7 +4640,7 @@
           "/poses/sphinx-pose/female/keyframe-3.webp",
           "/poses/sphinx-pose/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/sphinx-pose-female.bin",
         "contentHash": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
         "clips": {
@@ -4654,7 +4664,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/sphinx-pose/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/sphinx-pose__modified-female.bin",
             "contentHash": "507b2ac0751cd3a9a24fcf395ae302b9785dd9dabc8367794946611f377baf79",
@@ -4675,9 +4685,15 @@
             "props": [
               "blanket"
             ],
-            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily."
+            "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily.",
+            "reviewedBy": "Claude",
+            "reviewHash": "b85c67b154c4b782d75a816593586b2a68383a6f78270f897a09d5bb7e5bdb26"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "9ae356e5238e755fa780cc468237664a471a8c348b644305b3085af24cf8867a",
+        "stillsReviewHash": "68b35e027e986e317fb800c3c0079ad6be1ba28cc25a7e6a93a66842c49e6eec"
       }
     }
   }
