@@ -42,6 +42,9 @@ const WIDE = 12
 /** yoga: the base of the neck at rest, from motions/body.py. */
 const neckAtRest = (rig: string) => (rig.endsWith('-female') ? new Vector3(0, 1.425, -0.068) : new Vector3(0, 1.525, -0.055))
 
+/** yoga: a body whose thighs turn outward gradually has joints hip0 and hip1 above each thigh. */
+const ofThigh = (name: string, side: string) => name === 'thigh' + side || (name.startsWith('hip') && name.endsWith(side))
+
 /** yoga: the joint centres of one leg at rest, from motions/body.py. x points to the side of the leg. */
 export const legCentres = (rig: string) =>
   rig.endsWith('-female')
@@ -477,11 +480,12 @@ export class Skin {
     return ([[-1, 'L'], [1, 'R']] as const).flatMap(([s, side]) => {
       const [thigh, shin] = [names.indexOf('thigh' + side), names.indexOf('shin' + side)]
       if (thigh < 0 || shin < 0) return []
+      const upper = names.map((name) => ofThigh(name, side))
       const flesh: Leg['flesh'] = []
       for (let i = 0, c = 0; i < this.spans.length; i++) {
         let [above, below] = [0, 0]
         for (let j = 0; j < this.spans[i]; j++, c++) {
-          if (this.bones[c] === thigh) above += this.bind[4 * c + 3]
+          if (upper[this.bones[c]]) above += this.bind[4 * c + 3]
           if (this.bones[c] === shin) below += this.bind[4 * c + 3]
         }
         if (above + below > 0) flesh.push(above >= below ? [i, 1, above] : [i, -1, below])
@@ -527,12 +531,13 @@ export class Skin {
     const trunk = names.map((name) => /^(pelvis|spine|chest)/.test(name))
     return ([[-1, 'L'], [1, 'R']] as const).map(([s, side]) => {
       const thigh = names.indexOf('thigh' + side)
+      const upper = names.map((name) => ofThigh(name, side))
       const flesh: number[] = []
       for (let i = 0, c = 0; i < this.spans.length; i++) {
         let [above, below] = [0, 0]
         for (let j = 0; j < this.spans[i]; j++, c++) {
           if (trunk[this.bones[c]]) above += this.bind[4 * c + 3]
-          if (this.bones[c] === thigh) below += this.bind[4 * c + 3]
+          if (upper[this.bones[c]]) below += this.bind[4 * c + 3]
         }
         // The skin of the groin is beside the thighs, not on them.
         const rise = Math.min(1, (this.rest[3 * i + 1] - hip[1]) / 0.03)

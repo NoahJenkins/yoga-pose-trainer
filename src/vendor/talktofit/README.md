@@ -9,6 +9,7 @@ The license does not cover the TalktoFit name and logo, so do not use them as br
 | `player/` | `web/src/player/`, with the patches below |
 | `public/data/rigs/body-{palm,palm-bend}-{male,female}.*` | `data/rigs/`, unchanged |
 | `public/data/rigs/body-palm-bend-spine-{male,female}.*` | not upstream: `palm-bend` with three more joints in the spine, made by [spine.py](../../../tools/talktofit/yoga/spine.py) |
+| `public/data/rigs/body-palm-bend-spine-hips-{male,female}.*` | not upstream: the body above with two more joints in each thigh, made by [hips.py](../../../tools/talktofit/yoga/hips.py) |
 | `public/data/skins/{male,female}.jpg` | `data/skins/`, unchanged |
 | `LICENSE` | unchanged |
 | `PROVENANCE.md`, `FORMAT.md` | `PROVENANCE.md` and `docs/FORMAT.md`; our additions are at the end of `FORMAT.md` |
@@ -34,6 +35,7 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
   lets them go into each other by up to 7 cm. It starts below an angle of 120°, so a leg that is almost straight stays as it was.
 - **Soft hips:** in a deep fold the belly and the thighs flatten where they meet (`fold()` in `skin.ts`). Without it they go into each other by up to
   8 cm. Only clips with `softHips` in their header use it, so clips that were approved without it stay as they were.
+- **Thighs of several joints:** the skin that follows `hip0` or `hip1` counts as skin of the thigh in `press()` and `fold()` (`ofThigh()` in `skin.ts`).
 - **Arms that swing:** halfway to a wrong form with the arms somewhere else, the elbow and the wrist stay on the arm (`swing()` in `skin.ts`). Without it every joint takes the
   straight way, and the arms get up to 17 cm shorter. Only wrong forms with `armsSwing` in their header use it, and only during the change.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL

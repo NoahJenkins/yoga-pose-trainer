@@ -73,6 +73,15 @@ Signed off by Claude on January 1, 2027: Staff Pose, all forms, pictures, and no
 - to move the blocks 1–2 cm closer, if the hips stay clear: the thumb side of the hands hangs over the inner edge;
 - not to raise the shoulders more in "Shoulders shrugged" without higher blocks (the female wrist bends 81°).
 
+Signed off by Claude on January 1, 2027: Easy Pose, all forms, pictures, and notes on both bodies, at commit b890f76. For its next change the reviewer asks
+
+- to turn the camera of the wrong form more to the side or back: on the male body only a thin strip of the red mark shows;
+- not to turn the female ankles further (50° in all now);
+- to bend the male wrists less in the crossed-leg forms (70–74° now);
+- to bring the ears over the hips: they are 4–5 cm behind them in the hold;
+- not to move the hips farther back on the chair: on the male body about 2 cm are free at the backrest;
+- for all poses, to give a modification its own alt text: on the chair a screen reader still says "cross-legged on a folded blanket".
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -173,6 +182,13 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In "Lower back rounded" the pelvis tilts 15° backward and the back bends 32° more on the male body and 40° more on the female body, whose lower back is more hollow. The hollow goes from 4.1 to 0.9 cm and from 6.6 to 2.3 cm, measured on the skin. The first version bent only 20° more and still looked like a good back, so a
    reviewer refused it, and the check now measures the hollow. The red mark is only on the lower back. In "Shoulders shrugged" the shoulder joints rise by 2.6 cm: with 3 cm the elbows were almost straight.
    The hands go around the thighs, and the way in and out takes 3.5 s instead of her 3 s, so that the arms are calm: the elbow bends by at most 110° per second, and 128° in "Shoulders shrugged".
+20. **Easy Pose:** the first pose with crossed legs. The right shin is in front, and the legs never move. The figure sits on a folded blanket of 12 cm, and the hip joints are 3–5 cm (male) and 9 cm (female) higher than the knees. The outer front part of each foot is on the floor.
+   The pelvis is upright. At the start the upper back is a little rounded and the head lower, and the way in makes the figure tall. The palms rest on the thighs above the knees in every frame, also in the modification.
+   The modification is Wanda's second one: a chair with both feet flat. The first draft showed her first one, a higher seat with blocks under the knees. The shins go down to the crossed feet, so each knee touched only the inner edge of its block, and the block touched the other foot. A reviewer refused that. The page still has it in words.
+   In "Slightly slumped" the pelvis tilts 10° backward and the upper back tips 14° more forward, with the head forward. The hollow of the lower back goes from 4.2 to 1.7 cm (male) and from 6.6 to 4.1 cm (female), whose lower back is more hollow. The red mark is on the back from the waist to the shoulder blades.
+   These clips use a new body, `palm-bend-spine-hips`. On the other bodies the buttock turns along with a thigh that turns outward, and it floated above the blanket here. Its skin at rest is the same.
+   In the first draft the right side of the male seat was 5 mm in the air. The check looked at the seat as one part and did not see it. Now it wants the skin under each sitting bone on the seat. It also compares the seat of a wrong form where it rests on the prop, not at the lowest skin of the thighs, which hangs beside the blanket here. All clips of the other poses pass both.
+   In the second draft the rear foot of the female body went 11–15 mm into the other calf, and in the modification the hands came up to 15 mm off the thighs with each breath. The check now measures how far crossed legs go into each other, with a limit of 3 mm for the fifth deepest point, and how far the hands are from the thighs in the whole clip.
 
 ## For developers
 

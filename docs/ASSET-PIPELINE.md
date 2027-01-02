@@ -30,6 +30,7 @@ python3 -m venv .venv
 | `tools/talktofit/motions/` | TalktoFit's solver, with one patch (see its [README](../tools/talktofit/README.md)): rig, two-bone IK, joint angles, center of mass, muscle areas |
 | `tools/talktofit/yoga/engine.py` | Key poses, contacts, and the movement between them |
 | `tools/talktofit/yoga/spine.py` | Makes the bodies whose spine curves. Run it only to change them |
+| `tools/talktofit/yoga/hips.py` | Makes the bodies whose thighs turn outward gradually. Run it only to change them, and after `spine.py` |
 | `tools/talktofit/yoga/props.py` | Block, strap, bolster, blanket, chair, wall, and a firm head support of two stacked blocks |
 | `tools/talktofit/yoga/poses.py` | **The poses.** The only file to change for a new pose |
 | `tools/talktofit/yoga/build.py` | Reads Wanda's lists, writes the TTF1 files and their records. It replaces upstream's `build.py`, which needs the gym equipment |
@@ -119,6 +120,10 @@ Pictures are in `/poses/<pose id>/<body>/`: `poster`, `thumbnail`, `keyframe-1`â
 `palm-bend-spine` is `palm-bend` with three more joints between the pelvis and the chest, so that `bend`, `twist`, and `side` spread over the
 whole back. `palm` and `palm-bend` turn the trunk only at the waist. Use the curving body for every new pose that rounds, arches, or twists the back.
 It is a file of its own, so the approved clips on the other bodies stay as they are. `spine.py` makes it from `palm-bend`, and the skin at rest is the same.
+
+`palm-bend-spine-hips` is `palm-bend-spine` with two more joints in each thigh. When a thigh turns outward, the skin of the buttock stays with the
+pelvis, and the skin turns more and more toward the knee. Without them the buttock turns along and floats above the seat. Use it for crossed legs and
+every other pose with the knees out to the sides. `hips.py` makes it from `palm-bend-spine`, and the skin at rest is the same.
 
 Props are plain boxes and cylinders in matte gray that stand still. Name them in `Clip.props`, because the page lists them.
 A chair is one prop: its back counts as used when its seat is. The check refuses a body that rests on something invisible, a prop that hangs in the air, one that the pose does not use, and a stack
