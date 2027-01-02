@@ -100,6 +100,14 @@ Signed off by Claude on January 1, 2027: Knees-to-Chest, all forms, pictures, an
 - to split the exhale on the way in, which lasts 6 s, and to lay the fingers closer to the thigh.
 - to name the blanket in the text too: the correction says "Rest your head on the mat".
 
+Signed off by Claude on January 1, 2027: Supine Spinal Twist, all forms and both sides, pictures, and the note on both bodies, at commit 5de6cd0. For its next change the reviewer asks
+
+- to open the male knees by 1–2°, or to let the thighs flatten: the inner thighs overlap by up to 19 mm, 13–22 cm below the hip joint. It looks like soft thighs that press together. The check measures only firm points there, and should measure these too.
+- to keep the elbows at 170° or less in the hold: the male right arm reaches 171.5°, and in the wrong form an arm reaches 174°.
+- to round the turn of the male elbow on the way out, at frame 608.
+- to lower `LIMITS.stop` from 5 mm to about 1.5 mm. First the modification of Warrior II needs a calmer last frame, which now moves 4.8 mm.
+- to raise the far end of the bolster a little, so that the lower ankle rests too.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -221,6 +229,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In the wrong form Hands on knees the legs stay. The arms reach higher there, so the shoulder blades roll and the chest is up to 1.3 cm higher.
    The hands go around the outside of the legs and come down onto the kneecaps from above. They do the same when the learner changes the form.
    The groin may fold into the thigh by 5 cm here, where the limit is 4.6 cm for other poses. It is 4.9 cm on the female body.
+23. **Supine Spinal Twist:** the first twist on the back. The pelvis turns by 30° and the knees by about 40°, while the chest stays flat. The upper knee is at 37° and the lower one at 43°, because the legs lie on each other.
+   Wanda's text has the knees on a bolster. Here the bolster lies along the lower shin and starts 11 cm below the knee, so that it holds the weight of both legs without pressing on the joint. It lies on folded blankets that are as high as this takes, about 12–14 cm.
+   The bolster stands ready from the first frame, where the arms would be. So the arms start 31–34° from the trunk, with the hands just outside the bolster, and not close beside it. They open to a T from there, with long, soft elbows and a few centimetres over the mat.
+   In the T the backs of the hands, the forearms, and the elbows are on the mat. The thick back of the male body keeps his shoulders higher, so his fingers point down by 26° (female: 11°).
+   The same folded blanket as in Knees-to-Chest is under the head, with the same note, for the same reason.
+   The modification is Wanda's second one, with one leg: only the right leg comes up and goes over, and the left foot stays. Her first one, a prop under the knees to limit the range, is already in the pose, because her keyframes ask for the bolster.
+   In the wrong form the left shoulder comes up by 2–3 cm. The chest turns by only 2–3° for that, and the shoulder blade does the rest. With more turn in the chest the head would leave its place.
+   On the way in and out the pelvis turns in place, and the skin under it slips to the side by 4–6 cm, so that the spine stays in line. There the check looks at the middle of the whole pelvis instead of the skin that touches.
 
 ## For developers
 

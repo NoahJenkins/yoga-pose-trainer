@@ -28,6 +28,8 @@ interface Support {
   steps?: Limb[][];
   /** What slides over the floor on the way in and out, because Wanda asks for it, such as the feet in Bound Angle. */
   slides?: Limb[];
+  /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, and only its middle shows whether the figure slides. */
+  rolls?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
@@ -74,6 +76,13 @@ export const REQUIRED: Record<string, Support & {
     ends: ["pelvis", "back", "head", ...pair("heel", "ball", "hand")],
     hold: ["pelvis", "back", "head"],
     modified: { ends: ["pelvis", "back", "head", ...pair("heel", "ball", "hand")], hold: ["pelvis", "back", "head", "heelR", "ballR", "handR"] },
+  },
+  // The arms open on the way in, so the hands do not rest the whole time.
+  "supine-twist": {
+    ends: ["pelvis", "back", "head", ...pair("heel", "ball")],
+    hold: ["pelvis", "back", "head", "shinL", ...pair("hand")],
+    rolls: true,
+    modified: { ends: ["pelvis", "back", "head", ...pair("heel", "ball")], hold: ["pelvis", "back", "head", "shinL", "heelR", "ballR", ...pair("hand")], rolls: true },
   },
   "easy-pose": {
     ends: ["seat", ...pair("foot")],
@@ -387,6 +396,34 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "face", from: 0, to: 15, text: "the head stays on its support" },
     { what: "bothMove", from: 0, to: 0.05, text: "one leg moves after the other" },
   ],
+  "supine-twist": [
+    { what: "kneesTurned", from: 35, to: 45, text: "the knees are about 35–45° to the side" },
+    { what: "pelvisTurned", from: 10, to: 35, text: "the pelvis turns along with the knees, and the twist is gentle" },
+    { what: "chestTurned", from: 0, to: 2, text: "both shoulders stay on the mat" },
+    { what: "hip", from: 75, to: 110, text: "the hips are bent to about 90°" },
+    { what: "knee", from: 85, to: 95, text: "the knees are bent to about 90°" },
+    { what: "elbow", from: 150, to: 177, text: "the arms are soft" },
+    { what: "armsOut", from: 80, to: 100, text: "the arms are in a T shape" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "supine-twist__modified": [
+    { what: "kneesTurned", from: 35, to: 45, text: "the knee is about 35–45° to the side" },
+    { what: "pelvisTurned", from: 5, to: 25, text: "the pelvis turns along with the knees, and the twist is gentle" },
+    { what: "chestTurned", from: 0, to: 2, text: "both shoulders stay on the mat" },
+    { what: "hip", from: 75, to: 150, text: "one hip is bent to about 90°, and the other leg stands" },
+    { what: "knee", from: 75, to: 95, text: "the knees are bent to about 90°" },
+    { what: "elbow", from: 150, to: 177, text: "the arms are soft" },
+    { what: "armsOut", from: 80, to: 100, text: "the arms are in a T shape" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+    { what: "neck", from: 0, to: 15, text: "the neck is in line with the spine" },
+  ],
+  "supine-twist__opposite-shoulder-lifting": [
+    { what: "kneesTurned", more: true, from: -1, to: 1, text: "the knees stay supported" },
+    { what: "pelvisTurned", more: true, from: -1, to: 1, text: "the pelvis stays" },
+    { what: "chestTurned", from: 1.5, to: 8, text: "the chest turns after the knees" },
+    { what: "face", from: 0, to: 15, text: "the gaze is toward the ceiling" },
+  ],
   "knees-to-chest__head-lifted": [
     { what: "bentHip", more: true, from: -1, to: 1, text: "the legs stay" },
     { what: "chest", more: true, from: -1, to: 1, text: "the back stays on the mat" },
@@ -498,7 +535,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -507,8 +544,8 @@ const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted
 const OTHER_ARMS = new Set(["warrior-i__ribs-flaring", "knees-to-chest__hands-on-knees"]);
 
 type Points = Float32Array;
-/** The skin of the head, the skin of the shoulders, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
-type Places = { head: number[]; shoulders: number[]; chest: number[][]; marked: number[] };
+/** The skin of the head, the skin of the shoulders, the top of the left and of the right upper arm of the figure, the front of the chest from its lower edge to the collarbones in level bands, and the front of what a wrong form marks. */
+type Places = { head: number[]; shoulders: number[]; shoulder: { L: number[]; R: number[] }; chest: number[][]; marked: number[] };
 const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? NaN;
 const shift = (a: Points, b: Points, list: number[], axis: number) => median(list.map((v) => b[3 * v + axis]! - a[3 * v + axis]!));
 const crown = (points: Points) => points.reduce((top, value, i) => (i % 3 === 1 ? Math.max(top, value) : top), -Infinity);
@@ -541,6 +578,10 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   ],
   "knees-to-chest__head-lifted": [
     { from: 0.03, to: 0.05, text: "the head rises by about 3–5 cm", by: (before, now, { head }) => shift(before, now, head, 1) },
+  ],
+  "supine-twist__opposite-shoulder-lifting": [
+    { from: 0.02, to: 0.03, text: "the left shoulder lifts by about 2–3 cm", by: (before, now, { shoulder }) => shift(before, now, shoulder.L, 1) },
+    { from: -0.005, to: 0.005, text: "the right shoulder stays on the mat", by: (before, now, { shoulder }) => shift(before, now, shoulder.R, 1) },
   ],
   "warrior-ii__shoulders-shrugged": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
@@ -599,6 +640,8 @@ export const LIMITS = {
   speed: 2,
   /** Entrance to hold, and hold to exit. */
   seam: 0.004,
+  /** How far the skin moves in the last frame of the exit, where the figure comes to rest. */
+  stop: 0.005,
   /** The hold must end where it starts. */
   loop: 0.0005,
   /** The left side against the mirrored right side. The bodies are not quite the same on both sides. */
@@ -679,12 +722,19 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
   }
   const tall = Math.max(...rest.map(([, y]) => y));
   const some = (pattern: RegExp, step: number) => take(pattern, { step, onlyFirm: true });
+  /** The skin around the top of an upper arm. */
+  const shoulder = (side: 1 | -1) => {
+    const arm = some(/^upper[LR]$/, 1).filter((v) => side * rest[v]![0] > 0);
+    const top = Math.max(...arm.map((v) => rest[v]![1]));
+    return arm.filter((v) => rest[v]![1] > top - 0.03 * tall);
+  };
   return {
     contact,
     joints: joints.map((name) => [name, take(new RegExp(`^${name}$`))] as const).filter(([, list]) => list.length > 0),
     /** The upper arms go along with the shoulders, and their skin hangs on nothing else. */
     shoulders: some(/^upper[LR]$/, 1),
     front: (v: number) => rest[v]![2],
+    shoulder: { L: shoulder(1), R: shoulder(-1) },
     chest: [0.68, 0.71, 0.74, 0.77].map((from) =>
       take(/^(chest|spine\d?)$/, { onlyFirm: true }).filter((v) => {
         const [x, y, z] = rest[v]!;
@@ -844,26 +894,30 @@ function boxOf(part: number[]): Box {
   return { center, axes: [x, up, z], half: [width / 2, length / 2, depth / 2], round: shape === 0, soft: color === CLOTH, wood: color === WOOD };
 }
 
-/** The height of the upper or lower end of a prop part that stands upright. */
-const end = ({ center, half }: Box, sign: 1 | -1) => center[1]! + sign * half[1]!;
+/** How far a prop part reaches from its middle along x, y, or z. */
+const extent = ({ axes, half, round }: Box, axis: number) =>
+  round ? Math.hypot(...[0, 2].map((i) => axes[i]![axis]! * half[i]!)) + Math.abs(axes[1]![axis]!) * half[1]! : axes.reduce((sum, along, i) => sum + Math.abs(along[axis]!) * half[i]!, 0);
+
+/** The height of the top or the bottom of a prop part. */
+const end = (box: Box, sign: 1 | -1) => box.center[1]! + sign * extent(box, 1);
 
 /** Whether one prop part stands on another: at its height, and over a part of it. */
 const standsOn = (upper: Box, lower: Box) =>
   upper !== lower &&
   Math.abs(end(lower, 1) - end(upper, -1)) < 0.002 &&
-  [0, 2].every((axis) => Math.abs(upper.center[axis]! - lower.center[axis]!) < upper.half[axis]! + lower.half[axis]!);
+  [0, 2].every((axis) => Math.abs(upper.center[axis]! - lower.center[axis]!) < extent(upper, axis) + extent(lower, axis));
 
 /** What makes a stack of props tip over: a part that sticks out over what is below it, or a hard prop on much soft cloth. */
 function unsteady(boxes: Box[]): string[] {
   const problems: string[] = [];
   const below = (box: Box) => boxes.filter((lower) => standsOn(box, lower));
   /** How much cloth is under a part. */
-  const cloth = (box: Box): number => Math.max(0, ...below(box).map((lower) => (lower.soft ? 2 * lower.half[1]! : 0) + cloth(lower)));
+  const cloth = (box: Box): number => Math.max(0, ...below(box).map((lower) => (lower.soft ? 2 * extent(lower, 1) : 0) + cloth(lower)));
   for (const box of boxes) {
     const support = below(box);
     for (const axis of support.length ? [0, 2] : []) {
       for (const sign of [1, -1]) {
-        const reach = ({ center, half }: Box) => sign * center[axis]! + half[axis]!;
+        const reach = (part: Box) => sign * part.center[axis]! + extent(part, axis);
         const over = reach(box) - Math.max(...support.map(reach));
         if (over > LIMITS.over) problems.push(`has a prop that sticks out ${mm(over)} over what it stands on (limit ${mm(LIMITS.over)})`);
       }
@@ -1046,7 +1100,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   /** How far a point of the skin is over the floor or over the prop that a contact names. */
   const gapTo = (kind: string, height: number) => {
     if (kind === "y" && height === 0) return (from: Float32Array, v: number) => from[3 * v + 1]!;
-    const surfaces = boxes.filter(({ center, axes, half }) => kind === "wall" || Math.abs(center[1]! + half[1]! * axes[1]![1]! - height) < 0.002);
+    const surfaces = boxes.filter((box) => kind === "wall" || Math.abs(end(box, 1) - height) < 0.002);
     return surfaces.length > 0 && ((from: Float32Array, v: number) => Math.min(...surfaces.map((box) => distance(box, from[3 * v]!, from[3 * v + 1]!, from[3 * v + 2]!))));
   };
   const used = boxes.map(() => Infinity);
@@ -1144,11 +1198,12 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         if (!inHold && required.slides?.some((limb) => name.startsWith(limb))) continue;
         // The skin over the shoulder blades moves along with the arms, so there only the firm skin of the chest shows whether the figure slides.
         if (name === "back") both = parts.ribs;
+        if (name === "pelvis" && required.rolls && !inHold) both = parts.seat;
         if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
         // A hand that comes down or goes up moves up and down too, and that is no slide.
-        if (!rests(name as Part, frame) || name === "back") moved[1] = 0;
+        if (!rests(name as Part, frame) || name === "back" || (name === "pelvis" && required.rolls)) moved[1] = 0;
         note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
       }
     }
@@ -1187,11 +1242,12 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   note("the entrance jumps into the hold", farthest(at(enter.endFrame), start), LIMITS.seam, enter.endFrame);
   note("the hold does not end where it starts", farthest(at(hold.endFrame), start), LIMITS.loop, hold.endFrame);
   note("the hold jumps into the exit", farthest(at(exit.startFrame), start), LIMITS.seam, exit.startFrame);
+  note("the exit ends with a jump", farthest(at(exit.endFrame - 1), at(exit.endFrame)), LIMITS.stop, exit.endFrame);
 
   const moves = (wrong ? MOVES[wrongId ?? ""] : MOVES[poseId]) ?? [];
   const spots = [...skin.spots.values()].flatMap((list) => [...list]);
   const depths = spots.map(parts.front);
-  const places = { head: parts.contact.head, shoulders: parts.shoulders, chest: parts.chest, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };
+  const places = { head: parts.contact.head, shoulders: parts.shoulders, shoulder: parts.shoulder, chest: parts.chest, marked: spots.filter((v) => parts.front(v) > (Math.min(...depths) + Math.max(...depths)) / 2) };
   // A wrong form is there for the whole hold. The pose is measured where its entrance ends, before the breath moves it.
   for (let frame = hold.startFrame; frame <= (wrong ? hold.endFrame : hold.startFrame); frame += 15) {
     const [before, now] = [at(wrong ? frame : 0, { good: 1 }), at(frame)];

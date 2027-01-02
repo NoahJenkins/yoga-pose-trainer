@@ -1089,6 +1089,96 @@
     "from": "9ab06c50febd58872082ef8e2433d6ee1343a7d8b1606e27f0cd95b298fb70a8",
     "file": "3deb8d5f343b1463676eab8d5466365b593709f2c41acf279cec0ad30aee1116"
   },
+  "poses/supine-twist/female/keyframe-1.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "c2a94cf287d644887b72b347768386c491ad83ebf88c51318ee812276c6b7903",
+    "file": "caea9f7838564defb5c98c4c12af7ea9f20af6217f3965a244ba3e6aaa999a02"
+  },
+  "poses/supine-twist/female/keyframe-2.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "e75a2026eae88d1d4fbc15f45484977c57f80a3d4efded5484bb13009c78484a",
+    "file": "3fb1e37187cfd54d20527d625f9c0efd093ee944920ccf27347e46ad94b597ea"
+  },
+  "poses/supine-twist/female/keyframe-3.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "f0632593a6cbf75847a9807065db19ec3dfb27ad835b1fd319966a1fbb416500",
+    "file": "e62e4c2a1591e463308a23419f1d9b23890792f07edfa170328f56b18868e9dd"
+  },
+  "poses/supine-twist/female/keyframe-4.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "de3be508abec9d5070710c3824a21deae39dc918b08e5d1e71a83d8ffe381c43",
+    "file": "ac3eb9062f581d5d66118c6c62d4e1e1bace0364b57611102880e7a7108e1f4e"
+  },
+  "poses/supine-twist/female/keyframe-5.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "4250abe76a9f67ebf0ece62d5a507a4bed04e2a50e1056c9b505c89cb4bf5a66",
+    "file": "8e75b3a591624adef166c457a76728d093556f814ac2ee500279f992b0d81fa9"
+  },
+  "poses/supine-twist/female/modification-2.webp": {
+    "clip": "f7fd939dd4b9b0ac81bbf0a64995eba94af4bbd3c950f16cf2e30bffadf77311",
+    "from": "4d086cf4b899e011b88110ccaab3dc4e459f86eabd59cfd4bfe39f6d08060e58",
+    "file": "55ab837250fb43de2634a4cad9f59f7fe94e656a703f56a9846220a039365a5e"
+  },
+  "poses/supine-twist/female/poster.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "de3be508abec9d5070710c3824a21deae39dc918b08e5d1e71a83d8ffe381c43",
+    "file": "ac3eb9062f581d5d66118c6c62d4e1e1bace0364b57611102880e7a7108e1f4e"
+  },
+  "poses/supine-twist/female/thumbnail.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "37af91c2fc973017bfedd1f19a99624c6d541a42db0bb0e2bf2368a27fc46793",
+    "file": "e6f3c30b6c1bafbb2d7a2260dc4f551b2c4e00647f5c8bdba31447f3edd008a6"
+  },
+  "poses/supine-twist/female/wrong-opposite-shoulder-lifting.webp": {
+    "clip": "15e55473035baf9e393d0fb32a0cf65ebb54f4153e13fa665aa225e5f7236777",
+    "from": "8bf20f05994b7ec0c574aaa5d1addfc0cca310e9768def37f41d8cb9acdcca5e",
+    "file": "114877c5b018119b3bfb28da1bcab1712a0e3c1516eaf13c08d72ac3db55c7fb"
+  },
+  "poses/supine-twist/male/keyframe-1.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "65ed48c7413e8bfebddf20acd95985d56cf7b44644b3cc291301dae2acf73150",
+    "file": "ad3177dc3d054848e81aa9578ecfefb5a154d55dc4457faf92fc59534f3e22bf"
+  },
+  "poses/supine-twist/male/keyframe-2.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "5ab85b73a9c9aa3c5d6017952451cfdb2bd7f61559f900e98411d09740f14afc",
+    "file": "706d293544636c5700db86c4f64d323f54382663862ca55c3a75e3a101d8cade"
+  },
+  "poses/supine-twist/male/keyframe-3.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "945988b5ef61d4b6b0843e387c9007c7e9b3336496e62508108c4b8518873d2f",
+    "file": "a3f6dcfc29b97c431cc45b7eb0fd312072b08374279e066dcc92a88d31cf6f8b"
+  },
+  "poses/supine-twist/male/keyframe-4.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "130925b93f3dd4361098d0998a5a3ba8eb1be5f54aa971684206536a21fbbbc2",
+    "file": "aec53eb2122e706424c56333b8d0d150513d689e2a93abfebc48305ac0a31ec3"
+  },
+  "poses/supine-twist/male/keyframe-5.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "d9b8f44af1c30c4787b162df496096c5c4ab623c6f22ce799108e5918b18c308",
+    "file": "54d1631affa72eea1f678e429333c2ecb2e17b2e083642a9cbf59e5ad35e1004"
+  },
+  "poses/supine-twist/male/modification-2.webp": {
+    "clip": "0ca543ce063cd38b6c6da07a7acbcac56c6d3f89a4755fde2785ff6a3501fdf0",
+    "from": "a40e139d7829339231050ae2ac891b767a947fd9e87884ff29da8bdde6851bdc",
+    "file": "5675e01aa1349340cb504b3b404f5ea417d37e5dd1f119be3d5f141b4a82a9a4"
+  },
+  "poses/supine-twist/male/poster.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "130925b93f3dd4361098d0998a5a3ba8eb1be5f54aa971684206536a21fbbbc2",
+    "file": "aec53eb2122e706424c56333b8d0d150513d689e2a93abfebc48305ac0a31ec3"
+  },
+  "poses/supine-twist/male/thumbnail.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "994e9d85aa105d83c0ad18e58012da6c480bb3770abe0b9413dcd65484b181c2",
+    "file": "6adee4fae951419fba76ebe3e54111b7b7a7d223114d0eb0bb370dd11518f4b2"
+  },
+  "poses/supine-twist/male/wrong-opposite-shoulder-lifting.webp": {
+    "clip": "c6d59f8f68af67328bb3e6b3dd223026c3d7f9cb5d02f4ea9b408f55a208c1cb",
+    "from": "3afd52298fea4a8dd9f9d085097babf26babd305d90e0190565399a023315b57",
+    "file": "220630ee8ba1f6a76ec8a88a3f13a2835e602f9bd9978271ec8bb0571e623600"
+  },
   "poses/tabletop/female/keyframe-1.webp": {
     "clip": "f5f52893ac6318abb333b379f11dd28e8597ae08366060a87e3ff875263cb2bc",
     "from": "b32d094dc4deb104c26569427dd3390520d6f64db3efe4d28b5d9a948d39ff73",
@@ -2458,6 +2548,86 @@
     "clip": "ef20ed6be277c587e7aaba0139451e1d2e43952f4d8bb97c05cfa02bea3a776a",
     "from": "0a39022e83e201b321b6086d88f4845d30284bd5a74b758f99fc75b3a0a92e8b",
     "file": "fe04d4c9bc52aa9274fa16de8dda314ab2c0d30e69776de1b955aa76e722de94"
+  },
+  "sheets/supine-twist-female-loop.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "e60130a5aeea13c59962bd9458c4f87dec4d47f93d47e96d06c861663d5dcd6d",
+    "file": "f3d014759260de6a9a04e8fe8f30916412b92a52cc0dd2e671fc1e38802f43ef"
+  },
+  "sheets/supine-twist-female.webp": {
+    "clip": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+    "from": "1494928693bc1cc3c9a0229ab1a5e3a21436e4c3737432014491eb62eaec65dc",
+    "file": "29246f3d3d56c23ce4741f0fe7363cfce495e491c26ccb741ac788b7f64ca9f6"
+  },
+  "sheets/supine-twist-male-loop.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "43b935df267acdeaa5bd42dbfdb4af275dd65b0fe18c39f22cd9dd2aef56775f",
+    "file": "abb60a6bc6b127b5c299890e270081a4eec6f8f57e48cb39bb6f2855a1d178db"
+  },
+  "sheets/supine-twist-male.webp": {
+    "clip": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+    "from": "84c46c30256a0151498148e789c6e0879842f998bc5e521b91891469b273d381",
+    "file": "1fe96503aee2dc64768e98f92eb6d85622121ccc724c2c8ad03dc0af28e93631"
+  },
+  "sheets/supine-twist__left-female-loop.webp": {
+    "clip": "3c94ad8cb0ee63ff7bc09df5b68e32fb5e5663807baaae951f9a1ef5546fb97f",
+    "from": "8a4e454bdd7e5ce9538bc9b7ab2d03f9a72632865f6e9695f871b3f4973b0351",
+    "file": "f3d3ffac6220a379628ce57773e88fe2435d1cbd3a4b94e47c7ab66aa132cc86"
+  },
+  "sheets/supine-twist__left-female.webp": {
+    "clip": "3c94ad8cb0ee63ff7bc09df5b68e32fb5e5663807baaae951f9a1ef5546fb97f",
+    "from": "833ad3f78c2c6fedc4cf5afa6ab7e7068b9d7eb47fdc4f7b8daf0fee670ae17c",
+    "file": "09513e1fe9fb64a561741e9772a87fc3a6b6e9d8207b745beeae13767f67cb78"
+  },
+  "sheets/supine-twist__left-male-loop.webp": {
+    "clip": "9c918eb92f1ce47053e49ce0d6b289730b662ddba2e089cc385ed0ea1489a60a",
+    "from": "0dbf12d560effc420b97ef29e1915cfd2344aa0d2e5ed4dff764d559b1efbe52",
+    "file": "30a9f278da68c3b5eb0ef274f21de7dc9660ed514b85c34029b9c5a367f5be02"
+  },
+  "sheets/supine-twist__left-male.webp": {
+    "clip": "9c918eb92f1ce47053e49ce0d6b289730b662ddba2e089cc385ed0ea1489a60a",
+    "from": "68208254bb441e3c31cffd83c183e302efc9fa58f1e502e1a5b3437bfc40f8ec",
+    "file": "0b990cceeff602b83d9dd49cf243978a00b28c170494a99a1812755eee41edf2"
+  },
+  "sheets/supine-twist__modified-female-loop.webp": {
+    "clip": "f7fd939dd4b9b0ac81bbf0a64995eba94af4bbd3c950f16cf2e30bffadf77311",
+    "from": "81499b1804966989cc366b3f3ca526ffd122bc1b9ce899a1491df870b2c1901c",
+    "file": "61f737f7df8f5f56cb6c24576e5a38eefe69338af4e13b560416e00f18499764"
+  },
+  "sheets/supine-twist__modified-female.webp": {
+    "clip": "f7fd939dd4b9b0ac81bbf0a64995eba94af4bbd3c950f16cf2e30bffadf77311",
+    "from": "01d55145e8af07588d1eb980854dbd3a235d3ae58fcb4f1032909a0e1d3b4fc6",
+    "file": "862620b5443447ea52ae5ebdadcd31ad12fa3d56593a81ae680b258609098eb8"
+  },
+  "sheets/supine-twist__modified-male-loop.webp": {
+    "clip": "0ca543ce063cd38b6c6da07a7acbcac56c6d3f89a4755fde2785ff6a3501fdf0",
+    "from": "d7914388377a3ca35e8252b0a16e52581ae1dfad4807c2c1362f16368311f38a",
+    "file": "b80bb6688f00cb9a2aa94bf1fa416ce4ee09cfc4307d1abb0702fd07c33c275e"
+  },
+  "sheets/supine-twist__modified-male.webp": {
+    "clip": "0ca543ce063cd38b6c6da07a7acbcac56c6d3f89a4755fde2785ff6a3501fdf0",
+    "from": "7fa678bdb0f81861293343289f92e6bd4c77b3b2c767f2359ac1eb23c10a6f09",
+    "file": "882e0d5e7ff2dfd9c1258eddab27cc67a552eb0366a56029ce9904c0f35b4304"
+  },
+  "sheets/supine-twist__wrong__opposite-shoulder-lifting-female-loop.webp": {
+    "clip": "15e55473035baf9e393d0fb32a0cf65ebb54f4153e13fa665aa225e5f7236777",
+    "from": "95201015fd7163c943d5c6c9d1df73b3c67c83220adf4117c8bc23cfc26c6e15",
+    "file": "1c6b71f886ee2f7ce4e2e5f27a57e02edffbcd14c36699b5491d6926215d0454"
+  },
+  "sheets/supine-twist__wrong__opposite-shoulder-lifting-female.webp": {
+    "clip": "15e55473035baf9e393d0fb32a0cf65ebb54f4153e13fa665aa225e5f7236777",
+    "from": "1da50a72bcfb12008ad2f100c52a90689375f498fc6c4173293b8039548b979e",
+    "file": "11583aae5471b476476964df7e3c41850ee8f912a8b150da410f89fb914f0f4a"
+  },
+  "sheets/supine-twist__wrong__opposite-shoulder-lifting-male-loop.webp": {
+    "clip": "c6d59f8f68af67328bb3e6b3dd223026c3d7f9cb5d02f4ea9b408f55a208c1cb",
+    "from": "c22a73b010c869182ac7ce4bcef1b2cce968b1e37cc844b9e856a05c15e385c9",
+    "file": "72893c61bc662920d6ee5be513e0f3df1d96f1baa1aaa605fba27d2658a71984"
+  },
+  "sheets/supine-twist__wrong__opposite-shoulder-lifting-male.webp": {
+    "clip": "c6d59f8f68af67328bb3e6b3dd223026c3d7f9cb5d02f4ea9b408f55a208c1cb",
+    "from": "8e3f3d3fd85d68995ea1a7cca7dcd3eedd9d9c8144999d483f3ee0febda03e92",
+    "file": "01e8c1e5676bab82499b4c2fd7e7a74a30ab7e8865332355e6e383f45eb7b159"
   },
   "sheets/tabletop-female-loop.webp": {
     "clip": "f5f52893ac6318abb333b379f11dd28e8597ae08366060a87e3ff875263cb2bc",

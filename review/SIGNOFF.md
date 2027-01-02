@@ -212,6 +212,19 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Feet pulled closer | female | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-female.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-female-loop.webp) | approved | `e1cf36e0e7e3` |
 | Don't do this — wrong form: Chest collapsed | female | [sheet](sheets/bound-angle__wrong__chest-collapsed-female.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-female-loop.webp) | approved | `b1d8e7df39d3` |
 
+## Supine Spinal Twist
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/supine-twist-male.webp), [loop](sheets/supine-twist-male-loop.webp) | approved | `9a5c9f34abdb` |
+| Correct form, left side | male | [sheet](sheets/supine-twist__left-male.webp), [loop](sheets/supine-twist__left-male-loop.webp) | approved | `9c918eb92f1c` |
+| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | male | [sheet](sheets/supine-twist__modified-male.webp), [loop](sheets/supine-twist__modified-male-loop.webp) | approved | `0ca543ce063c` |
+| Don't do this — wrong form: Opposite shoulder lifting | male | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-male.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-male-loop.webp) | approved | `c6d59f8f68af` |
+| Correct form | female | [sheet](sheets/supine-twist-female.webp), [loop](sheets/supine-twist-female-loop.webp) | approved | `b9b0c8095c56` |
+| Correct form, left side | female | [sheet](sheets/supine-twist__left-female.webp), [loop](sheets/supine-twist__left-female-loop.webp) | approved | `3c94ad8cb0ee` |
+| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | female | [sheet](sheets/supine-twist__modified-female.webp), [loop](sheets/supine-twist__modified-female-loop.webp) | approved | `f7fd939dd4b9` |
+| Don't do this — wrong form: Opposite shoulder lifting | female | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-female.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-female-loop.webp) | approved | `15e55473035b` |
+
 ## Knees-to-Chest Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
