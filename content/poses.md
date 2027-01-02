@@ -1473,7 +1473,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Sit on a cushion and bend both knees.
   - Bring the soles of your feet together.
   - Keep your feet a comfortable distance from your pelvis.
-  - Rest your hands on your shins or ankles and sit tall.
+  - Rest your hands on your thighs and sit tall.
   - Let your knees open only as far as comfortable.
 - **common_mistakes**:
   - Pressing the knees down toward the floor.
@@ -1488,9 +1488,9 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
 - **easier**: `easy-pose`
 - **harder**: `reclined-bound-angle`, `garland-pose`
 - **keyframes**:
-  1. 2 s — Start: seated upright on a cushion, legs extended forward, knees slightly bent; hands beside hips, gaze forward.
+  1. 2 s — Start: seated upright on a cushion, legs extended forward, knees slightly bent; hands on thighs, gaze forward.
   2. 4 s — Entry (exhale): bend both knees and slide the feet toward the pelvis, bringing soles together about 30–40 cm from the pelvis.
-  3. 8 s — Pose (continuous breathing): knees open outward and rest on blocks; torso upright, hands rest lightly on shins; weight on sitting bones, gaze forward.
+  3. 8 s — Pose (continuous breathing): knees open outward, with the outer thighs resting on blocks; torso upright, hands rest lightly on thighs; weight on sitting bones, gaze forward.
   4. 4 s — Exit (inhale): bring knees slightly together, release feet, and extend the legs back to the starting position.
 - **caution_flags**: `hip-load`, `knee-load`
 - **muscles_working**: Core, Lower Back
@@ -1519,7 +1519,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
     - Cue: Keep your feet a comfortable distance from your pelvis.
     - Caution: Never push your knees down toward the floor.
 
-- **alt_text**: A figure sits upright with the soles of the feet together and bent knees resting outward on yoga blocks.
+- **alt_text**: A figure sits upright with the soles of the feet together, the knees bent outward, the outer thighs resting on yoga blocks, and the hands on the thighs.
 
 
 ### Easy Seated Spinal Twist

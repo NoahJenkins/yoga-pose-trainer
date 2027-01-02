@@ -82,6 +82,15 @@ Signed off by Claude on January 1, 2027: Easy Pose, all forms, pictures, and not
 - not to move the hips farther back on the chair: on the male body about 2 cm are free at the backrest;
 - for all poses, to give a modification its own alt text: on the chair a screen reader still says "cross-legged on a folded blanket".
 
+Signed off by Claude on January 1, 2027: Bound Angle, all forms, pictures, and notes on both bodies, at commit 778d216. For its next change the reviewer asks
+
+- to move the blocks 1–2 cm forward, mainly for the female body: the middle of the contact is just 3 cm inside the front edge;
+- to bend the male wrists less (76° and 81° now, and 65–69° in Easy Pose by the same method);
+- to let the feet roll later on the way, and not to turn the ankles further (up to 62° for a moment in the male modification);
+- to rest the weight under the sitting bones, here and in Easy Pose: the contact is 9–15 cm from the middle, and the check should accept a narrower band;
+- to spread the movement of the legs over more of the way in: most of it takes about 2.5 s;
+- to say at the modification that the clip shows the feet farther away, and not the chair.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -189,6 +198,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    These clips use a new body, `palm-bend-spine-hips`. On the other bodies the buttock turns along with a thigh that turns outward, and it floated above the blanket here. Its skin at rest is the same.
    In the first draft the right side of the male seat was 5 mm in the air. The check looked at the seat as one part and did not see it. Now it wants the skin under each sitting bone on the seat. It also compares the seat of a wrong form where it rests on the prop, not at the lowest skin of the thighs, which hangs beside the blanket here. All clips of the other poses pass both.
    In the second draft the rear foot of the female body went 11–15 mm into the other calf, and in the modification the hands came up to 15 mm off the thighs with each breath. The check now measures how far crossed legs go into each other, with a limit of 3 mm for the fifth deepest point, and how far the hands are from the thighs in the whole clip.
+21. **Bound Angle:** the soles of the feet touch at the heel and at the ball, and the feet lie on their outer edges, with the heels about 1 cm higher than the balls. The figure sits on a folded blanket of 14 cm (male) or 12 cm (female), and the hip joints are 6–7 cm higher than the knees. The heels are 32 cm in front of the pelvis.
+   A block of 10 cm is under each outer thigh, as Wanda's first modification says, and not under the knee: there the thigh is almost level, so it lies at least 3 cm inside every edge. The blocks stand ready from the start.
+   The hands rest on the thighs, where the text said shins or ankles: with an upright back the arms of both bodies are 4–15 cm too short for the shins. The cue, two keyframes, and the alt text say thighs now. No safety text changed.
+   On the way in the knees fall open while the feet slide in, so that no thigh presses into the belly, and the thighs come down onto the blocks last. The hands stay on top of the thighs, which turn below them. The way out is the same, backward.
+   The modification is the first half of Wanda's second one: the feet are 8–9 cm farther away, and the blocks go along with the thighs. The chair of its second half is the modification of Easy Pose, and here the page has it in words.
+   In "Feet pulled closer" the feet are 5–6 cm closer on the same blocks, and the red marks are on the knees. In "Chest collapsed" the pelvis tilts 4° backward and the upper back tips 13° more forward, with the shoulders 1.5 cm forward.
 
 ## For developers
 

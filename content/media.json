@@ -486,8 +486,44 @@
     },
     "seated-forward-fold__pulling-on-the-strap": { "region": "arms" },
     "seated-forward-fold__back-rounded-forward": { "region": "back" },
-    "bound-angle__feet-pulled-closer": { "region": "knees" },
-    "bound-angle__chest-collapsed": { "region": "chest" },
+    "bound-angle__feet-pulled-closer": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/bound-angle/male/wrong-feet-pulled-closer.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle__wrong__feet-pulled-closer-male.bin",
+        "contentHash": "b7c360c5d41ba03b3d8a7cf5e81a57a2fa025ae1e254c9562d90fe9aefc8dadc",
+        "reviewedBy": "Claude",
+        "reviewHash": "8221079ddb90d403552c5f7ce84d918fed917ea270f9a5aabbd614517be0061d"
+      },
+      "female": {
+        "stillUrl": "/poses/bound-angle/female/wrong-feet-pulled-closer.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle__wrong__feet-pulled-closer-female.bin",
+        "contentHash": "e1cf36e0e7e3c30c5d34296a9e489f7a27ba9ac0cdbac71e4330cf12865718b0",
+        "reviewedBy": "Claude",
+        "reviewHash": "6256301f1e1accd6535616d9ddf708b34ad9b2c8afa20e9ca30ab075f2b59e89"
+      }
+    },
+    "bound-angle__chest-collapsed": {
+      "region": "chest",
+      "male": {
+        "stillUrl": "/poses/bound-angle/male/wrong-chest-collapsed.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle__wrong__chest-collapsed-male.bin",
+        "contentHash": "d010dca040ffc15b9962e5102be7a6818109ffb3dac6ecf1ae72722d5563baba",
+        "reviewedBy": "Claude",
+        "reviewHash": "622d3018aeadfbc729ee329ca2b21d9770a8a1634989a12178f6327e5fa82ccd"
+      },
+      "female": {
+        "stillUrl": "/poses/bound-angle/female/wrong-chest-collapsed.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle__wrong__chest-collapsed-female.bin",
+        "contentHash": "b1d8e7df39d3ec8a2572f761aba232cfbd2eff9095bd4e461beb70c75022ff6b",
+        "reviewedBy": "Claude",
+        "reviewHash": "0538386b1457612210c3708020105b4d9f3af003f831a76e4e333d03b5f176e7"
+      }
+    },
     "seated-spinal-twist__rounding-before-turning": { "region": "back" },
     "seated-spinal-twist__head-turning-farther": { "region": "neck" },
     "head-to-knee__back-rounded": { "region": "back" },
@@ -2374,6 +2410,10 @@
           "block"
         ],
         "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+        "reviewedBy": "Claude",
+        "reviewHash": "20079623108269f555950d8d7e772dc5206432f05c8751eef47fe3f6b9df0c31",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "83d477429448b76c0b63834f31f838a617c47659de53e9ce7d2f07721ef443a4",
         "modifications": [
           {
             "stillUrl": "/poses/staff-pose/male/modification-2.webp",
@@ -2403,11 +2443,7 @@
             "reviewedBy": "Claude",
             "reviewHash": "83c2fc95b1597631b0da580b14d7d0da88efefa29c51d3520a8f3c20795c30b4"
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "20079623108269f555950d8d7e772dc5206432f05c8751eef47fe3f6b9df0c31",
-        "stillsReviewHash": "83d477429448b76c0b63834f31f838a617c47659de53e9ce7d2f07721ef443a4"
+        ]
       },
       "female": {
         "posterUrl": "/poses/staff-pose/female/poster.webp",
@@ -2440,6 +2476,10 @@
           "block"
         ],
         "note": "Use blocks that are high enough for soft elbows, or rest your hands on your thighs.",
+        "reviewedBy": "Claude",
+        "reviewHash": "2a8678dd8dd2a1325e1cea92b19312e99a926f6e359bd44b8d340d40eefd0519",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "960dddf367560ed6ac0bf94d596e18a62ebd290c9ee32b6881f3ef7384c73489",
         "modifications": [
           {
             "stillUrl": "/poses/staff-pose/female/modification-2.webp",
@@ -2469,11 +2509,7 @@
             "reviewedBy": "Claude",
             "reviewHash": "e70987afe0482a9e00965c56ea4075a699357f5e17c45a7da14f1fa392c6417c"
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "2a8678dd8dd2a1325e1cea92b19312e99a926f6e359bd44b8d340d40eefd0519",
-        "stillsReviewHash": "960dddf367560ed6ac0bf94d596e18a62ebd290c9ee32b6881f3ef7384c73489"
+        ]
       }
     },
     "easy-pose": {
@@ -2506,6 +2542,10 @@
         "props": [
           "blanket"
         ],
+        "reviewedBy": "Claude",
+        "reviewHash": "21a6d2bb9625282f20f1c157ce2111cd1a9ce128822ad55145de3037f516f74d",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "97e5a4f5c3e3136b5a62ec375036b528bc92c179b8148a6935e51e83b4a4ed74",
         "modifications": [
           {
             "stillUrl": "/poses/easy-pose/male/modification-2.webp",
@@ -2534,11 +2574,7 @@
             "reviewedBy": "Claude",
             "reviewHash": "9f298234396a364edd4833367d3f60e03ca0a20b9b2f4e7045004626b89c24f0"
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "21a6d2bb9625282f20f1c157ce2111cd1a9ce128822ad55145de3037f516f74d",
-        "stillsReviewHash": "97e5a4f5c3e3136b5a62ec375036b528bc92c179b8148a6935e51e83b4a4ed74"
+        ]
       },
       "female": {
         "posterUrl": "/poses/easy-pose/female/poster.webp",
@@ -2569,6 +2605,10 @@
         "props": [
           "blanket"
         ],
+        "reviewedBy": "Claude",
+        "reviewHash": "4e653b8f66cb70338e0ae25c137d7389607ae68c061cfe662f0ba233e82a37ef",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "204ef993a3ca79e0b58fdd1f218251ac2bdce8e706fe6a96a13e870b5555d7e8",
         "modifications": [
           {
             "stillUrl": "/poses/easy-pose/female/modification-2.webp",
@@ -2597,11 +2637,137 @@
             "reviewedBy": "Claude",
             "reviewHash": "8bbbd995f772696066e7e5abfc355fb3ee7a294f21ddf75ad56bd90e9706a5b8"
           }
+        ]
+      }
+    },
+    "bound-angle": {
+      "male": {
+        "posterUrl": "/poses/bound-angle/male/poster.webp",
+        "thumbnailUrl": "/poses/bound-angle/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/bound-angle/male/keyframe-1.webp",
+          "/poses/bound-angle/male/keyframe-2.webp",
+          "/poses/bound-angle/male/keyframe-3.webp",
+          "/poses/bound-angle/male/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle-male.bin",
+        "contentHash": "6e3a2b9f55b6fc509e2ca1c6b46af8fcfdac2a72c31655ce8929525c42b3130f",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 420
+          },
+          "exit": {
+            "startFrame": 421,
+            "endFrame": 540
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/bound-angle/male/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/bound-angle__modified-male.bin",
+            "contentHash": "b8ba8a93db3df4bbcea90fd5258ecd5b6ba0aeffefff566d1d3f4b09fc165cf3",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "7e3266f8fc62a529376ed933966b1681cc644963f4016c68c99e60d6b3558430"
+          }
         ],
         "stillsReviewedBy": "Claude",
         "reviewedBy": "Claude",
-        "reviewHash": "4e653b8f66cb70338e0ae25c137d7389607ae68c061cfe662f0ba233e82a37ef",
-        "stillsReviewHash": "204ef993a3ca79e0b58fdd1f218251ac2bdce8e706fe6a96a13e870b5555d7e8"
+        "reviewHash": "9aaaed209c21be5cd7b4a0f2713d03578dca9b0c7b92209993dd506ba956b507",
+        "stillsReviewHash": "d54c29479b014d3a8ed642e20d1adf4ba44f8c080f6f409edde5f3ac6d1bf538"
+      },
+      "female": {
+        "posterUrl": "/poses/bound-angle/female/poster.webp",
+        "thumbnailUrl": "/poses/bound-angle/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/bound-angle/female/keyframe-1.webp",
+          "/poses/bound-angle/female/keyframe-2.webp",
+          "/poses/bound-angle/female/keyframe-3.webp",
+          "/poses/bound-angle/female/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/bound-angle-female.bin",
+        "contentHash": "525e7860f564b450f05dff4cadbf4463f6fc401628a98d6dbc7a762fe3ab0eab",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 420
+          },
+          "exit": {
+            "startFrame": 421,
+            "endFrame": 540
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/bound-angle/female/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/bound-angle__modified-female.bin",
+            "contentHash": "17a30bf2d9379209f32eab4b48d585b624e37a640d08e7064f4f777dc36e7fcc",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "4a40b4b7e9d922a99752d356d7677c114b5924099522b79083ec32070a8be399"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e4e61dee3a799f706d382cede416893480223653bd97de736fe3dd539aaa5a91",
+        "stillsReviewHash": "2c3db469bf28a1ff0c0344d52693c0ed5543e71919d47778749c3264a18eda55"
       }
     }
   }

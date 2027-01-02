@@ -10,8 +10,8 @@ import type { ClipRecord } from "./schema.ts";
 
 type Side = "L" | "R";
 /** `foot` is any part of a foot, such as its top when the figure kneels. A foot that stands has a `heel` and a `ball`.
- * `knee` is only the skin around the kneecap, and `shin` the middle 60% between the knee and the ankle. */
-type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "hand";
+ * `knee` is only the skin around the kneecap, `shin` the middle 60% between the knee and the ankle, and `thigh` rests on a block. */
+type Limb = "foot" | "heel" | "ball" | "knee" | "shin" | "thigh" | "hand";
 type Part = `${Limb}${Side}` | "head" | "seat";
 const pair = (...names: Limb[]) => names.flatMap((name): Part[] => [`${name}L`, `${name}R`]);
 
@@ -25,6 +25,8 @@ interface Support {
    * may be in the air at a time, and only while it moves.
    */
   steps?: Limb[][];
+  /** What slides over the floor on the way in and out, because Wanda asks for it, such as the feet in Bound Angle. */
+  slides?: Limb[];
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
@@ -66,6 +68,7 @@ export const REQUIRED: Record<string, Support & {
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
+  "bound-angle": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "thigh")], slides: ["foot"] },
   "easy-pose": {
     ends: ["seat", ...pair("foot")],
     hold: ["seat", ...pair("foot")],
@@ -313,6 +316,39 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
   ],
+  "bound-angle": [
+    { what: "chest", from: 83, to: 92, text: "the torso is upright" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "hollow", from: 0.03, to: 0.075, text: "the lower back keeps its natural hollow" },
+    { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
+    { what: "feetAhead", from: 0.3, to: 0.4, text: "the feet are about 30–40 cm from the pelvis" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
+    { what: "solesIn", from: 60, to: 90, text: "the soles face each other, and the feet lie on their outer edges" },
+    { what: "solesApart", from: -0.002, to: 0.006, text: "the soles touch at the heel and at the ball" },
+  ],
+  "bound-angle__modified": [
+    { what: "chest", from: 83, to: 92, text: "the torso is upright" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
+    { what: "feetAhead", from: 0.37, to: 0.55, text: "the feet are farther from the pelvis" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
+    { what: "solesIn", from: 60, to: 90, text: "the soles face each other, and the feet lie on their outer edges" },
+    { what: "solesApart", from: -0.002, to: 0.006, text: "the soles touch at the heel and at the ball" },
+  ],
+  "bound-angle__feet-pulled-closer": [
+    { what: "feetAhead", more: true, from: -0.07, to: -0.05, text: "the feet are about 5–7 cm closer to the pelvis" },
+    { what: "chestTilt", more: true, from: -1, to: 1, text: "the torso stays" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
+    { what: "solesIn", from: 60, to: 90, text: "the soles face each other, and the feet lie on their outer edges" },
+    { what: "solesApart", from: -0.002, to: 0.006, text: "the soles touch at the heel and at the ball" },
+  ],
+  "bound-angle__chest-collapsed": [
+    { what: "chestTilt", more: true, from: 10, to: 15, text: "the upper back is rounded about 10–15° forward" },
+    { what: "feetAhead", more: true, from: -0.01, to: 0.01, text: "the feet stay" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
+    { what: "solesIn", from: 60, to: 90, text: "the soles face each other, and the feet lie on their outer edges" },
+    { what: "solesApart", from: -0.002, to: 0.006, text: "the soles touch at the heel and at the ball" },
+  ],
   "easy-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
@@ -418,7 +454,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, Limb[]> = { "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, Limb[]> = { "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, Limb[]> = { "chair-pose__weight-toward-toes": ["heel"] };
@@ -535,7 +571,10 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
 };
 
 /** Legs that lie crossed press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
-const CROSSED: Record<string, number> = { "easy-pose": 0.003 };
+const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003 };
+
+/** How far from every edge of its block the middle of a thigh must rest, in metres. On an edge it could slip off, and the edge would press on it. */
+const ON_BLOCK = 0.03;
 
 /** How far the skin under a sitting bone is from the middle of the body, in metres. A seated figure sits at x = 0. */
 const SITTING_BONE = [0.03, 0.1] as const;
@@ -586,6 +625,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     const mirror = (centre: number[], axis: number) => (axis === 0 && side === "L" ? -1 : 1) * centre[axis]!;
     contact[`knee${side}`] = take(new RegExp(`^(shin|thigh)${side}$`)).filter((v) => Math.abs(along(v)) < 0.2);
     contact[`shin${side}`] = take(new RegExp(`^shin${side}$`)).filter((v) => along(v) > 0.2 && along(v) < 0.8);
+    contact[`thigh${side}`] = take(new RegExp(`^thigh${side}$`));
     contact[`hand${side}`] = take(new RegExp(`^(grip|carp).*${side}$`));
   }
   const tall = Math.max(...rest.map(([, y]) => y));
@@ -664,6 +704,8 @@ const REACH = 0.16;
  * an elbow that folds, where the forearm covers it.
  */
 const REACH_ARM = 0.08;
+/** The same for the groin between thighs that turn outward. The middle of the body has no thigh near it there, and its nearest point is the far side of a fold, 7.5-9 cm away. */
+const REACH_GROIN = 0.07;
 
 /**
  * How deep the points go under a skin: the fifth deepest, so that one stray vertex does not count. The nearest vertex of a
@@ -861,6 +903,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   if (!measured) return ["does not say how far the limbs reach (measured): build it again"];
 
   const parts = cachedParts(rig, clip.header.rig);
+  const pelvis = new Set(parts.seat);
   const skin = new Skin(clip, rig);
   if (wrong) skin.addForm("wrong", wrong);
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
@@ -991,6 +1034,11 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
           note(`the ${side < 0 ? "right" : "left"} sitting bone is not over its support`, Math.min(...under.map((v) => over(points, v))), LIMITS.float, frame);
         }
       }
+      if (name.startsWith("thigh")) {
+        const spot = middle(points, parts.contact[name as Part].filter((v) => over(points, v) < gap + 0.004));
+        const inside = Math.max(...boxes.filter((box) => Math.abs(end(box, 1) - height) < 0.002).map((box) => Math.min(...[0, 2].map((axis) => box.half[axis]! - Math.abs(spot[axis]! - box.center[axis]!)))));
+        if (!(inside >= ON_BLOCK)) note(`${name} rests on the edge of its block`, 1, 0, frame);
+      }
       note(`${name} floats above its support`, gap, LIMITS.float, frame);
       note(`${name} sinks into its support`, -gap, LIMITS.sink, frame);
     }
@@ -1031,7 +1079,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
-    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin), groin, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 
@@ -1039,8 +1087,11 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     const before = past[STEP - 1];
     if (before) {
       for (const [name, near] of touching) {
-        const both = [...near].filter((v) => before.touching.get(name)?.has(v));
+        let both = [...near].filter((v) => before.touching.get(name)?.has(v));
+        // The skin of a thigh that turns outward rolls over the seat, so there only the pelvis shows whether the figure slides.
+        if (name === "seat" && required.slides && !inHold) both = both.filter((v) => pelvis.has(v));
         // A foot of a figure that kneels rolls over its toes when it tucks or untucks them.
+        if (!inHold && required.slides?.some((limb) => name.startsWith(limb))) continue;
         if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
@@ -1128,7 +1179,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         const over = gapTo(kind, height);
         if (!over) continue;
         // The skin above it may move with the wrong form, so look at the part that touches in the correct form.
-        const list = parts.contact[name as Part];
+        // Thighs that rest elsewhere turn their skin on the seat too, and only the pelvis must stay.
+        const list = name === "seat" && MISPLACED[wrongId ?? ""]?.includes("thigh") ? parts.seat : parts.contact[name as Part];
         const gaps = list.map((v) => over(correct, v));
         const low = Math.min(...gaps);
         const touching = list.filter((_, i) => gaps[i]! < low + 0.004);
