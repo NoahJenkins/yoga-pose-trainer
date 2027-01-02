@@ -338,6 +338,11 @@ def ankles(motion):
         for k in 'LR': shin = (w['knee' + k] - w['ankle' + k]) @ M[J.index('foot' + k), :, :3]; out.append((float(np.degrees(np.arctan2(shin[2], shin[1]))), i, k))
     return out
 
+KNEE = 140      # degrees that a knee may bend while its foot and shin are in the air, where only the muscles hold them. The weight of the body can fold it more, as in Child's Pose
+def knees(motion):
+    """How far each knee bends whose leg rests on nothing below it: [(degrees, frame, side)]. 0 is straight."""
+    return [(180 - angle(w['hip' + k], w['knee' + k], w['ankle' + k]), i, k) for i, w in enumerate(motion.W) for k in 'LR' if not any(part + k in w['on'] for part in ('foot', 'heel', 'ball', 'knee', 'shin'))]
+
 TIP = .01      # metres from the edge of its base that the push on a block stays at least
 def tips(motion, parts):
     """How far inside the base of its block the push of each hand on a block meets the floor: [(metres, frame, side)]. The push is between straight down and the line from the shoulder through the palm."""
@@ -382,7 +387,7 @@ def build(job):
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
         motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; asides = [one for one in sideways(motion) if not SIDEWAYS[0] <= one[0] <= SIDEWAYS[1]]; assert not asides, f'{id}{form} {sex}: a wrist bends to the side by {max(asides, key=lambda one: abs(one[0]))} (degrees, frame, hand), and a real one from {SIDEWAYS[0]} to {SIDEWAYS[1]}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
-        bend, at, side = max(ankles(motion)); assert bend <= ROLLS.get(id, ANKLE), f'{id}{form} {sex}: the ankle of foot{side} bends the foot {bend:.0f} degrees toward the shin at frame {at}, and a real one at most {ANKLE}'; inside, at, side = min(tips(motion, parts), default=(1, 0, '')); assert inside >= TIP, f'{id}{form} {sex}: the push of hand{side} can tip its block at frame {at}, {100 * inside:.1f} cm inside the edge, and not {100 * TIP:.0f}'
+        bend, at, side = max(ankles(motion)); assert bend <= ROLLS.get(id, ANKLE), f'{id}{form} {sex}: the ankle of foot{side} bends the foot {bend:.0f} degrees toward the shin at frame {at}, and a real one at most {ANKLE}'; bend, at, side = max(knees(motion), default=(0, 0, '')); assert bend <= KNEE, f'{id}{form} {sex}: knee{side} bends {bend:.0f} degrees in the air at frame {at}, and a real one about {KNEE}'; inside, at, side = min(tips(motion, parts), default=(1, 0, '')); assert inside >= TIP, f'{id}{form} {sex}: the push of hand{side} can tip its block at frame {at}, {100 * inside:.1f} cm inside the edge, and not {100 * TIP:.0f}'
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))

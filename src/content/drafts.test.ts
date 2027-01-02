@@ -580,7 +580,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
   });
 
   it("wants the front foot and the back leg of Low Lunge to rest in the hold, and one hand on the chair of the modification", () => {
-    for (const [form, parts] of [["", ["kneeR", "shinR", "footR", "heelL", "ballL"]], ["modified", ["handL"]]] as const) {
+    for (const [form, parts] of [["", ["kneeR", "shinR", "footR", "heelL", "ballL"]], ["modified", ["handR"]]] as const) {
       for (const part of parts) {
         const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
         expect(formOf("low-lunge", form, without)).toMatch(new RegExp(`${part} must support the body`));

@@ -65,8 +65,8 @@ export const REQUIRED: Record<string, Support & {
     ends: pair("knee", "shin", "foot", "hand"),
     hold: ["kneeR", "shinR", "footR", "heelL", "ballL"],
     lunges: true,
-    // The hand beside the front leg holds the chair.
-    modified: { ends: pair("knee", "shin", "foot", "hand"), hold: ["kneeR", "shinR", "footR", "heelL", "ballL", "handL"], lunges: true },
+    // The hand beside the kneeling leg holds the chair, where the foot that steps does not pass.
+    modified: { ends: pair("knee", "shin", "foot", "hand"), hold: ["kneeR", "shinR", "footR", "heelL", "ballL", "handR"], lunges: true },
   },
   "chair-pose": {
     ends: pair("heel", "ball"),
@@ -856,6 +856,11 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     ribs: some(/^chest$/, 1),
     upperL: some(/^upperL$/, 3),
     upperR: some(/^upperR$/, 3),
+    /** Every firm point of an upper arm and a leg. With every third, the check let 14 mm pass as less than 12. */
+    armL: some(/^upperL$/, 1),
+    armR: some(/^upperR$/, 1),
+    limbL: some(/^(thigh|shin|foot)L$/, 1),
+    limbR: some(/^(thigh|shin|foot)R$/, 1),
     gripL: some(/^(grip.*|carp)L$/, 3),
     gripR: some(/^(grip.*|carp)R$/, 3),
     solid: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
@@ -1298,7 +1303,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
-    note("an upper arm goes into a leg", Math.max(arm(upperL, legL), arm(upperR, legR), arm(upperL, legR), arm(upperR, legL)), inside.arms, frame);
+    note("an upper arm goes into a leg", Math.max(arm(parts.armL, parts.limbL), arm(parts.armR, parts.limbR), arm(parts.armL, parts.limbR), arm(parts.armR, parts.limbL)), inside.arms, frame);
     // A hand on the hip of a lunge is close to the front thigh. In other poses the hands rest on the legs.
     // With the pelvis, because the hand passes the place where the skin of the thigh ends.
     const hand = (grip: number[], thigh: number[]) => deep(skin, grip, parts.hips, inside.fingers, thigh, REACH_LIMB, -1);
