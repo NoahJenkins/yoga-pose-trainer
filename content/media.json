@@ -682,7 +682,25 @@
     "thread-the-needle__head-support-removed": { "region": "neck" },
     "puppy-pose__lower-back-slightly-sagging": { "region": "back" },
     "locust-pose__slightly-higher-lift": { "region": "back" },
-    "garland-pose__knees-slightly-inward": { "region": "knees" },
+    "garland-pose__knees-slightly-inward": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/garland-pose/male/wrong-knees-slightly-inward.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/garland-pose__wrong__knees-slightly-inward-male.bin",
+        "contentHash": "ec50066ed35571f1f1b4bda285f590ecaf06f7205723a3f6829e1dd4fa0a61f7",
+        "reviewedBy": "Claude",
+        "reviewHash": "08c84e0b257e88f07b8641373f661e63cf103fae7b6bff333cd91f942d76d22d"
+      },
+      "female": {
+        "stillUrl": "/poses/garland-pose/female/wrong-knees-slightly-inward.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/garland-pose__wrong__knees-slightly-inward-female.bin",
+        "contentHash": "a4e199cfab71bbfef3da53a1dc4141eb6f9719d710cfd9a163359f9e48ab708c",
+        "reviewedBy": "Claude",
+        "reviewHash": "cbe9d0bd44a8ada39ae53d080fc3008c3a4dc2a978868fcdb4cce422abcd5976"
+      }
+    },
     "reclined-hand-to-big-toe__head-lifted": { "region": "neck" },
     "reclined-figure-four__hand-pressing-on-knee": { "region": "knees" },
     "reclined-figure-four__head-lifted": { "region": "neck" }
@@ -3575,6 +3593,10 @@
           "block"
         ],
         "note": "Stand two stable blocks upright, at their highest, just outside your shoulders, so that your front foot and knee have room between them. Turn their long sides forward, put each hand on the inner half of its block, and press straight down, so that they do not tip.",
+        "reviewedBy": "Claude",
+        "reviewHash": "91a7f13a2df6d9679ee6e41f3c2a226b368a302c9e2ed8c24b79dfecd3fb3332",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "77f7358a214e0368f2a8a3479f66266e8d640501f8ca297c68571549ae1742c1",
         "mirrored": {
           "animationStatus": "approved",
           "animationUrl": "/data/clips/low-lunge__left-male.bin",
@@ -3631,11 +3653,7 @@
             "reviewedBy": "Claude",
             "reviewHash": "935384c8e04c74a9592ee1d4b307612d0ffcd16dcb61eb4ee4727379691a3f09"
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "91a7f13a2df6d9679ee6e41f3c2a226b368a302c9e2ed8c24b79dfecd3fb3332",
-        "stillsReviewHash": "77f7358a214e0368f2a8a3479f66266e8d640501f8ca297c68571549ae1742c1"
+        ]
       },
       "female": {
         "posterUrl": "/poses/low-lunge/female/poster.webp",
@@ -3669,6 +3687,10 @@
           "block"
         ],
         "note": "Stand two stable blocks upright, at their highest, just outside your shoulders, so that your front foot and knee have room between them. Turn their long sides forward, put each hand on the inner half of its block, and press straight down, so that they do not tip.",
+        "reviewedBy": "Claude",
+        "reviewHash": "41d976cb8adad527adb1cd8314fa08d99606e0c2d0b304eade02ec083b7075c8",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "260646de8e51d878987593b94fc68361b2e3e85040cfbd6a527caca5a871f0c2",
         "mirrored": {
           "animationStatus": "approved",
           "animationUrl": "/data/clips/low-lunge__left-female.bin",
@@ -3725,11 +3747,139 @@
             "reviewedBy": "Claude",
             "reviewHash": "0829a66030260b87889ffc2faf472a562a33c376c667d1f827b8318a28714896"
           }
+        ]
+      }
+    },
+    "garland-pose": {
+      "male": {
+        "posterUrl": "/poses/garland-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/garland-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/garland-pose/male/keyframe-1.webp",
+          "/poses/garland-pose/male/keyframe-2.webp",
+          "/poses/garland-pose/male/keyframe-3.webp",
+          "/poses/garland-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/garland-pose-male.bin",
+        "contentHash": "20beab93ac11f5491df5d47235df6426d43fd8d8302cb6ec1c40df219dadac06",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 209
+          },
+          "hold": {
+            "startFrame": 210,
+            "endFrame": 390
+          },
+          "exit": {
+            "startFrame": 391,
+            "endFrame": 540
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/garland-pose/male/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/garland-pose__modified-male.bin",
+            "contentHash": "39658437692bc46cf116bfcb1e39fae5ea40727d613f607633c30a9edfbfe8a8",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 209
+              },
+              "hold": {
+                "startFrame": 210,
+                "endFrame": 390
+              },
+              "exit": {
+                "startFrame": 391,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "chair",
+              "blanket"
+            ],
+            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair.",
+            "reviewedBy": "Claude",
+            "reviewHash": "ad543e4a64dc9e503bc7addf23fd72802e8e6ff79bdb2faa87a433b33652d649"
+          }
         ],
         "stillsReviewedBy": "Claude",
         "reviewedBy": "Claude",
-        "reviewHash": "41d976cb8adad527adb1cd8314fa08d99606e0c2d0b304eade02ec083b7075c8",
-        "stillsReviewHash": "260646de8e51d878987593b94fc68361b2e3e85040cfbd6a527caca5a871f0c2"
+        "reviewHash": "e5eb16ee22e73d92d35956b11c0f391b6ba3f1186e3c74deb9c2fbf05d4b807c",
+        "stillsReviewHash": "c2d8e1a54c14409491ef77ea70b1eaaa1117265c442df0d4b9b0e5aa50c25cf9"
+      },
+      "female": {
+        "posterUrl": "/poses/garland-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/garland-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/garland-pose/female/keyframe-1.webp",
+          "/poses/garland-pose/female/keyframe-2.webp",
+          "/poses/garland-pose/female/keyframe-3.webp",
+          "/poses/garland-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/garland-pose-female.bin",
+        "contentHash": "78400af298f01266d485bc60327785f68057a856d4865722e45532cdeb3201d2",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 209
+          },
+          "hold": {
+            "startFrame": 210,
+            "endFrame": 390
+          },
+          "exit": {
+            "startFrame": 391,
+            "endFrame": 540
+          }
+        },
+        "props": [
+          "chair"
+        ],
+        "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/garland-pose/female/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/garland-pose__modified-female.bin",
+            "contentHash": "32f3c86127d49dd70f1567c4813d5bb5b5360e2b852013ce36680d1b60933566",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 209
+              },
+              "hold": {
+                "startFrame": 210,
+                "endFrame": 390
+              },
+              "exit": {
+                "startFrame": 391,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "chair",
+              "blanket"
+            ],
+            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair.",
+            "reviewedBy": "Claude",
+            "reviewHash": "4a25955acf7cb9b9d2fe1e46db6f8d5c8268de6efb8c6971c8cd4f1db0aa3706"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "21bb7faf1a144c6e5eb9be0ba77f7b63361bc6bbd118d2090ef97427b2ec71d8",
+        "stillsReviewHash": "e722d348c6751bd86a11628fb2770072284a4bdfcf7ec76279ab757fa0a1b23b"
       }
     }
   }
