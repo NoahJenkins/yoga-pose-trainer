@@ -176,7 +176,7 @@ Signed off by Claude on January 2, 2027: Sphinx Pose, all forms, pictures, and n
 - for more than 1 cm between the man's hands and the blanket, and slower steps in the modification;
 - that the note says that the blanket is for the start and the end.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Seated Forward Fold, all forms and pictures on both bodies. Point 35 below says where it differs from the text.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -420,3 +420,11 @@ ends the approval of its wrong forms and pictures.
    - The modification is the text's first one: the elbows are 12 cm in front of the shoulders, and the trunk gets 15–16° steeper. The second one, a blanket under the elbows or the hips, has no clip.
    - In the wrong form the shoulders come 3 cm nearer to the ears. The chest is less than 1 cm lower, and the forearms stay. The shoulders also round forward by 2.6 cm, or the elbows would leave the floor.
    - `npm run check:clips` now wants both forearms on the floor in the hold, and lets them slide only on the way in and out.
+35. **Seated Forward Fold:** the first pose with a strap. The clips use a new body, `palm-hold-spine-hips`, whose hands are closed loosely around it. Its other skin at rest is that of `palm`.
+   - The strap goes from one fist around both soles to the other fist, 12–13 cm above the floor, and its ends hang over the backs of the hands. Each piece between a hand and a foot is 51–53 cm long. It hangs in a curve at the start, and nearly to the floor in the hold: there the hands are 17–18 cm closer to the feet than the strap lets them be.
+   - The torso is 55° above horizontal in the hold, and the back is 5–6° rounder than a straight one. The head stays higher than the heart. The face looks 39–40° down, and the feet are 43–47° below it.
+   - The elbows bend from 145–153° at the start to 73° in the hold, because the chest comes to the hands. The hands go forward by 12–13 cm, and no arm rests on a leg.
+   - The modification is the text's first one: the blanket is 10 cm high, the knees are bent to 134°, and the torso stays 60° above horizontal. Its strap is 2 cm shorter. The second modification is the strap, which every form has.
+   - In the first wrong form the elbows are 13° farther back, the fold is 2° deeper, and the strap keeps 4–6 mm of its slack, so it hangs by about 3 cm. What the hands gather hangs over the fists.
+   - In the second wrong form the back is 14° rounder. The pelvis tips 4° less, so that the torso ends only 4° lower, and the hips stay in place.
+   - `npm run check:clips` now checks a strap in every frame: see [docs/ASSET-PIPELINE.md](../docs/ASSET-PIPELINE.md).
