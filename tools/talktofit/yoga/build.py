@@ -308,7 +308,7 @@ def forearm(motion):
     turns = [(float(w['twist' + k]), i, k) for i, w in enumerate(motion.W) for k in 'LR']; return min(turns), max(turns)
 
 WRIST = 85      # degrees that the wrist of a hand that carries weight may bend in all
-SIDEWAYS = 30      # of these, degrees to the side of the little finger or of the thumb
+SIDEWAYS = -20, 30      # of these, degrees to the side of the thumb and of the little finger
 def wrists(motion):
     """How far the wrist of each hand that rests on something bends back: [(degrees, frame, side)]. 0 is straight."""
     b = motion.b; out = []; J = b.rig.joints
@@ -356,7 +356,7 @@ def build(job):
     id, sex = job; make, modification, rig = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
-        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; aside, at, side = max(sideways(motion), key=lambda one: abs(one[0]), default=(0, 0, '')); assert abs(aside) <= SIDEWAYS, f'{id}{form} {sex}: the wrist of hand{side} bends {aside:.0f} degrees to the side at frame {at}, and a real one about {SIDEWAYS}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; asides = [one for one in sideways(motion) if not SIDEWAYS[0] <= one[0] <= SIDEWAYS[1]]; assert not asides, f'{id}{form} {sex}: a wrist bends to the side by {max(asides, key=lambda one: abs(one[0]))} (degrees, frame, hand), and a real one from {SIDEWAYS[0]} to {SIDEWAYS[1]}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))

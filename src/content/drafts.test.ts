@@ -632,6 +632,15 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("warrior-i", "modified", () => {}, [70])).toBe("");
   });
 
+  it("finds a forearm in the wall that its hand rests on", () => {
+    const toWall = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (let i = 12 * joints.indexOf("fore2L") + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
+    };
+    expect(formOf("warrior-i", "modified", toWall(0), [95])).toBe("");
+    expect(formOf("warrior-i", "modified", toWall(0.06), [95])).toMatch(/forearm goes into a prop that it does not rest on/);
+  });
+
   it("leaves out only the arms when it asks whether Ribs flaring in Warrior I is mild", () => {
     const away = (joint: string) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
       const matrices = clip.floats("wrong");

@@ -1863,7 +1863,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-male.bin",
-            "contentHash": "33fdb258d94182c4521cf7605fa7ce7e556514ec65d8c0a97d88cae63e80b4b2",
+            "contentHash": "b0a4516821dd6be4af61a3e35363ac1c7e93e5e55ddc2e74a9ce50f3b880c193",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1945,7 +1945,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-female.bin",
-            "contentHash": "cf49bd8d0ff2185f0ca419e9de8589df26f8e311a3c154f93ad2a5422ce919ab",
+            "contentHash": "00163fe205722289d42b69bd112f8aaee7f59c4cb14ef19c3c6b848836dec3e6",
             "clips": {
               "enter": {
                 "startFrame": 0,
