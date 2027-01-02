@@ -472,6 +472,16 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("easy-pose", "easy-pose__slightly-slumped", slid(0.008))).toMatch(/seat is not where it is in the correct form/);
   });
 
+  it.each(bodies)("lets crossed legs touch, but not go into each other, %s", (body) => {
+    // The rear leg goes back, so that its foot goes into the front leg.
+    const back = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (const joint of ["shinL", "footL"]) for (let i = 12 * joints.indexOf(joint) + 11; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
+    };
+    expect(formOf("easy-pose", "", back(0), [], body)).toBe("");
+    expect(formOf("easy-pose", "", back(0.02), [], body)).toMatch(/one crossed leg goes into the other/);
+  });
+
   it("wants both sitting bones on the seat, not only one", () => {
     // The blanket goes to the side, so that only the left half of the seat is over it.
     const aside = (by: number) => (header: ClipHeader) => [4, 7].forEach((at) => ((header.parts![0] as number[])[at]! += by));

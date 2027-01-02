@@ -275,13 +275,13 @@
         "stillUrl": "/poses/easy-pose/male/wrong-slightly-slumped.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-male.bin",
-        "contentHash": "d7b7e9341e793c9b6521eb6e0fa6535d43e789f1ecaca8ec21c748dc127d51ae"
+        "contentHash": "2197a4b0dd6805ad79448d5a91e24dc2fef5a45948cbfb1b0ff20cddc40666ce"
       },
       "female": {
         "stillUrl": "/poses/easy-pose/female/wrong-slightly-slumped.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-female.bin",
-        "contentHash": "0938e6454a8efcac10432104a4db06716ab1a1e397b14c70e7237064ae58d9d9"
+        "contentHash": "2cf540714b4d75f943b66239cf4247360383081c189ecb9f507397dc3ead99a3"
       }
     },
     "savasana__tense-shoulders": { "region": "shoulders" },
@@ -2484,7 +2484,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose-male.bin",
-        "contentHash": "d3d8e267fe4351b81b700808c1e3e419bf3526ccf2f240f28f7a76b526c34df6",
+        "contentHash": "7a6e6a2e86279fbdb6dcaad189bb728c5f17a15d8b68d050496d8db2dcc1412f",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2508,7 +2508,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-male.bin",
-            "contentHash": "95c9a98f92fbae097a88cac1f61bcd6d7368f7eafb95f11385520353fece8a2a",
+            "contentHash": "6e17d118bfdbc515c7ef0429ef162f7b3a48416a9b25b7810f0fc018be597947",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2541,7 +2541,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose-female.bin",
-        "contentHash": "3821f4b58ba31d66b747dc6ad6e8124e4c2be4e8208d5984ca9835b98668facd",
+        "contentHash": "ee8e89fa9d2a19b53692671fee8fc3d79bfce391b9e5255548a6e146a24a88b9",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2565,7 +2565,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-female.bin",
-            "contentHash": "b2c41d50ff1637555c7ec798c0ce4b06109ffaabc31d9fd797c0202c2cc84534",
+            "contentHash": "6bbf6c79b93af0206c05da6d2623c87927c679e64fb95cb284a4c6e08264217f",
             "clips": {
               "enter": {
                 "startFrame": 0,

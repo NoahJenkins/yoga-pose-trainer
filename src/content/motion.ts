@@ -319,15 +319,18 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "hollow", from: 0.03, to: 0.075, text: "the lower back keeps its natural hollow" },
     { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
     { what: "neck", from: 0, to: 8, text: "the head is over the shoulders and hips" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
   ],
   "easy-pose__modified": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
     { what: "hipsAbove", from: 0.02, to: 0.2, text: "the hips are higher than the knees" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
   ],
   "easy-pose__slightly-slumped": [
     { what: "pelvisTilt", more: true, from: -15, to: -5, text: "the pelvis tilts backward" },
     { what: "chestTilt", more: true, from: 10, to: 15, text: "the upper back is rounded about 10–15° forward" },
+    { what: "handsOff", from: -0.006, to: 0.005, text: "the hands rest on the thighs in the whole clip" },
   ],
   "staff-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
@@ -530,6 +533,9 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
   "childs-pose": { groin: 0.057 },
   "downward-facing-dog": { lap: 0.016, groin: 0.057 },
 };
+
+/** Legs that lie crossed press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
+const CROSSED: Record<string, number> = { "easy-pose": 0.003 };
 
 /** How far the skin under a sitting bone is from the middle of the body, in metres. A seated figure sits at x = 0. */
 const SITTING_BONE = [0.03, 0.1] as const;
@@ -1021,6 +1027,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("the seat goes into a calf or heel", Math.max(both(seat, calfL, inside.seat), both(seat, calfR, inside.seat)), inside.seat, frame);
     note("an upper arm goes into the trunk", Math.max(both(upperL, trunk, inside.shoulder, REACH_ARM), both(upperR, trunk, inside.shoulder, REACH_ARM)), inside.shoulder, frame);
     note("one leg goes into the other", Math.min(deep(skin, legL, legR, inside.legs), deep(skin, legR, legL, inside.legs)), inside.legs, frame);
+    if (CROSSED[poseId]) note("one crossed leg goes into the other", both(legL, legR, CROSSED[poseId]), CROSSED[poseId], frame);
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);

@@ -585,12 +585,12 @@ def crossed(numbers):
 def easy_pose(f):
     """The figure sits on a folded blanket with crossed legs, the right shin in front, or on a chair with both feet flat. The legs never move. The numbers of the crossed legs come from a search for places where both sides of the seat rest and no skin goes into other skin."""
     SEAT, CHAIR_SEAT = .12, .45
-    legs = ((.112, .410, 9.1, 84.3, 36.9, -23), (.090, .222, 13.4, 75.6, 36.9, -24.4)) if f.arm > .50 else ((0.143, 0.410, -17.1, 33.1, 36.9, -24.9), (0.108, 0.221, -16.2, 38.9, 42, -24.7))
+    legs = ((.112, .410, 9.1, 84.3, 36.9, -23), (.090, .222, 13.4, 75.6, 36.9, -24.4)) if f.arm > .50 else ((0.132, 0.410, -11.0, 41.7, 40.0, -24.9), (0.111, 0.219, -13.7, 34.1, 43.5, -24.5))
     base = Key(feet=None, hands=SIDE, hips=(0, .2, 0), bend=3, nod=-3, breath=(-.8, .6))
     def sit(tall, support, wrong=lambda key: key, **more):
         start = tall.but(lean=-3, bend=9, nod=2)
         return Clip([Moment(2, start), Moment(3, wrong(tall))], 12, [Moment(3, start)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (11, 'exhale'), (14, 'inhale'), (17, 'exhale')], props=[support], camera=(25, 14), **more)
     floor = on_knees(f, base.but(feet=crossed(legs), sit=SEAT, front=.07), .27), ('blanket', props.blanket(0, -.10, .36, .34, 0, SEAT))
     high = fit(f, lambda z: base.but(hips=(0, CHAIR_SEAT + .1, 0), sit=CHAIR_SEAT, feet=both(lambda sd: Flat(sd * .10, z, sd * 4))), (.53,), dict(kneeL=95))
-    chair_ = on_thighs(f, .27, lambda hands: high.but(hands=hands)), ('chair', props.chair(0, 0, seat=CHAIR_SEAT))
-    return {'': sit(*floor), '__modified': sit(*chair_, note=CHAIR_NOTE), '__wrong__slightly-slumped': sit(*floor, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .2, -.005)), span=(.58, .80))}
+    chair_ = on_thighs(f, .27, lambda hands: high.but(hands={k: replace(hand, over=0) for k, hand in hands.items()})), ('chair', props.chair(0, 0, seat=CHAIR_SEAT))
+    return {'': sit(*floor), '__modified': sit(*chair_, note=CHAIR_NOTE), '__wrong__slightly-slumped': sit(*floor, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .2, -.002)), span=(.58, .80))}
