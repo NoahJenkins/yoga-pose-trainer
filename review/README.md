@@ -100,7 +100,15 @@ Signed off by Claude on January 1, 2027: Knees-to-Chest, all forms, pictures, an
 - to split the exhale on the way in, which lasts 6 s, and to lay the fingers closer to the thigh.
 - to name the blanket in the text too: the correction says "Rest your head on the mat".
 
-**Waiting for review:** Supine Spinal Twist, all forms on both bodies, also the twist to the left. See point 23.
+Signed off by Claude on January 1, 2027: Supine Spinal Twist, all forms and both sides, pictures, and the note on both bodies, at commit 5de6cd0. For its next change the reviewer asks
+
+- to open the male knees by 1–2°, or to let the thighs flatten: the inner thighs overlap by up to 19 mm, 13–22 cm below the hip joint. It looks like soft thighs that press together. The check measures only firm points there, and should measure these too.
+- to keep the elbows at 170° or less in the hold: the male right arm reaches 171.5°, and in the wrong form an arm reaches 174°.
+- to round the turn of the male elbow on the way out, at frame 608.
+- to lower `LIMITS.stop` from 5 mm to about 1.5 mm. First the modification of Warrior II needs a calmer last frame, which now moves 4.8 mm.
+- to raise the far end of the bolster a little, so that the lower ankle rests too.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
