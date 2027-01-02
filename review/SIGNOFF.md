@@ -279,6 +279,17 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
 | Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |
 
+## Puppy Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/puppy-pose-male.webp), [loop](sheets/puppy-pose-male-loop.webp) | approved | `144caf010083` |
+| Modification: Walk the hands only a little forward and rest forearms on a bolster. | male | [sheet](sheets/puppy-pose__modified-male.webp), [loop](sheets/puppy-pose__modified-male-loop.webp) | approved | `ca4405d02b70` |
+| Don't do this — wrong form: Lower back slightly sagging | male | [sheet](sheets/puppy-pose__wrong__lower-back-slightly-sagging-male.webp), [loop](sheets/puppy-pose__wrong__lower-back-slightly-sagging-male-loop.webp) | approved | `8b7489c29d1e` |
+| Correct form | female | [sheet](sheets/puppy-pose-female.webp), [loop](sheets/puppy-pose-female-loop.webp) | approved | `843e92444d3a` |
+| Modification: Walk the hands only a little forward and rest forearms on a bolster. | female | [sheet](sheets/puppy-pose__modified-female.webp), [loop](sheets/puppy-pose__modified-female-loop.webp) | approved | `6684ffd4f00a` |
+| Don't do this — wrong form: Lower back slightly sagging | female | [sheet](sheets/puppy-pose__wrong__lower-back-slightly-sagging-female.webp), [loop](sheets/puppy-pose__wrong__lower-back-slightly-sagging-female-loop.webp) | approved | `54fe255e77ae` |
+
 ## Supported Garland Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

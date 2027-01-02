@@ -146,6 +146,8 @@ Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pict
 - to keep the forward lean before the figure sits and gets up, because the balance depends on it;
 - to look again at four or five points of the skin at the groin of the male figure, which jump by 5–18 mm in one frame (frame 166 of the modification).
 
+Signed off by Claude on January 2, 2027: Puppy Pose, all forms, pictures, and the note on both bodies, at commit 0e783fc. Remarks for its next change: take about 2 s for the first part of the way out of the modified version, where the chest comes up 26° in 1.2 s, and never make it faster; say in the note that the low side of the block replaces the medium height in the text; keep the supporting elbow straighter while the other hand walks; and do not round the upper back of the male body more.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -318,6 +320,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
 29. **Hands beside the thighs, female body:** the denser test of point 28 found two approved clips where hanging hands go into the thighs. In Downward-Facing Dog at a wall they were up to 24 mm deep while the figure stands, and in "Ribs pushed forward" of Mountain Pose 14 mm, with a few points at 24 mm.
    The arms now hang about 2–4 cm farther out in those moments. Nothing else changed, and the clips of the male body are the same files as before.
    A fresh Claude reviewer approved both clips and both pictures on January 2, 2027. For a later version: the hands of the correct form of Mountain Pose, female body, are up to 10 mm in the thighs. That is within the limit, but the same small change would fix it.
+30. **Puppy Pose:** from hands and knees the hands walk 28–30 cm forward, one after the other, while the hips stay over the knees. Then the chest comes down until the forearms rest on the floor and the forehead on a block.
+   - The trunk slopes down by 21°, and the text asks for about 25–35°. The neck is the reason. With the forearms on the floor and the head 18° from the line of the spine, the forehead is 10 cm above the floor. A steeper trunk needs a head that bends farther back, or one that is nearly on the floor. The folded blanket under the knees is 6 cm high, because that adds about 2° to the slope.
+   - For the same reason the block lies on its low side, 10 cm, and not on its medium one, 15 cm. Its long side points along the body, so that the hands pass beside it.
+   - The back is as long as on hands and knees, for the "slight extension only" of the text. With more of a hollow, the belly of the model goes into its thighs. The knees are 32–34 cm apart, which leaves room for the belly too, and the player softens the fold of the hips, as in Knees-to-Chest.
+   - The left hand walks in two steps and the right hand in one, so that one hand always carries weight. They walk back in the same way. A hand rises by 5 cm and passes the block on the outside.
+   - The modification is the text's first one. A firm cushion, 70 × 50 cm and 12 cm high, carries the hands, the forearms, and the forehead, and the hands walk only 19–20 cm. The trunk slopes down by 16°, and the neck bends by 5°. On a round bolster the hands would be on the floor and the forearms on a slope, so the note asks for a bolster or folded blankets that are wide and deep enough. The second modification is Child's Pose, which has its own clip.
+   - In the wrong form the belly is 2.2 cm lower. That pushes the head forward along the block, so the hips go back by 1–1.5 cm and the forehead moves by about as much.
+   - `npm run check:clips` now knows forearms that rest, and hands that walk: one hand at a time, and clearly above the floor or the cushion.
 
 ## For developers
 

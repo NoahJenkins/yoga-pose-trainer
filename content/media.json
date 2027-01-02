@@ -680,7 +680,25 @@
     },
     "legs-up-the-wall__hips-moved-toward-wall": { "region": "hips" },
     "thread-the-needle__head-support-removed": { "region": "neck" },
-    "puppy-pose__lower-back-slightly-sagging": { "region": "back" },
+    "puppy-pose__lower-back-slightly-sagging": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/puppy-pose/male/wrong-lower-back-slightly-sagging.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/puppy-pose__wrong__lower-back-slightly-sagging-male.bin",
+        "contentHash": "8b7489c29d1ee883f278551cd1ca26754e3bfa6dd7967d684f5226b560db1244",
+        "reviewedBy": "Claude",
+        "reviewHash": "3b4b1da23b9276c219d068b1de722791d039dafc571aac831dc61346e3c8b7b3"
+      },
+      "female": {
+        "stillUrl": "/poses/puppy-pose/female/wrong-lower-back-slightly-sagging.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/puppy-pose__wrong__lower-back-slightly-sagging-female.bin",
+        "contentHash": "54fe255e77ae75acc1aa97f5dd2537e8fc561fbc4c26dcb5f738c26e27b148a1",
+        "reviewedBy": "Claude",
+        "reviewHash": "32118d13c38b4c2d39799b0d5af1ad43a8903a8bd9659815ed9bc1b8e9aab099"
+      }
+    },
     "locust-pose__slightly-higher-lift": { "region": "back" },
     "garland-pose__knees-slightly-inward": {
       "region": "knees",
@@ -3781,6 +3799,10 @@
           "chair"
         ],
         "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher.",
+        "reviewedBy": "Claude",
+        "reviewHash": "e5eb16ee22e73d92d35956b11c0f391b6ba3f1186e3c74deb9c2fbf05d4b807c",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "c2d8e1a54c14409491ef77ea70b1eaaa1117265c442df0d4b9b0e5aa50c25cf9",
         "modifications": [
           {
             "stillUrl": "/poses/garland-pose/male/modification-2.webp",
@@ -3810,11 +3832,7 @@
             "reviewedBy": "Claude",
             "reviewHash": "ad543e4a64dc9e503bc7addf23fd72802e8e6ff79bdb2faa87a433b33652d649"
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "e5eb16ee22e73d92d35956b11c0f391b6ba3f1186e3c74deb9c2fbf05d4b807c",
-        "stillsReviewHash": "c2d8e1a54c14409491ef77ea70b1eaaa1117265c442df0d4b9b0e5aa50c25cf9"
+        ]
       },
       "female": {
         "posterUrl": "/poses/garland-pose/female/poster.webp",
@@ -3846,6 +3864,10 @@
           "chair"
         ],
         "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher.",
+        "reviewedBy": "Claude",
+        "reviewHash": "21bb7faf1a144c6e5eb9be0ba77f7b63361bc6bbd118d2090ef97427b2ec71d8",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "e722d348c6751bd86a11628fb2770072284a4bdfcf7ec76279ab757fa0a1b23b",
         "modifications": [
           {
             "stillUrl": "/poses/garland-pose/female/modification-2.webp",
@@ -3875,11 +3897,143 @@
             "reviewedBy": "Claude",
             "reviewHash": "4a25955acf7cb9b9d2fe1e46db6f8d5c8268de6efb8c6971c8cd4f1db0aa3706"
           }
+        ]
+      }
+    },
+    "puppy-pose": {
+      "male": {
+        "posterUrl": "/poses/puppy-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/puppy-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/puppy-pose/male/keyframe-1.webp",
+          "/poses/puppy-pose/male/keyframe-2.webp",
+          "/poses/puppy-pose/male/keyframe-3.webp",
+          "/poses/puppy-pose/male/keyframe-4.webp",
+          "/poses/puppy-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/puppy-pose-male.bin",
+        "contentHash": "144caf01008382df60eff5977b323d3b65b990ace01f3f2ff12f3333a1ffb3a8",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Lay the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/puppy-pose/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/puppy-pose__modified-male.bin",
+            "contentHash": "ca4405d02b7050478f5d48bf2ffe8e950ce9b1dc07f4325c8f4b8ced56bb2f10",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "blanket",
+              "bolster"
+            ],
+            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.",
+            "reviewedBy": "Claude",
+            "reviewHash": "fa972a74175c5d957e3e34b053188739ac4b33e2102581903ddadab98d9521d1"
+          }
         ],
         "stillsReviewedBy": "Claude",
         "reviewedBy": "Claude",
-        "reviewHash": "21bb7faf1a144c6e5eb9be0ba77f7b63361bc6bbd118d2090ef97427b2ec71d8",
-        "stillsReviewHash": "e722d348c6751bd86a11628fb2770072284a4bdfcf7ec76279ab757fa0a1b23b"
+        "reviewHash": "2822c4410c92db780fe9cef8860f98ee7121577e916b3ee71b8b23c906e13077",
+        "stillsReviewHash": "bc29b422316ce8622e645f1dbb219411634c25b6778a6e2a83ffa2e6a59f5115"
+      },
+      "female": {
+        "posterUrl": "/poses/puppy-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/puppy-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/puppy-pose/female/keyframe-1.webp",
+          "/poses/puppy-pose/female/keyframe-2.webp",
+          "/poses/puppy-pose/female/keyframe-3.webp",
+          "/poses/puppy-pose/female/keyframe-4.webp",
+          "/poses/puppy-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/puppy-pose-female.bin",
+        "contentHash": "843e92444d3a2cf50f47dd965cf29f4a1596ee0619a8e54044bf9c70ddf7202e",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 660
+          }
+        },
+        "props": [
+          "blanket",
+          "block"
+        ],
+        "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Lay the block on its low, wide side where your forehead comes down, and let it carry only the weight of your head.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/puppy-pose/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/puppy-pose__modified-female.bin",
+            "contentHash": "6684ffd4f00ab32d788c396b1db8d7ba70bfc366aaa20871b08a7fd3188c46ac",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 660
+              }
+            },
+            "props": [
+              "blanket",
+              "bolster"
+            ],
+            "note": "Fold a thick blanket, about 6 cm high, under your knees and shins. Use a firm bolster or folded blankets, about 12 cm high, wide and deep enough for both hands, your forearms, and your forehead.",
+            "reviewedBy": "Claude",
+            "reviewHash": "4868cc93d73119def77466741253c21b706d508803ae1af7a3571ecdb7468b8a"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "6fbd9fec30a2388be08e6679f26bb31ad66c954430b25781732a48c5327cd49b",
+        "stillsReviewHash": "7240f27454c611997287a1345332d75d488f55d0f53c434068dd28729fe81f63"
       }
     }
   }

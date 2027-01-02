@@ -114,7 +114,7 @@ class Free:
 class Palm:
     """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle.
     On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands. So does a hand that comes from a thigh of a figure on its back or goes there, past the hip, and one that goes from a prop to the hip or to a higher prop without `clear`, in a bow past a front leg.
-    A hand that comes from the air or goes there is `clear` metres up before it moves along the ground or turns."""
+    A hand that comes from the air or goes there is `clear` metres up before it moves along the ground or turns. A hand that walks from place to place rises by so much, and it moves ahead mostly while it is up."""
     x: float
     z: float
     y: float = 0
@@ -690,6 +690,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
         if slides and b.hands[k].up: up = .10 * S * math.sin(math.pi * x_) ** .6      # a hand on its back comes off the floor before it moves far
         way = x_; turned = None; palm = a.hands[k] if isinstance(a.hands[k], Palm) else b.hands[k]
+        if slides and min(a.hands[k].clear, b.hands[k].clear): way = x_ - .75 * math.sin(2 * math.pi * x_) / (2 * math.pi); up, out = palm.clear * S * math.sin(math.pi * x_), palm.around * S * math.sin(math.pi * way)      # a step of a hand that walks
         if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
             off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
             if b.back is not None: out = palm.around * S * math.sin(math.pi * way)
