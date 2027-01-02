@@ -283,14 +283,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/thread-the-needle-male.webp), [loop](sheets/thread-the-needle-male-loop.webp) | pending-review | `41bbf1943d41` |
-| Correct form, left side | male | [sheet](sheets/thread-the-needle__left-male.webp), [loop](sheets/thread-the-needle__left-male-loop.webp) | pending-review | `3dfd7223b9f6` |
-| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | male | [sheet](sheets/thread-the-needle__modified-male.webp), [loop](sheets/thread-the-needle__modified-male-loop.webp) | pending-review | `d3f3f9d316d6` |
-| Don't do this — wrong form: Head support removed | male | [sheet](sheets/thread-the-needle__wrong__head-support-removed-male.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-male-loop.webp) | pending-review | `7ce300b50d0f` |
-| Correct form | female | [sheet](sheets/thread-the-needle-female.webp), [loop](sheets/thread-the-needle-female-loop.webp) | pending-review | `7fcfa9d602c9` |
-| Correct form, left side | female | [sheet](sheets/thread-the-needle__left-female.webp), [loop](sheets/thread-the-needle__left-female-loop.webp) | pending-review | `77bf07707ec1` |
-| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | female | [sheet](sheets/thread-the-needle__modified-female.webp), [loop](sheets/thread-the-needle__modified-female-loop.webp) | pending-review | `d0a77a2e9088` |
-| Don't do this — wrong form: Head support removed | female | [sheet](sheets/thread-the-needle__wrong__head-support-removed-female.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-female-loop.webp) | pending-review | `12494a9d16df` |
+| Correct form | male | [sheet](sheets/thread-the-needle-male.webp), [loop](sheets/thread-the-needle-male-loop.webp) | approved | `41bbf1943d41` |
+| Correct form, left side | male | [sheet](sheets/thread-the-needle__left-male.webp), [loop](sheets/thread-the-needle__left-male-loop.webp) | approved | `3dfd7223b9f6` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | male | [sheet](sheets/thread-the-needle__modified-male.webp), [loop](sheets/thread-the-needle__modified-male-loop.webp) | approved | `d3f3f9d316d6` |
+| Don't do this — wrong form: Head support removed | male | [sheet](sheets/thread-the-needle__wrong__head-support-removed-male.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-male-loop.webp) | approved | `7ce300b50d0f` |
+| Correct form | female | [sheet](sheets/thread-the-needle-female.webp), [loop](sheets/thread-the-needle-female-loop.webp) | approved | `7fcfa9d602c9` |
+| Correct form, left side | female | [sheet](sheets/thread-the-needle__left-female.webp), [loop](sheets/thread-the-needle__left-female-loop.webp) | approved | `77bf07707ec1` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | female | [sheet](sheets/thread-the-needle__modified-female.webp), [loop](sheets/thread-the-needle__modified-female-loop.webp) | approved | `d0a77a2e9088` |
+| Don't do this — wrong form: Head support removed | female | [sheet](sheets/thread-the-needle__wrong__head-support-removed-female.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-female-loop.webp) | approved | `12494a9d16df` |
 
 ## Puppy Pose
 
