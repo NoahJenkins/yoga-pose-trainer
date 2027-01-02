@@ -38,6 +38,7 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
 - **Thighs of several joints:** the skin that follows `hip0` or `hip1` counts as skin of the thigh in `press()` and `fold()` (`ofThigh()` in `skin.ts`).
 - **Arms that swing:** halfway to a wrong form with the arms somewhere else, the elbow and the wrist stay on the arm (`swing()` in `skin.ts`). Without it every joint takes the
   straight way, and the arms get up to 17 cm shorter. Only wrong forms with `armsSwing` in their header use it, and only during the change.
+  With a number of degrees in `armsSwing`, the arms also go out to the sides and a little up on the way (`spread()`), so that the hands go around a leg.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
   context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.
 - **Types:** `!` for this project's stricter TypeScript settings; `paint.ts` and `skin.ts` are left out of the type check

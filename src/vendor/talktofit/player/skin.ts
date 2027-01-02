@@ -152,8 +152,8 @@ export class Skin {
   private readonly timings = new Map<string, Float32Array>()
   private readonly paths = new Map<string, Path>()
   private readonly ramps = new Map<string, Float32Array>()
-  /** yoga: the forms to which the arms swing. */
-  private readonly swinging = new Set<string>()
+  /** yoga: the forms to which the arms swing, and how many degrees they go out to the sides on the way. */
+  private readonly swinging = new Map<string, number>()
   /** yoga: the joints of the arms below the shoulder, from the elbow down, each with the joint that carries it and its turning point. */
   private readonly links: { joint: number; parent: number; pivot: Vector3; at: Vector3; turn: Quaternion }[]
   private readonly joints: Joint[]
@@ -278,7 +278,8 @@ export class Skin {
     const parts = this.ends.length ? clip.floats(key + 'Parts') : null
     this.paths.set(mode, { samples, keys, bar: null, parts, rigid: null })
     this.timings.set(mode, depth)
-    if (clip.header.armsSwing === true) this.swinging.add(mode)
+    this.swinging.delete(mode)
+    if (clip.header.armsSwing) this.swinging.set(mode, Number(clip.header.armsSwing === true ? 0 : clip.header.armsSwing))
     for (const name of Object.keys(clip.header.layout)) {
       if (/[a-z][LR]$/.test(name)) this.spots.set(name, clip.array(name, Uint16Array))
     }
@@ -392,6 +393,8 @@ export class Skin {
       }
       total += weight
     }
+    const out = Object.entries(weights).reduce((sum, [mode, weight]) => sum + (this.swinging.get(mode) ?? 0) * Math.sin(Math.PI * Math.min(1, Math.max(0, weight))), 0)
+    if (out > 0) this.spread((out * Math.PI) / 180)
     for (const { joint, parent, pivot, at, turn } of this.links) {
       apply(this.now, 12 * parent, at, va)
       rotation(this.now, 12 * parent, qa).multiply(turn)
@@ -400,6 +403,26 @@ export class Skin {
       for (let r = 0; r < 3; r++) {
         for (let c = 0; c < 3; c++) this.now[12 * joint + 4 * r + c] = e[4 * c + r]
         this.now[12 * joint + 4 * r + 3] = va.getComponent(r)
+      }
+    }
+  }
+
+  /** yoga: turns the upper arms out to the sides, and a little up to the head, so that the hands come down onto the new place. */
+  private spread(angle: number) {
+    const { joints, now } = this
+    const chest = 12 * joints.findIndex(({ name }) => name === 'chest')
+    for (const [side, name] of [[-1, 'upperL'], [1, 'upperR']] as const) {
+      vc.set(...([2, 6, 10].map((i) => side * now[chest + i] - 0.5 * now[chest + i - 2]) as Vec3)).normalize()
+      const joint = joints.findIndex((other) => other.name === name)
+      const k = 12 * joint
+      const { pivot } = joints[joint]
+      apply(now, k, pivot!, va)
+      qa.setFromAxisAngle(vc, angle).multiply(rotation(now, k, qb))
+      va.sub(vb.copy(pivot!).applyQuaternion(qa))
+      const e = matrix.makeRotationFromQuaternion(qa).elements
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) now[k + 4 * r + c] = e[4 * c + r]
+        now[k + 4 * r + 3] = va.getComponent(r)
       }
     }
   }

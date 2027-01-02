@@ -39,8 +39,9 @@ export interface ClipHeader extends Header {
   measured?: { reach: number; chest: [number, number]; neck: [number, number] }
   /** yoga: the belly and the thighs flatten where they meet in a deep fold. See `fold()` in skin.ts. */
   softHips?: boolean
-  /** yoga: in a wrong form, the arms are somewhere else than in the correct form, and swing there from the shoulder. See `swing()` in skin.ts. */
-  armsSwing?: boolean
+  /** yoga: in a wrong form, the arms are somewhere else than in the correct form, and swing there from the shoulder. See `swing()` in skin.ts.
+   * A number is how many degrees they go out to the sides on the way, around a leg. */
+  armsSwing?: boolean | number
   /** yoga: names of the visible props, for example "block". */
   props?: string[]
   /** yoga: a clip for development and tests, which must never ship. */

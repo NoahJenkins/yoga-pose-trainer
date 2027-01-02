@@ -532,8 +532,44 @@
     "happy-baby__knees-moved-toward-chest": { "region": "knees" },
     "reclined-bound-angle__unsupported-legs": { "region": "hips" },
     "reclined-bound-angle__heels-too-close": { "region": "knees" },
-    "knees-to-chest__hands-on-knees": { "region": "knees" },
-    "knees-to-chest__head-lifted": { "region": "neck" },
+    "knees-to-chest__hands-on-knees": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/knees-to-chest/male/wrong-hands-on-knees.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest__wrong__hands-on-knees-male.bin",
+        "contentHash": "3165307963d52e8c20ac9f5184d8f05e2b05ad9ef5c052282d3cc6c38da9f97e",
+        "reviewedBy": "Claude",
+        "reviewHash": "199db7df55cb09a4788ccb3f1175b89e33e806075a9885eeabcd938a58276d89"
+      },
+      "female": {
+        "stillUrl": "/poses/knees-to-chest/female/wrong-hands-on-knees.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest__wrong__hands-on-knees-female.bin",
+        "contentHash": "a1af6a39b820fa66373e95b1030de9ba32a2160b2aa3646bd62e7cb918267238",
+        "reviewedBy": "Claude",
+        "reviewHash": "63f02281ddcfbc17101946607d1b725cafb68735905dd3340e2670d7028e6ee7"
+      }
+    },
+    "knees-to-chest__head-lifted": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/knees-to-chest/male/wrong-head-lifted.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest__wrong__head-lifted-male.bin",
+        "contentHash": "d4508157a53673a9df51906f171094529f3181cbc0007407af9903e25d13c348",
+        "reviewedBy": "Claude",
+        "reviewHash": "99304e458a2fc4b3610450b496533d62231aea965e1631a9cae82cb61c2577ec"
+      },
+      "female": {
+        "stillUrl": "/poses/knees-to-chest/female/wrong-head-lifted.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest__wrong__head-lifted-female.bin",
+        "contentHash": "f818ea1e74bf9fd610bf51cdb8c52301b254d3bb95b8e195b50022bcf9e4caaf",
+        "reviewedBy": "Claude",
+        "reviewHash": "c4940e64b6d9bc9403f468b4efddfb8f8b6715b34847c67f032181c61b9efc74"
+      }
+    },
     "legs-up-the-wall__hips-moved-toward-wall": { "region": "hips" },
     "thread-the-needle__head-support-removed": { "region": "neck" },
     "puppy-pose__lower-back-slightly-sagging": { "region": "back" },
@@ -2768,6 +2804,138 @@
         "reviewedBy": "Claude",
         "reviewHash": "e4e61dee3a799f706d382cede416893480223653bd97de736fe3dd539aaa5a91",
         "stillsReviewHash": "2c3db469bf28a1ff0c0344d52693c0ed5543e71919d47778749c3264a18eda55"
+      }
+    },
+    "knees-to-chest": {
+      "male": {
+        "posterUrl": "/poses/knees-to-chest/male/poster.webp",
+        "thumbnailUrl": "/poses/knees-to-chest/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/knees-to-chest/male/keyframe-1.webp",
+          "/poses/knees-to-chest/male/keyframe-2.webp",
+          "/poses/knees-to-chest/male/keyframe-3.webp",
+          "/poses/knees-to-chest/male/keyframe-4.webp",
+          "/poses/knees-to-chest/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest-male.bin",
+        "contentHash": "8848694333f1cddd3355412e6d7da6280f86bbc062ed19ee1eb3f15094e3d521",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/knees-to-chest/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/knees-to-chest__modified-male.bin",
+            "contentHash": "9bde16a5f13a3ff0eaad0b2a174487237e856906361ea3f2683d9baee60d35a1",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 149
+              },
+              "hold": {
+                "startFrame": 150,
+                "endFrame": 390
+              },
+              "exit": {
+                "startFrame": 391,
+                "endFrame": 510
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "daa546e6524af5620c98929df223ca85a178dba580803fd89f0eede63405e715"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "7e924bad56fbe15e137cd083d00f0ed878ea336a1676d01b8fe723fe50c97b32",
+        "stillsReviewHash": "34dd2ca71c13866c58c4718655b29e8c71413ff64fd21183be4c337b6b445de6"
+      },
+      "female": {
+        "posterUrl": "/poses/knees-to-chest/female/poster.webp",
+        "thumbnailUrl": "/poses/knees-to-chest/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/knees-to-chest/female/keyframe-1.webp",
+          "/poses/knees-to-chest/female/keyframe-2.webp",
+          "/poses/knees-to-chest/female/keyframe-3.webp",
+          "/poses/knees-to-chest/female/keyframe-4.webp",
+          "/poses/knees-to-chest/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/knees-to-chest-female.bin",
+        "contentHash": "19828619794c64af0a820313ca224280d599934ff6cc9af41f2ac2f55afa92dd",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/knees-to-chest/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/knees-to-chest__modified-female.bin",
+            "contentHash": "39417743c9847b5824c7949a28094b6525f122c7ae2ae84a70f1e1d2e941d2ee",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 149
+              },
+              "hold": {
+                "startFrame": 150,
+                "endFrame": 390
+              },
+              "exit": {
+                "startFrame": 391,
+                "endFrame": 510
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "71da00309e9c3a4e31a88a87a9bdc27b8e47486175874d721e525c5653c07f83"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "6c26b1d216f552b21f05300cd7caede63f3c82e586dfc42b69d7ec7de1a24f5e",
+        "stillsReviewHash": "990fa02bdc8686e37420426fec18f061724e36fae0ffe6bc824c634a79658b00"
       }
     }
   }

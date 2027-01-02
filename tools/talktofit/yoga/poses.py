@@ -5,7 +5,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 """
 from functools import cache
 import props
-from engine import Clip, Flat, Free, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
+from engine import Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -619,3 +619,53 @@ def bound_angle(f):
         return Clip([Moment(2, start), Moment(4, wrong(held), opens)], 8, [Moment(4, start, closes)], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')], props=support, camera=(25, 18), **more)
     return {'': sit(good, place), '__modified': sit(far, wide), '__wrong__feet-pulled-closer': sit(near, place, .006 if male else .009),
             '__wrong__chest-collapsed': sit(good, place, wrong=lambda key: key.but(bend=key.bend + 17, lean=-4, nod=3, shoulders=both(lambda sd: (0, 0, .015))))}
+
+
+# --- Poses on the back
+
+def supine(f, **more):
+    """The figure lies on its back with its knees bent, its feet flat, and its arms beside it. A thin folded blanket under the head keeps the face level. The back of the male body is thicker, so its blanket is higher."""
+    male = f.arm > .50; pillow = .095 if male else .02
+    key = Key(feet=both(lambda sd: Flat(sd * .10, .74, sd * 3, knee=(sd * .02, 1, .3))), hands=both(lambda sd: Palm(sd * (.22 if male else .19), .12 if male else .09, el=(1, -.5 if male else -.4, 0), clear=.02)), hips=(0, .1, 0), lean=-90, back=(0, pillow), bend=1, **more)
+    return key, [('blanket', props.blanket(0, -.745 * f.S, .36, .25, 0, pillow))]
+
+def touching(f, key, k, place, turn, *more, way=1):
+    """Hand `k` rests on the skin of the thigh, `turn` degrees around. `place(far, turn)` is its task, `far` from the bone. The skin gives way by 3 mm."""
+    far, more_turn = .13, 0.
+    for _ in range(20):
+        now = key.but(hands={**key.hands, k: place(far, turn, more_turn)}); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, now, now), *more, k=k))
+        if max(abs(heel), abs(fingers)) < .0015: break
+        far += .4 * (heel + fingers) / f.S; more_turn += way * .5 * np.degrees((fingers - heel) / .10)
+    return now
+
+def behind_thigh(f, key, k, down, around):
+    """The palm holds the thigh from behind, `down` metres from the hip joint and `around` degrees from the back of the thigh to its outside, with the fingers to the middle."""
+    sin = lambda *degrees: np.sin(np.radians(degrees))
+    def place(far, at, turn): (out, back), (s, c) = sin(at, 90 - at), sin(at + turn, 90 - at - turn); return OnBody((out * far, -down, -back * far), (-c, -.2, -s), (-s, 0, c), (1, .3, -.3), 'thigh')
+    return touching(f, key, k, place, around)
+
+def on_kneecap(f, key, k, slope=60, come=.265):
+    """The palm lies on the kneecap of a bent knee, with the fingers to the shin. `slope` is how many degrees the kneecap looks up from the front of the thigh to its end."""
+    sin = lambda *degrees: np.sin(np.radians(degrees)); knee = f.thigh / f.S
+    def place(far, at, turn): (up, front), (s, c) = sin(at, 90 - at), sin(at + turn, 90 - at - turn); return OnBody((0, -knee - up * far, front * far), (-.1, -c, -s), (0, s, -c), (1, -.2, -.3), 'thigh', come=come)
+    return touching(f, key, k, place, slope, 'shin', way=-1)
+
+
+# --- Knees-to-Chest
+
+@pose('knees-to-chest', modification=0, rig='palm-bend-spine-hips')
+def knees_to_chest(f):
+    """One leg comes up after the other, and each hand holds its own thigh from behind. `L` is the right side of the figure, which goes first."""
+    male = f.arm > .50; up = Hang(100 if male else 105, 100, out=5, sway=2); hold = (.23, 56) if male else (.22, 58)
+    start, under = supine(f, shoulders=both(lambda sd: (0, -.01, .025)))
+    def hug(touch=lambda key, k: behind_thigh(f, key, k, *hold), legs='LR', around=.08 if f.arm > .50 else .12, swing=False, reach=.35, **more):
+        begin = start.but(hands={k: replace(hand, around=around) for k, hand in start.hands.items()}); held = begin.but(feet=dict(L=up, R=up))
+        for k in 'LR': held = touch(held, k)
+        keys = [begin]; one = len(legs) == 1
+        for k in legs: keys.append(keys[-1].but(feet={**keys[-1].feet, k: up}, hands={**keys[-1].hands, k: held.hands[k]}))
+        keys[-1] = keys[-1].but(**more); lifts = lambda k: {'foot' + k: (0, .75), 'hand' + k: (reach, 1)}
+        lowers = dict(handL=(0, .5), footL=(.2, 1)) if one else dict(handR=(0, .5), footR=(.05, .5), handL=(.45, .95), footL=(.5, 1))
+        breath = [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (9, 'exhale'), (13, 'inhale')] if one else [(0, 'inhale'), (2, 'exhale'), (8, 'inhale'), (12, 'exhale'), (16, 'inhale')]
+        return Clip([Moment(2, begin)] + [Moment(3, key, lifts(k)) for key, k in zip(keys[1:], legs)], 8, [Moment(4, begin, lowers)], breath, props=under, camera=(60, 18), soft_hips=True, arms_swing=swing, note='A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.',
+                    sides={(muscle, view): 'L' for muscle, view in (('Hip Flexors', 'working'), ('Biceps', 'working'), ('Forearms', 'working'), ('Glutes', 'stretched'))} if one else {})
+    return {'': hug(), '__modified': hug(legs='L'), '__wrong__hands-on-knees': hug(lambda key, k: on_kneecap(f, key, k), around=.2, swing=40, reach=.27), '__wrong__head-lifted': hug(head_up=.055)}

@@ -211,3 +211,16 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | female | [sheet](sheets/bound-angle__modified-female.webp), [loop](sheets/bound-angle__modified-female-loop.webp) | approved | `17a30bf2d937` |
 | Don't do this — wrong form: Feet pulled closer | female | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-female.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-female-loop.webp) | approved | `e1cf36e0e7e3` |
 | Don't do this — wrong form: Chest collapsed | female | [sheet](sheets/bound-angle__wrong__chest-collapsed-female.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-female-loop.webp) | approved | `b1d8e7df39d3` |
+
+## Knees-to-Chest Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/knees-to-chest-male.webp), [loop](sheets/knees-to-chest-male-loop.webp) | approved | `8848694333f1` |
+| Modification: Draw in only one knee at a time while the other foot stays on the mat. | male | [sheet](sheets/knees-to-chest__modified-male.webp), [loop](sheets/knees-to-chest__modified-male-loop.webp) | approved | `9bde16a5f13a` |
+| Don't do this — wrong form: Hands on knees | male | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-male.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-male-loop.webp) | approved | `3165307963d5` |
+| Don't do this — wrong form: Head lifted | male | [sheet](sheets/knees-to-chest__wrong__head-lifted-male.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-male-loop.webp) | approved | `d4508157a536` |
+| Correct form | female | [sheet](sheets/knees-to-chest-female.webp), [loop](sheets/knees-to-chest-female-loop.webp) | approved | `19828619794c` |
+| Modification: Draw in only one knee at a time while the other foot stays on the mat. | female | [sheet](sheets/knees-to-chest__modified-female.webp), [loop](sheets/knees-to-chest__modified-female-loop.webp) | approved | `39417743c984` |
+| Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
+| Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |
