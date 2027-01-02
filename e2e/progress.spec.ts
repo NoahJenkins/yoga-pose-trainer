@@ -157,6 +157,27 @@ test("the heatmap shows 12 weeks on a phone, scrolls to 26, and shows 26 on a de
   }
 });
 
+test("a reload keeps its place, and another page does not pass its place on", async ({ page }) => {
+  await importSample(page);
+  // Slow, so that the page is there before the poses are.
+  await page.route("**/content/poses.json", async (route) => {
+    await new Promise((done) => setTimeout(done, 300));
+    await route.continue();
+  });
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  await page.evaluate(() => window.scrollTo(0, 500));
+  expect(await scrollY()).toBe(500);
+  await page.goto("/progress");
+  await expect(rows(page)).toHaveCount(36);
+  expect(await scrollY()).toBe(0);
+  for (const place of [300, 3000]) {
+    await page.evaluate((y) => window.scrollTo(0, y), place);
+    await page.reload();
+    await expect(rows(page)).toHaveCount(36);
+    expect(await scrollY()).toBe(place);
+  }
+});
+
 test("the heatmap and the mastery list line up", async ({ page }) => {
   await importSample(page);
   await page.goto("/progress");

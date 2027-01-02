@@ -1118,7 +1118,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Keep hands high on the thighs with knees bent.
 - **contraindications**:
   - Avoid or modify if: you have back or hamstring problems; use a smaller hinge.
-  - Avoid or modify if: you have a heart condition, blood-pressure condition, glaucoma, or retinal condition; use the higher chair version and rise slowly.
+  - Avoid or modify if: you have a heart condition, blood-pressure condition, glaucoma, or retinal condition; use the higher version, with your torso at about 45° and your hands on your thighs or a table, and rise slowly.
   - Avoid or modify if: you are pregnant or have osteoporosis; use only a small supported hinge if advised by your clinician.
 - **easier**: `mountain-pose`
 - **harder**: `standing-forward-fold`
@@ -1242,7 +1242,7 @@ Naming notes: Some modern yoga poses have more than one Sanskrit name, and spell
   - Practice a shallower version with the back close to a wall.
 - **contraindications**:
   - Avoid or modify if: you have knee, hip, shoulder, or back pain.
-  - Avoid or modify if: you have a heart condition, high or low blood pressure, glaucoma, or a retinal condition; use a high block and keep the upper hand on the hip.
+  - Avoid or modify if: you have a heart condition, high or low blood pressure, glaucoma, or a retinal condition; use the shallower version near a wall and keep the upper hand on the hip.
 - **easier**: `warrior-ii`, `triangle-pose`
 - **harder**: `garland-pose`
 - **keyframes**:

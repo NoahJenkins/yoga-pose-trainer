@@ -740,6 +740,12 @@ details.card[open] {
   height: 60vh;
 }
 
+/* As tall as the list of poses that comes after it, so that a reload keeps its place. */
+.progress .skeleton {
+  align-content: start;
+  min-height: 320rem;
+}
+
 @keyframes appear {
   from {
     visibility: hidden;
