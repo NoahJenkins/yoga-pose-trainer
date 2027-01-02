@@ -606,6 +606,20 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("low-lunge", "", out(0.1), [165])).toMatch(/an upper arm goes into a leg/);
   });
 
+  it.each(bodies)("finds fingers in the front thigh of Low Lunge, as in the second version, %s", (body) => {
+    // The hand on the hip goes down and forward along the thigh, and into it.
+    const into = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (let i = 12 * joints.indexOf("gripL"); i < matrices.length; i += 12 * joints.length) {
+        matrices[i + 3]! += by / 2;
+        matrices[i + 7]! -= by;
+        matrices[i + 11]! += by / 2;
+      }
+    };
+    expect(formOf("low-lunge", "", into(0), [400], body)).toBe("");
+    expect(formOf("low-lunge", "", into(0.06), [400], body)).toMatch(/a hand goes into a leg/);
+  });
+
   it("wants every part of the body to rest during the hold of Corpse Pose", () => {
     for (const part of ["pelvis", "back", "head", "footL", "footR", "handL", "handR"]) {
       const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));

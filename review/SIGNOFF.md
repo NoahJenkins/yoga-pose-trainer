@@ -164,18 +164,18 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/low-lunge-male.webp), [loop](sheets/low-lunge-male-loop.webp) | pending-review | `ca12fedc2012` |
-| Correct form, left side | male | [sheet](sheets/low-lunge__left-male.webp), [loop](sheets/low-lunge__left-male-loop.webp) | pending-review | `1983e8924327` |
-| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | male | [sheet](sheets/low-lunge__modified-male.webp), [loop](sheets/low-lunge__modified-male-loop.webp) | pending-review | `5ee5514f969a` |
-| Don't do this — wrong form: Front knee too far forward | male | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-male.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-male-loop.webp) | pending-review | `3afc03971ab8` |
-| Don't do this — wrong form: Lower back slightly arched | male | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-male.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-male-loop.webp) | pending-review | `01f0fc80c0ce` |
-| Don't do this — wrong form: No knee padding | male | [sheet](sheets/low-lunge__wrong__no-knee-padding-male.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-male-loop.webp) | pending-review | `75f226b25688` |
-| Correct form | female | [sheet](sheets/low-lunge-female.webp), [loop](sheets/low-lunge-female-loop.webp) | pending-review | `1d4ef8f4e4aa` |
-| Correct form, left side | female | [sheet](sheets/low-lunge__left-female.webp), [loop](sheets/low-lunge__left-female-loop.webp) | pending-review | `83bcafbafa96` |
-| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | female | [sheet](sheets/low-lunge__modified-female.webp), [loop](sheets/low-lunge__modified-female-loop.webp) | pending-review | `abb9aebaf900` |
-| Don't do this — wrong form: Front knee too far forward | female | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-female.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-female-loop.webp) | pending-review | `3d3f80199905` |
-| Don't do this — wrong form: Lower back slightly arched | female | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-female.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-female-loop.webp) | pending-review | `c960f9b1202a` |
-| Don't do this — wrong form: No knee padding | female | [sheet](sheets/low-lunge__wrong__no-knee-padding-female.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-female-loop.webp) | pending-review | `2588294eddb1` |
+| Correct form | male | [sheet](sheets/low-lunge-male.webp), [loop](sheets/low-lunge-male-loop.webp) | pending-review | `7e0e5bc5041d` |
+| Correct form, left side | male | [sheet](sheets/low-lunge__left-male.webp), [loop](sheets/low-lunge__left-male-loop.webp) | pending-review | `3f7b1c776036` |
+| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | male | [sheet](sheets/low-lunge__modified-male.webp), [loop](sheets/low-lunge__modified-male-loop.webp) | pending-review | `ef5f311d11d1` |
+| Don't do this — wrong form: Front knee too far forward | male | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-male.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-male-loop.webp) | pending-review | `b4b088de35f3` |
+| Don't do this — wrong form: Lower back slightly arched | male | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-male.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-male-loop.webp) | pending-review | `0ead65e5060e` |
+| Don't do this — wrong form: No knee padding | male | [sheet](sheets/low-lunge__wrong__no-knee-padding-male.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-male-loop.webp) | pending-review | `f9836b52b79f` |
+| Correct form | female | [sheet](sheets/low-lunge-female.webp), [loop](sheets/low-lunge-female-loop.webp) | pending-review | `dcba5a38fada` |
+| Correct form, left side | female | [sheet](sheets/low-lunge__left-female.webp), [loop](sheets/low-lunge__left-female-loop.webp) | pending-review | `bb364a47ef1b` |
+| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | female | [sheet](sheets/low-lunge__modified-female.webp), [loop](sheets/low-lunge__modified-female-loop.webp) | pending-review | `b87641eec6c7` |
+| Don't do this — wrong form: Front knee too far forward | female | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-female.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-female-loop.webp) | pending-review | `147374f0e183` |
+| Don't do this — wrong form: Lower back slightly arched | female | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-female.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-female-loop.webp) | pending-review | `7b1a8a17b349` |
+| Don't do this — wrong form: No knee padding | female | [sheet](sheets/low-lunge__wrong__no-knee-padding-female.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-female-loop.webp) | pending-review | `d66d00d3fd2d` |
 
 ## Half Forward Fold
 

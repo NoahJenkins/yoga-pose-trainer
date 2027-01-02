@@ -377,7 +377,7 @@ def warrior_i(f):
 # --- Low Lunge
 
 PAD = .04      # the folded blanket under the knees and shins
-LUNGE_NOTE = 'Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them.'
+LUNGE_NOTE = 'Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip.'
 
 def as_high(f, make, elbow):
     """The key with the trunk as high as hands on the floor let it, with this angle of the elbows."""
@@ -390,15 +390,15 @@ def low(f, y=PAD, chair=False, side=lambda key: key, wrong=lambda key: key, **mo
     """From hands and knees the right foot (L) steps between the hands, and then the trunk comes up. They are on high blocks, so that the thigh has room below the chest, and the knee between the arms.
     With `chair`, the hand beside the front leg goes from its block to the seat of a chair. `wrong` changes the held pose."""
     def start(y):
-        table = shins_down(f, fours(f, y=y, hands=.32, forward=-.01, elbow=155, bend=20, blocks=.23), drop=y).but(breath=(-.5, .3)); return table.but(hands={k: replace(t, around=.10, el=(1.2, 0, -1)) for k, t in table.hands.items()})
-    upright = dict(hands={k: replace(t, come=.10, el=(1, 0, -.5)) for k, t in on_hips(f, .21).items()}, lean=2, bend=3, nod=-3, shoulders=both(lambda sd: (0, 0, 0))); pads = start(PAD)
-    held = fit(f, lambda foot: pads.but(feet=dict(L=Flat(-.10, foot, -2, level=.5), R=pads.feet['R']), hips=(0, .5, .09), **upright), (.70,), {over_ankle: 0}); front = held.feet['L']
-    table = start(y); back = replace(table.feet['R'], press=table.feet['R'].press + .001); held = held.but(feet=dict(L=front, R=back)); z = table.hands['L'].z; props_ = [('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD)), ('block', [p for sd in (-1, 1) for p in props.block(sd * .32 * f.S, z * f.S, .23, across=.10)])]
+        table = shins_down(f, fours(f, y=y, hands=f.p['shoulderR'][0] / f.S + .10, forward=-.01, elbow=155, bend=20, blocks=.23), drop=y).but(breath=(-.5, .3)); return table.but(hands={k: replace(t, around=.10, el=(1.2, 0, -1)) for k, t in table.hands.items()})
+    upright = dict(hands={k: replace(t, come=.10, el=(1, 0, -.5)) for k, t in on_hips(f, .23).items()}, lean=2, bend=3, nod=-3, shoulders=both(lambda sd: (0, 0, 0))); pads = start(PAD)
+    held = fit(f, lambda foot: pads.but(feet=dict(L=Flat(-.10, foot, -2, level=.7), R=pads.feet['R']), hips=(0, .5, .09), **upright), (.70,), {over_ankle: 0}); front = held.feet['L']
+    table = start(y); back = replace(table.feet['R'], press=table.feet['R'].press + .001); held = held.but(feet=dict(L=front, R=back)); z = table.hands['L'].z; props_ = [('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD)), ('block', [p for sd in (-1, 1) for p in props.block(sd * (table.hands['R'].x * f.S + .015), z * f.S + .025, .23, across=.10)])]
     down = lambda feet, elbow: as_high(f, lambda lean: table.but(feet=feet, hips=(0, .5, 0), lean=lean, bend=50, nod=4, shoulders=both(lambda sd: (0, 0, .05))), elbow); ready, landed = down(table.feet, 155), down(held.feet, 160)
     held = wrong(held); leg = dict(L='L', R='R') if side is not mirrored else OTHER; turned = lambda *moments: [Moment(seconds, side(key), {name[:-1] + leg[name[-1]]: part for name, part in when.items()}) for seconds, key, when in moments]
     if chair:
         x, z = .36, .14; held = held.but(hands=dict(held.hands, L=Palm(-x, z, y=.45, inward=-12, around=.10, el=(1, 0, -1)))); props_.append(('chair', props.chair(-(x * f.S + .12), z * f.S - .12, open=True)))
-    return Clip(turned((2, table, {}), (1.2, ready, {}), (2.8, landed, {}), (4, held, {})), 8, turned((3, landed, {}), (2.1, ready, {}), (.9, table, {})),
+    return Clip(turned((2, table, {}), (1.2, ready, {}), (2.8, landed, {}), (4, held, {})), 8, turned((2.8, landed, {}), (2.8, ready, {}), (.9, table, {})),
                 [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale'), (18, 'exhale')], props=props_, note=LUNGE_NOTE + (' Use a stable chair without wheels, and put it where it cannot slide.' if chair else ''), lift=.058, soft_hips=True,
                 sides={('Hip Flexors', 'stretched'): leg['R'], ('Quads', 'stretched'): leg['R'], ('Quads', 'working'): leg['L'], ('Glutes', 'working'): leg['L']}, **dict(dict(camera=(50, 10)), **more))
 

@@ -743,7 +743,7 @@ export const LIMITS = {
   /** How much a wrong form moves the skin: enough to see, and still mild. A trunk that leans 10° moves the head 18 cm. */
   mild: [0.008, 0.19],
   /** How deep the body may go into itself, from TalktoFit's motions/inside.py. */
-  inside: { legs: 0.01, lap: 0.012, arms: 0.012, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
+  inside: { legs: 0.01, lap: 0.012, arms: 0.012, fingers: 0.006, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
   /** The skin of the groin folds into itself where the thigh meets the pelvis. Claude accepted this much in Downward-Facing Dog. */
   groin: 0.046,
 } as const;
@@ -856,7 +856,10 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     ribs: some(/^chest$/, 1),
     upperL: some(/^upperL$/, 3),
     upperR: some(/^upperR$/, 3),
+    gripL: some(/^(grip.*|carp)L$/, 3),
+    gripR: some(/^(grip.*|carp)R$/, 3),
     solid: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
+    hips: some(/^(pelvis|thigh[LR])$/, 2),
     /** Every firm point that no arm moves. */
     armless: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 1),
   };
@@ -1296,6 +1299,10 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
     const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
     note("an upper arm goes into a leg", Math.max(arm(upperL, legL), arm(upperR, legR), arm(upperL, legR), arm(upperR, legL)), inside.arms, frame);
+    // A hand on the hip of a lunge is close to the front thigh. In other poses the hands rest on the legs.
+    // With the pelvis, because the hand passes the place where the skin of the thigh ends.
+    const hand = (grip: number[], thigh: number[]) => deep(skin, grip, parts.hips, inside.fingers, thigh, REACH_LIMB, -1);
+    if (required.lunges) note("a hand goes into a leg", Math.max(hand(parts.gripL, thighL), hand(parts.gripR, thighR)), inside.fingers, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 
     if (past[0]) note("the body moves too fast, in metres per second", farthest(past[0].points, points) * clip.header.fps, LIMITS.speed, frame);

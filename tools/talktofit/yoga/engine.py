@@ -36,7 +36,7 @@ class Flat:
     y: float = 0  # height of the surface, in metres
     tips: bool = False  # the heel lifts while the tips of the toes stay where they are, not the ball
     pivots: bool = False  # the foot turns without a step, and stays on the ground
-    level: float = 1  # the share of a step from a kneeling leg after which the foot is level, so that it goes low under the body, but comes up soon, over the edge of a blanket. On the way back to the knee, it stays level as long
+    level: float = 1  # the share of a step from a kneeling leg after which the foot is level, and it comes up soon, over the edge of a blanket. Until the shin is almost upright, the foot trails behind it. The way back to the knee is the same
 
 @dataclass(frozen=True)
 class Kneel:
@@ -517,6 +517,7 @@ def trunk(p):
 
 PRESS = .004      # how far the skin of the seat gives way
 SOFT = .998      # how long a limb may get, as a share of its full length: about 173 degrees
+TRAIL = 15      # how many degrees an ankle bends at most while its foot trails behind the shin in a step from the knee. A real one reaches 20 to 30
 
 def pose(f, a, b, t=1., full=0., when={}, lift=.07):
     """The pose `t` of the way from key a to key b. Knees that kneel, and a head that rests on a prop, find it.
@@ -555,7 +556,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
     def own(limb):
         from_, to = when.get(limb, (0, 1)); return float(ease((t - from_) / (to - from_)))
     p = b.but(**{n: lerp(getattr(a, n), getattr(b, n), x) for n in ANGLES}); p = p.but(lean=p.lean + lean, bend=p.bend + air[0] + rest[0], nod=p.nod + air[1] + rest[1]) if b.back is None else p.but(lean=p.lean + rest[0], bend=p.bend + air[0], nod=p.nod + rest[1])
-    P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees = {}
+    P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees, trailing = {}, {}
     for sd, k in sorted(SIDES, key=lambda side: any(isinstance(q.feet[side[1]], OnLeg) for q in (a, b))):      # the leg that stands first
         A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
         if isinstance(A, OnLeg) or isinstance(B, OnLeg):
@@ -592,10 +593,11 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
         task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'turn', 'heel', 'y')})
         if A.level < 1 or B.level < 1: back = x_ if A.heel > B.heel else 1 - x_; task = replace(task, heel=lerp(*sorted((A.heel, B.heel), reverse=True), float(ease(min(1, back / min(A.level, B.level))))))
-        ankle, F = f.plant(task, k)
+        ankle, F = f.plant(task, k); trails = min(A.level, B.level) < 1
         if moves and 0 < x_ < 1 and not (A.pivots or B.pivots):
-            ankle = ankle + V(0, lift * S * math.sin(math.pi * x_) ** (1.2 if min(A.level, B.level) == 1 else .5), 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
+            up = lift * S * math.sin(math.pi * x_) ** (.5 if trails else 1.2); ankle = ankle + V(0, up, 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
             ankle = ankle - d * max(0, 1 - SOFT * (f.thigh + f.shin) / np.linalg.norm(d))      # no straight knee on the way
+            if trails: trailing[k] = task, up, 4 + 12 * math.sin(math.pi * x_)      # degrees over which the foot starts to trail, so that it does so smoothly
         else:
             on['ball' + k] = task.y
             if abs(task.heel) < .5: on['heel' + k] = task.y
@@ -608,6 +610,12 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         # The hips are as high as the thighs hold them.
         for _ in range(4):
             h = P @ (f.p['hip' + k] - f.p['hips']); d = hips + h - knees[k]; hips = hips + V(0, math.sqrt(max(1e-4, f.thigh ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1], 0)
+    for k, (task, up, soft) in trailing.items():
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); pole = feet[k][2]; heel = task.heel
+        for _ in range(40):
+            ankle, F = f.plant(replace(task, heel=heel), k); ankle = ankle + V(0, up, 0); shin = yaw(task.turn).T @ (fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0] - ankle)
+            bent = math.degrees(math.atan2(shin[2], shin[1])) - TRAIL; heel += .5 * (soft * np.logaddexp(task.heel / soft, bent / soft) - heel)
+        feet[k] = ankle, F, pole
     for sd, k in SIDES:
         if k in knees:
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; line = unit(ankle - hip); out = knees[k] - hip

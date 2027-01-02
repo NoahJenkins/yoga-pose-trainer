@@ -371,13 +371,13 @@
         "stillUrl": "/poses/low-lunge/male/wrong-front-knee-too-far-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__front-knee-too-far-forward-male.bin",
-        "contentHash": "3afc03971ab8ce93d124f64cfcf576297afd97bdb1e262593df18aeeee3b3b9f"
+        "contentHash": "b4b088de35f364da63e23a8e049871fa2bb9bdb01fb91f369a487dda5f5fe529"
       },
       "female": {
         "stillUrl": "/poses/low-lunge/female/wrong-front-knee-too-far-forward.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__front-knee-too-far-forward-female.bin",
-        "contentHash": "3d3f801999058a5f141adab4f0ad79010a76edaad23d97586b6cf5acc2fb200e"
+        "contentHash": "147374f0e183c9614978ec2ad8e6954a9c6cd7b62c759026ac18139ea2e52102"
       }
     },
     "low-lunge__lower-back-slightly-arched": {
@@ -386,13 +386,13 @@
         "stillUrl": "/poses/low-lunge/male/wrong-lower-back-slightly-arched.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__lower-back-slightly-arched-male.bin",
-        "contentHash": "01f0fc80c0ce5065c13bec99c70cc8e8f99e4fbce5d516103303807f9e57bde8"
+        "contentHash": "0ead65e5060e570f9cd4781dd8607e282d83d3ebfb526945c51fc4b3cf973775"
       },
       "female": {
         "stillUrl": "/poses/low-lunge/female/wrong-lower-back-slightly-arched.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__lower-back-slightly-arched-female.bin",
-        "contentHash": "c960f9b1202aacf200950880c48d859e28f04207ed8f9be082dde36007909823"
+        "contentHash": "7b1a8a17b349f2f831362b11aae4d2eac5b4385f91b6edbec685ddb354f688d9"
       }
     },
     "low-lunge__no-knee-padding": {
@@ -401,13 +401,13 @@
         "stillUrl": "/poses/low-lunge/male/wrong-no-knee-padding.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__no-knee-padding-male.bin",
-        "contentHash": "75f226b256884d96aebe8a984c647b1afe3d6f81419fadf60ea50d964c10a1a8"
+        "contentHash": "f9836b52b79fe63cf9129f594125e283b3b8d47b155838c226e87b48cc5b4129"
       },
       "female": {
         "stillUrl": "/poses/low-lunge/female/wrong-no-knee-padding.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge__wrong__no-knee-padding-female.bin",
-        "contentHash": "2588294eddb143aa6920318a2fb9b09a05517e7e3ab33965fc89f870dfcf66ee"
+        "contentHash": "d66d00d3fd2d7d1ed6632dbab1157da9b78d4c5d323833ddbf268957027288c3"
       }
     },
     "half-forward-fold__upper-back-rounded": {
@@ -3543,7 +3543,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge-male.bin",
-        "contentHash": "ca12fedc201296b6605b4863a161092f704db355b32d2dc319a26830d3075947",
+        "contentHash": "7e0e5bc5041d598f7876aa7357cc5c9ffbb121ff18347a63d1a2a3b8af44db0c",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3555,18 +3555,18 @@
           },
           "exit": {
             "startFrame": 541,
-            "endFrame": 720
+            "endFrame": 735
           }
         },
         "props": [
           "blanket",
           "block"
         ],
-        "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them.",
+        "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip.",
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/low-lunge__left-male.bin",
-          "contentHash": "1983e89243278c5a7256ed96b29aea57b553f076dfb20aafe7f17568aee9f4e5",
+          "contentHash": "3f7b1c776036277d06623052740200a2c54d2b3c383410b9369038ac2510b3b5",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3578,14 +3578,14 @@
             },
             "exit": {
               "startFrame": 541,
-              "endFrame": 720
+              "endFrame": 735
             }
           },
           "props": [
             "blanket",
             "block"
           ],
-          "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them."
+          "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip."
         },
         "modifications": [
           {
@@ -3593,7 +3593,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/low-lunge__modified-male.bin",
-            "contentHash": "5ee5514f969af93cd0ab0c72ce4072c0efc1c06c35e1fc51e90d290e7b87ab19",
+            "contentHash": "ef5f311d11d1c375d4f74ef2a6b158c3fa6b3ee9680470ad3222713d5761e9ac",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3605,7 +3605,7 @@
               },
               "exit": {
                 "startFrame": 541,
-                "endFrame": 720
+                "endFrame": 735
               }
             },
             "props": [
@@ -3613,7 +3613,7 @@
               "block",
               "chair"
             ],
-            "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them. Use a stable chair without wheels, and put it where it cannot slide."
+            "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip. Use a stable chair without wheels, and put it where it cannot slide."
           }
         ]
       },
@@ -3629,7 +3629,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/low-lunge-female.bin",
-        "contentHash": "1d4ef8f4e4aae555132941b749f7d687f8d4e6e31b81f53767c71be632dd911d",
+        "contentHash": "dcba5a38fada6a8a857959300bdae3f114b0078fe53e48e813af2d55ad6d9c4a",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3641,18 +3641,18 @@
           },
           "exit": {
             "startFrame": 541,
-            "endFrame": 720
+            "endFrame": 735
           }
         },
         "props": [
           "blanket",
           "block"
         ],
-        "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them.",
+        "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip.",
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/low-lunge__left-female.bin",
-          "contentHash": "83bcafbafa9680546f3aad97a471282a5f17895f91f8db2a9f3ee3d96763109e",
+          "contentHash": "bb364a47ef1bdc82790be8974ca66818fac2d20fe24befcaafe4614fd0cf4181",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3664,14 +3664,14 @@
             },
             "exit": {
               "startFrame": 541,
-              "endFrame": 720
+              "endFrame": 735
             }
           },
           "props": [
             "blanket",
             "block"
           ],
-          "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them."
+          "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip."
         },
         "modifications": [
           {
@@ -3679,7 +3679,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/low-lunge__modified-female.bin",
-            "contentHash": "abb9aebaf900dfd47bb463779e6c17af5ea8d963b31d8c484a5e50dc5e427a36",
+            "contentHash": "b87641eec6c7d3d9e5f43cd189a699487af03e064dbd0fb60b96fc3526e4a214",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3691,7 +3691,7 @@
               },
               "exit": {
                 "startFrame": 541,
-                "endFrame": 720
+                "endFrame": 735
               }
             },
             "props": [
@@ -3699,7 +3699,7 @@
               "block",
               "chair"
             ],
-            "note": "Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them. Use a stable chair without wheels, and put it where it cannot slide."
+            "note": "Stand two stable blocks upright, at their highest, each with its middle about 5 cm outside your shoulder, so that your front foot and knee have room between them. Turn their long sides forward, and press straight down, so that they do not tip. Use a stable chair without wheels, and put it where it cannot slide."
           }
         ]
       }
