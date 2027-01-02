@@ -754,6 +754,26 @@ def staff_pose(f):
     return {'': sit(167), '__modified': sit(150, roll=True), '__wrong__lower-back-rounded': sit(167, lambda key: key.but(lean=-15, bend=key.bend + slump, nod=-12), span=(.58, .68)),
             '__wrong__shoulders-shrugged': sit(167, lambda key: key.but(shoulders=both(lambda sd: (0, .026, 0))))}
 
+@pose('seated-forward-fold', modification=0, rig='palm-hold-spine-hips')
+def seated_forward_fold(f):
+    """The figure sits on a folded blanket with soft knees and a strap around both feet, and tips forward from the hips. The hands hold the ends of the strap, which hang in a curve all the time, and the fists go forward less than the chest."""
+    male = f.arm > .50
+    def held(key, x, y, z, tw=88):
+        """Both fists with the wrists at these places, in metres."""
+        at = lambda axis: lambda w: 100 * w['wristR'][axis]
+        return fit(f, lambda out, ahead, eb: key.but(hands=both(lambda sd: Free((out, -1, ahead), (.2, 0, -1), eb, tw))), (.15, .6, 60), {at(0): 100 * x, at(1): 100 * y, at(2): 100 * z})
+    def fold(knee, high, trunk, start, end, loose, wrong=lambda key: key, pulled=None, **more):
+        base = legs_out(f, Key(feet=None, hands=SIDE, hips=(0, .2, 0), sit=high, bend=3, nod=-3, breath=(-.8, .6)), knee, up=78)
+        sit = held(base.but(lean=-3, bend=8, nod=-2), *start); tall = held(base, *start)
+        low = fit(f, lambda lean: base.but(lean=lean, bend=6, nod=-2), (30,), dict(trunk=trunk)); low = held(wrong(low), *(pulled or end))
+        return Clip([Moment(2, sit), Moment(3, tall), Moment(4, low)], 8, [Moment(4, sit)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')],
+                    props=[('blanket', props.blanket(0, -.03, .38, .36, 0, high)), ('strap', [])], strap=loose, soft_hips=True, camera=(75, 12), **more)
+    start, end, pulled = ((.205, .36, .41), (.205, .345, .53), (.215, .345, .49)) if male else ((.19, .35, .37), (.19, .33, .49), (.20, .335, .45)); loose = (.525, .27, .13) if male else (.51, .26, .12)
+    back = lambda place: (place[0], place[1] + .03, place[2] - .04)      # the feet are closer and the thighs higher when the knees bend more
+    return {'': fold(155, BLANKET, 55, start, end, loose), '__modified': fold(135, .10, 60, back(start), back(end), (loose[0] - .02, *loose[1:])),
+            '__wrong__pulling-on-the-strap': fold(155, BLANKET, 53, start, end, (*loose, True), pulled=pulled),
+            '__wrong__back-rounded-forward': fold(155, BLANKET, 55, start, end, loose, lambda key: key.but(lean=key.lean - 4, bend=key.bend + 14, nod=key.nod + 6), upper=True)}
+
 def on_knees(f, key, down):
     """The palms lie on top of the thighs of crossed legs, `down` metres from the hip joints, with the fingers to the knees. The skin gives way by 3 mm."""
     _, w = solve(f, key, key); hands = {}; Y = np.array([0, 1., 0])

@@ -646,8 +646,44 @@
         "reviewHash": "2ab24e0b28d0edf58a9c4d2b082d11a390b33e5a8965c13035c55f420edcf429"
       }
     },
-    "seated-forward-fold__pulling-on-the-strap": { "region": "arms" },
-    "seated-forward-fold__back-rounded-forward": { "region": "back" },
+    "seated-forward-fold__pulling-on-the-strap": {
+      "region": "arms",
+      "male": {
+        "stillUrl": "/poses/seated-forward-fold/male/wrong-pulling-on-the-strap.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__pulling-on-the-strap-male.bin",
+        "contentHash": "04dfe62fcbecc7172ba5cc59f498c8e43c52b12db9f64e5a17991156c450904a",
+        "reviewedBy": "Claude",
+        "reviewHash": "1973741b5c8da4c5f256213f8b613f71d32ce6fe1f32c5a895237896c416b8d6"
+      },
+      "female": {
+        "stillUrl": "/poses/seated-forward-fold/female/wrong-pulling-on-the-strap.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__pulling-on-the-strap-female.bin",
+        "contentHash": "20315aee65006cd8ddecf5a5c19eb793ed837b9e3e9a8ad88756b11d3439ffb9",
+        "reviewedBy": "Claude",
+        "reviewHash": "80f6faf386c5e3ea972918aa570302856e876e73eaf9751f167ec43528d9e2a3"
+      }
+    },
+    "seated-forward-fold__back-rounded-forward": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/seated-forward-fold/male/wrong-back-rounded-forward.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__back-rounded-forward-male.bin",
+        "contentHash": "3210531145de78d6e36a94bf63dceddbe08273d63b831cf56dfe8631e2ca47c8",
+        "reviewedBy": "Claude",
+        "reviewHash": "b22b653585b3269ca4c37887fe2bc03bd9e7cb9f2062d6cb48f2c044f6ef44ae"
+      },
+      "female": {
+        "stillUrl": "/poses/seated-forward-fold/female/wrong-back-rounded-forward.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold__wrong__back-rounded-forward-female.bin",
+        "contentHash": "596d85ee4e27fd51870125ff0602503261e52a2600702c50fcdf4b73bef90a56",
+        "reviewedBy": "Claude",
+        "reviewHash": "a82995c449d57ddd5fc69214c21d79fcd1a8a83a0e4af2f29c36d3d058fcee33"
+      }
+    },
     "bound-angle__feet-pulled-closer": {
       "region": "knees",
       "male": {
@@ -4694,6 +4730,138 @@
         "reviewedBy": "Claude",
         "reviewHash": "9ae356e5238e755fa780cc468237664a471a8c348b644305b3085af24cf8867a",
         "stillsReviewHash": "68b35e027e986e317fb800c3c0079ad6be1ba28cc25a7e6a93a66842c49e6eec"
+      }
+    },
+    "seated-forward-fold": {
+      "male": {
+        "posterUrl": "/poses/seated-forward-fold/male/poster.webp",
+        "thumbnailUrl": "/poses/seated-forward-fold/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/seated-forward-fold/male/keyframe-1.webp",
+          "/poses/seated-forward-fold/male/keyframe-2.webp",
+          "/poses/seated-forward-fold/male/keyframe-3.webp",
+          "/poses/seated-forward-fold/male/keyframe-4.webp",
+          "/poses/seated-forward-fold/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold-male.bin",
+        "contentHash": "30054fcf7214f07321c19427ff084103487cf2c815585a85d5ca7353f0d15011",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "strap"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/seated-forward-fold/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/seated-forward-fold__modified-male.bin",
+            "contentHash": "fa7207c4feb30a82f3b958084704013959b96523677c03b4a65ab2d2fc475be8",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "strap"
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "531b3082988ac3bdade8e4c738210db7078ef79675aa5e72288a38144afeb364"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "cb362fc718b2101decc313dd899cd484af99dcbd67344e087282ea4af21af26b",
+        "stillsReviewHash": "1c0b5404a116fd493467d76dfb1613c1f7b0414d5710bf6cfa1ecc38fe0ec5ff"
+      },
+      "female": {
+        "posterUrl": "/poses/seated-forward-fold/female/poster.webp",
+        "thumbnailUrl": "/poses/seated-forward-fold/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/seated-forward-fold/female/keyframe-1.webp",
+          "/poses/seated-forward-fold/female/keyframe-2.webp",
+          "/poses/seated-forward-fold/female/keyframe-3.webp",
+          "/poses/seated-forward-fold/female/keyframe-4.webp",
+          "/poses/seated-forward-fold/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/seated-forward-fold-female.bin",
+        "contentHash": "9674c3b00f9e8c0b662f7062ba32722a19ef6b500a04b8f40f8907fab3c5e347",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "strap"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/seated-forward-fold/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/seated-forward-fold__modified-female.bin",
+            "contentHash": "02ab3b7396680538a47cf3b9080d405b3d6ede1caaddab2e3a90f4b00b1b095c",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "strap"
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "b6c56c328dd30a74d8046460d0d0879836d00aeb91ba79cd03f6c98265c32335"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "cbf488a0088f99ba6d928807ea349e417e4fc0ef587f9b0b5f055f5cd9451c58",
+        "stillsReviewHash": "cb9eac0bfb992f4f61d6adcafe30ebc18855bd73af387dd03e356f65c523be9d"
       }
     }
   }

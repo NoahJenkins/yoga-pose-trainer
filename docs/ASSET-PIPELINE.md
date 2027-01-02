@@ -31,6 +31,8 @@ python3 -m venv .venv
 | `tools/talktofit/yoga/engine.py` | Key poses, contacts, and the movement between them |
 | `tools/talktofit/yoga/spine.py` | Makes the bodies whose spine curves. Run it only to change them |
 | `tools/talktofit/yoga/hips.py` | Makes the bodies whose thighs turn outward gradually. Run it only to change them, and after `spine.py` |
+| `tools/talktofit/yoga/grasp.py` | Makes the bodies whose hands are closed around a strap. Run it only to change them, and after changes of `spine.py` or `hips.py` |
+| `tools/talktofit/yoga/strap.py` | A strap around both feet with an end in each hand, which moves with the hands |
 | `tools/talktofit/yoga/props.py` | Block, strap, bolster, blanket, chair, wall, and a firm head support of two stacked blocks |
 | `tools/talktofit/yoga/poses.py` | **The poses.** The only file to change for a new pose |
 | `tools/talktofit/yoga/build.py` | Reads Wanda's lists, writes the TTF1 files and their records. It replaces upstream's `build.py`, which needs the gym equipment |
@@ -146,7 +148,13 @@ It is a file of its own, so the approved clips on the other bodies stay as they 
 pelvis, and the skin turns more and more toward the knee. Without them the buttock turns along and floats above the seat. Use it for crossed legs and
 every other pose with the knees out to the sides. `hips.py` makes it from `palm-bend-spine`, and the skin at rest is the same.
 
-Props are plain boxes and cylinders in matte gray that stand still. Name them in `Clip.props`, because the page lists them.
+`palm-hold-spine-hips` has hands that are closed loosely around a strap, and the spine and the thighs of `palm-bend-spine-hips`. Its wrist stays straight, so
+no hand can rest on the floor. `grasp.py` makes it from `palm`.
+
+A strap is the only prop that moves. `Clip.strap` gives its length, and `strap.py` makes a chain of flat boxes from one fist around both soles to the other one,
+for every stored pose. A slack piece hangs in a curve and keeps its length, so it shows how hard the hands pull. Name `('strap', [])` in `Clip.props` too.
+
+The other props are plain boxes and cylinders in matte gray that stand still. Name them in `Clip.props`, because the page lists them.
 A chair is one prop: its back counts as used when its seat is. The check refuses a body that rests on something invisible, a prop that hangs in the air, one that the pose does not use, and a stack
 that can tip: a prop that sticks out over what it stands on, or a block on more than 4 cm of blankets. A head support that must be higher
 than one block is `props.head_stack()`: a block on its medium side, on a block on its low, wide side, on one thin folded blanket.
@@ -166,6 +174,8 @@ than one block is `props.head_stack()`: a block on its medium side, on a block o
   speed, and parts of the body in each other (12 mm, also the thigh and calf of one leg); and at the seams, jumps. An arm, hand,
   trunk, or head must stay out of every prop that it does not rest on. A point is in
   another part only if the skin of the body goes around it twice, because the nearest skin alone misleads beside a joint;
+- for a strap, in every frame and while the page changes to a wrong form: it goes through both hands and around both soles, stays in one piece and as long as it is, and stays out of the
+  body (4 mm) and the floor;
 - that a wrong form is visible but mild, and that the hands and feet that rest during the hold have the same place as in the
   correct form, because the page blends from one to the other, except where that place is the mistake (`MISPLACED`); and that a left side mirrors the right side;
 - the size budgets of the clips and of every picture;

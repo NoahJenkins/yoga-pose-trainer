@@ -10,6 +10,7 @@ The license does not cover the TalktoFit name and logo, so do not use them as br
 | `public/data/rigs/body-{palm,palm-bend}-{male,female}.*` | `data/rigs/`, unchanged |
 | `public/data/rigs/body-palm-bend-spine-{male,female}.*` | not upstream: `palm-bend` with three more joints in the spine, made by [spine.py](../../../tools/talktofit/yoga/spine.py) |
 | `public/data/rigs/body-palm-bend-spine-hips-{male,female}.*` | not upstream: the body above with two more joints in each thigh, made by [hips.py](../../../tools/talktofit/yoga/hips.py) |
+| `public/data/rigs/body-palm-hold-spine-hips-{male,female}.*` | not upstream: `palm` with hands that are closed around a strap, and with the joints of the two bodies above, made by [grasp.py](../../../tools/talktofit/yoga/grasp.py), which bends the fingers with functions from upstream's `motions/rest.py` |
 | `public/data/skins/{male,female}.jpg` | `data/skins/`, unchanged |
 | `LICENSE` | unchanged |
 | `PROVENANCE.md`, `FORMAT.md` | `PROVENANCE.md` and `docs/FORMAT.md`; our additions are at the end of `FORMAT.md` |

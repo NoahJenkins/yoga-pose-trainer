@@ -438,6 +438,7 @@ class Clip:
     arms_swing: bool | float = False  # in a wrong form, the player swings the arms from where they are in the correct form. A number is how many degrees they go out to the sides on the way, around a leg
     bare: int = 0  # a wrong form without this many of the first prop parts of the correct form, which get flatter until they are gone
     soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
+    strap: tuple | None = None  # of a strap around both feet with an end in each hand, in metres: the length of the slack piece between a hand and a foot, the length of the end that hangs over a fist, how high the band is on the soles, and whether the hands pull it tight. See strap.py
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
 
