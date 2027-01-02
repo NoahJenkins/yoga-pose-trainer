@@ -131,6 +131,16 @@ Signed off by Claude on January 2, 2027, at commit e2ec9af: new arms for the mod
 - to let `SIDEWAYS` in the builder see hands that rest on the body too: the hand on the hip bends 28–29° to the thumb;
 - to repair the jagged skin in the armpit of the mesh, mainly the female one.
 
+Signed off by Claude on January 2, 2027: Low Lunge, all forms, pictures, and the note on both bodies, at commit 9bfd034. For its next change the reviewer asks
+
+- to give the female figure more room in the step: her forearm presses up to 11 mm into her own shin for a moment, and the foot passes the block at 14 mm, or 7 mm in "No knee padding". Blocks 1–2 cm farther apart and a slightly higher foot would do both;
+- to keep the elbows on the blocks at 170° or less, which reach 174° in the step;
+- to smooth a few points of the skin at the groin of the male figure, which jump by up to 25 mm in one frame in "No knee padding";
+- to let the check of the forearms test every point, and `tips()` in the builder every frame: the push is 0.9 cm inside the base at one frame of "No knee padding";
+- to say "with the long sides running front to back" in the note;
+- to split the breath on the way out, which is one exhale of 6.5 s;
+- to make the mark of the arched back larger in the three-quarter view.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -279,6 +289,18 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In Supine Spinal Twist and Corpse Pose the palms looked up while the elbows pointed outward, so the forearms were turned 13–55° past the palm up. The elbows point to the mat now, and the forearms are at -5° to 6°. The builder stops below -10°.
    These elbows stay below 164°. Straighter, the skin of the forearm snaps by 9 mm, which the first version of the twist did at one frame.
    In the wrong form of the twist the chest turns by 1.9° (male) and 2.8° (female), and the shoulder blade does the rest.
+
+27. **Low Lunge:** the first lunge with one knee down. From hands and knees the right foot steps between the hands, and then the trunk comes up with the hands on the hips. The left knee, its shin, and the top of its foot stay down in every frame, on a folded blanket of 4 cm.
+   Wanda's text has the front knee at 100–110° and also above its ankle. Both are not possible here: with the other knee on the mat the hips are about as high as the front knee, which makes 87° (male) or 85° (female) with the knee above the ankle. Her cue and her caution name the ankle, so that one counts. For 100° the knee would be about 10 cm behind the ankle.
+   The hands rest on two high blocks on the way in and out, which Wanda's text names only in her first modification. With flat hands on the floor the thigh goes 5–9 cm into the chest. The first draft had the hands on their fingertips instead, and the reviewer refused it: the front leg went 3–4 cm through the upper arm, and each hand stood on one finger. On the blocks the chest is higher, the hands stay flat, and the front knee goes straight to its place above the ankle. The hands are just outside the shoulders, so that the knee has room between the arms. A note next to the clip says how to set up the blocks.
+   The reviewer refused the second draft too. The ankle of the stepping foot bent up to 90° toward the shin, the blocks could tip to the outside, and in "Lower back slightly arched" the fingertips of the male figure went 14 mm into the thigh. Now the foot trails behind the shin until the shin is almost upright, and the ankle bends at most 27°. The hands are closer together, and the blocks stand a little to the outside and forward with their long sides forward, so that the push of each hand stays about 1 cm or more inside the base. The hands rest 2 cm higher on the hips.
+   The reviewer refused the third draft as well. The foot that trailed went high over the blanket, and the knee folded to 152–158° in the air. The note put the blocks too far out, and in "No knee padding" the upper arm of the male figure went 14 mm into the thigh. Now the blanket is 36 cm wide instead of 50, and the foot swings 17 cm to the outside, past the blanket and back between the blocks, while the hip on that side lifts about 2 cm. The knee bends at most 137°, and 139° in "No knee padding", where the hips are 4 cm lower and the foot swings 23 cm. The weight shifts about 3 cm to the side of the kneeling leg, as it does in a real step.
+   The check did not compare the upper arms and the hands with the legs, and the build did not look at ankles, at knees in the air, and at blocks that tip. They do now, and for arms and legs the check tests every point. Two approved poses bend an ankle more than the new limit of 40°, while the foot rolls over its toes: Downward-Facing Dog (71°) and Warrior II (51°). They keep their sign-off, and a later version should bend less. The sheets of this pose also show the middle of both steps.
+   The hands go to the hips in a bow to the outside, past the front leg. The way out takes 6.5 s instead of her 5 s, so that the trunk comes down and the foot steps back calmly.
+   The modification is Wanda's first one, with its second choice: one hand on a stable chair and the other on the hip. To stay low with both hands on the blocks would show the learner a round back in the hold. The chair stands ready beside the back leg, where the foot that steps does not pass, and the hand goes there from its block while the trunk comes up. In the earlier drafts it stood beside the front leg.
+   In "Front knee too far forward" the hips go forward until the knee is 3.5 cm past the ankle, with the heel down. In "Lower back slightly arched" the lower ribs come 2–3 cm forward.
+   In "No knee padding" the blanket gets flatter until it is gone. Wanda's text says "without changing the body position", but then the knee would hang 4 cm above the floor. So the knee and the hips come down with it, and the top of the back foot lies about 1 cm farther along. The front foot stays.
+   The check looked at whether a hand slides only when the hand already rested at the end of a short time. It now also wants it to rest at the start, so that a hand that comes down is not taken for one that slides.
 
 ## For developers
 

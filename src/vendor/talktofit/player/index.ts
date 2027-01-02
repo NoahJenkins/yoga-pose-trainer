@@ -54,6 +54,8 @@ interface Loaded {
   body: THREE.BufferGeometry
   props: [joint: number | null, object: THREE.Object3D][]
   parts: THREE.Mesh[]
+  /** yoga: the parts that a wrong form can leave out, their places in `parts` of the file, their two ends, and how much of the height is drawn. */
+  still: { mesh: THREE.Mesh; part: number; ends: number[]; height: number }[]
   rigid: THREE.Mesh[]
 }
 
@@ -206,11 +208,15 @@ export class ExercisePlayer {
       group.add(...props.map(([, object]) => object))
     }
     const parts: THREE.Mesh[] = []
-    for (const part of clip.header.parts ?? []) {
+    const still: Loaded['still'] = []
+    for (const [i, part] of (clip.header.parts ?? []).entries()) {
       const mesh = primitive(part)
       group.add(mesh)
       if (part.length === 4) parts.push(mesh)
-      else stretch(mesh, part, 4)
+      else {
+        stretch(mesh, part, 4)
+        still.push({ mesh, part: i, ends: part.slice(4) as number[], height: 1 })
+      }
     }
     machine.forEach((asset, i) => {
       const mesh = equipment(asset)
@@ -221,7 +227,7 @@ export class ExercisePlayer {
     if (clip.header.water) group.add(surface(clip.header.water))
     if (clip.header.shadows && !clip.header.water) group.add(floor(clip.header.shadows))
     this.scene.add(group)
-    this.loaded = { skin, group, body, props, parts, rigid: turning }
+    this.loaded = { skin, group, body, props, parts, still, rigid: turning }
 
     this.clock = this.segments[from][0]
     this.last = 0
@@ -442,7 +448,7 @@ export class ExercisePlayer {
 
   private draw() {
     if (!this.loaded) return
-    const { skin, body, props, parts, rigid } = this.loaded
+    const { skin, body, props, parts, still, rigid } = this.loaded
     skin.pose(this.frame, this.weights)
     const position = body.getAttribute('position').array as Float32Array
     const normal = body.getAttribute('normal').array as Float32Array
@@ -460,6 +466,13 @@ export class ExercisePlayer {
       else skin.hold(joint, object.position, object.quaternion)
     }
     parts.forEach((part, i) => stretch(part, skin.ends, 6 * i))
+    for (const prop of still) {
+      const height = skin.standing(prop.part, this.weights)
+      if (height === prop.height) continue
+      prop.height = height
+      const [x, y, z, x2, y2, z2] = prop.ends as [number, number, number, number, number, number]
+      stretch(prop.mesh, [x, y, z, x + (x2 - x) * height, y + (y2 - y) * height, z + (z2 - z) * height], 0)
+    }
     rigid.forEach((part, i) => place(part, skin.places, 7 * i))
     // yoga: the form that is shown, or "changing", so that a picture can wait for it.
     this.canvas.dataset.form = this.change ? 'changing' : Object.keys(this.weights)[0]

@@ -36,6 +36,8 @@ class Flat:
     y: float = 0  # height of the surface, in metres
     tips: bool = False  # the heel lifts while the tips of the toes stay where they are, not the ball
     pivots: bool = False  # the foot turns without a step, and stays on the ground
+    level: float = 1  # the share of a step from a kneeling leg after which the foot is level, and it comes up soon, over the edge of a blanket. Until the shin is almost upright, the foot trails behind it. The way back to the knee is the same
+    around: float = 0  # metres that the foot swings to the outside in such a step, past the blanket, so that the knee folds less. It is back before the foot comes to a block in front
 
 @dataclass(frozen=True)
 class Kneel:
@@ -109,7 +111,7 @@ class Free:
 @dataclass(frozen=True)
 class Palm:
     """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle.
-    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands. So does a hand that comes from a thigh of a figure on its back or goes there, past the hip.
+    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands. So does a hand that comes from a thigh of a figure on its back or goes there, past the hip, and one that goes from a prop to the hip or to a higher prop without `clear`, in a bow past a front leg.
     A hand that comes from the air or goes there is `clear` metres up before it moves along the ground or turns."""
     x: float
     z: float
@@ -142,7 +144,7 @@ class OnBody:
     part: str = 'chest'
     over: float = 0  # metres that a hand comes up in the middle of its way along a thigh, which is thickest there
     round: bool = False  # the hand stays on top of a thigh that turns below it, and comes up by `over` from it, most near the key with the larger `over`
-    come: float = 0  # of a figure on its back: a hand from the floor comes straight down onto this place, and starts to do so about half of these metres away
+    come: float = 0  # of a figure on its back, or of a hand in a bow: a hand from the floor comes straight down onto this place, and starts to do so about half of these metres away
 
 
 @dataclass(frozen=True)
@@ -420,6 +422,7 @@ class Clip:
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
     arms_swing: bool | float = False  # in a wrong form, the player swings the arms from where they are in the correct form. A number is how many degrees they go out to the sides on the way, around a leg
+    bare: int = 0  # a wrong form without this many of the first prop parts of the correct form, which get flatter until they are gone
     soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
@@ -515,6 +518,8 @@ def trunk(p):
 
 PRESS = .004      # how far the skin of the seat gives way
 SOFT = .998      # how long a limb may get, as a share of its full length: about 173 degrees
+TRAIL = 28      # how many degrees an ankle bends at most while its foot trails behind the shin in a step from the knee. A real one reaches 20 to 30
+HIKE = 8      # how many degrees the pelvis tips in such a step, to lift the hip above the foot
 
 def pose(f, a, b, t=1., full=0., when={}, lift=.07):
     """The pose `t` of the way from key a to key b. Knees that kneel, and a head that rests on a prop, find it.
@@ -529,8 +534,8 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
             d = wrist - shoulder; far = np.linalg.norm(d) - SOFT * f.arm
             if far <= 0: continue
             off = max(off, far); move = unit(d) * far * .5
-            # The thighs hold the hips of a figure that kneels, so its chest comes down instead.
-            if all(isinstance(q.feet[k], Kneel) for q in (a, b) for k in 'LR'): lean += math.degrees(-move[1] / (.5 * f.S)); move[1] = 0
+            # A thigh holds the hips of a figure that kneels, so its chest comes down instead.
+            if any(isinstance(a.feet[k], Kneel) and isinstance(b.feet[k], Kneel) for k in 'LR'): lean += math.degrees(-move[1] / (.5 * f.S)); move[1] = 0
             pull = pull + move
         lows = [f.shins[k](M)[:, 1].min() - b.feet[k].y + lerp(a.feet[k].press, b.feet[k].press, float(ease(t))) for k in 'LR' if isinstance(a.feet[k], Kneel) and isinstance(b.feet[k], Kneel)]
         if lows: off = max(off, abs(np.mean(lows))); f.knee_y -= np.mean(lows)      # the same for both, because one pair of hips has to fit them
@@ -553,7 +558,12 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
     def own(limb):
         from_, to = when.get(limb, (0, 1)); return float(ease((t - from_) / (to - from_)))
     p = b.but(**{n: lerp(getattr(a, n), getattr(b, n), x) for n in ANGLES}); p = p.but(lean=p.lean + lean, bend=p.bend + air[0] + rest[0], nod=p.nod + air[1] + rest[1]) if b.back is None else p.but(lean=p.lean + rest[0], bend=p.bend + air[0], nod=p.nod + rest[1])
-    P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees = {}
+    swings = {}      # a foot that steps from the knee, or back: metres to the outside
+    for sd, k in SIDES:
+        if a.feet[k] != b.feet[k] and min(getattr(q.feet[k], 'level', 1) for q in (a, b)) < 1:
+            x_ = own('foot' + k); gone = x_ if isinstance(a.feet[k], Kneel) else 1 - x_; out = sd * HIKE * math.sin(math.pi * gone); p = p.but(pside=p.pside + out, side=p.side - out)
+            swings[k] = sd * max(getattr(q.feet[k], 'around', 0) for q in (a, b)) * math.sin(math.pi * gone ** .65) ** 2
+    P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees, trailing = {}, {}
     for sd, k in sorted(SIDES, key=lambda side: any(isinstance(q.feet[side[1]], OnLeg) for q in (a, b))):      # the leg that stands first
         A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
         if isinstance(A, OnLeg) or isinstance(B, OnLeg):
@@ -588,10 +598,14 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
-        task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'turn', 'heel', 'y')}); ankle, F = f.plant(task, k)
+        task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'turn', 'heel', 'y')})
+        if A.level < 1 or B.level < 1: back = x_ if A.heel > B.heel else 1 - x_; task = replace(task, heel=lerp(*sorted((A.heel, B.heel), reverse=True), float(ease(min(1, back / min(A.level, B.level))))))
+        if k in swings: task = replace(task, x=task.x + swings[k])
+        ankle, F = f.plant(task, k); trails = min(A.level, B.level) < 1
         if moves and 0 < x_ < 1 and not (A.pivots or B.pivots):
-            ankle = ankle + V(0, lift * S * math.sin(math.pi * x_) ** 1.2, 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
+            up = lift * S * math.sin(math.pi * x_) ** (.5 if trails else 1.2); ankle = ankle + V(0, up, 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
             ankle = ankle - d * max(0, 1 - SOFT * (f.thigh + f.shin) / np.linalg.norm(d))      # no straight knee on the way
+            if trails: trailing[k] = task, up, 4 + 12 * math.sin(math.pi * x_)      # degrees over which the foot starts to trail, so that it does so smoothly
         else:
             on['ball' + k] = task.y
             if abs(task.heel) < .5: on['heel' + k] = task.y
@@ -604,6 +618,12 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         # The hips are as high as the thighs hold them.
         for _ in range(4):
             h = P @ (f.p['hip' + k] - f.p['hips']); d = hips + h - knees[k]; hips = hips + V(0, math.sqrt(max(1e-4, f.thigh ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1], 0)
+    for k, (task, up, soft) in trailing.items():
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); pole = unit(feet[k][2] - V(1.2 * swings[k], 0, 0)); heel = task.heel      # the knee goes less far to the outside than the foot
+        for _ in range(40):
+            ankle, F = f.plant(replace(task, heel=heel), k); ankle = ankle + V(0, up, 0); shin = yaw(task.turn).T @ (fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0] - ankle)
+            bent = math.degrees(math.atan2(shin[2], shin[1])) - TRAIL; heel += .5 * (soft * np.logaddexp(task.heel / soft, bent / soft) - heel)
+        feet[k] = ankle, F, pole
     for sd, k in SIDES:
         if k in knees:
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; line = unit(ankle - hip); out = knees[k] - hip
@@ -660,12 +680,14 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         slides = type(a.hands[k]) is type(b.hands[k]) is Palm and a.hands[k] != b.hands[k]
         up, out = (h * S * math.sin(math.pi * x_) for h in ((.03, max(a.hands[k].around, b.hands[k].around)) if slides else (0, 0)))
         if slides and b.hands[k].up: up = .10 * S * math.sin(math.pi * x_) ** .6      # a hand on its back comes off the floor before it moves far
-        way = x_; palm = a.hands[k] if isinstance(a.hands[k], Palm) else b.hands[k]
+        way = x_; turned = None; palm = a.hands[k] if isinstance(a.hands[k], Palm) else b.hands[k]
         if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
             off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
             if b.back is not None: out = palm.around * S * math.sin(math.pi * way)
+        bow = isinstance(palm, Palm) and palm.around and not palm.clear and b.back is None and a.hands[k] != b.hands[k] and (not slides or a.hands[k].y != b.hands[k].y)
+        if bow: out, up, turned = palm.around * S * math.sin(math.pi * x_), (.6 if slides else .4) * S * x_ * (1 - x_), None if slides else x_ ** 2 if palm is a.hands[k] else 1 - (1 - x_) ** 2      # so that the hand comes down from above and hardly turns there
         at = lerp(g0, g1, way) + V(sd * out, up, 0)
-        if b.back is not None and isinstance(palm, Palm) and (body := next((q for q in (a.hands[k], b.hands[k]) if isinstance(q, OnBody) and q.come), None)): near = way if body is b.hands[k] else 1 - way; at = at + off_skin * 3 * near ** 2 * (1 - near)
+        if (b.back is not None or bow) and isinstance(palm, Palm) and (body := next((q for q in (a.hands[k], b.hands[k]) if isinstance(q, OnBody) and q.come), None)): near = way if body is b.hands[k] else 1 - way; at = at + off_skin * 3 * near ** 2 * (1 - near)
         if all(isinstance(q.hands[k], OnBody) and q.hands[k].part == 'thigh' and not q.hands[k].round for q in (a, b)): at = at + thigh(k)[0][:, 2] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_)
         if rolls: at = at + tops(thigh(k)[0])(at - thigh(k)[1])[1] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_) * (1 + math.copysign(1.5, a.hands[k].over - b.hands[k].over) * math.cos(math.pi * x_))
         # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.
@@ -675,7 +697,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         # The palm gives way a little on a prop too. The floor does not need this, because nothing may be 1 mm in a prop that it does not rest on.
         near, goal = (b.hands[k], g1) if x_ > .5 else (a.hands[k], g0)
         if isinstance(near, Palm) and near.y > 0 and np.linalg.norm(at - goal) < .003: on['hand' + k] = near
-        Q = slerp(Q0, Q1, way)
+        Q = slerp(Q0, Q1, way if turned is None else turned)
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
         hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)

@@ -36,6 +36,11 @@ export type Drawn = Record<string, { clip: string; from: string; file: string }>
 /** What draws the pictures, besides the files below src/vendor/talktofit/player/. */
 export const DRAWN_BY = ["src/review/sheet.ts", "src/viewer/stage.ts", "src/tokens.css"];
 
+/** More moments for the sheets of a pose, as shares of a segment: the foot of Low Lunge in the middle of its steps, where a reviewer found a folded ankle. */
+const MOMENTS: Record<string, [label: string, clip: "enter" | "exit", share: number][]> = {
+  "low-lunge": [["Middle of the step", "enter", 0.46], ["Middle of the step back", "exit", 0.64]],
+};
+
 const sha256 = (data: string | Uint8Array) => createHash("sha256").update(data).digest("hex");
 
 export function reviewPictures(poses: Pose[]): { forms: Form[]; pictures: Picture[] } {
@@ -77,6 +82,10 @@ export function reviewPictures(poses: Pose[]): { forms: Form[]; pictures: Pictur
         add(record.stillUrl, "still", of(still), record, wrong ? held : clip.clips!.hold.startFrame, 1024);
         // The first keyframe is the start.
         const keyframes = pose.media.keyframes.map(({ label }, i): [string, number] => [label, keyframeFrame(pose, clip, i)]).slice(1);
+        for (const [label, segment, share] of MOMENTS[pose.id] ?? []) {
+          const range = clip.clips![segment];
+          if (range) keyframes.push([label, range.startFrame + Math.round(share * (range.endFrame - range.startFrame))]);
+        }
         const title = [`${pose.name}, ${body} · ${name}`, text, ...more];
         add(`sheets/${name}.webp`, "sheet", of({ ...base, keyframes }), record, title);
         add(`sheets/${name}-loop.webp`, "loop", of({ ...base, keyframes }), record, title);

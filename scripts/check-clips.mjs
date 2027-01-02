@@ -156,7 +156,9 @@ async function main() {
   await server.close();
   if (problems.length) {
     console.error(`\n${problems.join("\n")}`);
-    process.exit(1);
+    // Not process.exit(), which cuts off a long list that goes through a pipe.
+    process.exitCode = 1;
+    return;
   }
   console.log(`${mine.length}${parts > 1 ? ` of ${all}` : ""} clips passed: ${measured} measured now, ${mine.length - measured} with the same files as in an earlier check`);
 }

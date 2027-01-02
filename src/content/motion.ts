@@ -30,6 +30,8 @@ interface Support {
   slides?: Limb[];
   /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, or that skin moves along with the thighs. Then only its middle shows whether the figure slides. */
   rolls?: true;
+  /** One thigh folds up to the trunk while the other kneels, so the skin of the buttock has only the front of a thigh near it, 11 cm away. The hands leave the floor on the way in, also when one holds a prop later. */
+  lunges?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
   /** How close a prop must come during the hold that the body does not touch, such as the wall behind Extended Side Angle. */
@@ -58,6 +60,14 @@ export const REQUIRED: Record<string, Support & {
     modified: { ends: [...pair("heel", "ball"), "handL"], hold: [...pair("heel", "ball"), "handL"], steps: [["heel"], ["ball"]] },
   },
   "warrior-ii": { ends: pair("heel", "ball"), hold: pair("heel", "ball"), steps: [["heel"], ["ball"]] },
+  // The right foot steps forward from its top to its sole.
+  "low-lunge": {
+    ends: pair("knee", "shin", "foot", "hand"),
+    hold: ["kneeR", "shinR", "footR", "heelL", "ballL"],
+    lunges: true,
+    // The hand beside the kneeling leg holds the chair, where the foot that steps does not pass.
+    modified: { ends: pair("knee", "shin", "foot", "hand"), hold: ["kneeR", "shinR", "footR", "heelL", "ballL", "handR"], lunges: true },
+  },
   "chair-pose": {
     ends: pair("heel", "ball"),
     hold: pair("heel", "ball"),
@@ -296,6 +306,24 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", from: 85, to: 92, text: "the torso is upright" },
     { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
     { what: "shoulderTurn", from: -60, to: 80, text: "the shoulder of the hand on the wall is not turned out far" },
+  ],
+  "low-lunge": [
+    // Wanda writes 100–110° with the knee over the ankle. With the other knee on the mat, the hips are about as high as the front knee, which makes that about 90°.
+    { what: "bentKnee", from: 83, to: 110, text: "the front knee is bent to about a right angle" },
+    { what: "kneeAhead", from: -0.02, to: 0.01, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.015, to: 0.015, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "backHip", from: 155, to: 172, text: "the back hip extends gently" },
+  ],
+  "low-lunge__modified": [
+    { what: "bentKnee", from: 83, to: 110, text: "the front knee is bent to about a right angle" },
+    { what: "kneeAhead", from: -0.02, to: 0.01, text: "the front knee is over the ankle" },
+    { what: "kneeIn", from: -0.015, to: 0.015, text: "the front knee points to the middle toes" },
+    { what: "chest", from: 85, to: 92, text: "the torso is upright" },
+    { what: "longElbow", from: 130, to: 168, text: "the elbow of the hand on the chair is soft" },
+  ],
+  "low-lunge__front-knee-too-far-forward": [
+    { what: "kneeAhead", more: true, from: 0.03, to: 0.04, text: "the front knee goes 3–4 cm forward" },
   ],
   "warrior-i__front-knee-forward": [
     { what: "kneeAhead", more: true, from: 0.03, to: 0.04, text: "the front knee is 3–4 cm forward" },
@@ -595,7 +623,7 @@ export const MEASURES: Record<string, Measure[]> = {
  * What a wrong form puts in another place than the correct form, because that is the mistake. MEASURES says where. The foot is rigid, so a heel
  * that lifts rolls it over the tips of the toes, and the ball comes up by about 6 mm.
  */
-const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
+const MISPLACED: Record<string, (Limb | "head" | "back")[]> = { "low-lunge__no-knee-padding": ["foot"], "tree-pose__hip-pushed-sideways": ["foot"], "savasana__tense-shoulders": ["back", "hand"], "supine-twist__opposite-shoulder-lifting": ["back"], "knees-to-chest__hands-on-knees": ["back"], "knees-to-chest__head-lifted": ["head"], "bound-angle__feet-pulled-closer": ["foot", "thigh"], "tabletop__hands-too-far-forward": ["hand"], "chair-pose__weight-toward-toes": ["heel", "ball"], "wide-legged-forward-fold__stance-a-little-too-wide": ["heel", "ball"] };
 
 /** What does not rest in the hold of a wrong form, because that is the mistake. MEASURES says how high it is. */
 const LIFTED: Record<string, (Limb | "head")[]> = { "knees-to-chest__head-lifted": ["head"], "chair-pose__weight-toward-toes": ["heel"] };
@@ -645,6 +673,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   "supine-twist__opposite-shoulder-lifting": [
     { from: 0.02, to: 0.03, text: "the left shoulder lifts by about 2–3 cm", by: (before, now, { shoulder }) => shift(before, now, shoulder.L, 1) },
     { from: -0.005, to: 0.005, text: "the right shoulder stays on the mat", by: (before, now, { shoulder }) => shift(before, now, shoulder.R, 1) },
+  ],
+  "low-lunge__lower-back-slightly-arched": [
+    { from: 0.02, to: 0.03, text: "the lower ribs go 2–3 cm forward", by: (before, now, { chest }) => shift(before, now, chest[0]!, 2) },
   ],
   "warrior-ii__shoulders-shrugged": [
     { from: 0.025, to: 0.035, text: "the shoulders rise by about 3 cm", by: (before, now, { shoulders }) => shift(before, now, shoulders, 1) },
@@ -712,7 +743,7 @@ export const LIMITS = {
   /** How much a wrong form moves the skin: enough to see, and still mild. A trunk that leans 10° moves the head 18 cm. */
   mild: [0.008, 0.19],
   /** How deep the body may go into itself, from TalktoFit's motions/inside.py. */
-  inside: { legs: 0.01, lap: 0.012, arms: 0.012, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
+  inside: { legs: 0.01, lap: 0.012, arms: 0.012, fingers: 0.006, cross: 0.012, knee: 0.012, seat: 0.012, shoulder: 0.012 },
   /** The skin of the groin folds into itself where the thigh meets the pelvis. Claude accepted this much in Downward-Facing Dog. */
   groin: 0.046,
 } as const;
@@ -825,7 +856,15 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
     ribs: some(/^chest$/, 1),
     upperL: some(/^upperL$/, 3),
     upperR: some(/^upperR$/, 3),
+    /** Every firm point of an upper arm and a leg. With every third, the check let 14 mm pass as less than 12. */
+    armL: some(/^upperL$/, 1),
+    armR: some(/^upperR$/, 1),
+    limbL: some(/^(thigh|shin|foot)L$/, 1),
+    limbR: some(/^(thigh|shin|foot)R$/, 1),
+    gripL: some(/^(grip.*|carp)L$/, 3),
+    gripR: some(/^(grip.*|carp)R$/, 3),
     solid: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 4),
+    hips: some(/^(pelvis|thigh[LR])$/, 2),
     /** Every firm point that no arm moves. */
     armless: some(/^(chest|spine\d?|head|pelvis|(thigh|shin|foot)[LR])$/, 1),
   };
@@ -869,13 +908,16 @@ const REACH = 0.16;
 const REACH_ARM = 0.08;
 /** The same for the groin between thighs that turn outward. The middle of the body has no thigh near it there, and its nearest point is the far side of a fold, 7.5-9 cm away. */
 const REACH_GROIN = 0.07;
+/** The same for a limb in another limb: about the radius of a thigh. */
+const REACH_LIMB = 0.09;
 
 /**
  * How deep the points go under a skin: the fifth deepest, so that one stray vertex does not count. The nearest vertex of a
  * skin says "inside" also for points beside a joint, where the skin of a part ends open. So a point deeper than `limit`
  * counts only if two parts of the body really fill its place. With `only`, a point counts if its nearest vertex is one of these.
+ * `straight` is how much the nearest vertex must lie straight outward from the point. Below 0 its direction does not matter, for limbs that cross, and the depth is the distance to it.
  */
-function deep(body: Skin, inner: number[], skin: number[], limit: number, only?: number[], reach = REACH): number {
+function deep(body: Skin, inner: number[], skin: number[], limit: number, only?: number[], reach = REACH, straight = 0.6): number {
   const { points, normals } = body;
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
@@ -925,7 +967,7 @@ function deep(body: Skin, inner: number[], skin: number[], limit: number, only?:
       (points[3 * nearest + 1]! - y) * normals[3 * nearest + 1]! +
       (points[3 * nearest + 2]! - z) * normals[3 * nearest + 2]!;
     const distance = Math.sqrt(least);
-    if (along > 0.6 * distance && distance < reach) depths.push([along, v]);
+    if (along > straight * distance && distance < reach) depths.push([straight < 0 ? distance : along, v]);
   }
   depths.sort((a, b) => b[0] - a[0]);
   let found = 0;
@@ -1075,7 +1117,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   if (wrong) skin.addForm("wrong", wrong);
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
   const { points } = skin;
-  const boxes = (clip.header.parts ?? []).map(boxOf);
+  // A wrong form without some of the props rests on the floor.
+  const boxes = (clip.header.parts ?? []).slice(wrong?.header.bare).map(boxOf);
   /** The worst value of each kind of problem, with its frame. */
   const worst = new Map<string, { value: number; frame: number; limit: number }>();
   const note = (what: string, value: number, limit: number, frame: number) => {
@@ -1105,7 +1148,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   for (const part of new Set([...required.ends, ...required.hold])) {
     const lifted = (LIFTED[wrongId ?? ""] ?? []).some((limb) => part.startsWith(limb));
     const [ends, held] = [required.ends.includes(part), required.hold.includes(part) && !lifted];
-    const always = ends && held && !stepping.has(part);
+    const always = ends && held && !stepping.has(part) && !(required.lunges && part.startsWith("hand"));
     for (let frame = 0; frame <= last; frame++) {
       const needed = always || (ends && (frame === 0 || frame === last)) || (held && frame >= hold.startFrame && frame <= hold.endFrame);
       if (!needed || rests(part, frame)) continue;
@@ -1238,7 +1281,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
         note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
       }
-      if (inHold) used[i] = Math.min(used[i]!, nearest);
+      // The blocks of a lunge carry the hands only on the way in and out.
+      if (inHold || required.lunges) used[i] = Math.min(used[i]!, nearest);
       // The lowest corner of a prop. One that is off the floor must lie on the body.
       const bottom = box.center[1]! - box.axes.reduce((sum, axis, j) => sum + Math.abs(axis[1]!) * box.half[j]!, 0);
       const onOther = boxes.some((other) => standsOn(box, other));
@@ -1256,8 +1300,14 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("a leg goes into the trunk", deep(skin, legs, trunk, inside.lap), inside.lap, frame);
     const { lap = inside.lap, groin = LIMITS.groin } = FOLDED[poseId] ?? {};
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
-    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides ? REACH_GROIN : REACH), groin, frame);
+    note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
+    const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
+    note("an upper arm goes into a leg", Math.max(arm(parts.armL, parts.limbL), arm(parts.armR, parts.limbR), arm(parts.armL, parts.limbR), arm(parts.armR, parts.limbL)), inside.arms, frame);
+    // A hand on the hip of a lunge is close to the front thigh. In other poses the hands rest on the legs.
+    // With the pelvis, because the hand passes the place where the skin of the thigh ends.
+    const hand = (grip: number[], thigh: number[]) => deep(skin, grip, parts.hips, inside.fingers, thigh, REACH_LIMB, -1);
+    if (required.lunges) note("a hand goes into a leg", Math.max(hand(parts.gripL, thighL), hand(parts.gripR, thighR)), inside.fingers, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 
     if (past[0]) note("the body moves too fast, in metres per second", farthest(past[0].points, points) * clip.header.fps, LIMITS.speed, frame);
@@ -1276,7 +1326,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         // The part may roll, so look at the middle of what touches both times.
         const moved = [0, 1, 2].map((axis) => both.reduce((sum, v) => sum + points[3 * v + axis]! - before.points[3 * v + axis]!, 0) / both.length);
         // A hand that comes down or goes up moves up and down too, and that is no slide.
-        if (!rests(name as Part, frame) || name === "back" || (name === "pelvis" && required.rolls)) moved[1] = 0;
+        if (!rests(name as Part, frame) || !rests(name as Part, frame - STEP) || name === "back" || (name === "pelvis" && required.rolls)) moved[1] = 0;
         note(`${name} slides`, Math.hypot(...moved), name.startsWith("knee") ? LIMITS.slideKnee : LIMITS.slide, frame);
       }
     }

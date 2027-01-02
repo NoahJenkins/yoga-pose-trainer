@@ -13,7 +13,7 @@ from functools import cache
 import numpy as np
 from engine import ROOT, Figure, Motion, OnLeg, Palm, angle, angles, belly, hollow, rounding, unit
 import muscles
-import poses
+import poses, props
 from body import around
 from rig import Rig
 
@@ -171,6 +171,7 @@ def contacts(motion):
 # Wanda's other numbers for a pose, which the check compares with MEASURES in src/content/motion.ts.
 NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), 'tabletop': ('elbow', 'knee', 'handsAhead', 'bellyHeight', 'rounded'), 'downward-facing-dog': ('knee', 'hip', 'elbow', 'headToArms', 'round', 'ahead'),
            'warrior-i': ('stance', 'bentKnee', 'straightKnee', 'kneeAhead', 'kneeIn', 'hipsTurned', 'round', 'heelsUp', 'armsUp', 'wrist', 'shoulderTurn'),
+           'low-lunge': ('bentKnee', 'kneeAhead', 'kneeIn', 'straightKnee', 'backHip', 'longElbow'),
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
            'knees-to-chest': ('bentHip', 'bentKnee', 'straightKnee', 'elbow', 'handAround', 'handOff', 'handToKnee', 'face', 'bellyGap', 'bothMove'),
@@ -260,7 +261,7 @@ def measured(motion, id):
         return [((b.rig.pose(M)[hand] - w['knee' + k]) @ unit(w['hip' + k] - w['knee' + k])).min() for w, M in zip(held, motion.M[E:H + 1])]
     nods = [tilt(w['chest'], H) for w, H in zip(held, heads)]; waist = [w['waist'][1] for w in held]
     numbers = dict(
-        knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1),
+        knee=lambda: span(both('knee'), 1), hip=lambda: span(both('hip'), 1), elbow=lambda: span(both('elbow'), 1), longElbow=lambda: span([max(angles(w)['elbow' + k] for k in 'LR') for w in held], 1),
         bentKnee=lambda: span([min(angles(w)['knee' + k] for k in 'LR') for w in held], 1), straightKnee=lambda: span([max(angles(w)['knee' + k] for k in 'LR') for w in held], 1),
         belly=lambda: [round(float(waist[0] - min(waist)), 4)] * 2, headLift=lambda: [round(float(nods[0] - min(nods)), 1)] * 2,
         rounded=lambda: [round(float(rounding(b.rig, motion.M[E + int(np.argmax(waist))])), 4)] * 2,
@@ -272,7 +273,7 @@ def measured(motion, id):
         kneePast=lambda: [round(float(max(knee(w, front[0], 0) for w in motion.W)), 4)] * 2, handAbove=lambda: span(hand_above(front[0]), 4),      # the first one in the whole clip
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneeLine=lambda: span([off_line(w, k) for w in held for k in 'LR'], 4), kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), bentHip=lambda: span([min(angles(w)['hip' + k] for k in 'LR') for w in held], 1), bothMove=lambda: [0, round(float(both_move(motion)), 3)],
         **{name: lambda part=part, digits=digits: span(lying(motion)[part], digits) for name, part, digits in (('handAround', 'around', 1), ('handOff', 'off', 4), ('handToKnee', 'knee', 4), ('face', 'face', 1), ('bellyGap', 'belly', 4))},
-        depth=lambda: span([w['hips'][1] for w in held], 4),
+        backHip=lambda: span([max(angles(w)['hip' + k] for k in 'LR') for w in held], 1), depth=lambda: span([w['hips'][1] for w in held], 4),
         # Of a figure on one leg: where the raised knee points, seen from above (90 is straight out), how far the highest skin of the raised foot is below the standing knee, how far its sole is from looking straight at the standing
         # leg, how far the pelvis tips to a side, how far the weight is beside the middle of the standing foot, and how far the hips are outside of its ankle.
         kneeOut=lambda: span([np.degrees(np.arctan2(abs(t[0]), t[2])) for w in held for k, _ in [raised(w)] for t in [w['knee' + k] - w['hip' + k]]], 1),
@@ -328,6 +329,35 @@ def sideways(motion):
             if 'hand' + k in w['on']: fore = w['wrist' + k] - w['elbow' + k]; out.append((float(np.degrees(np.arcsin(thumb * (fore @ M[J.index('grip' + k), :, 0]) / np.linalg.norm(fore)))), i, k))
     return out
 
+ANKLE = 40      # degrees that an ankle may bend the foot toward the shin, in every frame. A real one reaches 20 to 30 in the air, and about 40 with weight on it
+ROLLS = {'downward-facing-dog': 72, 'warrior-ii': 52}      # two poses that were approved before this limit, with a foot that rolls over its toes on the way in
+def ankles(motion):
+    """How far each ankle bends the foot toward the shin: [(degrees, frame, side)]. 0 is a shin that stands straight on the foot."""
+    J, out = motion.b.rig.joints, []
+    for i, (w, M) in enumerate(zip(motion.W, motion.M)):
+        for k in 'LR': shin = (w['knee' + k] - w['ankle' + k]) @ M[J.index('foot' + k), :, :3]; out.append((float(np.degrees(np.arctan2(shin[2], shin[1]))), i, k))
+    return out
+
+KNEE = 140      # degrees that a knee may bend while its foot and shin are in the air, where only the muscles hold them. The weight of the body can fold it more, as in Child's Pose
+def knees(motion):
+    """How far each knee bends whose leg rests on nothing below it: [(degrees, frame, side)]. 0 is straight."""
+    return [(180 - angle(w['hip' + k], w['knee' + k], w['ankle' + k]), i, k) for i, w in enumerate(motion.W) for k in 'LR' if not any(part + k in w['on'] for part in ('foot', 'heel', 'ball', 'knee', 'shin'))]
+
+TIP = .01      # metres from the edge of its base that the push on a block stays at least
+def tips(motion, parts):
+    """How far inside the base of its block the push of each hand on a block meets the floor: [(metres, frame, side)]. The push is between straight down and the line from the shoulder through the palm."""
+    rig = motion.b.rig; J, own, out = rig.joints, rig.weight.argmax(1), []; blocks = [p for p in parts if p[3] == props.BLOCK and p[5] == 0]
+    for k in 'LR' if blocks else '':
+        palm = (own == J.index('grip' + k)) & (((rig.rest - rig.at['wrist' + k]) @ rig.at['gripR' + k])[:, 1] < .11)
+        for i, (w, M) in enumerate(zip(motion.W[::3], motion.M[::3])):
+            if 'hand' + k not in w['on']: continue
+            skin = rig.pose(M)[palm]
+            for _, width, depth, _, x, _, z, _, top, _ in blocks:
+                half = np.array([width, depth]) / 2; rests = skin[(abs(skin[:, 1] - top) < .006) & (abs(skin[:, [0, 2]] - [x, z]) < half).all(1)]
+                if len(rests) < 5: continue
+                at = rests.mean(0); arm = at - w['shoulder' + k]; out.append((float(min((half - abs(spot[[0, 2]] - [x, z])).min() for spot in (at, at - arm * top / arm[1]))), 3 * i, k))
+    return out
+
 def scene(rig, motion, parts):
     """Bounds, shadows, and camera, as in upstream. The shadows are those of the held pose."""
     E, H = motion.segments['hold']; skins = np.array([rig.pose(M) for M in motion.M[::15]]); held = np.concatenate([rig.pose(M) for M in motion.M[E:H + 1:30]])
@@ -357,12 +387,13 @@ def build(job):
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
         motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; asides = [one for one in sideways(motion) if not SIDEWAYS[0] <= one[0] <= SIDEWAYS[1]]; assert not asides, f'{id}{form} {sex}: a wrist bends to the side by {max(asides, key=lambda one: abs(one[0]))} (degrees, frame, hand), and a real one from {SIDEWAYS[0]} to {SIDEWAYS[1]}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        bend, at, side = max(ankles(motion)); assert bend <= ROLLS.get(id, ANKLE), f'{id}{form} {sex}: the ankle of foot{side} bends the foot {bend:.0f} degrees toward the shin at frame {at}, and a real one at most {ANKLE}'; bend, at, side = max(knees(motion), default=(0, 0, '')); assert bend <= KNEE, f'{id}{form} {sex}: knee{side} bends {bend:.0f} degrees in the air at frame {at}, and a real one about {KNEE}'; inside, at, side = min(tips(motion, parts), default=(1, 0, '')); assert inside >= TIP, f'{id}{form} {sex}: the push of hand{side} can tip its block at frame {at}, {100 * inside:.1f} cm inside the edge, and not {100 * TIP:.0f}'
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
         if wrong:
             region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.span)))
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {}), **({'bare': clip.bare} if clip.bare else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.span)))
         else:
             g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
             header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,

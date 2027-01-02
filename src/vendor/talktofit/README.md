@@ -41,5 +41,6 @@ Search the code for `yoga:`. To update, copy the new files, make these changes a
   With a number of degrees in `armsSwing`, the arms also go out to the sides and a little up on the way (`spread()`), so that the hands go around a leg.
 - **Life cycle:** `setActive()` stops drawing while nobody can see the canvas. `dispose()` also releases the WebGL
   context. `onChange` tells the controls about a new frame. `picture()` gives the canvas as an image.
+- **Props that leave:** `bare` says how many of the first `parts` a wrong form leaves out. They get flatter until they are gone while the form changes (`standing()` in `skin.ts`).
 - **Types:** `!` for this project's stricter TypeScript settings; `paint.ts` and `skin.ts` are left out of the type check
   and the lint instead, to stay close to upstream.

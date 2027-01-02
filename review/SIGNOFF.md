@@ -160,6 +160,23 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | approved | `34245aa48247` |
 | Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | approved | `14a97f77b503` |
 
+## Low Lunge (Knee Down)
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/low-lunge-male.webp), [loop](sheets/low-lunge-male-loop.webp) | approved | `3452ff44ae17` |
+| Correct form, left side | male | [sheet](sheets/low-lunge__left-male.webp), [loop](sheets/low-lunge__left-male-loop.webp) | approved | `5261ea0d5693` |
+| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | male | [sheet](sheets/low-lunge__modified-male.webp), [loop](sheets/low-lunge__modified-male-loop.webp) | approved | `5fbc08e201c9` |
+| Don't do this — wrong form: Front knee too far forward | male | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-male.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-male-loop.webp) | approved | `a4e475e28e0b` |
+| Don't do this — wrong form: Lower back slightly arched | male | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-male.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-male-loop.webp) | approved | `5b154ed7ed72` |
+| Don't do this — wrong form: No knee padding | male | [sheet](sheets/low-lunge__wrong__no-knee-padding-male.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-male-loop.webp) | approved | `ced364ea6872` |
+| Correct form | female | [sheet](sheets/low-lunge-female.webp), [loop](sheets/low-lunge-female-loop.webp) | approved | `298ab1c6d6f7` |
+| Correct form, left side | female | [sheet](sheets/low-lunge__left-female.webp), [loop](sheets/low-lunge__left-female-loop.webp) | approved | `89e8d0d05f66` |
+| Modification: Place both hands on high blocks on either side of the front foot, or hold a stable chair. | female | [sheet](sheets/low-lunge__modified-female.webp), [loop](sheets/low-lunge__modified-female-loop.webp) | approved | `ff236d55cddc` |
+| Don't do this — wrong form: Front knee too far forward | female | [sheet](sheets/low-lunge__wrong__front-knee-too-far-forward-female.webp), [loop](sheets/low-lunge__wrong__front-knee-too-far-forward-female-loop.webp) | approved | `b5435cb52063` |
+| Don't do this — wrong form: Lower back slightly arched | female | [sheet](sheets/low-lunge__wrong__lower-back-slightly-arched-female.webp), [loop](sheets/low-lunge__wrong__lower-back-slightly-arched-female-loop.webp) | approved | `2f16f115fa09` |
+| Don't do this — wrong form: No knee padding | female | [sheet](sheets/low-lunge__wrong__no-knee-padding-female.webp), [loop](sheets/low-lunge__wrong__no-knee-padding-female-loop.webp) | approved | `a9d85dc7d198` |
+
 ## Half Forward Fold
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
