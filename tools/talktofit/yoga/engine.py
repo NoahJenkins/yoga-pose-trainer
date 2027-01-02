@@ -110,7 +110,7 @@ class Free:
 @dataclass(frozen=True)
 class Palm:
     """The palm lies on the ground, with its middle at (x, z), and the fingers point to +z, `inward` to the middle.
-    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands. So does a hand that comes from a thigh of a figure on its back or goes there, past the hip, and one that goes between the floor or a seat and the hip without `clear`, past a front leg.
+    On its way to or from another place on the ground, the hand goes `around` to the outside, past a prop between the hands. So does a hand that comes from a thigh of a figure on its back or goes there, past the hip, and one that goes from a prop to the hip or to a higher prop without `clear`, in a bow past a front leg.
     A hand that comes from the air or goes there is `clear` metres up before it moves along the ground or turns."""
     x: float
     z: float
@@ -120,7 +120,6 @@ class Palm:
     clear: float = 0
     el: tuple = (.5, 0, -1)
     up: float = 0  # above 0 the back of the hand lies on the ground, the palm looks up, and the fingers point down from the forearm by these degrees, so that the knuckles rest and a thick forearm has room
-    tips: float = 0  # above 0 the hand stands on its fingertips, which are where they would be under a flat palm, and its heel comes up by these degrees, so that the arm reaches from higher up
 
 @dataclass(frozen=True)
 class OnWall:
@@ -144,7 +143,7 @@ class OnBody:
     part: str = 'chest'
     over: float = 0  # metres that a hand comes up in the middle of its way along a thigh, which is thickest there
     round: bool = False  # the hand stays on top of a thigh that turns below it, and comes up by `over` from it, most near the key with the larger `over`
-    come: float = 0  # of a figure on its back, or of a hand from its fingertips: a hand from the floor comes straight down onto this place, and starts to do so about half of these metres away
+    come: float = 0  # of a figure on its back, or of a hand in a bow: a hand from the floor comes straight down onto this place, and starts to do so about half of these metres away
 
 
 @dataclass(frozen=True)
@@ -300,11 +299,6 @@ class Figure(Body):
         if k not in self.hand: self.hand[k] = self.rig.rest[np.isin(self.rig.weight.argmax(1), [i for i, j in enumerate(self.rig.joints) if j.startswith(('grip', 'carp')) and j.endswith(k)])] - self.p['grip' + k]
         return -(self.hand[k] @ R.T)[:, 1].min()
 
-    def on_tips(self, k, flat, tips):
-        """How far the middle of a hand with its fingers to +z goes when its heel comes up and the fingertips stay, with y as its height."""
-        R = pitch(tips) @ flat; height = self.lay(k, R, 0, 0)[1]; height = lerp(height, -(self.palms[k] @ R.T)[:, 1].min() - .002, min(1, tips / 20)); low = self.palms[k] @ (pitch(50) @ flat).T; tip = self.palms[k][low[:, 1] < low[:, 1].min() + .004].mean(0)
-        return (flat @ tip - R @ tip) * V(1, 0, 1) + V(0, height, 0)
-
     def into_legs(self, M, w, *more, k='L'):
         """How deep the heel and the fingers of a hand, the right one if not said, are in the skin of the legs, the pelvis, and `more`, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
         J, own, tri = self.rig.joints, self.rig.weight.argmax(1), self.rig.tri; part = lambda *names: np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)])
@@ -427,7 +421,7 @@ class Clip:
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
     arms_swing: bool | float = False  # in a wrong form, the player swings the arms from where they are in the correct form. A number is how many degrees they go out to the sides on the way, around a leg
-    bare: bool = False  # a wrong form without the props of the correct form, which get flatter until they are gone
+    bare: int = 0  # a wrong form without this many of the first prop parts of the correct form, which get flatter until they are gone
     soft_hips: bool = False  # the player flattens the belly and the thighs where they meet, for a deep fold
     compact: bool = False  # stores fewer poses, for a pose with much movement: see compact() in build.py
 
@@ -560,10 +554,6 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
     S = f.S; x = float(ease(t)); air = lerp(V(*a.breath), V(*b.breath), x) * full
     def own(limb):
         from_, to = when.get(limb, (0, 1)); return float(ease((t - from_) / (to - from_)))
-    for k in 'LR':
-        here, there = a.hands[k], b.hands[k]
-        if here != there and isinstance(here, Palm) and isinstance(there, Palm) and replace(here, tips=there.tips) == there:      # it rocks on its fingertips, and does not leave the floor
-            now = replace(there, tips=lerp(here.tips, there.tips, own('hand' + k))); a, b = (key.but(hands={**key.hands, k: now}) for key in (a, b))
     p = b.but(**{n: lerp(getattr(a, n), getattr(b, n), x) for n in ANGLES}); p = p.but(lean=p.lean + lean, bend=p.bend + air[0] + rest[0], nod=p.nod + air[1] + rest[1]) if b.back is None else p.but(lean=p.lean + rest[0], bend=p.bend + air[0], nod=p.nod + rest[1])
     P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees = {}
     for sd, k in sorted(SIDES, key=lambda side: any(isinstance(q.feet[side[1]], OnLeg) for q in (a, b))):      # the leg that stands first
@@ -661,7 +651,6 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
             T = yaw(turn if getattr(q, 'turn', None) is None else q.turn); flat = around(k, V(sd if getattr(q, 'up', False) else -sd, 0, 0), f)(Z); Q = T @ yaw(-sd * getattr(q, 'inward', 0)) @ flat; low = f.lay(k, flat, 0, 0)[1]
             if getattr(q, 'up', False): Q = T @ yaw(-sd * q.inward) @ pitch(q.up) @ flat; low = f.backhand(k, pitch(q.up) @ flat)
             el = unit(T @ V(sd * q.el[0], *q.el[1:]))
-            if getattr(q, 'tips', 0): W = T @ yaw(-sd * q.inward); spots.append((V(q.x * S, q.y, q.z * S) + W @ f.on_tips(k, flat, q.tips), W @ pitch(q.tips) @ flat, el)); continue
             if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
             else: spots.append((T @ V(sd * q.out * S, q.y * S, q.far - low), T @ pitch(-90) @ T.T @ Q, el))
         rolls = all(isinstance(q.hands[k], OnBody) and q.hands[k].round for q in (a, b)) and a.hands[k] != b.hands[k]
@@ -679,9 +668,10 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
             off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
             if b.back is not None: out = palm.around * S * math.sin(math.pi * way)
-        if isinstance(palm, Palm) and palm.around and not palm.clear and b.back is None and any(isinstance(q.hands[k], OnBody) for q in (a, b)): out, up, turned = palm.around * S * math.sin(math.pi * x_), .4 * S * x_ * (1 - x_), x_ ** 2 if palm is a.hands[k] else 1 - (1 - x_) ** 2      # a bow, so that the fingertips come down from above and hardly turn there
+        bow = isinstance(palm, Palm) and palm.around and not palm.clear and b.back is None and a.hands[k] != b.hands[k] and (not slides or a.hands[k].y != b.hands[k].y)
+        if bow: out, up, turned = palm.around * S * math.sin(math.pi * x_), (.6 if slides else .4) * S * x_ * (1 - x_), None if slides else x_ ** 2 if palm is a.hands[k] else 1 - (1 - x_) ** 2      # so that the hand comes down from above and hardly turns there
         at = lerp(g0, g1, way) + V(sd * out, up, 0)
-        if (b.back is not None or getattr(palm, 'tips', 0)) and isinstance(palm, Palm) and (body := next((q for q in (a.hands[k], b.hands[k]) if isinstance(q, OnBody) and q.come), None)): near = way if body is b.hands[k] else 1 - way; at = at + off_skin * 3 * near ** 2 * (1 - near)
+        if (b.back is not None or bow) and isinstance(palm, Palm) and (body := next((q for q in (a.hands[k], b.hands[k]) if isinstance(q, OnBody) and q.come), None)): near = way if body is b.hands[k] else 1 - way; at = at + off_skin * 3 * near ** 2 * (1 - near)
         if all(isinstance(q.hands[k], OnBody) and q.hands[k].part == 'thigh' and not q.hands[k].round for q in (a, b)): at = at + thigh(k)[0][:, 2] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_)
         if rolls: at = at + tops(thigh(k)[0])(at - thigh(k)[1])[1] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_) * (1 + math.copysign(1.5, a.hands[k].over - b.hands[k].over) * math.cos(math.pi * x_))
         # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.

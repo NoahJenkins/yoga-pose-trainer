@@ -900,13 +900,16 @@ const REACH = 0.16;
 const REACH_ARM = 0.08;
 /** The same for the groin between thighs that turn outward. The middle of the body has no thigh near it there, and its nearest point is the far side of a fold, 7.5-9 cm away. */
 const REACH_GROIN = 0.07;
+/** The same for a limb in another limb: about the radius of a thigh. */
+const REACH_LIMB = 0.09;
 
 /**
  * How deep the points go under a skin: the fifth deepest, so that one stray vertex does not count. The nearest vertex of a
  * skin says "inside" also for points beside a joint, where the skin of a part ends open. So a point deeper than `limit`
  * counts only if two parts of the body really fill its place. With `only`, a point counts if its nearest vertex is one of these.
+ * `straight` is how much the nearest vertex must lie straight outward from the point. Below 0 its direction does not matter, for limbs that cross, and the depth is the distance to it.
  */
-function deep(body: Skin, inner: number[], skin: number[], limit: number, only?: number[], reach = REACH): number {
+function deep(body: Skin, inner: number[], skin: number[], limit: number, only?: number[], reach = REACH, straight = 0.6): number {
   const { points, normals } = body;
   const low = [Infinity, Infinity, Infinity];
   const high = [-Infinity, -Infinity, -Infinity];
@@ -956,7 +959,7 @@ function deep(body: Skin, inner: number[], skin: number[], limit: number, only?:
       (points[3 * nearest + 1]! - y) * normals[3 * nearest + 1]! +
       (points[3 * nearest + 2]! - z) * normals[3 * nearest + 2]!;
     const distance = Math.sqrt(least);
-    if (along > 0.6 * distance && distance < reach) depths.push([along, v]);
+    if (along > straight * distance && distance < reach) depths.push([straight < 0 ? distance : along, v]);
   }
   depths.sort((a, b) => b[0] - a[0]);
   let found = 0;
@@ -1106,8 +1109,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   if (wrong) skin.addForm("wrong", wrong);
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
   const { points } = skin;
-  // A wrong form without the props rests on the floor.
-  const boxes = wrong?.header.bare ? [] : (clip.header.parts ?? []).map(boxOf);
+  // A wrong form without some of the props rests on the floor.
+  const boxes = (clip.header.parts ?? []).slice(wrong?.header.bare).map(boxOf);
   /** The worst value of each kind of problem, with its frame. */
   const worst = new Map<string, { value: number; frame: number; limit: number }>();
   const note = (what: string, value: number, limit: number, frame: number) => {
@@ -1270,7 +1273,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         const depth = -list.reduce((least, v) => Math.min(least, distance(box, points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!)), Infinity);
         note(`${part} goes into a prop that it does not rest on`, depth, LIMITS.clear, frame);
       }
-      if (inHold) used[i] = Math.min(used[i]!, nearest);
+      // The blocks of a lunge carry the hands only on the way in and out.
+      if (inHold || required.lunges) used[i] = Math.min(used[i]!, nearest);
       // The lowest corner of a prop. One that is off the floor must lie on the body.
       const bottom = box.center[1]! - box.axes.reduce((sum, axis, j) => sum + Math.abs(axis[1]!) * box.half[j]!, 0);
       const onOther = boxes.some((other) => standsOn(box, other));
@@ -1290,6 +1294,8 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     note("the belly goes into a thigh", Math.max(deep(skin, parts.belly, parts.thighs, lap), deep(skin, parts.thighs, parts.torso, lap, parts.belly)), lap, frame);
     note("the groin goes into a thigh", deep(skin, parts.groin, parts.thighs, groin, undefined, required.slides || required.lunges ? REACH_GROIN : REACH), groin, frame);
     note("a hand or forearm goes into the body", Math.max(deep(skin, foreL, solid, inside.arms), deep(skin, foreR, solid, inside.arms)), inside.arms, frame);
+    const arm = (upper: number[], leg: number[]) => Math.max(deep(skin, upper, leg, inside.arms, undefined, REACH_LIMB, -1), deep(skin, leg, upper, inside.arms, undefined, REACH_LIMB, -1));
+    note("an upper arm goes into a leg", Math.max(arm(upperL, legL), arm(upperR, legR), arm(upperL, legR), arm(upperR, legL)), inside.arms, frame);
     note("one forearm goes into the other", deep(skin, foreL, foreR, inside.cross), inside.cross, frame);
 
     if (past[0]) note("the body moves too fast, in metres per second", farthest(past[0].points, points) * clip.header.fps, LIMITS.speed, frame);

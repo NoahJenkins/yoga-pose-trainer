@@ -149,9 +149,9 @@ def standing_forward_fold(f):
 
 # --- Hands and knees
 
-def fours(f, apart=.10, y=0, hands=.165, forward=-.015, elbow=158, bend=0):
+def fours(f, apart=.10, y=0, hands=.165, forward=-.015, elbow=158, bend=0, blocks=0):
     """Wrists under the shoulders, knees under the hips, and the back as flat as the length of the arms allows."""
-    make = lambda lean, z: Key(feet=both(lambda sd: Kneel(sd * apart, 0, y=y)), hands=both(lambda sd: Palm(sd * hands, z)), hips=(0, .5, 0),
+    make = lambda lean, z: Key(feet=both(lambda sd: Kneel(sd * apart, 0, y=y)), hands=both(lambda sd: Palm(sd * hands, z, y=blocks)), hips=(0, .5, 0),
                                lean=lean, bend=bend, nod=5, shoulders=both(lambda sd: (0, 0, forward)))
     return fit(f, make, (84, .5), {'elbowL': elbow, (lambda w: 100 * (w['wristL'] - w['shoulderL'])[2]): 0})
 
@@ -377,6 +377,7 @@ def warrior_i(f):
 # --- Low Lunge
 
 PAD = .04      # the folded blanket under the knees and shins
+LUNGE_NOTE = 'Stand two stable blocks upright, at their highest, a little wider than your shoulders, so that your front foot and knee have room between them.'
 
 def as_high(f, make, elbow):
     """The key with the trunk as high as hands on the floor let it, with this angle of the elbows."""
@@ -386,22 +387,19 @@ def as_high(f, make, elbow):
     return make(low)
 
 def low(f, y=PAD, chair=False, side=lambda key: key, wrong=lambda key: key, **more):
-    """From hands and knees the right foot (L) steps between the hands, and then the trunk comes up. The hands come up onto their fingertips for the step, so that the back can round over the thigh, and the knee goes out a little to pass the chest.
-    With `chair`, the hand beside the front leg goes on from the hip to the seat of a chair. `wrong` changes the held pose."""
+    """From hands and knees the right foot (L) steps between the hands, and then the trunk comes up. They are on high blocks, so that the thigh has room below the chest, and the knee between the arms.
+    With `chair`, the hand beside the front leg goes from its block to the seat of a chair. `wrong` changes the held pose."""
     def start(y):
-        table = shins_down(f, fours(f, y=y, hands=beside(f) + .03, forward=-.01, elbow=164, bend=40), drop=y).but(breath=(-.5, .3)); return table.but(hands={k: replace(t, around=.15, el=(1.4, 0, -1)) for k, t in table.hands.items()})
-    upright = dict(hands={k: replace(t, come=.10) for k, t in on_hips(f, .21).items()}, lean=2, bend=3, nod=-3, shoulders=both(lambda sd: (0, 0, 0))); pads = start(PAD)
+        table = shins_down(f, fours(f, y=y, hands=.32, forward=-.01, elbow=155, bend=20, blocks=.23), drop=y).but(breath=(-.5, .3)); return table.but(hands={k: replace(t, around=.10, el=(1.2, 0, -1)) for k, t in table.hands.items()})
+    upright = dict(hands={k: replace(t, come=.10, el=(1, 0, -.5)) for k, t in on_hips(f, .21).items()}, lean=2, bend=3, nod=-3, shoulders=both(lambda sd: (0, 0, 0))); pads = start(PAD)
     held = fit(f, lambda foot: pads.but(feet=dict(L=Flat(-.10, foot, -2, level=.5), R=pads.feet['R']), hips=(0, .5, .09), **upright), (.70,), {over_ankle: 0}); front = held.feet['L']
-    table = start(y); back = replace(table.feet['R'], press=table.feet['R'].press + .001); held = held.but(feet=dict(L=front, R=back)); tips = {k: replace(t, tips=70) for k, t in table.hands.items()}; props_ = [('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, y))]
-    down = lambda feet, hips: as_high(f, lambda lean: table.but(feet=feet, hands=tips, hips=(0, .5, hips), lean=lean, bend=58, nod=4, shoulders=both(lambda sd: (0, 0, .05))), 160); ready, landed = down(table.feet, .02), down(dict(L=replace(front, knee=(-.42, 0, 1)), R=back), .08)
+    table = start(y); back = replace(table.feet['R'], press=table.feet['R'].press + .001); held = held.but(feet=dict(L=front, R=back)); z = table.hands['L'].z; props_ = [('blanket', props.blanket(0, -.085 * f.S, .50, .53 * f.S, 0, PAD)), ('block', [p for sd in (-1, 1) for p in props.block(sd * .32 * f.S, z * f.S, .23, across=.10)])]
+    down = lambda feet, elbow: as_high(f, lambda lean: table.but(feet=feet, hips=(0, .5, 0), lean=lean, bend=50, nod=4, shoulders=both(lambda sd: (0, 0, .05))), elbow); ready, landed = down(table.feet, 155), down(held.feet, 160)
     held = wrong(held); leg = dict(L='L', R='R') if side is not mirrored else OTHER; turned = lambda *moments: [Moment(seconds, side(key), {name[:-1] + leg[name[-1]]: part for name, part in when.items()}) for seconds, key, when in moments]
-    # The knee comes in over the ankle before the hands come up past it.
-    enter, leave = [(4, held, dict(footL=(0, .55)))], [(2, landed, dict(footL=(.45, 1)))]
     if chair:
-        x, z = .36, .14; enter = [(2.6, held, dict(footL=(0, .55))), (1.8, held.but(hands=dict(held.hands, L=Palm(-x, z, y=.45, inward=-12, around=.03, el=(1, 0, -1)))), {})]; leave = [(1.8, held, {}), *leave]
-        props_.append(('chair', props.chair(-(x * f.S + .12), z * f.S - .12, open=True)))
-    return Clip(turned((2, table, {}), (1.2, ready, {}), (2.8, landed, {}), *enter), 8, turned(*leave, (2.1, ready, {}), (.9, table, {})),
-                [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale'), (18, 'exhale')], props=props_, lift=.065, soft_hips=True,
+        x, z = .36, .14; held = held.but(hands=dict(held.hands, L=Palm(-x, z, y=.45, inward=-12, around=.10, el=(1, 0, -1)))); props_.append(('chair', props.chair(-(x * f.S + .12), z * f.S - .12, open=True)))
+    return Clip(turned((2, table, {}), (1.2, ready, {}), (2.8, landed, {}), (4, held, {})), 8, turned((3, landed, {}), (2.1, ready, {}), (.9, table, {})),
+                [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale'), (18, 'exhale')], props=props_, note=LUNGE_NOTE + (' Use a stable chair without wheels, and put it where it cannot slide.' if chair else ''), lift=.058, soft_hips=True,
                 sides={('Hip Flexors', 'stretched'): leg['R'], ('Quads', 'stretched'): leg['R'], ('Quads', 'working'): leg['L'], ('Glutes', 'working'): leg['L']}, **dict(dict(camera=(50, 10)), **more))
 
 def over_ankle(w): return 100 * (w['kneeL'] - w['ankleL'])[2]
@@ -418,7 +416,7 @@ def low_lunge(f):
         '': low(f), '__left': low(f, side=mirrored), '__modified': low(f, chair=True),
         '__wrong__front-knee-too-far-forward': low(f, wrong=forward, mark='L'),
         '__wrong__lower-back-slightly-arched': low(f, wrong=arched, span=(.58, .68)),
-        '__wrong__no-knee-padding': low(f, y=0, mark='R', bare=True),
+        '__wrong__no-knee-padding': low(f, y=0, mark='R', bare=1),
     }
 
 

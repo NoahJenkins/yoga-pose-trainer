@@ -54,8 +54,8 @@ interface Loaded {
   body: THREE.BufferGeometry
   props: [joint: number | null, object: THREE.Object3D][]
   parts: THREE.Mesh[]
-  /** yoga: the parts that stand still, and their two ends. */
-  still: [THREE.Mesh, number[]][]
+  /** yoga: the parts that a wrong form can leave out, their places in `parts` of the file, their two ends, and how much of the height is drawn. */
+  still: { mesh: THREE.Mesh; part: number; ends: number[]; height: number }[]
   rigid: THREE.Mesh[]
 }
 
@@ -209,11 +209,14 @@ export class ExercisePlayer {
     }
     const parts: THREE.Mesh[] = []
     const still: Loaded['still'] = []
-    for (const part of clip.header.parts ?? []) {
+    for (const [i, part] of (clip.header.parts ?? []).entries()) {
       const mesh = primitive(part)
       group.add(mesh)
       if (part.length === 4) parts.push(mesh)
-      else still.push([mesh, part.slice(4) as number[]])
+      else {
+        stretch(mesh, part, 4)
+        still.push({ mesh, part: i, ends: part.slice(4) as number[], height: 1 })
+      }
     }
     machine.forEach((asset, i) => {
       const mesh = equipment(asset)
@@ -463,8 +466,13 @@ export class ExercisePlayer {
       else skin.hold(joint, object.position, object.quaternion)
     }
     parts.forEach((part, i) => stretch(part, skin.ends, 6 * i))
-    const standing = skin.standing(this.weights)
-    for (const [mesh, [x, y, z, x2, y2, z2]] of still) stretch(mesh, [x!, y!, z!, x! + (x2! - x!) * standing, y! + (y2! - y!) * standing, z! + (z2! - z!) * standing], 0)
+    for (const prop of still) {
+      const height = skin.standing(prop.part, this.weights)
+      if (height === prop.height) continue
+      prop.height = height
+      const [x, y, z, x2, y2, z2] = prop.ends as [number, number, number, number, number, number]
+      stretch(prop.mesh, [x, y, z, x + (x2 - x) * height, y + (y2 - y) * height, z + (z2 - z) * height], 0)
+    }
     rigid.forEach((part, i) => place(part, skin.places, 7 * i))
     // yoga: the form that is shown, or "changing", so that a picture can wait for it.
     this.canvas.dataset.form = this.change ? 'changing' : Object.keys(this.weights)[0]

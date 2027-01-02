@@ -588,13 +588,22 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     }
   });
 
-  it("finds hands that sink into the floor while they stand on their fingertips", () => {
+  it("finds hands that sink into their blocks while the foot steps between them", () => {
     const lower = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
       const matrices = clip.floats("good");
       for (let i = 12 * joints.indexOf("gripL") + 7; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
     };
-    expect(formOf("low-lunge", "", lower(0), [60, 75])).toBe("");
-    expect(formOf("low-lunge", "", lower(0.02), [60, 75])).toMatch(/sinks? into/);
+    expect(formOf("low-lunge", "", lower(0), [150])).toBe("");
+    expect(formOf("low-lunge", "", lower(0.02), [150])).toMatch(/handL sinks into its support/);
+  });
+
+  it("finds a front leg that goes through the upper arm, as in the first version of Low Lunge", () => {
+    // The thigh and the shin go outward.
+    const out = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (const name of ["thighL", "shinL"]) for (let i = 12 * joints.indexOf(name) + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! -= by;
+    };
+    expect(formOf("low-lunge", "", out(0.1), [165])).toMatch(/an upper arm goes into a leg/);
   });
 
   it("wants every part of the body to rest during the hold of Corpse Pose", () => {

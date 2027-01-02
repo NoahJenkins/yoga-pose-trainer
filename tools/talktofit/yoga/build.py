@@ -363,7 +363,7 @@ def build(job):
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))
         if wrong:
             region = REGIONS[f"{id}__{form.removeprefix('__wrong__')}"]
-            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {}), **({'bare': True} if clip.bare else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.span)))
+            write(OUT / f'{name}.bin', {**header, 'paths': dict(wrong='wrong'), 'counts': [], 'colors': [], **shared, **({'armsSwing': clip.arms_swing} if clip.arms_swing else {}), **({'bare': clip.bare} if clip.bare else {})}, dict(depth=depth, wrong=M, **spots(f, region, clip.mark, clip.upper, clip.span)))
         else:
             g = groups(f.rig, areas, working, stretched, clip.sides); faces = np.concatenate([t for _, t in g]).astype('<u2') if g else np.zeros(0, '<u2')
             header |= dict(paths=dict(good='good'), counts=[3 * (len(f.rig.tri) - len(faces))] + [3 * len(t) for _, t in g], colors=[SKIN] + [RED] * len(g), **shared,

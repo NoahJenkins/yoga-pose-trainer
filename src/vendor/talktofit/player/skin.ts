@@ -154,8 +154,8 @@ export class Skin {
   private readonly ramps = new Map<string, Float32Array>()
   /** yoga: the forms to which the arms swing, and how many degrees they go out to the sides on the way. */
   private readonly swinging = new Map<string, number>()
-  /** yoga: the wrong forms without the props of the correct form. */
-  private bare = new Set<string>()
+  /** yoga: the wrong forms without some props of the correct form, and how many of the first parts. */
+  private readonly bare = new Map<string, number>()
   /** yoga: the joints of the arms below the shoulder, from the elbow down, each with the joint that carries it and its turning point. */
   private readonly links: { joint: number; parent: number; pivot: Vector3; at: Vector3; turn: Quaternion }[]
   private readonly joints: Joint[]
@@ -282,7 +282,7 @@ export class Skin {
     this.timings.set(mode, depth)
     this.swinging.delete(mode)
     if (clip.header.armsSwing) this.swinging.set(mode, Number(clip.header.armsSwing === true ? 0 : clip.header.armsSwing))
-    if (clip.header.bare) this.bare.add(mode)
+    this.bare.set(mode, clip.header.bare ?? 0)
     for (const name of Object.keys(clip.header.layout)) {
       if (/[a-z][LR]$/.test(name)) this.spots.set(name, clip.array(name, Uint16Array))
     }
@@ -299,9 +299,11 @@ export class Skin {
     return this.paths.has('tempo') && !this.timings.has('tempo')
   }
 
-  /** yoga: how much of the height of the props is there, from 1 to 0 in a wrong form without them. */
-  standing(weights: Weights) {
-    return 1 - Object.entries(weights).reduce((sum, [mode, weight]) => sum + (this.bare.has(mode) ? weight : 0), 0)
+  /** yoga: how much of the height of a part is there, from 1 to 0 in a wrong form without it. */
+  standing(part: number, weights: Weights) {
+    let height = 1
+    for (const mode in weights) if (part < (this.bare.get(mode) ?? 0)) height -= weights[mode]!
+    return height
   }
 
   pose(frame: number, weights: Weights = { good: 1 }) {
