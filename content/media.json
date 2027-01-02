@@ -533,13 +533,13 @@
         "stillUrl": "/poses/supine-twist/male/wrong-opposite-shoulder-lifting.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-male.bin",
-        "contentHash": "7ed36d25a3dba48bd34a7f18aa479bd9909d6cd97a41e3177c80331b2012622e"
+        "contentHash": "c6d59f8f68af67328bb3e6b3dd223026c3d7f9cb5d02f4ea9b408f55a208c1cb"
       },
       "female": {
         "stillUrl": "/poses/supine-twist/female/wrong-opposite-shoulder-lifting.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-female.bin",
-        "contentHash": "4570c7fa0496f907efaf9911921c4de470fc071980adf9dbd296a54af4ecf6c4"
+        "contentHash": "15e55473035baf9e393d0fb32a0cf65ebb54f4153e13fa665aa225e5f7236777"
       }
     },
     "happy-baby__head-lifted": { "region": "neck" },
@@ -2965,7 +2965,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist-male.bin",
-        "contentHash": "5d5b1b1aebe224925cd2b3f0edfd04eed21564e331a0f85e24066c1a80666ebd",
+        "contentHash": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2989,7 +2989,7 @@
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/supine-twist__left-male.bin",
-          "contentHash": "7ad1936f31e80bb02a559cfbf874d2c6d617cbdbf3f6036a1edce05658f96529",
+          "contentHash": "9c918eb92f1ce47053e49ce0d6b289730b662ddba2e089cc385ed0ea1489a60a",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3017,7 +3017,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/supine-twist__modified-male.bin",
-            "contentHash": "8dcf5af6f61c8119b9a3019855226822417a53e62282e5f28c5591df23d959bb",
+            "contentHash": "0ca543ce063cd38b6c6da07a7acbcac56c6d3f89a4755fde2785ff6a3501fdf0",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3053,7 +3053,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist-female.bin",
-        "contentHash": "61166f7bd949fa1fe252ffa2c2dbe52069065ddde2d67d664da85908801bda6c",
+        "contentHash": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3077,7 +3077,7 @@
         "mirrored": {
           "animationStatus": "pending-review",
           "animationUrl": "/data/clips/supine-twist__left-female.bin",
-          "contentHash": "5544f94f551d2421854273c03d5ff729075fe1609fe74b513945a486d63678ab",
+          "contentHash": "3c94ad8cb0ee63ff7bc09df5b68e32fb5e5663807baaae951f9a1ef5546fb97f",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3105,7 +3105,7 @@
             "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/supine-twist__modified-female.bin",
-            "contentHash": "fbe9c7f692dc8dbd4197db3faf3c9fdb510148d332897a36ceee7bb04d3be0ce",
+            "contentHash": "f7fd939dd4b9b0ac81bbf0a64995eba94af4bbd3c950f16cf2e30bffadf77311",
             "clips": {
               "enter": {
                 "startFrame": 0,

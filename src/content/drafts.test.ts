@@ -520,6 +520,15 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("knees-to-chest", wrong, (header) => (header.armsSwing = true), [], body)).toMatch(/a hand or forearm goes into the body in the change to the wrong form/);
   });
 
+  it("finds arms that snap in the last frame of the exit", () => {
+    const snap = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      matrices[matrices.length - 12 * (joints.length - joints.indexOf("fore1L")) + 7]! += by;
+    };
+    expect(formOf("supine-twist", "", snap(0))).toBe("");
+    expect(formOf("supine-twist", "", snap(0.1))).toMatch(/the exit ends with a jump/);
+  });
+
   it("finds a pelvis that slides in Supine Spinal Twist, though it may roll over the mat on the way in", () => {
     // The pelvis goes along the mat and back from one stored pose to the next, 10 cm each time.
     const slide = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {

@@ -682,14 +682,14 @@ def under_shin(f, key, k, length=.60, thick=.20):
 @pose('supine-twist', modification=1, rig='palm-bend-spine-hips')
 def supine_twist(f):
     """The knees come up, the arms open to a T with the palms up, and then the pelvis and both legs turn to one side while the chest stays flat. `L` is the right side of the figure."""
-    male = f.arm > .50; palms = lambda x, z, out, el: both(lambda sd: Palm(sd * x, z, inward=-out, around=.1, up=26 if male else 8, el=el))
-    # The arms start beside the bolster. They stay almost straight, with the elbows to the mat, so that the shoulder blades hardly move.
-    start, pillow = supine(f); start = fit(f, lambda z: start.but(hands=palms(.50 if male else .475, z, 32, (.5, -1, -.5))), (0.,), {'elbowL': 166})
+    male = f.arm > .50; palms = lambda x, z, out, el: both(lambda sd: Palm(sd * x, z, inward=-out, around=.1, up=26 if male else 11, el=el))
+    # The arms start beside the bolster. They stay long, with the elbows to the mat, so that the shoulder blades hardly move. Straighter than this, a breath makes the elbows snap.
+    start, pillow = supine(f); start = fit(f, lambda z: start.but(hands=palms(.50 if male else .475, z, 32, (.5, -1, -.5) if male else (.8, -.7, -.5))), (0.,), {'elbowL': 157 if male else 158})
     def legs(roll, one): leg = Hang(90, 90, out=-3, roll=roll); return dict(L=leg, R=start.feet['R'] if one else leg)
     wide = fit(f, lambda x: start.but(feet=legs(0, False), hands=palms(x, -.45, 90, (0, -1, -.3) if male else (0, -.6, -1))), (.75,), {'elbowL': 165})
     def twist(pelvis=30, knees=40, one=False, side_to=lambda key: key, lifts=0, shoulder=0, note='A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.', **more):
         up = wide.but(feet=legs(0, one)); turned = lambda x: up.but(feet=legs(knees, one), swivel=-pelvis, twist=pelvis - lifts, look=lifts, shoulders=dict(L=(0, 0, 0), R=(0, 0, shoulder)), hips=(x, .1, 0)); middle = lambda x: solve(f, turned(x), turned(x))[1]['neck'][0]
         x = -middle(0) / f.S; x -= middle(x) / f.S; held = side_to(turned(x)); low = 'R' if side_to is mirrored else 'L'
         support, top = under_shin(f, held, low); held = held.but(rests={'shin' + low: top}); first, ready = side_to(start), side_to(up)
-        return Clip([Moment(2, first), Moment(3, ready), Moment(4, held)], 8, [Moment(1.8, ready), Moment(2.2, first)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=pillow + support, camera=(25, 30), soft_hips=True, sides={('Glutes', 'stretched'): 'L' if one else 'R'}, note=note, **more)
+        return Clip([Moment(2, first), Moment(3, ready), Moment(4, held)], 8, [Moment(2.1, ready), Moment(1.9, first)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=pillow + support, camera=(25, 30), soft_hips=True, sides={('Glutes', 'stretched'): 'L' if one else 'R'}, note=note, **more)
     return {'': twist(), '__left': twist(side_to=mirrored), '__modified': twist(22, one=True), '__wrong__opposite-shoulder-lifting': twist(lifts=2 if male else 3, mark='R', shoulder=.013 if male else .01)}

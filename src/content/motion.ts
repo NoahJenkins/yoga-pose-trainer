@@ -28,7 +28,7 @@ interface Support {
   steps?: Limb[][];
   /** What slides over the floor on the way in and out, because Wanda asks for it, such as the feet in Bound Angle. */
   slides?: Limb[];
-  /** The pelvis rolls over the mat on the way in and out, so only its middle shows whether the figure slides. */
+  /** The pelvis turns in place on the mat on the way in and out, so the skin below it slips to the side, and only its middle shows whether the figure slides. */
   rolls?: true;
   /** The props only stand ready below the hips, such as the chair behind Chair Pose, and the body does not touch them. */
   ready?: true;
@@ -640,6 +640,8 @@ export const LIMITS = {
   speed: 2,
   /** Entrance to hold, and hold to exit. */
   seam: 0.004,
+  /** How far the skin moves in the last frame of the exit, where the figure comes to rest. */
+  stop: 0.005,
   /** The hold must end where it starts. */
   loop: 0.0005,
   /** The left side against the mirrored right side. The bodies are not quite the same on both sides. */
@@ -1240,6 +1242,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   note("the entrance jumps into the hold", farthest(at(enter.endFrame), start), LIMITS.seam, enter.endFrame);
   note("the hold does not end where it starts", farthest(at(hold.endFrame), start), LIMITS.loop, hold.endFrame);
   note("the hold jumps into the exit", farthest(at(exit.startFrame), start), LIMITS.seam, exit.startFrame);
+  note("the exit ends with a jump", farthest(at(exit.endFrame - 1), at(exit.endFrame)), LIMITS.stop, exit.endFrame);
 
   const moves = (wrong ? MOVES[wrongId ?? ""] : MOVES[poseId]) ?? [];
   const spots = [...skin.spots.values()].flatMap((list) => [...list]);
