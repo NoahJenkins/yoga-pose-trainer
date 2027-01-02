@@ -158,7 +158,12 @@ Signed off by Claude on January 2, 2027: Thread the Needle, all forms, pictures,
 - to call the props blankets in the props line too, and to say in the note that the other hand also steps 9 cm ahead;
 - to end where the figure starts, which differs by about 2 cm.
 
-**Waiting for review:** Cobra Pose (Low), all forms, pictures, and notes on both bodies. Point 32 below says where it differs from the text.
+Signed off by Claude on January 2, 2027: Cobra Pose (Low), all forms, pictures, and notes on both bodies, at commit aaba0b4. For its next change the reviewer asks
+
+- to bring the hands a little closer, because the elbows are 7–9 cm (male) and 9–10 cm (female) away from the trunk;
+- to end where the figure starts: the elbows differ by 1.4° there.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -376,11 +381,11 @@ ends the approval of its wrong forms and pictures.
 32. **Cobra Pose (Low):** the figure lies on the tops of its feet, its thighs, its pelvis, its belly and chest, and its forehead. The chest rises on an inhale, and the thighs, the pelvis, the feet, and the hands stay where they are in every frame.
    - The trunk gets 16° steeper, and the text says 15–20°. The line from the hips to the neck starts at 11–13° already, because the chest is thicker than the hips, so it ends at 27–30°.
    - The top of the chest rises by 12–13 cm, and the text asks for 10–15 cm. The head rises by 26 cm, because it is farther from the hips and the neck comes back into line with the spine. Both cannot rise by 10–15 cm with a neck in line.
-   - The elbows are at 94–96° (female) and 86–88° (male), and the text asks for about 90–120°. Hands farther back would open them more, but then the wrists bend back by more than 85° while the chest is down. They are at 84° at most.
+   - The elbows are at 94–96° (female) and 86–88° (male), and the text asks for about 90–120°. Hands farther back would open them more, but then the wrists bend back by more than 85° while the chest is down. They are at 84° at most. The elbows point back, and there are 7–10 cm between them and the trunk.
    - The forehead starts and ends on a folded blanket of 8 cm, which the text allows. The neck bends by 25–26° there, and by about 40° on the bare mat. On a higher blanket the face lies flat, with the nose on it. The blanket ends 2–3 cm above the nose, and a note next to the pose says to keep the nose and mouth free. The note is not Wanda's text.
    - In the hold the neck is in line with the spine, and the gaze meets the mat about 30 cm ahead of the face.
    - On the way out the chest comes down first and then the forehead, as the text says.
-   - The kneecaps are 6 mm (female) and 16 mm (male) above the mat, because the thighs and the tops of the feet carry the straight legs.
+   - The kneecaps are about 1 cm (female) and 3 cm (male) above the mat, because the thighs and the tops of the feet carry the straight legs.
    - The modification is the text's first one: the top of the chest rises by 4.6–5.1 cm. The second one is Sphinx Pose, which will have its own clip.
    - In the wrong form the chest is 2.8–5.4 cm higher, from its lower edge to its top, and the elbows are 20–23° straighter, at 106–119°. A higher chest alone hardly straightens them, because the shoulders also move back. So the shoulders go up to the ears by 5 cm too, against her cue "Keep shoulders down".
    - `npm run check:clips` now knows a figure that lies face down, and a prop that carries the body only before and after the hold (`around`).
