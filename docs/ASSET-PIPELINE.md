@@ -103,6 +103,7 @@ python3 -m venv .venv
   `Palm.up` lays the back of the hand on the floor, with the palm up, and says by how many degrees the fingers point down.
 - **On one leg:** `weight=1` puts the weight over the left foot (`R`). `OnLeg` lays the sole of the other foot on the inner calf, and finds how far the foot goes from the skin of both. It leans the toes to the calf only as far as an ankle can point them.
   `Flat.pivots` turns a foot on the floor without a step, and with `tips` its toes stay in place while the heel comes up. A contact of the kind `"leg"` says that a foot rests on the other leg.
+- **Arm below the body:** first turn and lower the chest, and only then bring the arm across, or it goes through the ribs. `ACROSS` and `GLIDE` hold the arm in the axes of the chest, so that it moves along with it. Bring the shoulder forward in `Key.shoulders`. A shoulder that rests goes in `Key.rests` as `upperL` or `upperR`, and `deltoid()` gives its skin. See `thread_the_needle()`.
 - **Twist on the back:** `Key.swivel` turns the pelvis around the long axis of the body, and `twist` turns the chest back. `Hang.roll` leans a leg to the side from the hip. `fallen()` gives the turn of a relaxed foot that falls outward, for `Lie`. `under_shin()` puts a bolster on blankets under the lower shin, and `Key.rests` says that the shin rests there.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
