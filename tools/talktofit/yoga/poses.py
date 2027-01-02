@@ -977,6 +977,25 @@ def cobra(f):
     return {'': lift(16), '__modified': lift(6), '__wrong__elbows-too-far-straightened': lift(22.5, .042)}      # the trunk comes up by 3–5 cm more, and that alone hardly straightens the elbows: the shoulders do the rest
 
 
+# --- Sphinx
+
+@pose('sphinx-pose', modification=0, rig='palm-bend-spine')
+def sphinx(f):
+    """The forearms lie beside the chest. They step in under the shoulders one after the other, each while the other one carries, and the chest comes up as far as the upper arms are long."""
+    male = f.arm > .50; near, wide, out = (.225, .30, .245) if male else (.23, .27, .208); down, ahead = (-.010, .015) if male else (-.021, .037)      # the shoulders press away from the ears and toward the mat
+    hand = lambda x, z: lambda sd: Palm(sd * x, z, el=(1, 0, 0), fore=True, clear=.04)
+    start = face_down(f, both(hand(wide, .62))); start = start.but(bend=start.bend - .3, nod=start.nod + .3); face = f.head_skin(solve(f, start, start)[0]); brow = face[face[:, 1] < FOREHEAD + .004][:, 2].mean()
+    def lift(z, shrug=0., press=0.):
+        """The hands come to `z`. `shrug` is how far the shoulders come up to the ears, and `press` how much farther they go toward the mat then."""
+        high = lambda bend: start.but(bend=bend, nod=0 if male else -6, rests={}, breath=(-.3, .6), hands=both(hand(near, z)), shoulders=both(lambda sd: (0, down + shrug, ahead + press)))
+        apart = lambda key: (lambda w: (w['elbowR'] - w['elbowL'])[0] / 2)(solve(f, key, key)[1]); held = high(bisect(start.bend - 60, start.bend, lambda bend: apart(high(bend)) < out * f.S))      # the higher the chest, the nearer the elbows come to the middle
+        half = start.but(bend=lerp(start.bend, held.bend, .65), nod=lerp(start.nod, held.nod, .65), rests={}, hands=dict(L=held.hands['L'], R=start.hands['R']), shoulders=both(lambda sd: (0, .65 * down, .65 * ahead)))
+        low = start.but(nod=start.nod - 12, rests={})      # the chest comes down first, and then the forehead
+        return Clip([Moment(2, start), Moment(1.9, half, dict(handL=(.2, 1))), Moment(2.1, held, dict(handR=(.05, .7)))], 8, [Moment(1.6, half), Moment(1.5, low), Moment(.9, start)], [(0, 'exhale'), (2, 'inhale'), (6, 'exhale'), (10, 'inhale'), (14, 'exhale')],
+                    props=[('blanket', props.blanket(0, brow + .06, .18, .17, 0, FOREHEAD))], note=COBRA_NOTE, camera=(70, 12))
+    return {'': lift(.78), '__modified': lift(.87), '__wrong__shoulders-shrugged': lift(.78, .03, .026)}
+
+
 # --- Bridge
 
 @pose('bridge-pose', modification=0, rig='palm-bend-spine-hips')

@@ -103,6 +103,7 @@ python3 -m venv .venv
   Keep the elbows of arms on the mat toward the floor (`el=(0, -1, 0)`): an elbow that points outward turns the upper arm far inward and pushes the chest up.
   `Palm.up` lays the back of the hand on the floor, with the palm up, and says by how many degrees the fingers point down.
 - **Face down:** start from `face_down()`. `Key.prone` is the height of what the front of the pelvis and the thighs lie on, and the solver finds the height of the hips. The bend of the back follows from the chest, and the nod from the forehead and its blanket.
+  `Palm.fore` lays the forearm on the floor too, as in Sphinx: the solver turns the arm until the elbow touches, so the shoulders must be low enough. They stay still while the chest breathes.
   Look at the face from the side: on a blanket that is too high, the nose rests too. `around` in `REQUIRED` is for such a blanket, which carries the body only before and after the hold.
 - **On one leg:** `weight=1` puts the weight over the left foot (`R`). `OnLeg` lays the sole of the other foot on the inner calf, and finds how far the foot goes from the skin of both. It leans the toes to the calf only as far as an ankle can point them.
   `Flat.pivots` turns a foot on the floor without a step, and with `tips` its toes stay in place while the heel comes up. A contact of the kind `"leg"` says that a foot rests on the other leg.
