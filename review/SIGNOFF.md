@@ -60,13 +60,13 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | --- | --- | --- | --- | --- |
 | Correct form | male | [sheet](sheets/warrior-i-male.webp), [loop](sheets/warrior-i-male-loop.webp) | approved | `6a2f00e3c50c` |
 | Correct form, left side | male | [sheet](sheets/warrior-i__left-male.webp), [loop](sheets/warrior-i__left-male-loop.webp) | approved | `50b0efe5513d` |
-| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | male | [sheet](sheets/warrior-i__modified-male.webp), [loop](sheets/warrior-i__modified-male-loop.webp) | approved | `c07f725c89a5` |
+| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | male | [sheet](sheets/warrior-i__modified-male.webp), [loop](sheets/warrior-i__modified-male-loop.webp) | approved | `b0a4516821dd` |
 | Don't do this — wrong form: Front knee forward | male | [sheet](sheets/warrior-i__wrong__front-knee-forward-male.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-male-loop.webp) | approved | `607775ad5212` |
 | Don't do this — wrong form: Hips turned farther forward | male | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-male.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-male-loop.webp) | approved | `ac9fcf972c56` |
 | Don't do this — wrong form: Ribs flaring | male | [sheet](sheets/warrior-i__wrong__ribs-flaring-male.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-male-loop.webp) | approved | `ad326b4d50cc` |
 | Correct form | female | [sheet](sheets/warrior-i-female.webp), [loop](sheets/warrior-i-female-loop.webp) | approved | `fae54e4f2ace` |
 | Correct form, left side | female | [sheet](sheets/warrior-i__left-female.webp), [loop](sheets/warrior-i__left-female-loop.webp) | approved | `fced0bca5cc8` |
-| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | female | [sheet](sheets/warrior-i__modified-female.webp), [loop](sheets/warrior-i__modified-female-loop.webp) | approved | `d613a7fde312` |
+| Modification: Shorten the stance and use a shallower front-knee bend; touch a wall or chair for balance. | female | [sheet](sheets/warrior-i__modified-female.webp), [loop](sheets/warrior-i__modified-female-loop.webp) | approved | `00163fe20572` |
 | Don't do this — wrong form: Front knee forward | female | [sheet](sheets/warrior-i__wrong__front-knee-forward-female.webp), [loop](sheets/warrior-i__wrong__front-knee-forward-female-loop.webp) | approved | `00fb9cb54135` |
 | Don't do this — wrong form: Hips turned farther forward | female | [sheet](sheets/warrior-i__wrong__hips-turned-farther-forward-female.webp), [loop](sheets/warrior-i__wrong__hips-turned-farther-forward-female-loop.webp) | approved | `5f3722c393ac` |
 | Don't do this — wrong form: Ribs flaring | female | [sheet](sheets/warrior-i__wrong__ribs-flaring-female.webp), [loop](sheets/warrior-i__wrong__ribs-flaring-female-loop.webp) | approved | `7a0922373461` |
@@ -127,12 +127,12 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/savasana-male.webp), [loop](sheets/savasana-male-loop.webp) | approved | `a2f302b07235` |
-| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | male | [sheet](sheets/savasana__modified-male.webp), [loop](sheets/savasana__modified-male-loop.webp) | approved | `bbc0415834c7` |
-| Don't do this — wrong form: Tense shoulders | male | [sheet](sheets/savasana__wrong__tense-shoulders-male.webp), [loop](sheets/savasana__wrong__tense-shoulders-male-loop.webp) | approved | `90ae5d23fe20` |
-| Correct form | female | [sheet](sheets/savasana-female.webp), [loop](sheets/savasana-female-loop.webp) | approved | `91fa9b6856f9` |
-| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | female | [sheet](sheets/savasana__modified-female.webp), [loop](sheets/savasana__modified-female-loop.webp) | approved | `b9a7e5b015ea` |
-| Don't do this — wrong form: Tense shoulders | female | [sheet](sheets/savasana__wrong__tense-shoulders-female.webp), [loop](sheets/savasana__wrong__tense-shoulders-female-loop.webp) | approved | `cf9f2bef01f5` |
+| Correct form | male | [sheet](sheets/savasana-male.webp), [loop](sheets/savasana-male-loop.webp) | approved | `84a1185f8c46` |
+| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | male | [sheet](sheets/savasana__modified-male.webp), [loop](sheets/savasana__modified-male-loop.webp) | approved | `03e2710c9171` |
+| Don't do this — wrong form: Tense shoulders | male | [sheet](sheets/savasana__wrong__tense-shoulders-male.webp), [loop](sheets/savasana__wrong__tense-shoulders-male-loop.webp) | approved | `f33f69481e3c` |
+| Correct form | female | [sheet](sheets/savasana-female.webp), [loop](sheets/savasana-female-loop.webp) | approved | `9512f26793a6` |
+| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | female | [sheet](sheets/savasana__modified-female.webp), [loop](sheets/savasana__modified-female-loop.webp) | approved | `dab046faffd5` |
+| Don't do this — wrong form: Tense shoulders | female | [sheet](sheets/savasana__wrong__tense-shoulders-female.webp), [loop](sheets/savasana__wrong__tense-shoulders-female-loop.webp) | approved | `511018ae3ecb` |
 
 ## Tree Pose
 
@@ -240,14 +240,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/supine-twist-male.webp), [loop](sheets/supine-twist-male-loop.webp) | approved | `9a5c9f34abdb` |
-| Correct form, left side | male | [sheet](sheets/supine-twist__left-male.webp), [loop](sheets/supine-twist__left-male-loop.webp) | approved | `9c918eb92f1c` |
-| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | male | [sheet](sheets/supine-twist__modified-male.webp), [loop](sheets/supine-twist__modified-male-loop.webp) | approved | `0ca543ce063c` |
-| Don't do this — wrong form: Opposite shoulder lifting | male | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-male.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-male-loop.webp) | approved | `c6d59f8f68af` |
-| Correct form | female | [sheet](sheets/supine-twist-female.webp), [loop](sheets/supine-twist-female-loop.webp) | approved | `b9b0c8095c56` |
-| Correct form, left side | female | [sheet](sheets/supine-twist__left-female.webp), [loop](sheets/supine-twist__left-female-loop.webp) | approved | `3c94ad8cb0ee` |
-| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | female | [sheet](sheets/supine-twist__modified-female.webp), [loop](sheets/supine-twist__modified-female-loop.webp) | approved | `f7fd939dd4b9` |
-| Don't do this — wrong form: Opposite shoulder lifting | female | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-female.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-female-loop.webp) | approved | `15e55473035b` |
+| Correct form | male | [sheet](sheets/supine-twist-male.webp), [loop](sheets/supine-twist-male-loop.webp) | approved | `5643f6135740` |
+| Correct form, left side | male | [sheet](sheets/supine-twist__left-male.webp), [loop](sheets/supine-twist__left-male-loop.webp) | approved | `32eb3ab1daed` |
+| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | male | [sheet](sheets/supine-twist__modified-male.webp), [loop](sheets/supine-twist__modified-male-loop.webp) | approved | `0f0cf9e77db8` |
+| Don't do this — wrong form: Opposite shoulder lifting | male | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-male.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-male-loop.webp) | approved | `0b2a2ccec2ab` |
+| Correct form | female | [sheet](sheets/supine-twist-female.webp), [loop](sheets/supine-twist-female-loop.webp) | approved | `9c9af53c689e` |
+| Correct form, left side | female | [sheet](sheets/supine-twist__left-female.webp), [loop](sheets/supine-twist__left-female-loop.webp) | approved | `3bfe2d3de42e` |
+| Modification: Practice with one leg at a time, keeping the other leg bent with its foot on the mat. | female | [sheet](sheets/supine-twist__modified-female.webp), [loop](sheets/supine-twist__modified-female-loop.webp) | approved | `fad10c87efe5` |
+| Don't do this — wrong form: Opposite shoulder lifting | female | [sheet](sheets/supine-twist__wrong__opposite-shoulder-lifting-female.webp), [loop](sheets/supine-twist__wrong__opposite-shoulder-lifting-female-loop.webp) | approved | `4ac0196a7f48` |
 
 ## Knees-to-Chest Pose
 

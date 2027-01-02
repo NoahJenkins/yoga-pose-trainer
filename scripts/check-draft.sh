@@ -4,6 +4,7 @@
 #   scripts/check-draft.sh                   the poses that the tests open most
 #   scripts/check-draft.sh tree-pose         only these poses
 #   ALL=1 scripts/check-draft.sh             every browser test, not only those of the published poses
+#   CLIPS=1/4 scripts/check-draft.sh         only this part of the clips. The other checks run with the first part
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ $# -gt 0 ]] || set -- tree-pose mountain-pose bridge-pose savasana
@@ -21,8 +22,10 @@ for id; do
   find public/data/clips \( -name "$id-*.bin" -o -name "${id}__*.bin" \) -exec mv {} review/data/clips/ \;
   [[ ! -d public/poses/$id ]] || mv "public/poses/$id" review/poses/
 done
+# Measures only what the check before it has not.
+npm run check:clips -- ${CLIPS:+"--part=$CLIPS"}
+[[ ${CLIPS:-1/1} == 1/* ]] || exit 0
 npm test
-npm run check:clips  # measures only what the check before it has not
 npm run build
 if [[ ${ALL:-} ]]; then npm run test:e2e -- --project=desktop
 else npm run test:e2e -- --project=desktop -g "what is published"; fi

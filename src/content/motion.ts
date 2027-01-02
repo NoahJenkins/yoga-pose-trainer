@@ -805,7 +805,7 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
       }),
     ),
     /** What must not touch a prop, unless it is said to rest on it. */
-    free: { handL: take(/^(fore\d?|grip.*|carp)L$/), handR: take(/^(fore\d?|grip.*|carp)R$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine\d?)$/), head: contact.head },
+    free: { handL: take(/^(grip.*|carp)L$/), handR: take(/^(grip.*|carp)R$/), forearm: take(/^fore\d?[LR]$/), arms: take(/^upper[LR]$/), trunk: take(/^(chest|spine\d?)$/), head: contact.head },
     legL: some(/^(thigh|shin|foot)L$/, 3),
     legR: some(/^(thigh|shin|foot)R$/, 3),
     legs: some(/^(thigh|shin|foot)[LR]$/, 6),
