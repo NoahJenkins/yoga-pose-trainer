@@ -12,9 +12,11 @@
       },
       "female": {
         "stillUrl": "/poses/mountain-pose/female/wrong-ribs-pushed-forward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/mountain-pose__wrong__ribs-pushed-forward-female.bin",
-        "contentHash": "cd2d650e3e2f3c4dd997030b610d7b019e520fe8e3af4da50151aa5550357b08"
+        "contentHash": "cd2d650e3e2f3c4dd997030b610d7b019e520fe8e3af4da50151aa5550357b08",
+        "reviewedBy": "Claude",
+        "reviewHash": "4b54eb2dc24d18d581cf53acf16f36bd5205748e7f5d71e91e76bd6ad1aa4d37"
       }
     },
     "mountain-pose__shoulders-raised": {
@@ -1361,7 +1363,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/downward-facing-dog/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/downward-facing-dog__modified-female.bin",
             "contentHash": "fdbb64f5fc67f2e0610b76e1c49d287189067993b1585c7667791d306b2265cf",
@@ -1381,7 +1383,9 @@
             },
             "props": [
               "wall"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "01844872c22ce83f2392838941caa99d8903ffe8b177af9fa1f5ec72137b7043"
           }
         ]
       }

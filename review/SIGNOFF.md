@@ -16,7 +16,7 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Shoulders raised | male | [sheet](sheets/mountain-pose__wrong__shoulders-raised-male.webp), [loop](sheets/mountain-pose__wrong__shoulders-raised-male-loop.webp) | approved | `dea2d0aa319c` |
 | Correct form | female | [sheet](sheets/mountain-pose-female.webp), [loop](sheets/mountain-pose-female-loop.webp) | approved | `39502a5604d1` |
 | Modification: Stand with your back close to a wall for alignment, or widen your feet for more stability. | female | [sheet](sheets/mountain-pose__modified-female.webp), [loop](sheets/mountain-pose__modified-female-loop.webp) | approved | `a54c3b91c7e2` |
-| Don't do this — wrong form: Ribs pushed forward | female | [sheet](sheets/mountain-pose__wrong__ribs-pushed-forward-female.webp), [loop](sheets/mountain-pose__wrong__ribs-pushed-forward-female-loop.webp) | pending-review | `cd2d650e3e2f` |
+| Don't do this — wrong form: Ribs pushed forward | female | [sheet](sheets/mountain-pose__wrong__ribs-pushed-forward-female.webp), [loop](sheets/mountain-pose__wrong__ribs-pushed-forward-female-loop.webp) | approved | `cd2d650e3e2f` |
 | Don't do this — wrong form: Shoulders raised | female | [sheet](sheets/mountain-pose__wrong__shoulders-raised-female.webp), [loop](sheets/mountain-pose__wrong__shoulders-raised-female-loop.webp) | approved | `5e992ff44fda` |
 
 ## Child's Pose
@@ -50,7 +50,7 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Legs too straight, back rounded | male | [sheet](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-male.webp), [loop](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-male-loop.webp) | approved | `153561bc4a8e` |
 | Don't do this — wrong form: Weight shifted toward hands | male | [sheet](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male.webp), [loop](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-male-loop.webp) | approved | `a27c51b2f4cc` |
 | Correct form | female | [sheet](sheets/downward-facing-dog-female.webp), [loop](sheets/downward-facing-dog-female-loop.webp) | approved | `6518690d3adb` |
-| Modification: Place both hands on a wall or a stable chair seat, keeping the head above the heart; use this version for heart, blood-pressure, or eye conditions. | female | [sheet](sheets/downward-facing-dog__modified-female.webp), [loop](sheets/downward-facing-dog__modified-female-loop.webp) | pending-review | `fdbb64f5fc67` |
+| Modification: Place both hands on a wall or a stable chair seat, keeping the head above the heart; use this version for heart, blood-pressure, or eye conditions. | female | [sheet](sheets/downward-facing-dog__modified-female.webp), [loop](sheets/downward-facing-dog__modified-female-loop.webp) | approved | `fdbb64f5fc67` |
 | Don't do this — wrong form: Legs too straight, back rounded | female | [sheet](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female.webp), [loop](sheets/downward-facing-dog__wrong__legs-too-straight-back-rounded-female-loop.webp) | approved | `325188b31bb5` |
 | Don't do this — wrong form: Weight shifted toward hands | female | [sheet](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female.webp), [loop](sheets/downward-facing-dog__wrong__weight-shifted-toward-hands-female-loop.webp) | approved | `49665469de10` |
 
