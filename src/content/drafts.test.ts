@@ -623,9 +623,10 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
   });
 
   it("finds an upper arm in the trunk, and not one that is only folded", () => {
+    // The arm with the hand on the hip. The other one is raised to the wall, clear of the trunk.
     const inward = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
       const matrices = clip.floats("good");
-      for (let i = 12 * joints.indexOf("upperL") + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! += 0.12;
+      for (let i = 12 * joints.indexOf("upperR") + 3; i < matrices.length; i += 12 * joints.length) matrices[i]! -= 0.12;
     };
     expect(formOf("warrior-i", "modified", inward, [70])).toMatch(/an upper arm goes into the trunk/);
     expect(formOf("warrior-i", "modified", () => {}, [70])).toBe("");

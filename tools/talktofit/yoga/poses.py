@@ -354,9 +354,9 @@ WALL_NOTE = 'Stand beside the wall, close enough that one hand can rest on it al
 
 @pose('warrior-i', modification=0, rig='palm-bend-spine')
 def warrior_i(f):
-    # A shorter stance and a small bend, with one hand on a wall from the start. It stays there while the body goes back and down. The hand is in front of the shoulder
-    # all the time, with the fingers forward and up, so that neither the shoulder nor the wrist turns far. The wall is beside the front leg, so that it is behind the figure from the side and from three-quarters.
-    far = f.p['shoulderR'][0] + .305 * f.S; wall = lunge(f, 150, dict(on_hips(f), L=OnWall(-.10, 1.17, far, (0, -1, .5), turn=-90, inward=78)), back=.52, props=[('wall', props.wall(-far, 'x'))], note=WALL_NOTE, camera=(40, 10))
+    # A shorter stance and a small bend, with one hand on a wall from the start. It stays there while the body goes back and down. The hand is a little above the shoulder,
+    # level with it at the start and in front of it in the hold, with the fingers up and the elbow low, so that neither the shoulder, the forearm, nor the wrist turns far. The wall is beside the front leg, so that it is behind the figure from the side and from three-quarters.
+    far = f.p['shoulderR'][0] + .43 * f.S; wall = lunge(f, 150, dict(on_hips(f), L=OnWall(.04, 1.55, far, (1.1, -.9, 2), turn=-90, inward=14)), back=.52, props=[('wall', props.wall(-far, 'x'))], note=WALL_NOTE, camera=(40, 10))
     def follow(key, ahead=0):
         """The hips go where both feet can stay, with the front knee `ahead` cm in front of its ankle and the back knee as soft as before."""
         return fit(f, lambda y, z: key.but(hips=(key.hips[0], y, z)), key.hips[1:], {(lambda w: 100 * (w['kneeL'] - w['ankleL'])[2]): ahead, 'kneeR': 168})
@@ -720,17 +720,17 @@ def under_shin(f, key, k, length=.60, thick=.20):
 @pose('supine-twist', modification=1, rig='palm-bend-spine-hips')
 def supine_twist(f):
     """The knees come up, the arms open to a T with the palms up, and then the pelvis and both legs turn to one side while the chest stays flat. `L` is the right side of the figure."""
-    male = f.arm > .50; palms = lambda x, z, out, el: both(lambda sd: Palm(sd * x, z, inward=-out, around=.1, up=26 if male else 11, el=el))
+    male = f.arm > .50; palms = lambda x, z, out, el: both(lambda sd: Palm(sd * x, z, inward=-out, around=.1, up=29 if male else 18, el=el))
     # The arms start beside the bolster. They stay long, with the elbows to the mat, so that the shoulder blades hardly move. Straighter than this, a breath makes the elbows snap.
-    start, pillow = supine(f); start = fit(f, lambda z: start.but(hands=palms(.50 if male else .475, z, 32, (.5, -1, -.5) if male else (.8, -.7, -.5))), (0.,), {'elbowL': 157 if male else 158})
+    start, pillow = supine(f); start = fit(f, lambda z: start.but(hands=palms(.50 if male else .475, z, 32, (.15, -1, 0))), (.03 if male else 0.,), {'elbowL': 157})
     def legs(roll, one): leg = Hang(90, 90, out=-3, roll=roll); return dict(L=leg, R=start.feet['R'] if one else leg)
-    wide = fit(f, lambda x: start.but(feet=legs(0, False), hands=palms(x, -.45, 90, (0, -1, -.3) if male else (0, -.6, -1))), (.75,), {'elbowL': 165})
+    wide = fit(f, lambda x: start.but(feet=legs(0, False), hands=palms(x, -.45, 90, (0, -1, 0))), (.72,), {'elbowL': 157})
     def twist(pelvis=30, knees=40, one=False, side_to=lambda key: key, lifts=0, shoulder=0, note='A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.', **more):
         up = wide.but(feet=legs(0, one)); turned = lambda x: up.but(feet=legs(knees, one), swivel=-pelvis, twist=pelvis - lifts, look=lifts, shoulders=dict(L=(0, 0, 0), R=(0, 0, shoulder)), hips=(x, .1, 0)); middle = lambda x: solve(f, turned(x), turned(x))[1]['neck'][0]
         x = -middle(0) / f.S; x -= middle(x) / f.S; held = side_to(turned(x)); low = 'R' if side_to is mirrored else 'L'
         support, top = under_shin(f, held, low); held = held.but(rests={'shin' + low: top}); first, ready = side_to(start), side_to(up)
         return Clip([Moment(2, first), Moment(3, ready), Moment(4, held)], 8, [Moment(2.1, ready), Moment(1.9, first)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=pillow + support, camera=(25, 30), soft_hips=True, sides={('Glutes', 'stretched'): 'L' if one else 'R'}, note=note, **more)
-    return {'': twist(), '__left': twist(side_to=mirrored), '__modified': twist(22, one=True), '__wrong__opposite-shoulder-lifting': twist(lifts=2 if male else 3, mark='R', shoulder=.013 if male else .01)}
+    return {'': twist(), '__left': twist(side_to=mirrored), '__modified': twist(22, one=True), '__wrong__opposite-shoulder-lifting': twist(lifts=1.9 if male else 2.8, mark='R', shoulder=.014)}
 
 def fallen(up, out, sd):
     """The turn of a foot whose toes point `up` degrees from the floor and then fall `out` degrees to the outside, as the feet of a figure that lies relaxed. Its knee falls out with it."""
@@ -742,8 +742,8 @@ def savasana(f):
     """The heels slide forward, one after the other, until both legs rest. The arms and the back never move."""
     male = f.arm > .50; arm = lambda w: np.degrees(np.arctan2(*(w['wristR'] - w['shoulderR'])[[0, 2]]))
     start, pillow = supine(f); start = start.but(feet=both(lambda sd: Lie(sd * .10, .62, 0, sd * 3, knee=(sd * .02, 1, .3), slides=True)))
-    palms = lambda x, z: both(lambda sd: Palm(sd * x, z, inward=-22, up=26 if male else 11, el=(.5, -1, -.5) if male else (.8, -.7, -.5)))
-    start = fit(f, lambda x, z: start.but(hands=palms(x, z)), (.43, .05), {'elbowR': 155, arm: 25})
+    palms = lambda x, z: both(lambda sd: Palm(sd * x, z, inward=-22, up=27 if male else 18, el=(.15, -1, 0)))
+    start = fit(f, lambda x, z: start.but(hands=palms(x, z)), (.43, .05), {'elbowR': 157, arm: 25})
     def rest(knee=172, props_=lambda key: [], wrong=lambda key: key, **more):
         long = fit(f, lambda z: start.but(feet=both(lambda sd: Lie(sd * .125, z, slides=True, **fallen(62, 22, sd)))), (1.0,), {'kneeL': knee})
         out, back = {'footL': (0, .62), 'footR': (.38, 1)}, {'footL': (.38, 1), 'footR': (0, .62)}

@@ -292,19 +292,15 @@
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/savasana/male/wrong-tense-shoulders.webp",
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-male.bin",
-        "contentHash": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f",
-        "reviewedBy": "Claude",
-        "reviewHash": "0b2d2b372a198a364f875d84db88aff3a2e36d419a7ff694a67697a28b0e257c"
+        "contentHash": "f33f69481e3cd67f3d0caba0535bafb762cbfa9af8adc919eb27b57595ea1a67"
       },
       "female": {
         "stillUrl": "/poses/savasana/female/wrong-tense-shoulders.webp",
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-female.bin",
-        "contentHash": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867",
-        "reviewedBy": "Claude",
-        "reviewHash": "0a050fb73ee0530b8e3e0ad83b8e0e4004bca9cfba8ba119f08780487ad7a29b"
+        "contentHash": "511018ae3ecbf083e87df9095e3107dfb5ed58a893397d700145a49fe1edfbde"
       }
     },
     "tree-pose__hip-pushed-sideways": {
@@ -567,19 +563,15 @@
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/supine-twist/male/wrong-opposite-shoulder-lifting.webp",
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-male.bin",
-        "contentHash": "c6d59f8f68af67328bb3e6b3dd223026c3d7f9cb5d02f4ea9b408f55a208c1cb",
-        "reviewedBy": "Claude",
-        "reviewHash": "a1d55a76e1e58547da8e3cc21513e0e26c35856ac68ac2c67d397ab0fb7d6941"
+        "contentHash": "0b2a2ccec2ab55c497591b080c171b9557a052a07a84dae3e4c0c00ddcce5dca"
       },
       "female": {
         "stillUrl": "/poses/supine-twist/female/wrong-opposite-shoulder-lifting.webp",
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-female.bin",
-        "contentHash": "15e55473035baf9e393d0fb32a0cf65ebb54f4153e13fa665aa225e5f7236777",
-        "reviewedBy": "Claude",
-        "reviewHash": "e59e90c59c453cc4ba95211175dba780fc4a372aec6af66e0bbf4fe0c4bc133e"
+        "contentHash": "4ac0196a7f48afcec8eae1080cfcd7f69073e88455767571185d0710332c05a7"
       }
     },
     "happy-baby__head-lifted": { "region": "neck" },
@@ -1839,6 +1831,10 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "2c09a7d31d035a1cf8edf81ae026516e7ce82685229473ad7de0e6c92fc3d174",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "6a200371597ff7f5485a492978ea6b83d50ba5617374b44771c0089a82b34bb2",
         "mirrored": {
           "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-i__left-male.bin",
@@ -1864,10 +1860,10 @@
         "modifications": [
           {
             "stillUrl": "/poses/warrior-i/male/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-male.bin",
-            "contentHash": "c07f725c89a59cd13089a0b5e7531e5906dc8c962662caa79f275671c932015f",
+            "contentHash": "a48a9102e6ba68d01ea01f450394356a38949a19efc180b08626083e77f59c3b",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1885,15 +1881,9 @@
             "props": [
               "wall"
             ],
-            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
-            "reviewedBy": "Claude",
-            "reviewHash": "74b8e5eccef153a77c42135ef3ee5ace000cc7f27e4db938dfad680f0cd1f5e6"
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "2c09a7d31d035a1cf8edf81ae026516e7ce82685229473ad7de0e6c92fc3d174",
-        "stillsReviewHash": "6a200371597ff7f5485a492978ea6b83d50ba5617374b44771c0089a82b34bb2"
+        ]
       },
       "female": {
         "posterUrl": "/poses/warrior-i/female/poster.webp",
@@ -1923,6 +1913,10 @@
           }
         },
         "props": [],
+        "reviewedBy": "Claude",
+        "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20",
+        "stillsReviewedBy": "Claude",
+        "stillsReviewHash": "8f5d20587010084f81de4f947cdef06675c38d785e7dde582d7e5b0fc8554664",
         "mirrored": {
           "animationStatus": "approved",
           "animationUrl": "/data/clips/warrior-i__left-female.bin",
@@ -1948,10 +1942,10 @@
         "modifications": [
           {
             "stillUrl": "/poses/warrior-i/female/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/warrior-i__modified-female.bin",
-            "contentHash": "d613a7fde3121e9c21a3a8126c41b4e3e36dbd1b6265c91972d8d6b6dada1fc0",
+            "contentHash": "a5aceee9aad71759b3d28f6f4f1e901713f26ea41297b830c91910d15437e503",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -1969,15 +1963,9 @@
             "props": [
               "wall"
             ],
-            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
-            "reviewedBy": "Claude",
-            "reviewHash": "d8b91e542605fb1ba777bdac369bfe0c26d908b18f9fb1df0697d8b7ba658db1"
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "7bf80f4b082fa1b6b703aafadfec92a74a962dc23ad6350fc6ea3e0de050fc20",
-        "stillsReviewHash": "8f5d20587010084f81de4f947cdef06675c38d785e7dde582d7e5b0fc8554664"
+        ]
       }
     },
     "triangle-pose": {
@@ -3003,9 +2991,9 @@
           "/poses/supine-twist/male/keyframe-4.webp",
           "/poses/supine-twist/male/keyframe-5.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist-male.bin",
-        "contentHash": "9a5c9f34abdb1acd57f0096e4143184d0ba9abaa833950e7e42e11f26f9c2c05",
+        "contentHash": "5643f6135740241e3e27c4c626e889602da6799e7e3d59a0bad6afb8eb88c2d3",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3027,9 +3015,9 @@
         ],
         "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
         "mirrored": {
-          "animationStatus": "approved",
+          "animationStatus": "pending-review",
           "animationUrl": "/data/clips/supine-twist__left-male.bin",
-          "contentHash": "9c918eb92f1ce47053e49ce0d6b289730b662ddba2e089cc385ed0ea1489a60a",
+          "contentHash": "32eb3ab1daed3aa7f4a0a34dab3cd2c658bab39a75f713a1326341558e961ad2",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3049,17 +3037,15 @@
             "blanket",
             "bolster"
           ],
-          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-          "reviewedBy": "Claude",
-          "reviewHash": "73680b801bc5449fd664b612f6ed40a59db9283e8308a2d61b6e363702907d18"
+          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
         },
         "modifications": [
           {
             "stillUrl": "/poses/supine-twist/male/modification-2.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/supine-twist__modified-male.bin",
-            "contentHash": "0ca543ce063cd38b6c6da07a7acbcac56c6d3f89a4755fde2785ff6a3501fdf0",
+            "contentHash": "0f0cf9e77db8b7160142e70d3a9ae79b1ca8cb935b37baf0c47eb0a562a6bd40",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3079,15 +3065,9 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-            "reviewedBy": "Claude",
-            "reviewHash": "5c9ab5d5d0185885f2f0966d5f02ebc20645d64f1e058ad7ff08d7bdc9888d6a"
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "73680b801bc5449fd664b612f6ed40a59db9283e8308a2d61b6e363702907d18",
-        "stillsReviewHash": "5a45e5ac4501a98185b74e450f70ca0bdc5b251187597f1a1e0748cdf5bb8b99"
+        ]
       },
       "female": {
         "posterUrl": "/poses/supine-twist/female/poster.webp",
@@ -3099,9 +3079,9 @@
           "/poses/supine-twist/female/keyframe-4.webp",
           "/poses/supine-twist/female/keyframe-5.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/supine-twist-female.bin",
-        "contentHash": "b9b0c8095c5663345d6a5ccc9d492e9d5079d6a4c8080cbadd1af17563ba64fc",
+        "contentHash": "9c9af53c689e1e736c413ad64e44a7f8bfa8cde2094e9b8bb9b64dc803f6f966",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3123,9 +3103,9 @@
         ],
         "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
         "mirrored": {
-          "animationStatus": "approved",
+          "animationStatus": "pending-review",
           "animationUrl": "/data/clips/supine-twist__left-female.bin",
-          "contentHash": "3c94ad8cb0ee63ff7bc09df5b68e32fb5e5663807baaae951f9a1ef5546fb97f",
+          "contentHash": "3bfe2d3de42e5d22dffd04925632c1cb37f89e6efc334928c86540ab120ea068",
           "clips": {
             "enter": {
               "startFrame": 0,
@@ -3145,17 +3125,15 @@
             "blanket",
             "bolster"
           ],
-          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-          "reviewedBy": "Claude",
-          "reviewHash": "6092c1b439c4d78591a3d1f5ec75d5544f458e093fecd2cad8b320f058c1707e"
+          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
         },
         "modifications": [
           {
             "stillUrl": "/poses/supine-twist/female/modification-2.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/supine-twist__modified-female.bin",
-            "contentHash": "f7fd939dd4b9b0ac81bbf0a64995eba94af4bbd3c950f16cf2e30bffadf77311",
+            "contentHash": "fad10c87efe5602c50389cc6d4eb71dbdf1d450dfe4be5f4967558c20855d114",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3175,15 +3153,9 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-            "reviewedBy": "Claude",
-            "reviewHash": "a761a783b490963ff5f952681b748cfcbd3deed1aca084f23280bb47ef392557"
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "6092c1b439c4d78591a3d1f5ec75d5544f458e093fecd2cad8b320f058c1707e",
-        "stillsReviewHash": "5792f5a0e42df0efa3163d2ba6e54260952b3373a1418145e6bacb180856d3e9"
+        ]
       }
     },
     "savasana": {
@@ -3196,9 +3168,9 @@
           "/poses/savasana/male/keyframe-3.webp",
           "/poses/savasana/male/keyframe-4.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/savasana-male.bin",
-        "contentHash": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+        "contentHash": "84a1185f8c46ad873267f01f28677a284bc5238c413729455921d6eb0c757a19",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3220,10 +3192,10 @@
         "modifications": [
           {
             "stillUrl": "/poses/savasana/male/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/savasana__modified-male.bin",
-            "contentHash": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
+            "contentHash": "03e2710c9171cd9405841081038a7061c33fda6d315188f207640d6e729bb7ae",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3242,15 +3214,9 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-            "reviewedBy": "Claude",
-            "reviewHash": "a219490417a954e65716ca8a2d003f3b6490cf53f1de5c86528394b860cbd11e"
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "97e88a84a9e63aa3ab92f4cbce521271b4c9c45e2de73cf27ca72a97b301a57c",
-        "stillsReviewHash": "eb033cb6692972f77b2a261d13af68911c07095eb1d03611984cb3f27d2895bb"
+        ]
       },
       "female": {
         "posterUrl": "/poses/savasana/female/poster.webp",
@@ -3261,9 +3227,9 @@
           "/poses/savasana/female/keyframe-3.webp",
           "/poses/savasana/female/keyframe-4.webp"
         ],
-        "animationStatus": "approved",
+        "animationStatus": "pending-review",
         "animationUrl": "/data/clips/savasana-female.bin",
-        "contentHash": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+        "contentHash": "9512f26793a69a2b2f855ab5bdbf1bb0bbe0616d3b5ce5b2861fa4ff667a0350",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -3285,10 +3251,10 @@
         "modifications": [
           {
             "stillUrl": "/poses/savasana/female/modification-1.webp",
-            "animationStatus": "approved",
+            "animationStatus": "pending-review",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/savasana__modified-female.bin",
-            "contentHash": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
+            "contentHash": "dab046faffd5d00430ca72c333a5ddafe4d1739cd8d9bf55dec379f596c9260c",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -3307,15 +3273,9 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
-            "reviewedBy": "Claude",
-            "reviewHash": "7f5e7cde41b5748a2423376a0210ef52475e0c7f57f4d6a20bce4fb8ad89d719"
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
           }
-        ],
-        "stillsReviewedBy": "Claude",
-        "reviewedBy": "Claude",
-        "reviewHash": "7b0d8df33cd6cb6a1007d40117c4b8bbfcc205ca4844ed8b4b721af761319e55",
-        "stillsReviewHash": "9d03194b200a065fad6b29abb9063ca79a21013ddf27ab1a1eade007c10daf5c"
+        ]
       }
     },
     "tree-pose": {
