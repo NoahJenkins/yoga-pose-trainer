@@ -292,15 +292,19 @@
       "region": "shoulders",
       "male": {
         "stillUrl": "/poses/savasana/male/wrong-tense-shoulders.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-male.bin",
-        "contentHash": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f"
+        "contentHash": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f",
+        "reviewedBy": "Claude",
+        "reviewHash": "0b2d2b372a198a364f875d84db88aff3a2e36d419a7ff694a67697a28b0e257c"
       },
       "female": {
         "stillUrl": "/poses/savasana/female/wrong-tense-shoulders.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-female.bin",
-        "contentHash": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867"
+        "contentHash": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867",
+        "reviewedBy": "Claude",
+        "reviewHash": "0a050fb73ee0530b8e3e0ad83b8e0e4004bca9cfba8ba119f08780487ad7a29b"
       }
     },
     "tree-pose__hip-pushed-sideways": { "region": "hips" },
@@ -3174,7 +3178,7 @@
           "/poses/savasana/male/keyframe-3.webp",
           "/poses/savasana/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/savasana-male.bin",
         "contentHash": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
         "clips": {
@@ -3198,7 +3202,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/savasana/male/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/savasana__modified-male.bin",
             "contentHash": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
@@ -3220,9 +3224,15 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "a219490417a954e65716ca8a2d003f3b6490cf53f1de5c86528394b860cbd11e"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "97e88a84a9e63aa3ab92f4cbce521271b4c9c45e2de73cf27ca72a97b301a57c",
+        "stillsReviewHash": "eb033cb6692972f77b2a261d13af68911c07095eb1d03611984cb3f27d2895bb"
       },
       "female": {
         "posterUrl": "/poses/savasana/female/poster.webp",
@@ -3233,7 +3243,7 @@
           "/poses/savasana/female/keyframe-3.webp",
           "/poses/savasana/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/savasana-female.bin",
         "contentHash": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
         "clips": {
@@ -3257,7 +3267,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/savasana/female/modification-1.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 0,
             "animationUrl": "/data/clips/savasana__modified-female.bin",
             "contentHash": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
@@ -3279,9 +3289,15 @@
               "blanket",
               "bolster"
             ],
-            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+            "reviewedBy": "Claude",
+            "reviewHash": "7f5e7cde41b5748a2423376a0210ef52475e0c7f57f4d6a20bce4fb8ad89d719"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "7b0d8df33cd6cb6a1007d40117c4b8bbfcc205ca4844ed8b4b721af761319e55",
+        "stillsReviewHash": "9d03194b200a065fad6b29abb9063ca79a21013ddf27ab1a1eade007c10daf5c"
       }
     }
   }
