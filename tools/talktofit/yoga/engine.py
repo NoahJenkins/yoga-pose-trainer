@@ -54,8 +54,7 @@ class Kneel:
 class Lie:
     """The foot of a leg that lies on the ground, with the ankle above (x, z) and the lowest skin of the foot at the height `y`. `up` is how far the toes point up from the floor:
     90 stands the foot on the back of its heel. `roll` turns the sole to the middle: 90 lays the foot on its outer edge. The knee points to `knee`.
-    With `shin`, the foot keeps its angle to the shin, as in crossed legs: `up` is then how far its toes point away from the shin, and the shin may rest on the ground too.
-    `under` is the height of a prop that the knee rests on."""
+    With `shin`, the foot keeps its angle to the shin, as in crossed legs: `up` is then how far its toes point away from the shin, and the shin may rest on the ground too."""
     x: float
     z: float
     up: float = 80
@@ -64,7 +63,6 @@ class Lie:
     knee: tuple = (0, 1, 0)
     y: float = 0
     shin: bool = False
-    under: float | None = None
 
 
 # --- What a hand does
@@ -470,9 +468,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             continue
         if isinstance(A, Lie) and isinstance(B, Lie):
             task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'up', 'turn', 'roll', 'y')}); pole = aim(unit(V(*A.knee)), unit(V(*B.knee)), x_); ankle, F = f.lay_foot(task, k, sd, hips + P @ (f.p['hip' + k] - f.p['hips']), pole); feet[k] = ankle, F, pole
-            if abs(A.x - B.x) + abs(A.z - B.z) < 1e-6:
-                on['foot' + k] = task.y
-                if A.under is not None and A.under == B.under: on['knee' + k] = A.under
+            if abs(A.x - B.x) + abs(A.z - B.z) < 1e-6: on['foot' + k] = task.y
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1

@@ -275,13 +275,13 @@
         "stillUrl": "/poses/easy-pose/male/wrong-slightly-slumped.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-male.bin",
-        "contentHash": "4b2b0d6832b39e5b0f83f25230861f48fc0a13f1be75fa48f8cb3e4ee1b40da5"
+        "contentHash": "d7b7e9341e793c9b6521eb6e0fa6535d43e789f1ecaca8ec21c748dc127d51ae"
       },
       "female": {
         "stillUrl": "/poses/easy-pose/female/wrong-slightly-slumped.webp",
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-female.bin",
-        "contentHash": "c961a1aee0032653939eddb8bf89396c2f63816a462b47c3a29a6e97f7c0a105"
+        "contentHash": "0938e6454a8efcac10432104a4db06716ab1a1e397b14c70e7237064ae58d9d9"
       }
     },
     "savasana__tense-shoulders": { "region": "shoulders" },
@@ -2484,7 +2484,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose-male.bin",
-        "contentHash": "b153ff76cacccb0aaa39cd94500d75087450c622eebf1ddee22d127ded90aa40",
+        "contentHash": "d3d8e267fe4351b81b700808c1e3e419bf3526ccf2f240f28f7a76b526c34df6",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2504,11 +2504,11 @@
         ],
         "modifications": [
           {
-            "stillUrl": "/poses/easy-pose/male/modification-1.webp",
+            "stillUrl": "/poses/easy-pose/male/modification-2.webp",
             "animationStatus": "pending-review",
-            "modificationIndex": 0,
+            "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-male.bin",
-            "contentHash": "8f277802de2793025883e9447ee89d3ae8e24906b644c4bde724501590ec7591",
+            "contentHash": "95c9a98f92fbae097a88cac1f61bcd6d7368f7eafb95f11385520353fece8a2a",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2524,9 +2524,9 @@
               }
             },
             "props": [
-              "blanket",
-              "block"
-            ]
+              "chair"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
           }
         ]
       },
@@ -2541,7 +2541,7 @@
         ],
         "animationStatus": "pending-review",
         "animationUrl": "/data/clips/easy-pose-female.bin",
-        "contentHash": "aca4def517543a385f1cb9c33a25f85355d3a0c42b1b6153f34714ea5bcb74f1",
+        "contentHash": "3821f4b58ba31d66b747dc6ad6e8124e4c2be4e8208d5984ca9835b98668facd",
         "clips": {
           "enter": {
             "startFrame": 0,
@@ -2561,11 +2561,11 @@
         ],
         "modifications": [
           {
-            "stillUrl": "/poses/easy-pose/female/modification-1.webp",
+            "stillUrl": "/poses/easy-pose/female/modification-2.webp",
             "animationStatus": "pending-review",
-            "modificationIndex": 0,
+            "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-female.bin",
-            "contentHash": "7e4325527dd7bfa95fe5aaddaec72ee4bec3c31c8885652d25e3e097a65647c3",
+            "contentHash": "b2c41d50ff1637555c7ec798c0ce4b06109ffaabc31d9fd797c0202c2cc84534",
             "clips": {
               "enter": {
                 "startFrame": 0,
@@ -2581,9 +2581,9 @@
               }
             },
             "props": [
-              "blanket",
-              "block"
-            ]
+              "chair"
+            ],
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
           }
         ]
       }

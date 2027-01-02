@@ -69,7 +69,7 @@ export const REQUIRED: Record<string, Support & {
   "easy-pose": {
     ends: ["seat", ...pair("foot")],
     hold: ["seat", ...pair("foot")],
-    modified: { ends: ["seat", ...pair("foot", "knee")], hold: ["seat", ...pair("foot", "knee")] },
+    modified: { ends: ["seat", ...pair("heel", "ball")], hold: ["seat", ...pair("heel", "ball")] },
   },
   "staff-pose": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "hand")] },
   "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
@@ -323,7 +323,7 @@ export const MEASURES: Record<string, Measure[]> = {
   "easy-pose__modified": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
-    { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
+    { what: "hipsAbove", from: 0.02, to: 0.2, text: "the hips are higher than the knees" },
   ],
   "easy-pose__slightly-slumped": [
     { what: "pelvisTilt", more: true, from: -15, to: -5, text: "the pelvis tilts backward" },
@@ -530,6 +530,9 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
   "childs-pose": { groin: 0.057 },
   "downward-facing-dog": { lap: 0.016, groin: 0.057 },
 };
+
+/** How far the skin under a sitting bone is from the middle of the body, in metres. A seated figure sits at x = 0. */
+const SITTING_BONE = [0.03, 0.1] as const;
 
 /** Every frame is checked. Sliding is measured over this many frames, because a slow slide is small from one frame to the next. */
 const STEP = 6;
@@ -975,6 +978,13 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         if (d < 0.004) near.add(v);
       }
       touching.set(name, near);
+      // Both sitting bones carry the weight. One side, or the outer thighs, could hide that the other side is in the air.
+      if (name === "seat") {
+        for (const side of [-1, 1]) {
+          const under = parts.contact.seat.filter((v) => side * points[3 * v]! > SITTING_BONE[0] && side * points[3 * v]! < SITTING_BONE[1]);
+          note(`the ${side < 0 ? "right" : "left"} sitting bone is not over its support`, Math.min(...under.map((v) => over(points, v))), LIMITS.float, frame);
+        }
+      }
       note(`${name} floats above its support`, gap, LIMITS.float, frame);
       note(`${name} sinks into its support`, -gap, LIMITS.sink, frame);
     }

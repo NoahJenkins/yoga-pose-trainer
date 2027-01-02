@@ -574,24 +574,23 @@ def on_knees(f, key, down):
             high += .5 * (heel + fingers) / f.S; slope += .5 * (fingers - heel) / .10
     return key.but(hands=hands)
 
-def crossed(numbers, under=None):
+def crossed(numbers):
     """Crossed legs, the right one in front. For each leg: the ankle beyond the middle and in front of the hips, where the knee points (up, and out from the front), and how far the foot points and its sole turns."""
     legs = {}
     for sd, k, (x, z, up, out, point, sole) in zip((-1, 1), 'LR', numbers):
-        e, a = np.radians((up, out)); legs[k] = Lie(-sd * x, z, point, 0, sole, (float(sd * np.cos(e) * np.sin(a)), float(np.sin(e)), float(np.cos(e) * np.cos(a))), 0, True, under)
+        e, a = np.radians((up, out)); legs[k] = Lie(-sd * x, z, point, 0, sole, (float(sd * np.cos(e) * np.sin(a)), float(np.sin(e)), float(np.cos(e) * np.cos(a))), 0, True)
     return legs
 
-@pose('easy-pose', modification=0, rig='palm-bend-spine-hips')
+@pose('easy-pose', modification=1, rig='palm-bend-spine-hips')
 def easy_pose(f):
-    """The figure sits on a folded blanket with crossed legs, the right shin in front. The legs never move. The numbers of the legs come from a search for places where no skin goes into other skin."""
-    male = f.arm > .50
-    low = ((.107, .410, 1, 70, 37, -15), (.106, .236, -15, 46, 50, -15)) if male else ((.105, .410, -14, 33, 37, -15), (.103, .211, -22, 30, 50, -15))
-    high = ((.089, .402, 4, 92, 37, -14), (.089, .214, -3, 56, 49, -15)) if male else ((.099, .410, -6, 70, 37, -15), (.099, .215, -10, 49, 50, -15))
-    def sit(legs, seat, wrong=lambda key: key, under=None, **more):
-        base = Key(feet=crossed(legs, under), hands=SIDE, hips=(0, seat + .12, 0), sit=seat, front=.07, bend=3, nod=-3, breath=(-.8, .6))
-        tall = on_knees(f, base, .27); start = tall.but(lean=-3, bend=9, nod=2)
-        support = [('blanket', props.blanket(0, -.10, .36, .34, 0, seat))]
-        if under:
-            _, w = solve(f, tall, tall); support.append(('block', [p for sd, k in ((-1, 'L'), (1, 'R')) for p in props.block(float(w['knee' + k][0]) + sd * .095, float(w['knee' + k][2]) - .05, under)]))
-        return Clip([Moment(2, start), Moment(3, wrong(tall))], 12, [Moment(3, start)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (11, 'exhale'), (14, 'inhale'), (17, 'exhale')], props=support, camera=(25, 14), **more)
-    return {'': sit(low, .10), '__modified': sit(high, .15, under=.10), '__wrong__slightly-slumped': sit(low, .10, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .22, -.005)), span=(.58, .80))}
+    """The figure sits on a folded blanket with crossed legs, the right shin in front, or on a chair with both feet flat. The legs never move. The numbers of the crossed legs come from a search for places where both sides of the seat rest and no skin goes into other skin."""
+    SEAT, CHAIR_SEAT = .12, .45
+    legs = ((.112, .410, 9.1, 84.3, 36.9, -23), (.090, .222, 13.4, 75.6, 36.9, -24.4)) if f.arm > .50 else ((0.143, 0.410, -17.1, 33.1, 36.9, -24.9), (0.108, 0.221, -16.2, 38.9, 42, -24.7))
+    base = Key(feet=None, hands=SIDE, hips=(0, .2, 0), bend=3, nod=-3, breath=(-.8, .6))
+    def sit(tall, support, wrong=lambda key: key, **more):
+        start = tall.but(lean=-3, bend=9, nod=2)
+        return Clip([Moment(2, start), Moment(3, wrong(tall))], 12, [Moment(3, start)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (11, 'exhale'), (14, 'inhale'), (17, 'exhale')], props=[support], camera=(25, 14), **more)
+    floor = on_knees(f, base.but(feet=crossed(legs), sit=SEAT, front=.07), .27), ('blanket', props.blanket(0, -.10, .36, .34, 0, SEAT))
+    high = fit(f, lambda z: base.but(hips=(0, CHAIR_SEAT + .1, 0), sit=CHAIR_SEAT, feet=both(lambda sd: Flat(sd * .10, z, sd * 4))), (.53,), dict(kneeL=95))
+    chair_ = on_thighs(f, .27, lambda hands: high.but(hands=hands)), ('chair', props.chair(0, 0, seat=CHAIR_SEAT))
+    return {'': sit(*floor), '__modified': sit(*chair_, note=CHAIR_NOTE), '__wrong__slightly-slumped': sit(*floor, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .2, -.005)), span=(.58, .80))}

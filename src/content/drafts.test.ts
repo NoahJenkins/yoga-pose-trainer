@@ -472,14 +472,12 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("easy-pose", "easy-pose__slightly-slumped", slid(0.008))).toMatch(/seat is not where it is in the correct form/);
   });
 
-  it("wants the knees of the easier version of Easy Pose to rest on their blocks", () => {
-    const blocks = (by: number) => (header: ClipHeader) => {
-      header.parts!.slice(1).forEach((part) => ((part as number[])[8]! += by));
-      header.contacts!.filter(([part]) => part.startsWith("knee")).forEach((contact) => (contact[2] = Number((Number(contact[2]) + by).toFixed(4))));
-    };
-    expect(formOf("easy-pose", "modified", blocks(0))).toBe("");
-    expect(formOf("easy-pose", "modified", blocks(-0.02))).toMatch(/knee[LR] floats above its support/);
-    expect(formOf("easy-pose", "modified", (header) => (header.contacts = header.contacts!.filter(([part]) => !part.startsWith("knee"))))).toMatch(/knee[LR] must support the body/);
+  it("wants both sitting bones on the seat, not only one", () => {
+    // The blanket goes to the side, so that only the left half of the seat is over it.
+    const aside = (by: number) => (header: ClipHeader) => [4, 7].forEach((at) => ((header.parts![0] as number[])[at]! += by));
+    expect(formOf("easy-pose", "", aside(0))).toBe("");
+    expect(formOf("easy-pose", "", aside(0.2))).toMatch(/the right sitting bone is not over its support/);
+    expect(formOf("staff-pose", "", aside(-0.2))).toMatch(/the left sitting bone is not over its support/);
   });
 
   it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
