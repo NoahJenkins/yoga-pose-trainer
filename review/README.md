@@ -254,7 +254,8 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    Then the sole goes to the inner calf on a small arc around the standing leg. The highest point of the foot is 5–6 cm below the middle of the knee. The knee points 70° outward, and the ankle points the toes by about 43°, which is near the end of what an ankle does, so the toes do not press on the thinner part of the shin.
    The pelvis is level. It is 3 cm outside of the left ankle, because the raised leg weighs on the other side.
    The modification is Wanda's first one: the kickstand with one hand on a wall, from the first frame to the last. Her text allows a wall or a chair, and a wall cannot slide. The wall is on the side of the raised leg, so that it is behind the figure in the side and three-quarter views. The other hand is on the hip.
-   In the wrong form the pelvis goes 3.5 cm to the side of the raised leg, and the chest stays. Wanda's text says "the pelvis of the raised-leg side … sideways", without a direction. The weight is then 2.5 cm beside the middle of the foot, and still over the foot.
+   The wall hand is at shoulder height, straight out to the side, with the fingers almost up. In the first draft the fingers pointed forward, and the forearm was turned 65° farther than an arm can. The builder now stops at 180°, where the palm looks down.
+   In the wrong form the pelvis goes 3.5 cm to the side of the raised leg, and the chest stays. Wanda's text says "the pelvis of the raised-leg side … sideways", without a direction. The weight is then about 2 cm beside the middle of the foot, and still over the foot.
    The red color is on one side: the standing leg works, and the raised leg stretches.
 
 ## For developers

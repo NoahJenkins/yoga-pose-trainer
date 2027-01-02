@@ -726,7 +726,7 @@ export const FOLDED: Record<string, { lap?: number; groin?: number }> = {
 };
 
 /** Legs that lie crossed, or a foot on the other leg, press on each other, so for these poses each leg is measured in the other one, and by how much one may go in, in metres. */
-const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003, "tree-pose": 0.006 };
+const CROSSED: Record<string, number> = { "easy-pose": 0.003, "bound-angle": 0.003, "tree-pose": 0.005 };
 
 /** How far from every edge of its block the middle of a thigh must rest, in metres. On an edge it could slip off, and the edge would press on it. */
 const ON_BLOCK = 0.03;

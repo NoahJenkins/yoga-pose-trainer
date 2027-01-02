@@ -430,7 +430,7 @@ def kickstand(f, stand, weight):
 
 @pose('tree-pose', modification=0, rig='palm-bend-spine-hips')
 def tree_pose(f):
-    hips = on_hips(f); wall = lambda far: CHAIR.but(knee=173, bend=3, nod=-3, hands=dict(hips, L=OnWall(-.24, 1.22, far, (0, -1, .5), turn=-90, inward=75)))
+    hips = on_hips(f); wall = lambda far: CHAIR.but(knee=173, bend=3, nod=-3, hands=dict(hips, L=OnWall(0, 1.46, far, (1, -1, 0), turn=-90, inward=22)))
     kick = fit(f, lambda far: kickstand(f, wall(far), .85), (.50 * f.S,), dict(elbowL=150)); far = kick.hands['L'].far; start = kickstand(f, wall(far), .5)      # soft in the hold, so that the arm does not pull the body along
     def aside(key):
         """The pelvis goes 3.5 cm to the side of the raised leg. The left knee stays as soft as it was, and the chest stays where it was."""
