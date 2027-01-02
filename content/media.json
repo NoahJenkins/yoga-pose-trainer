@@ -527,7 +527,21 @@
     "seated-spinal-twist__rounding-before-turning": { "region": "back" },
     "seated-spinal-twist__head-turning-farther": { "region": "neck" },
     "head-to-knee__back-rounded": { "region": "back" },
-    "supine-twist__opposite-shoulder-lifting": { "region": "shoulders" },
+    "supine-twist__opposite-shoulder-lifting": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/supine-twist/male/wrong-opposite-shoulder-lifting.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-male.bin",
+        "contentHash": "7ed36d25a3dba48bd34a7f18aa479bd9909d6cd97a41e3177c80331b2012622e"
+      },
+      "female": {
+        "stillUrl": "/poses/supine-twist/female/wrong-opposite-shoulder-lifting.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/supine-twist__wrong__opposite-shoulder-lifting-female.bin",
+        "contentHash": "4570c7fa0496f907efaf9911921c4de470fc071980adf9dbd296a54af4ecf6c4"
+      }
+    },
     "happy-baby__head-lifted": { "region": "neck" },
     "happy-baby__knees-moved-toward-chest": { "region": "knees" },
     "reclined-bound-angle__unsupported-legs": { "region": "hips" },
@@ -2936,6 +2950,184 @@
         "reviewedBy": "Claude",
         "reviewHash": "6c26b1d216f552b21f05300cd7caede63f3c82e586dfc42b69d7ec7de1a24f5e",
         "stillsReviewHash": "990fa02bdc8686e37420426fec18f061724e36fae0ffe6bc824c634a79658b00"
+      }
+    },
+    "supine-twist": {
+      "male": {
+        "posterUrl": "/poses/supine-twist/male/poster.webp",
+        "thumbnailUrl": "/poses/supine-twist/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/supine-twist/male/keyframe-1.webp",
+          "/poses/supine-twist/male/keyframe-2.webp",
+          "/poses/supine-twist/male/keyframe-3.webp",
+          "/poses/supine-twist/male/keyframe-4.webp",
+          "/poses/supine-twist/male/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/supine-twist-male.bin",
+        "contentHash": "5d5b1b1aebe224925cd2b3f0edfd04eed21564e331a0f85e24066c1a80666ebd",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "blanket",
+          "bolster"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/supine-twist__left-male.bin",
+          "contentHash": "7ad1936f31e80bb02a559cfbf874d2c6d617cbdbf3f6036a1edce05658f96529",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 630
+            }
+          },
+          "props": [
+            "blanket",
+            "blanket",
+            "bolster"
+          ],
+          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/supine-twist/male/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/supine-twist__modified-male.bin",
+            "contentHash": "8dcf5af6f61c8119b9a3019855226822417a53e62282e5f28c5591df23d959bb",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "blanket",
+              "bolster"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/supine-twist/female/poster.webp",
+        "thumbnailUrl": "/poses/supine-twist/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/supine-twist/female/keyframe-1.webp",
+          "/poses/supine-twist/female/keyframe-2.webp",
+          "/poses/supine-twist/female/keyframe-3.webp",
+          "/poses/supine-twist/female/keyframe-4.webp",
+          "/poses/supine-twist/female/keyframe-5.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/supine-twist-female.bin",
+        "contentHash": "61166f7bd949fa1fe252ffa2c2dbe52069065ddde2d67d664da85908801bda6c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 630
+          }
+        },
+        "props": [
+          "blanket",
+          "blanket",
+          "bolster"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "mirrored": {
+          "animationStatus": "pending-review",
+          "animationUrl": "/data/clips/supine-twist__left-female.bin",
+          "contentHash": "5544f94f551d2421854273c03d5ff729075fe1609fe74b513945a486d63678ab",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 630
+            }
+          },
+          "props": [
+            "blanket",
+            "blanket",
+            "bolster"
+          ],
+          "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/supine-twist/female/modification-2.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/supine-twist__modified-female.bin",
+            "contentHash": "fbe9c7f692dc8dbd4197db3faf3c9fdb510148d332897a36ceee7bb04d3be0ce",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 630
+              }
+            },
+            "props": [
+              "blanket",
+              "blanket",
+              "bolster"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+          }
+        ]
       }
     }
   }

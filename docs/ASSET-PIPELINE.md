@@ -90,6 +90,9 @@ python3 -m venv .venv
 - **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands. For a figure on its back it takes the hand past the hip to a thigh, and `OnBody.come` lets it come straight down onto the skin there.
 - **On the back:** start from `supine()`. `Key.back` has the heights of what the back and the head lie on. The solver finds the tilt of the trunk and the neck, so that the pelvis, the shoulder blades, and the back of the skull rest.
   `Hang` is a leg in the air, and `behind_thigh()` lays a hand behind its thigh. The skin at the shoulder blades moves along with the arms, so turn them on both bodies and look at the neck again.
+  Keep the elbows of arms on the mat toward the floor (`el=(0, -1, 0)`): an elbow that points outward turns the upper arm far inward and pushes the chest up.
+  `Palm.up` lays the back of the hand on the floor, with the palm up, and says by how many degrees the fingers point down.
+- **Twist on the back:** `Key.swivel` turns the pelvis around the long axis of the body, and `twist` turns the chest back. `Hang.roll` leans a leg to the side from the hip. `under_shin()` puts a bolster on blankets under the lower shin, and `Key.rests` says that the shin rests there.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
 - **Stored poses:** only as many as needed to stay within 1 mm of the calculated movement. The player blends the others.

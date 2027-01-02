@@ -174,6 +174,7 @@ NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), '
            'chair-pose': ('knee', 'kneesIn', 'kneesToToes', 'heelsUp', 'depth', 'wrist'),
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
            'knees-to-chest': ('bentHip', 'bentKnee', 'straightKnee', 'elbow', 'handAround', 'handOff', 'handToKnee', 'face', 'bellyGap', 'bothMove'),
+           'supine-twist': ('kneesTurned', 'pelvisTurned', 'chestTurned', 'hip', 'knee', 'elbow', 'armsOut', 'face'),
            'bound-angle': ('pelvisTilt', 'chestTilt', 'hollow', 'hipsAbove', 'handsOff', 'feetAhead', 'solesIn', 'solesApart'), 'easy-pose': ('pelvisTilt', 'chestTilt', 'hollow', 'hipsAbove', 'handsOff'), 'staff-pose': ('knee', 'elbow', 'pelvisTilt', 'shoulderUp', 'round', 'hollow', 'wrist'), 'wide-legged-forward-fold': ('stance', 'knee', 'kneeLine', 'elbow', 'round', 'rounded', 'heelsUp', 'wrist'), 'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneePast', 'kneeIn', 'handAbove', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
 def hands_off(motion):
@@ -199,7 +200,7 @@ def lying(motion):
     for t in (first, (first + last) // 2):
         M, w = motion.M[t], motion.W[t]; q = b.rig.pose(M); out['face'].append(np.degrees(np.arccos(M[J.index('head'), 1, 2])))
         for k in 'LR':
-            if w['ankle' + k][1] < w['hip' + k][1]: continue      # a leg that stands
+            if w['ankle' + k][1] < w['hip' + k][1] or 'hand' + k in w['on']: continue      # a leg that stands, or a hand on the mat
             line = unit(w['knee' + k] - w['hip' + k]); shin = w['ankle' + k] - w['knee' + k]; back = unit(shin - line * (shin @ line)); palm = q[part('grip' + k)].mean(0) - w['hip' + k]; palm = unit(palm - line * (palm @ line))
             out['around'].append(np.degrees(np.arccos(palm @ back))); out['off'] += [-deep for deep in b.into_legs(M, w, 'shin', k=k)]; out['knee'].append(np.linalg.norm(q[part('grip' + k)] - w['knee' + k], axis=1).min())
             thigh = q[part('thigh' + k)]; thigh = thigh[(thigh - w['hip' + k]) @ line > .5 * b.thigh]; out['belly'].append(min(np.linalg.norm(thigh - p, axis=1).min() for p in q[part('chest', 'spine')][::3]))
@@ -267,6 +268,9 @@ def measured(motion, id):
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneeLine=lambda: span([off_line(w, k) for w in held for k in 'LR'], 4), kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), bentHip=lambda: span([min(angles(w)['hip' + k] for k in 'LR') for w in held], 1), bothMove=lambda: [0, round(float(both_move(motion)), 3)],
         **{name: lambda part=part, digits=digits: span(lying(motion)[part], digits) for name, part, digits in (('handAround', 'around', 1), ('handOff', 'off', 4), ('handToKnee', 'knee', 4), ('face', 'face', 1), ('bellyGap', 'belly', 4))},
         depth=lambda: span([w['hips'][1] for w in held], 4),
+        # Of a figure on its back: how far the thighs, the pelvis, and the chest are turned to a side around the line from the feet to the head, and how far each arm is from the line to the feet.
+        kneesTurned=lambda: span([abs(np.degrees(np.arctan2(*(w['knee' + k] - w['hip' + k])[:2]))) for w in held for k in 'LR' if 'heel' + k not in w['on']], 1), pelvisTurned=lambda: span([abs(np.degrees(np.arctan2(*w['pelvis'][:2, 2]))) for w in held], 1),
+        chestTurned=lambda: span([abs(np.degrees(np.arctan2(*w['chest'][:2, 2]))) for w in held], 1), armsOut=lambda: span([np.degrees(np.arctan2(abs((w['wrist' + k] - w['shoulder' + k])[0]), (w['wrist' + k] - w['shoulder' + k])[2])) for w in held for k in 'LR'], 1),
         shoulderUp=lambda: span([w['shoulder' + k][1] - w['hips'][1] for w in held for k in 'LR'], 4), pelvisTilt=lambda: span([np.degrees(np.arcsin(w['pelvis'][2, 1])) for w in held], 1), chestTilt=lambda: span([np.degrees(np.arcsin(w['chest'][2, 1])) for w in held], 1), hipsAbove=lambda: span([w['hip' + k][1] - w['knee' + k][1] for w in held for k in 'LR'], 4), handsOff=lambda: span(hands_off(motion), 4), feetAhead=lambda: span(feet_ahead(motion), 4), solesIn=lambda: span(soles(motion)[0], 1), solesApart=lambda: span(soles(motion)[1], 4), kneesToToes=lambda: span([x for _, x in feet()], 4), heelsUp=lambda: span([y for y, _ in feet()], 4),
         chestUp=lambda: span([chest_up(w) for w in held], 1), shoulderTurn=lambda: span(outward(motion), 1),
         armsUp=lambda: span([np.degrees(np.arcsin((w['wrist' + k] - w['shoulder' + k])[1] / np.linalg.norm(w['wrist' + k] - w['shoulder' + k]))) for w in held for k in 'LR'], 1),

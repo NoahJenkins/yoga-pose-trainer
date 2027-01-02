@@ -21,10 +21,10 @@ def strap(points, width=.038):
     """A flat band through some points, for example from a hand around a foot to the other hand."""
     return [[BOX, width, .004, STRAP, *a, *b] for a, b in zip(points, points[1:])]
 
-def bolster(x, z, length=.60, thick=.20, along='z'):
-    """A round bolster or cushion on the floor."""
+def bolster(x, z, length=.60, thick=.20, along='z', y=0):
+    """A round bolster or cushion, on the floor or at the height `y`."""
     d = length / 2; a, b = ((x, z - d), (x, z + d)) if along == 'z' else ((x - d, z), (x + d, z))
-    return [[CYLINDER, thick, thick, CLOTH, a[0], thick / 2, a[1], b[0], thick / 2, b[1]]]
+    return [[CYLINDER, thick, thick, CLOTH, a[0], y + thick / 2, a[1], b[0], y + thick / 2, b[1]]]
 
 def blanket(x, z, width, depth, low, high):
     """A folded blanket, flat between two heights."""
