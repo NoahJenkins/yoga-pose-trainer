@@ -283,9 +283,9 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/garland-pose-male.webp), [loop](sheets/garland-pose-male-loop.webp) | pending-review | `20beab93ac11` |
-| Modification: Place a folded blanket under the heels if they lift off the floor. | male | [sheet](sheets/garland-pose__modified-male.webp), [loop](sheets/garland-pose__modified-male-loop.webp) | pending-review | `39658437692b` |
-| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-male-loop.webp) | pending-review | `ec50066ed355` |
-| Correct form | female | [sheet](sheets/garland-pose-female.webp), [loop](sheets/garland-pose-female-loop.webp) | pending-review | `78400af298f0` |
-| Modification: Place a folded blanket under the heels if they lift off the floor. | female | [sheet](sheets/garland-pose__modified-female.webp), [loop](sheets/garland-pose__modified-female-loop.webp) | pending-review | `32f3c86127d4` |
-| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-female-loop.webp) | pending-review | `a4e199cfab71` |
+| Correct form | male | [sheet](sheets/garland-pose-male.webp), [loop](sheets/garland-pose-male-loop.webp) | approved | `20beab93ac11` |
+| Modification: Place a folded blanket under the heels if they lift off the floor. | male | [sheet](sheets/garland-pose__modified-male.webp), [loop](sheets/garland-pose__modified-male-loop.webp) | approved | `39658437692b` |
+| Don't do this — wrong form: Knees slightly inward | male | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-male.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-male-loop.webp) | approved | `ec50066ed355` |
+| Correct form | female | [sheet](sheets/garland-pose-female.webp), [loop](sheets/garland-pose-female-loop.webp) | approved | `78400af298f0` |
+| Modification: Place a folded blanket under the heels if they lift off the floor. | female | [sheet](sheets/garland-pose__modified-female.webp), [loop](sheets/garland-pose__modified-female-loop.webp) | approved | `32f3c86127d4` |
+| Don't do this — wrong form: Knees slightly inward | female | [sheet](sheets/garland-pose__wrong__knees-slightly-inward-female.webp), [loop](sheets/garland-pose__wrong__knees-slightly-inward-female-loop.webp) | approved | `a4e199cfab71` |

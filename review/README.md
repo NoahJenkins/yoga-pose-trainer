@@ -141,7 +141,14 @@ Signed off by Claude on January 2, 2027: Low Lunge, all forms, pictures, and the
 - to split the breath on the way out, which is one exhale of 6.5 s;
 - to make the mark of the arched back larger in the three-quarter view.
 
-**Waiting for review:** Garland Pose, all forms, pictures, and notes on both bodies. See point 28.
+Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pictures, and notes on both bodies, at commit 0c07c15. For its next change the reviewer asks
+
+- to keep the forward lean before the figure sits and gets up, because the balance depends on it;
+- to look again at four or five points of the skin at the groin of the male figure, which jump by 5–18 mm in one frame (frame 166 of the modification).
+
+About the exceptions for hands in `src/content/motion.ts` the reviewer asks to fix Downward-Facing Dog at a wall soon, to look again at "Ribs pushed forward" of Mountain Pose on the female body, where up to six points are 24 mm deep, and to limit each exception to the body that needs it.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -303,10 +310,10 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The check looked at whether a hand slides only when the hand already rested at the end of a short time. It now also wants it to rest at the start, so that a hand that comes down is not taken for one that slides.
 28. **Supported Garland Pose:** a shallow squat down to the front half of a chair, with the palms together. The feet stay flat, with the ankles 43–45 cm apart and the toes 22° out.
    - The seat is 51 cm high for the male body and 48 cm for the female body, because the text wants the hips at or slightly above the knees and the knees at 90–100°. On one height, one of the two bodies cannot have both. The note says how to choose a chair.
-   - The trunk leans to 46° above the floor just before the figure sits, and again before it gets up, and not only to the 60–70° of the hold. Without that, the weight would be behind the heels while only the feet carry it. By the solver's model of the body it is about 5 cm in front of the backs of the heels until the seat rests. Other models of where a body has its weight differ by a few centimetres. On the seat the trunk comes upright in 1.7 s, and the skin of the thighs moves by about 16 mm with the pelvis.
-   - The hands come up by 3–7 cm while the trunk leans, and the elbows go out, so that the forearms stay at least 1.5 cm above the thighs. In the first version the forearms of the male body went 4 cm into them.
+   - The trunk leans to 46° above the floor just before the figure sits, and again before it gets up, and not only to the 60–70° of the hold. Without that, the weight would be behind the heels while only the feet carry it. By the solver's model of the body it is about 5 cm in front of the backs of the heels until the seat rests. Other models of where a body has its weight differ by a few centimetres. On the seat the trunk comes upright in 1.7 s, and the skin of the thighs rolls back by 17–18 mm with the pelvis.
+   - The hands come up by 3–7 cm while the trunk leans, and the elbows go out, so that the forearms stay at least 1.2 cm above the thighs. In the first version the forearms of the male body went 4 cm into them.
    - While the trunk leans, the undersides of the thighs rest a moment before the sitting bones, which are then up to 9 mm above the seat. In the hold the limit is 6 mm, as in the other seated poses.
-   - On the way, the knees bend to 85–86°, a little more than in the hold, because the shins lean forward over the feet. The knees follow the line of the toes: once they bend by more than 50°, they are at most 2 cm to its inside. Nearer to standing they are farther inside, because a straight leg from the hip to a wide foot is.
+   - On the way, the knees bend to 85–86°, a little more than in the hold, because the shins lean forward over the feet. The knees follow the line of the toes: once they bend by more than 50°, they are at most 2.4 cm to its inside. Nearer to standing they are farther inside, because a straight leg from the hip to a wide foot is.
    - The modification is the text's second one: a folded blanket of 2 cm under both heels, with the balls of the feet on the floor. The sole is rigid, so it tilts as a whole, and the chair is 1 cm higher, because the knees are higher too. The blanket ends 4 cm or more in front of the legs of the chair, and the note says to keep it clear of them. In the first version it went through them on the female body. The first one, a chair that keeps the squat shallow, is what the correct form shows already. A higher seat was tried: the thighs then slope down to its front edge, and the figure would sit on that edge.
    - The stance, the chair, and the blanket are in the clip from the start. The chair stands 11–14 cm behind the calves, so that the figure does not touch it while it stands.
    - After the first review, `npm run check:clips` tests every point of the hands and forearms against every point of the body, and it finds props that go into each other. The limit stays 12 mm. The denser test finds 12.0–13.7 mm in five approved clips, where soft skin touches.

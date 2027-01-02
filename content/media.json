@@ -686,15 +686,19 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/garland-pose/male/wrong-knees-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/garland-pose__wrong__knees-slightly-inward-male.bin",
-        "contentHash": "ec50066ed35571f1f1b4bda285f590ecaf06f7205723a3f6829e1dd4fa0a61f7"
+        "contentHash": "ec50066ed35571f1f1b4bda285f590ecaf06f7205723a3f6829e1dd4fa0a61f7",
+        "reviewedBy": "Claude",
+        "reviewHash": "08c84e0b257e88f07b8641373f661e63cf103fae7b6bff333cd91f942d76d22d"
       },
       "female": {
         "stillUrl": "/poses/garland-pose/female/wrong-knees-slightly-inward.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/garland-pose__wrong__knees-slightly-inward-female.bin",
-        "contentHash": "a4e199cfab71bbfef3da53a1dc4141eb6f9719d710cfd9a163359f9e48ab708c"
+        "contentHash": "a4e199cfab71bbfef3da53a1dc4141eb6f9719d710cfd9a163359f9e48ab708c",
+        "reviewedBy": "Claude",
+        "reviewHash": "cbe9d0bd44a8ada39ae53d080fc3008c3a4dc2a978868fcdb4cce422abcd5976"
       }
     },
     "reclined-hand-to-big-toe__head-lifted": { "region": "neck" },
@@ -3756,7 +3760,7 @@
           "/poses/garland-pose/male/keyframe-3.webp",
           "/poses/garland-pose/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/garland-pose-male.bin",
         "contentHash": "20beab93ac11f5491df5d47235df6426d43fd8d8302cb6ec1c40df219dadac06",
         "clips": {
@@ -3780,7 +3784,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/garland-pose/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/garland-pose__modified-male.bin",
             "contentHash": "39658437692bc46cf116bfcb1e39fae5ea40727d613f607633c30a9edfbfe8a8",
@@ -3802,9 +3806,15 @@
               "chair",
               "blanket"
             ],
-            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair."
+            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair.",
+            "reviewedBy": "Claude",
+            "reviewHash": "ad543e4a64dc9e503bc7addf23fd72802e8e6ff79bdb2faa87a433b33652d649"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e5eb16ee22e73d92d35956b11c0f391b6ba3f1186e3c74deb9c2fbf05d4b807c",
+        "stillsReviewHash": "c2d8e1a54c14409491ef77ea70b1eaaa1117265c442df0d4b9b0e5aa50c25cf9"
       },
       "female": {
         "posterUrl": "/poses/garland-pose/female/poster.webp",
@@ -3815,7 +3825,7 @@
           "/poses/garland-pose/female/keyframe-3.webp",
           "/poses/garland-pose/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/garland-pose-female.bin",
         "contentHash": "78400af298f01266d485bc60327785f68057a856d4865722e45532cdeb3201d2",
         "clips": {
@@ -3839,7 +3849,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/garland-pose/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/garland-pose__modified-female.bin",
             "contentHash": "32f3c86127d49dd70f1567c4813d5bb5b5360e2b852013ce36680d1b60933566",
@@ -3861,9 +3871,15 @@
               "chair",
               "blanket"
             ],
-            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair."
+            "note": "Put a stable chair without wheels directly behind you, against a wall, so that it cannot slide. Choose one on which your hips are at the height of your knees or a little higher. Fold the blanket flat, so that both heels rest on it at the same height, and keep it clear of the legs of the chair.",
+            "reviewedBy": "Claude",
+            "reviewHash": "4a25955acf7cb9b9d2fe1e46db6f8d5c8268de6efb8c6971c8cd4f1db0aa3706"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "21bb7faf1a144c6e5eb9be0ba77f7b63361bc6bbd118d2090ef97427b2ec71d8",
+        "stillsReviewHash": "e722d348c6751bd86a11628fb2770072284a4bdfcf7ec76279ab757fa0a1b23b"
       }
     }
   }
