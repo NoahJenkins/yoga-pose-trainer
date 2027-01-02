@@ -216,11 +216,11 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/knees-to-chest-male.webp), [loop](sheets/knees-to-chest-male-loop.webp) | pending-review | `8848694333f1` |
-| Modification: Draw in only one knee at a time while the other foot stays on the mat. | male | [sheet](sheets/knees-to-chest__modified-male.webp), [loop](sheets/knees-to-chest__modified-male-loop.webp) | pending-review | `9bde16a5f13a` |
-| Don't do this — wrong form: Hands on knees | male | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-male.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-male-loop.webp) | pending-review | `3165307963d5` |
-| Don't do this — wrong form: Head lifted | male | [sheet](sheets/knees-to-chest__wrong__head-lifted-male.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-male-loop.webp) | pending-review | `d4508157a536` |
-| Correct form | female | [sheet](sheets/knees-to-chest-female.webp), [loop](sheets/knees-to-chest-female-loop.webp) | pending-review | `19828619794c` |
-| Modification: Draw in only one knee at a time while the other foot stays on the mat. | female | [sheet](sheets/knees-to-chest__modified-female.webp), [loop](sheets/knees-to-chest__modified-female-loop.webp) | pending-review | `39417743c984` |
-| Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | pending-review | `a1af6a39b820` |
-| Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | pending-review | `f818ea1e74bf` |
+| Correct form | male | [sheet](sheets/knees-to-chest-male.webp), [loop](sheets/knees-to-chest-male-loop.webp) | approved | `8848694333f1` |
+| Modification: Draw in only one knee at a time while the other foot stays on the mat. | male | [sheet](sheets/knees-to-chest__modified-male.webp), [loop](sheets/knees-to-chest__modified-male-loop.webp) | approved | `9bde16a5f13a` |
+| Don't do this — wrong form: Hands on knees | male | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-male.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-male-loop.webp) | approved | `3165307963d5` |
+| Don't do this — wrong form: Head lifted | male | [sheet](sheets/knees-to-chest__wrong__head-lifted-male.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-male-loop.webp) | approved | `d4508157a536` |
+| Correct form | female | [sheet](sheets/knees-to-chest-female.webp), [loop](sheets/knees-to-chest-female-loop.webp) | approved | `19828619794c` |
+| Modification: Draw in only one knee at a time while the other foot stays on the mat. | female | [sheet](sheets/knees-to-chest__modified-female.webp), [loop](sheets/knees-to-chest__modified-female-loop.webp) | approved | `39417743c984` |
+| Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
+| Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |

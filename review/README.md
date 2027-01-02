@@ -91,7 +91,16 @@ Signed off by Claude on January 1, 2027: Bound Angle, all forms, pictures, and n
 - to spread the movement of the legs over more of the way in: most of it takes about 2.5 s;
 - to say at the modification that the clip shows the feet farther away, and not the chair.
 
-**Waiting for review:** Knees-to-Chest, all four forms on both bodies (point 22).
+Signed off by Claude on January 1, 2027: Knees-to-Chest, all forms, pictures, and the note on both bodies, at commit 7957b62. For its next change the reviewer asks
+
+- to lift the head a little less in "Head lifted" (`head_up` about .047): the skull rises 4–5 cm on average, but the skin that lay on the blanket rises 5.6–5.9 cm. The check should measure the skull without the nape.
+- to keep the legs where they are on the male body, where the belly is only 3 cm from the thighs.
+- to give the hands more room in "Hands on knees": on the way in the male hand goes 12.0 mm into the knee (limit 12 mm), and on the way out it moves at 1.98 m/s (limit 2 m/s).
+- to make the elbow and the wrist of the female body turn more calmly, and to keep the right hand out of the buttock, where it goes 9 mm in.
+- to split the exhale on the way in, which lasts 6 s, and to lay the fingers closer to the thigh.
+- to name the blanket in the text too: the correction says "Rest your head on the mat".
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
