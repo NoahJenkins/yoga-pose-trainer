@@ -279,7 +279,8 @@ test.describe("what is published", () => {
           const front = (await page.locator("main").innerHTML()).replace(/ src="[^"]*"/g, "");
           for (const word of [name, sanskritName, sanskritSimple]) expect(front.toLowerCase()).not.toContain(word.toLowerCase());
           await button(page, "Show answer for this card").click();
-          await expect(heading(page, new RegExp(`^${name}`), 2)).toBeVisible();
+          // The brackets in "Low Lunge (Knee Down)" are part of the name, not of the pattern.
+          await expect(heading(page, new RegExp(`^${name.replace(/[()]/g, "\\$&")}`), 2)).toBeVisible();
         }
       }
     }
