@@ -8,7 +8,7 @@ no accounts in v1.
 ## Status
 
 The app shell, the pose and safety content, the pose library, the pose detail pages with their 3D viewer, study sessions, the
-progress page, and settings with backups are built. Mountain Pose, Child's Pose, Cat–Cow, Tabletop, Chair Pose, Half Forward Fold, Standing Forward Fold, Downward-Facing Dog, Warrior I, Warrior II, Extended Triangle Pose, Extended Side Angle Pose, Wide-Legged Forward Fold, Staff Pose, Easy Pose, Bound Angle Pose, Knees-to-Chest Pose, Supine Spinal Twist, Corpse Pose, Tree Pose, Low Lunge, Supported Garland Pose, Puppy Pose, Thread the Needle, and Cobra Pose have signed-off animations and pictures. Every other pose shows a placeholder picture until its own have a
+progress page, and settings with backups are built. Mountain Pose, Child's Pose, Cat–Cow, Tabletop, Chair Pose, Half Forward Fold, Standing Forward Fold, Downward-Facing Dog, Warrior I, Warrior II, Extended Triangle Pose, Extended Side Angle Pose, Wide-Legged Forward Fold, Staff Pose, Easy Pose, Bound Angle Pose, Knees-to-Chest Pose, Supine Spinal Twist, Corpse Pose, Tree Pose, Low Lunge, Supported Garland Pose, Puppy Pose, Thread the Needle, Cobra Pose, and Bridge Pose have signed-off animations and pictures. Every other pose shows a placeholder picture until its own have a
 safety sign-off; until then a flash card also shows Wanda's description of the pose as text. Drafts wait for the safety review in
 [review/](review/README.md): run `npm run review` to see them. [docs/ASSET-PIPELINE.md](docs/ASSET-PIPELINE.md) says how to make the others.
 The software factory builds the features from requests in

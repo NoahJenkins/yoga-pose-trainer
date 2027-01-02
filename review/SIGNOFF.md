@@ -127,14 +127,14 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/bridge-pose-male.webp), [loop](sheets/bridge-pose-male-loop.webp) | pending-review | `fb74d4e7a26f` |
-| Modification: Lift the hips only 5–10 cm. | male | [sheet](sheets/bridge-pose__modified-male.webp), [loop](sheets/bridge-pose__modified-male-loop.webp) | pending-review | `21bab2b269b3` |
-| Don't do this — wrong form: Head turned slightly | male | [sheet](sheets/bridge-pose__wrong__head-turned-slightly-male.webp), [loop](sheets/bridge-pose__wrong__head-turned-slightly-male-loop.webp) | pending-review | `3c922a25c5ab` |
-| Don't do this — wrong form: Knees slightly apart | male | [sheet](sheets/bridge-pose__wrong__knees-slightly-apart-male.webp), [loop](sheets/bridge-pose__wrong__knees-slightly-apart-male-loop.webp) | pending-review | `c69776f57c6b` |
-| Correct form | female | [sheet](sheets/bridge-pose-female.webp), [loop](sheets/bridge-pose-female-loop.webp) | pending-review | `be4f8947fb2d` |
-| Modification: Lift the hips only 5–10 cm. | female | [sheet](sheets/bridge-pose__modified-female.webp), [loop](sheets/bridge-pose__modified-female-loop.webp) | pending-review | `77de89d532c2` |
-| Don't do this — wrong form: Head turned slightly | female | [sheet](sheets/bridge-pose__wrong__head-turned-slightly-female.webp), [loop](sheets/bridge-pose__wrong__head-turned-slightly-female-loop.webp) | pending-review | `feec7d65d9cf` |
-| Don't do this — wrong form: Knees slightly apart | female | [sheet](sheets/bridge-pose__wrong__knees-slightly-apart-female.webp), [loop](sheets/bridge-pose__wrong__knees-slightly-apart-female-loop.webp) | pending-review | `ea4136589706` |
+| Correct form | male | [sheet](sheets/bridge-pose-male.webp), [loop](sheets/bridge-pose-male-loop.webp) | approved | `fb74d4e7a26f` |
+| Modification: Lift the hips only 5–10 cm. | male | [sheet](sheets/bridge-pose__modified-male.webp), [loop](sheets/bridge-pose__modified-male-loop.webp) | approved | `21bab2b269b3` |
+| Don't do this — wrong form: Head turned slightly | male | [sheet](sheets/bridge-pose__wrong__head-turned-slightly-male.webp), [loop](sheets/bridge-pose__wrong__head-turned-slightly-male-loop.webp) | approved | `3c922a25c5ab` |
+| Don't do this — wrong form: Knees slightly apart | male | [sheet](sheets/bridge-pose__wrong__knees-slightly-apart-male.webp), [loop](sheets/bridge-pose__wrong__knees-slightly-apart-male-loop.webp) | approved | `c69776f57c6b` |
+| Correct form | female | [sheet](sheets/bridge-pose-female.webp), [loop](sheets/bridge-pose-female-loop.webp) | approved | `be4f8947fb2d` |
+| Modification: Lift the hips only 5–10 cm. | female | [sheet](sheets/bridge-pose__modified-female.webp), [loop](sheets/bridge-pose__modified-female-loop.webp) | approved | `77de89d532c2` |
+| Don't do this — wrong form: Head turned slightly | female | [sheet](sheets/bridge-pose__wrong__head-turned-slightly-female.webp), [loop](sheets/bridge-pose__wrong__head-turned-slightly-female-loop.webp) | approved | `feec7d65d9cf` |
+| Don't do this — wrong form: Knees slightly apart | female | [sheet](sheets/bridge-pose__wrong__knees-slightly-apart-female.webp), [loop](sheets/bridge-pose__wrong__knees-slightly-apart-female-loop.webp) | approved | `ea4136589706` |
 
 ## Easy Pose
 
