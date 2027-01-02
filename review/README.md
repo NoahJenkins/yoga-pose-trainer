@@ -163,7 +163,7 @@ Signed off by Claude on January 2, 2027: Cobra Pose (Low), all forms, pictures, 
 - to bring the hands a little closer, because the elbows are 7–9 cm (male) and 9–10 cm (female) away from the trunk;
 - to end where the figure starts: the elbows differ by 1.4° there.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Bridge Pose (Low), all forms, pictures, and notes on both bodies. Point 33 below says where it differs from the text.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
