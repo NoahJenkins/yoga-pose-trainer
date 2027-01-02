@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -500,6 +500,26 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("bound-angle", "", slide, frames(90))).not.toMatch(/footL slides/);
   });
 
+  it.each(["pelvis", "back", "head"])("wants the %s of a figure on its back to rest in every frame", (part) => {
+    const lifted = (header: ClipHeader) => header.contacts!.filter(([name]) => name === part).forEach((contact) => (contact[3] = [[0, 299], [301, 600]]));
+    expect(formOf("knees-to-chest", "", lifted)).toMatch(new RegExp(`${part} must support the body, but does not at frame 300`));
+  });
+
+  it("finds a figure that slides on its back, though the skin at its shoulder blades moves with the arms", () => {
+    // The chest goes towards the head and back from one stored pose to the next, 10 cm each time.
+    const slide = (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      for (let i = 12 * joints.indexOf("chest") + 11; i < matrices.length; i += 24 * joints.length) matrices[i]! += 0.1;
+    };
+    expect(formOf("knees-to-chest", "", slide, Array.from({ length: 40 }, (_, i) => 90 + i))).toMatch(/back slides/);
+  });
+
+  it.each(bodies)("finds arms that go through the legs in the change to Hands on knees, %s", (body) => {
+    const wrong = "knees-to-chest__hands-on-knees";
+    expect(formOf("knees-to-chest", wrong, () => {}, [], body)).toBe("");
+    expect(formOf("knees-to-chest", wrong, (header) => (header.armsSwing = true), [], body)).toMatch(/a hand or forearm goes into the body in the change to the wrong form/);
+  });
+
   it("wants both sitting bones on the seat, not only one", () => {
     // The blanket goes to the side, so that only the left half of the seat is over it.
     const aside = (by: number) => (header: ClipHeader) => [4, 7].forEach((at) => ((header.parts![0] as number[])[at]! += by));
@@ -592,6 +612,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["easy-pose__slightly-slumped", "10–15°"],
     ["bound-angle__feet-pulled-closer", "5–7 cm"],
     ["bound-angle__chest-collapsed", "10–15°"],
+    ["knees-to-chest__head-lifted", "3–5 cm"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
@@ -612,16 +633,16 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(27);
+    expect(withNumber).toHaveLength(28);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
     expect(Math.max(...Object.values(LIMITS.inside))).toBeLessThanOrEqual(0.012);
   });
 
-  it("allows more in the crease of the groin, and a little more for two poses that were approved before", () => {
+  it("allows more in the crease of the groin, and a little more for two poses that were approved before and for Knees-to-Chest", () => {
     expect(LIMITS.groin).toBeLessThanOrEqual(0.046);
-    expect(FOLDED).toEqual({ "childs-pose": { groin: 0.057 }, "downward-facing-dog": { lap: 0.016, groin: 0.057 } });
+    expect(FOLDED).toEqual({ "childs-pose": { groin: 0.057 }, "downward-facing-dog": { lap: 0.016, groin: 0.057 }, "knees-to-chest": { groin: 0.05 } });
   });
 
   it.each<[string, () => string, RegExp]>([

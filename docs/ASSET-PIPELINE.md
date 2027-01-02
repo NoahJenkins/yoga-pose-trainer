@@ -49,7 +49,7 @@ python3 -m venv .venv
 
    Angles in Wanda's text are inside angles, and 180° is straight. `fit()` finds the numbers that reach them on each body, for
    example `fit(f, make, start, {'kneeL': 122, 'kneeR': 173})`. It says so when it cannot.
-   For a fold with a flat back, `flat(f)` bends the back just enough to keep only its natural hollow. For a heel that lifts in a step, `tips=True` in `Flat` keeps the tips of the toes in place. For a wrong form with the arms somewhere else, `arms_swing=True` in the `Clip` swings them there. For a deep fold, `soft_hips=True` in the `Clip` lets the belly and the thighs flatten where they meet, instead of going into each other. Hands that rest on thighs must touch the skin there: `on_thighs()` finds how.
+   For a fold with a flat back, `flat(f)` bends the back just enough to keep only its natural hollow. For a heel that lifts in a step, `tips=True` in `Flat` keeps the tips of the toes in place. For a wrong form with the arms somewhere else, `arms_swing=True` in the `Clip` swings them there. A number is how many degrees they go out to the sides on the way, and half as far up to the head, around a leg. For a deep fold, `soft_hips=True` in the `Clip` lets the belly and the thighs flatten where they meet, instead of going into each other. Hands that rest on thighs must touch the skin there: `on_thighs()` finds how.
    Lengths are for a body of 1.82 m and scale with the body. Props do not scale.
 3. **Make the clips**: a `Clip` has the moments of the entrance, the hold, the exit, and when each breath starts. The
    times are Wanda's. If a prop needs a safe setup that her text does not describe, `note` says it next to the clip on the page. `when` gives a hand or foot its own part of a movement, so that it steps before or after another.
@@ -87,7 +87,9 @@ python3 -m venv .venv
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
 - **Hands that land or leave:** `Palm.clear` lifts the hand before it moves along the floor or turns, so that the fingers do not drag.
 - **Wrists:** the build stops when the wrist of a hand that rests on something bends back by more than 85°. This measure can read up to about 4° less than one from the wrist to the tip of the middle finger, so stay well below the limit. A hand on a wall must be as high as the shoulder or higher.
-- **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands.
+- **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands. For a figure on its back it takes the hand past the hip to a thigh, and `OnBody.come` lets it come straight down onto the skin there.
+- **On the back:** start from `supine()`. `Key.back` has the heights of what the back and the head lie on. The solver finds the tilt of the trunk and the neck, so that the pelvis, the shoulder blades, and the back of the skull rest.
+  `Hang` is a leg in the air, and `behind_thigh()` lays a hand behind its thigh. The skin at the shoulder blades moves along with the arms, so turn them on both bodies and look at the neck again.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.
 - **Stored poses:** only as many as needed to stay within 1 mm of the calculated movement. The player blends the others.

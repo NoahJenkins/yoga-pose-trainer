@@ -91,7 +91,7 @@ Signed off by Claude on January 1, 2027: Bound Angle, all forms, pictures, and n
 - to spread the movement of the legs over more of the way in: most of it takes about 2.5 s;
 - to say at the modification that the clip shows the feet farther away, and not the chair.
 
-**Waiting for review:** nothing.
+**Waiting for review:** Knees-to-Chest, all four forms on both bodies (point 22).
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -204,6 +204,14 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    On the way in the knees fall open while the feet slide in, so that no thigh presses into the belly, and the thighs come down onto the blocks last. The hands stay on top of the thighs, which turn below them. The way out is the same, backward.
    The modification is the first half of Wanda's second one: the feet are 8–9 cm farther away, and the blocks go along with the thighs. The chair of its second half is the modification of Easy Pose, and here the page has it in words.
    In "Feet pulled closer" the feet are 5–6 cm closer on the same blocks, and the red marks are on the knees. In "Chest collapsed" the pelvis tilts 4° backward and the upper back tips 13° more forward, with the shoulders 1.5 cm forward.
+22. **Knees-to-Chest:** the first pose on the back. The pelvis, the shoulder blades, and the back of the head rest in every frame, and only the neck moves in the wrong form Head lifted.
+   A folded blanket is under the head, 9.5 cm (male) or 2 cm (female). Wanda's text has the head on the mat and does not name a blanket here. Without one the male face would tip back by more than 20°, because that body has a very thick back. With it, the face looks at the ceiling within 3°. The note at the clip says to leave it out if the head rests well on the mat.
+   The hips are bent by 107–109° and the knees are at 100°. Each hand holds its own thigh from behind, a little to the outside, with soft elbows. Halfway to the knee and farther, the thighs stay 3 cm (male) or 6 cm (female) away from the trunk.
+   One leg comes up after the other, and the left one goes down first. Each hand leaves its thigh while that leg goes down, and goes around the hip.
+   The modification is Wanda's first one: only the right leg comes up, and the left foot and hand stay on the mat. Her second one, the strap, is on the page in words.
+   In the wrong form Hands on knees the legs stay. The arms reach higher there, so the shoulder blades roll and the chest is up to 1.3 cm higher.
+   The hands go around the outside of the legs and come down onto the kneecaps from above. They do the same when the learner changes the form.
+   The groin may fold into the thigh by 5 cm here, where the limit is 4.6 cm for other poses. It is 4.9 cm on the female body.
 
 ## For developers
 
