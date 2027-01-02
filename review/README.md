@@ -115,7 +115,17 @@ Signed off by Claude on January 1, 2027: Corpse Pose (Savasana), all forms, pict
 - to keep both sides of the pelvis on the mat while only one leg is straight: the side of the bent leg comes up by 10–13 mm;
 - to add Wanda's "roll to one side before getting up slowly" to the note, because the clip ends on the back.
 
-**Waiting for review:** Tree Pose, all forms, pictures, and the note on both bodies. See point 25.
+Signed off by Claude on January 2, 2027: Tree Pose, all forms, pictures, and the note on both bodies, at commit a39dfaa. For its next change the reviewers ask
+
+- to turn the forearm of the wall hand by 170° or less: 180° is the very end of the range, and the female arm is at 170° now;
+- to bring the wall elbow a little forward at the start of the modification, where the upper arm is 28° behind the chest;
+- to let the raised forefoot rest on the shin, where it is 9–17 mm away now, and to keep the male heel off the other ankle, which it brushes by up to 5 mm;
+- to lay the fingers of the female hand on the hip: they stick out by about 5 cm, and only the palm rests;
+- to smooth the jagged skin in the female armpit, which Warrior II has too.
+
+The reviewer also found the forearm in the live modification of Warrior I turned to 254–259°, which no arm can do. Fix it soon, and remove it from `TURNED` in the builder. The builder should also get a limit for hands that turn too far palm up.
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
