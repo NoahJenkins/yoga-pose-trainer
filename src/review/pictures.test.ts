@@ -49,8 +49,8 @@ describe("the pictures of the safety review", () => {
     expect(check(fresh(), first)).toEqual([]);
     const { forms, pictures } = reviewPictures(fresh());
     // Mountain Pose 8, Child's Pose 4, Cat-Cow 8, Downward-Facing Dog 8, and Warrior II 12, which has a left side.
-    expect(forms).toHaveLength(118);
-    expect(pictures.filter(({ key }) => key.startsWith("sheets/"))).toHaveLength(236);
+    expect(forms).toHaveLength(126);
+    expect(pictures.filter(({ key }) => key.startsWith("sheets/"))).toHaveLength(252);
     expect(new Set(pictures.map(({ key }) => key)).size).toBe(pictures.length);
   });
 

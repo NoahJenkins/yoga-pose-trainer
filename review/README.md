@@ -82,7 +82,7 @@ Signed off by Claude on January 1, 2027: Easy Pose, all forms, pictures, and not
 - not to move the hips farther back on the chair: on the male body about 2 cm are free at the backrest;
 - for all poses, to give a modification its own alt text: on the chair a screen reader still says "cross-legged on a folded blanket".
 
-**Waiting for review:** nothing.
+**Waiting for review:** Bound Angle, all forms on both bodies: point 21 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -186,6 +186,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The pelvis is upright. At the start the upper back is a little rounded and the head lower, and the way in makes the figure tall. The palms rest on the thighs above the knees in every frame, also in the modification.
    The modification is Wanda's second one: a chair with both feet flat. The first draft showed her first one, a higher seat with blocks under the knees. The shins go down to the crossed feet, so each knee touched only the inner edge of its block, and the block touched the other foot. A reviewer refused that. The page still has it in words.
    In "Slightly slumped" the pelvis tilts 10° backward and the upper back tips 14° more forward, with the head forward. The hollow of the lower back goes from 4.2 to 1.7 cm (male) and from 6.6 to 4.1 cm (female), whose lower back is more hollow. The red mark is on the back from the waist to the shoulder blades.
+21. **Bound Angle:** the soles of the feet touch at the heel and at the ball, and the feet lie on their outer edges, with the heels about 1 cm higher than the balls. The figure sits on a folded blanket of 14 cm (male) or 12 cm (female), and the hip joints are 6–7 cm higher than the knees. The heels are 32 cm in front of the pelvis.
+   A block of 10 cm is under each outer thigh, as Wanda's first modification says, and not under the knee: there the thigh is almost level, so it lies at least 3 cm inside every edge. The blocks stand ready from the start.
+   The hands rest on the thighs, where the text said shins or ankles: with an upright back the arms of both bodies are 4–15 cm too short for the shins. The cue, two keyframes, and the alt text say thighs now. No safety text changed.
+   On the way in the knees fall open while the feet slide in, so that no thigh presses into the belly, and the thighs come down onto the blocks last. The hands stay on top of the thighs, which turn below them. The way out is the same, backward.
+   The modification is the first half of Wanda's second one: the feet are 9 cm farther away, and the blocks go along with the thighs. The chair of its second half is the modification of Easy Pose, and here the page has it in words.
+   In "Feet pulled closer" the feet are 5–6 cm closer on the same blocks, and the red marks are on the knees. In "Chest collapsed" the pelvis tilts 4° backward and the upper back tips 13° more forward, with the shoulders 1.5 cm forward.
    These clips use a new body, `palm-bend-spine-hips`. On the other bodies the buttock turns along with a thigh that turns outward, and it floated above the blanket here. Its skin at rest is the same.
    In the first draft the right side of the male seat was 5 mm in the air. The check looked at the seat as one part and did not see it. Now it wants the skin under each sitting bone on the seat. It also compares the seat of a wrong form where it rests on the prop, not at the lowest skin of the thighs, which hangs beside the blanket here. All clips of the other poses pass both.
    In the second draft the rear foot of the female body went 11–15 mm into the other calf, and in the modification the hands came up to 15 mm off the thighs with each breath. The check now measures how far crossed legs go into each other, with a limit of 3 mm for the fifth deepest point, and how far the hands are from the thighs in the whole clip.

@@ -53,7 +53,7 @@ class Kneel:
 @dataclass(frozen=True)
 class Lie:
     """The foot of a leg that lies on the ground, with the ankle above (x, z) and the lowest skin of the foot at the height `y`. `up` is how far the toes point up from the floor:
-    90 stands the foot on the back of its heel. `roll` turns the sole to the middle: 90 lays the foot on its outer edge. The knee points to `knee`.
+    90 stands the foot on the back of its heel. `roll` below 0 turns the sole to the middle: -90 lays the foot on its outer edge, and 90 on its inner edge, which no ankle can do with the knee out. The knee points to `knee`.
     With `shin`, the foot keeps its angle to the shin, as in crossed legs: `up` is then how far its toes point away from the shin, and the shin may rest on the ground too."""
     x: float
     z: float
@@ -63,6 +63,7 @@ class Lie:
     knee: tuple = (0, 1, 0)
     y: float = 0
     shin: bool = False
+    slides: bool = False  # it stays on the ground while it moves to another place
 
 
 # --- What a hand does
@@ -111,6 +112,7 @@ class OnBody:
     el: tuple = (1, -1, 0)
     part: str = 'chest'
     over: float = 0  # metres that a hand comes up in the middle of its way along a thigh, which is thickest there
+    round: bool = False  # the hand stays on top of a thigh that turns below it, and comes up by `over` from it, most near the key with the larger `over`
 
 
 @dataclass(frozen=True)
@@ -136,6 +138,7 @@ class Key:
     forehead: float | None = None  # height of the prop below the head: `lean` is found, so that the head rests on it
     sit: float | None = None  # height of what the seat rests on: then the height of the hips is found
     front: float | None = None  # z of the front edge of that, 36 cm wide, because the thighs of crossed legs go down in front of it and beside it
+    thighs: float | None = None  # height of the blocks that the outer thighs rest on. Says only that they do: the numbers of the legs must fit
     long: tuple = (0, 0)  # metres that the trunk and the neck get longer, because the figure has no spine that straightens. Only with free hands
     breath: tuple = (-1.6, 1.1)  # degrees that a full breath adds to `bend` and `nod`
 
@@ -467,8 +470,8 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             if still: on['foot' + k] = task.y - task.drop      # also while it turns: its lowest part stays on the ground
             continue
         if isinstance(A, Lie) and isinstance(B, Lie):
-            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'up', 'turn', 'roll', 'y')}); pole = aim(unit(V(*A.knee)), unit(V(*B.knee)), x_); ankle, F = f.lay_foot(task, k, sd, hips + P @ (f.p['hip' + k] - f.p['hips']), pole); feet[k] = ankle, F, pole
-            if abs(A.x - B.x) + abs(A.z - B.z) < 1e-6: on['foot' + k] = task.y
+            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'up', 'turn', 'y')}); out = own('knee' + k) if 'knee' + k in when else x_; task = replace(task, roll=lerp(A.roll, B.roll, out)); pole = aim(unit(V(*A.knee)), unit(V(*B.knee)), out); ankle, F = f.lay_foot(task, k, sd, hips + P @ (f.p['hip' + k] - f.p['hips']), pole); feet[k] = ankle, F, pole
+            if A.slides or B.slides or abs(A.x - B.x) + abs(A.z - B.z) < 1e-6: on['foot' + k] = task.y
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
@@ -481,6 +484,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             if abs(task.heel) < .5: on['heel' + k] = task.y
         ahead = lambda q: V(*q.knee) if q.knee else yaw(q.turn) @ Z
         feet[k] = ankle, F, aim(unit(ahead(A)), unit(ahead(B)), x_)
+    if a.thighs is not None and a.thighs == b.thighs: on |= dict(thighL=a.thighs, thighR=a.thighs)
     for sd, k in SIDES:
         if k not in knees: continue
         # The hips are as high as the thighs hold them.
@@ -495,10 +499,17 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, pole = feet[k]; line = unit(ankle - hip); knee, _ = fast.two_bone(hip, ankle, f.thigh, f.shin, pole)
             middle = hip + line * ((knee - hip) @ line); r = knee - middle; side = unit(np.cross(line, r)); toes = F @ (X * -sd); side = side * (1 if side @ toes > 0 else -1)
             feet[k] = ankle, F, unit(rot(np.cross(r, side), math.degrees(inward / np.linalg.norm(r))) @ r)
-    def thigh(k):
-        """The axes of a thigh and its hip joint."""
-        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, _, pole = feet[k]; up = unit(hip - fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0]); ahead = unit(pole - up * (pole @ up))
+    def thigh(k, task=None):
+        """The axes of a thigh and its hip joint, now or with the foot of a key."""
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, _, pole = feet[k]
+        if task: pole = unit(V(*task.knee)); ankle = f.lay_foot(task, k, 1, hip, pole)[0]
+        up = unit(hip - fast.two_bone(hip, ankle, f.thigh, f.shin, pole)[0]); ahead = unit(pole - up * (pole @ up))
         return np.column_stack([np.cross(up, ahead), up, ahead]), hip
+    def tops(A):
+        """How far a point, seen from the hip joint, is turned around the thigh from its top, in degrees, and the way to it straight out from the bone."""
+        axis = A[:, 1]; top = unit(Y - axis * axis[1]); side = np.cross(axis, top)
+        def turned(v): out = unit(v - axis * (v @ axis)); return math.degrees(math.atan2(out @ side, out @ top)), out
+        return turned
     waist = f.waist(hips, P, C); shifts, hands = {}, {}; arms = []
     for sd, k in SIDES:
         x_ = own('hand' + k); extra = lerp(V(*a.shoulders[k]), V(*b.shoulders[k]), x); spots = []
@@ -522,6 +533,11 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             el = unit(T @ V(sd * q.el[0], *q.el[1:]))
             if isinstance(q, Palm): spots.append((V(q.x * S, q.y + low, q.z * S), Q, el))
             else: spots.append((T @ V(sd * q.out * S, q.y * S, q.far - low), T @ pitch(-90) @ T.T @ Q, el))
+        rolls = all(isinstance(q.hands[k], OnBody) and q.hands[k].round for q in (a, b)) and a.hands[k] != b.hands[k]
+        if rolls:
+            # The thigh turns below the hand, which stays as far from its top as in both keys.
+            A, hip = thigh(k); angle = lerp(*(tops(B)(B @ A.T @ (g - hip))[0] for B, (g, _, _) in zip((thigh(k, a.feet[k])[0], thigh(k, b.feet[k])[0]), spots)), x_)
+            for i, (g, Q, e) in enumerate(spots): R = rot(A[:, 1], angle - tops(A)(g - hip)[0]); spots[i] = hip + R @ (g - hip), R @ Q, R @ e
         (g0, Q0, e0), (g1, Q1, e1) = spots; far = [min(1, np.linalg.norm(g - q @ f.grip[k] - shoulder) / f.arm) for g, q, _ in spots]; rests = b.hands[k] if x_ == 1 or a.hands[k] == b.hands[k] else a.hands[k] if x_ == 0 else None
         if rests is not None and not isinstance(rests, (Free, OnBody)): on['hand' + k] = rests
         # A hand that moves on the floor is lifted a little.
@@ -531,7 +547,8 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
         if isinstance(a.hands[k], Palm) != isinstance(b.hands[k], Palm) and palm.clear:
             off = x_ if palm is a.hands[k] else 1 - x_; gone = float(ease(max(0, off - .2) / .8)); up = palm.clear * min(1, off / .35) * (1 - gone); way = gone if palm is a.hands[k] else 1 - gone
         at = lerp(g0, g1, way) + V(sd * out, up, 0)
-        if all(isinstance(q.hands[k], OnBody) and q.hands[k].part == 'thigh' for q in (a, b)): at = at + thigh(k)[0][:, 2] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_)
+        if all(isinstance(q.hands[k], OnBody) and q.hands[k].part == 'thigh' and not q.hands[k].round for q in (a, b)): at = at + thigh(k)[0][:, 2] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_)
+        if rolls: at = at + tops(thigh(k)[0])(at - thigh(k)[1])[1] * max(a.hands[k].over, b.hands[k].over) * S * math.sin(math.pi * x_) * (1 + math.copysign(1.5, a.hands[k].over - b.hands[k].over) * math.cos(math.pi * x_))
         # A hand comes to a wall, and leaves it, from the front. The palm gives way a little, so it rests there from the last 2 mm.
         if isinstance(a.hands[k], OnWall) != isinstance(b.hands[k], OnWall):
             away = .10 * S * math.sin(math.pi * x_) ** .5; at = at - yaw(b.turn) @ Z * away; near = b.hands[k] if x_ > .5 else a.hands[k]

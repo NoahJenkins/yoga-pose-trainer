@@ -198,3 +198,16 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Bend the knees and place a rolled blanket underneath them. | female | [sheet](sheets/staff-pose__modified-female.webp), [loop](sheets/staff-pose__modified-female-loop.webp) | approved | `c5263c5159f3` |
 | Don't do this — wrong form: Lower back rounded | female | [sheet](sheets/staff-pose__wrong__lower-back-rounded-female.webp), [loop](sheets/staff-pose__wrong__lower-back-rounded-female-loop.webp) | approved | `20cf6db30a46` |
 | Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/staff-pose__wrong__shoulders-shrugged-female.webp), [loop](sheets/staff-pose__wrong__shoulders-shrugged-female-loop.webp) | approved | `c560fce4be79` |
+
+## Bound Angle Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/bound-angle-male.webp), [loop](sheets/bound-angle-male-loop.webp) | pending-review | `6e3a2b9f55b6` |
+| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | male | [sheet](sheets/bound-angle__modified-male.webp), [loop](sheets/bound-angle__modified-male-loop.webp) | pending-review | `b8ba8a93db3d` |
+| Don't do this — wrong form: Feet pulled closer | male | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-male.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-male-loop.webp) | pending-review | `b7c360c5d41b` |
+| Don't do this — wrong form: Chest collapsed | male | [sheet](sheets/bound-angle__wrong__chest-collapsed-male.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-male-loop.webp) | pending-review | `d010dca040ff` |
+| Correct form | female | [sheet](sheets/bound-angle-female.webp), [loop](sheets/bound-angle-female-loop.webp) | pending-review | `525e7860f564` |
+| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | female | [sheet](sheets/bound-angle__modified-female.webp), [loop](sheets/bound-angle__modified-female-loop.webp) | pending-review | `17a30bf2d937` |
+| Don't do this — wrong form: Feet pulled closer | female | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-female.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-female-loop.webp) | pending-review | `e1cf36e0e7e3` |
+| Don't do this — wrong form: Chest collapsed | female | [sheet](sheets/bound-angle__wrong__chest-collapsed-female.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-female-loop.webp) | pending-review | `b1d8e7df39d3` |

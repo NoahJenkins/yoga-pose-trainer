@@ -594,3 +594,28 @@ def easy_pose(f):
     high = fit(f, lambda z: base.but(hips=(0, CHAIR_SEAT + .1, 0), sit=CHAIR_SEAT, feet=both(lambda sd: Flat(sd * .10, z, sd * 4))), (.53,), dict(kneeL=95))
     chair_ = on_thighs(f, .27, lambda hands: high.but(hands={k: replace(hand, over=0) for k, hand in hands.items()})), ('chair', props.chair(0, 0, seat=CHAIR_SEAT))
     return {'': sit(*floor), '__modified': sit(*chair_, note=CHAIR_NOTE), '__wrong__slightly-slumped': sit(*floor, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .2, -.002)), span=(.58, .80))}
+
+def joined(numbers):
+    """The soles of the feet are together, and the knees are out to the sides. The ankles beside the middle and in front of the hips, where the knees point (up, and out from the front), and how each foot turns out, points up, and rolls: about -90, so that it lies on its outer edge and the soles face each other."""
+    x, z, up, out, turn, toes, edge = numbers; e, a = np.radians((up, out))
+    return both(lambda sd: Lie(sd * x, z, toes, sd * turn, edge, (float(sd * np.cos(e) * np.sin(a)), float(np.sin(e)), float(np.cos(e) * np.cos(a)))))
+
+@pose('bound-angle', modification=1, rig='palm-bend-spine-hips')
+def bound_angle(f):
+    """The legs go from straight ahead to the soles together, and a block holds each outer thigh, where its underside is almost level. The numbers of the legs come from a search for places where the thighs lie well inside their blocks,
+    both sides of the seat rest, and no skin goes into other skin."""
+    male = f.arm > .50; SEAT, HIGH = .14 if male else .12, .10
+    good, near, far = ((.087, .522, -7.5, 59.7, 1.7, 11.4, -95), (.087, .464, -8.2, 59.3, 1.6, 11.1, -95), (.086, .605, -8.5, 52.4, 1.4, 12.6, -95)) if male else ((.087, .520, -6.1, 65.8, 2.7, 9.4, -95), (.087, .464, -4.0, 73.1, 2.6, 9.4, -95), (.086, .607, 3.4, 97.8, 1.6, 11.2, -83.1))
+    place, wide = ((.315, .083), (.290, .118)) if male else ((.285, .050), (.270, .105))
+    base = Key(feet=None, hands=SIDE, hips=(0, SEAT + .1, 0), sit=SEAT - (.001 if male else 0), front=.07, bend=3, nod=-3, breath=(-.8, .6))
+    # A folded blanket gives way 1 mm more below the heavier body, so that both sitting bones rest on it while the thighs turn.
+    def sit(legs, block, over=.007 if male else .009, wrong=lambda key: key, **more):
+        around_ = lambda key, over=0: key.but(hands={k: replace(hand, over=over, round=True) for k, hand in key.hands.items()}, feet={k: replace(task, slides=True) for k, task in key.feet.items()})
+        held = around_(on_knees(f, base.but(feet=joined(legs), thighs=HIGH), .27))
+        ahead = legs_out(f, base, 160, up=72); start = around_(on_thighs(f, .24, lambda hands: ahead.but(hands={k: replace(hand, over=0) for k, hand in hands.items()})), over)      # a thigh is thicker beside its front, where the hands pass first
+        support = [('blanket', props.blanket(0, -.10, .36, .34, 0, SEAT)), ('block', [p for sd in (-1, 1) for p in props.block(sd * block[0], block[1], HIGH, turned=True)])]
+        # The feet slide in while the knees fall open, so that no thigh presses into the belly, and the knees come down onto the blocks last.
+        opens, closes = ({'knee' + k: knee for k in 'LR'} | {'foot' + k: foot for k in 'LR'} for knee, foot in (((0, .9), (.3, .85)), ((.1, 1), (.15, .7))))
+        return Clip([Moment(2, start), Moment(4, wrong(held), opens)], 8, [Moment(4, start, closes)], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')], props=support, camera=(25, 18), **more)
+    return {'': sit(good, place), '__modified': sit(far, wide), '__wrong__feet-pulled-closer': sit(near, place, .006 if male else .009),
+            '__wrong__chest-collapsed': sit(good, place, wrong=lambda key: key.but(bend=key.bend + 17, lean=-4, nod=3, shoulders=both(lambda sd: (0, 0, .015))))}
