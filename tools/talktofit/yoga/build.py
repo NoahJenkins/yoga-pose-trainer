@@ -307,7 +307,8 @@ def forearm(motion):
     """Where a hand is turned around its forearm by the least and by the most in the whole clip: [(degrees, frame, side)]."""
     turns = [(float(w['twist' + k]), i, k) for i, w in enumerate(motion.W) for k in 'LR']; return min(turns), max(turns)
 
-WRIST = 85      # degrees that the wrist of a hand that carries weight may bend back
+WRIST = 85      # degrees that the wrist of a hand that carries weight may bend in all
+SIDEWAYS = 30      # of these, degrees to the side of the little finger or of the thumb
 def wrists(motion):
     """How far the wrist of each hand that rests on something bends back: [(degrees, frame, side)]. 0 is straight."""
     b = motion.b; out = []; J = b.rig.joints
@@ -316,6 +317,15 @@ def wrists(motion):
         for i, (w, M) in enumerate(zip(motion.W, motion.M)):
             if 'hand' + k not in w['on']: continue
             fore = w['wrist' + k] - w['elbow' + k]; hand = M[J.index('grip' + k), :, :3] @ fingers; out.append((float(np.degrees(np.arccos(fore @ hand / np.linalg.norm(fore) / np.linalg.norm(hand)))), i, k))
+    return out
+
+def sideways(motion):
+    """How far the wrist of each hand that rests on something bends to the side of the little finger, or of the thumb below 0: [(degrees, frame, side)]. It is how far the forearm is out of the plane in which the wrist bends back."""
+    rig = motion.b.rig; J, own, out = rig.joints, rig.weight.argmax(1), []
+    for k in 'LR':
+        axes = rig.at['gripR' + k]; hand = (rig.rest[own == J.index('grip' + k)] - rig.at['wrist' + k]) @ axes; across = hand[(hand[:, 1] > .08) & (hand[:, 1] < .13), 0]; thumb = np.sign(across[abs(across).argmax()])
+        for i, (w, M) in enumerate(zip(motion.W, motion.M)):
+            if 'hand' + k in w['on']: fore = w['wrist' + k] - w['elbow' + k]; out.append((float(np.degrees(np.arcsin(thumb * (fore @ M[J.index('grip' + k), :, 0]) / np.linalg.norm(fore)))), i, k))
     return out
 
 def scene(rig, motion, parts):
@@ -346,7 +356,7 @@ def build(job):
     id, sex = job; make, modification, rig = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
-        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; aside, at, side = max(sideways(motion), key=lambda one: abs(one[0]), default=(0, 0, '')); assert abs(aside) <= SIDEWAYS, f'{id}{form} {sex}: the wrist of hand{side} bends {aside:.0f} degrees to the side at frame {at}, and a real one about {SIDEWAYS}'; (least, *_), (most, *_) = turns = forearm(motion); assert FOREARM[0] <= least and most <= FOREARM[1], f'{id}{form} {sex}: a forearm is turned from {turns[0]} to {turns[1]} (degrees, frame, hand), and a real one turns from {FOREARM[0]} to {FOREARM[1]}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))

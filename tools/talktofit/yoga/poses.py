@@ -354,9 +354,9 @@ WALL_NOTE = 'Stand beside the wall, close enough that one hand can rest on it al
 
 @pose('warrior-i', modification=0, rig='palm-bend-spine')
 def warrior_i(f):
-    # A shorter stance and a small bend, with one hand on a wall from the start. It stays there while the body goes back and down. The hand is a little above the shoulder,
-    # level with it at the start and in front of it in the hold, with the fingers up and the elbow low, so that neither the shoulder, the forearm, nor the wrist turns far. The wall is beside the front leg, so that it is behind the figure from the side and from three-quarters.
-    far = f.p['shoulderR'][0] + .43 * f.S; wall = lunge(f, 150, dict(on_hips(f), L=OnWall(.04, 1.55, far, (1.1, -.9, 2), turn=-90, inward=14)), back=.52, props=[('wall', props.wall(-far, 'x'))], note=WALL_NOTE, camera=(40, 10))
+    # A shorter stance and a small bend, with one hand on a wall from the start. It stays there while the body goes back and down. The hand is as high as the face,
+    # beside the shoulder at the start and in front of it in the hold, with the fingers up and 30° forward, in line with the forearm of the hold, so that neither the shoulder, the forearm, nor the wrist turns far. The wall is beside the front leg, so that it is behind the figure from the side and from three-quarters.
+    far = f.p['shoulderR'][0] + .393 * f.S; wall = lunge(f, 150, dict(on_hips(f), L=OnWall(.025, 1.68, far, (1.35, -.75, 2), turn=-90, inward=30)), back=.52, props=[('wall', props.wall(-far, 'x'))], note=WALL_NOTE, camera=(40, 10))
     def follow(key, ahead=0):
         """The hips go where both feet can stay, with the front knee `ahead` cm in front of its ankle and the back knee as soft as before."""
         return fit(f, lambda y, z: key.but(hips=(key.hips[0], y, z)), key.hips[1:], {(lambda w: 100 * (w['kneeL'] - w['ankleL'])[2]): ahead, 'kneeR': 168})
