@@ -116,12 +116,12 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/easy-pose-male.webp), [loop](sheets/easy-pose-male-loop.webp) | pending-review | `7a6e6a2e8627` |
-| Modification: Sit upright on a stable chair with both feet flat on the floor. | male | [sheet](sheets/easy-pose__modified-male.webp), [loop](sheets/easy-pose__modified-male-loop.webp) | pending-review | `6e17d118bfdb` |
-| Don't do this — wrong form: Slightly slumped | male | [sheet](sheets/easy-pose__wrong__slightly-slumped-male.webp), [loop](sheets/easy-pose__wrong__slightly-slumped-male-loop.webp) | pending-review | `2197a4b0dd68` |
-| Correct form | female | [sheet](sheets/easy-pose-female.webp), [loop](sheets/easy-pose-female-loop.webp) | pending-review | `ee8e89fa9d2a` |
-| Modification: Sit upright on a stable chair with both feet flat on the floor. | female | [sheet](sheets/easy-pose__modified-female.webp), [loop](sheets/easy-pose__modified-female-loop.webp) | pending-review | `6bbf6c79b93a` |
-| Don't do this — wrong form: Slightly slumped | female | [sheet](sheets/easy-pose__wrong__slightly-slumped-female.webp), [loop](sheets/easy-pose__wrong__slightly-slumped-female-loop.webp) | pending-review | `2cf540714b4d` |
+| Correct form | male | [sheet](sheets/easy-pose-male.webp), [loop](sheets/easy-pose-male-loop.webp) | approved | `7a6e6a2e8627` |
+| Modification: Sit upright on a stable chair with both feet flat on the floor. | male | [sheet](sheets/easy-pose__modified-male.webp), [loop](sheets/easy-pose__modified-male-loop.webp) | approved | `6e17d118bfdb` |
+| Don't do this — wrong form: Slightly slumped | male | [sheet](sheets/easy-pose__wrong__slightly-slumped-male.webp), [loop](sheets/easy-pose__wrong__slightly-slumped-male-loop.webp) | approved | `2197a4b0dd68` |
+| Correct form | female | [sheet](sheets/easy-pose-female.webp), [loop](sheets/easy-pose-female-loop.webp) | approved | `ee8e89fa9d2a` |
+| Modification: Sit upright on a stable chair with both feet flat on the floor. | female | [sheet](sheets/easy-pose__modified-female.webp), [loop](sheets/easy-pose__modified-female-loop.webp) | approved | `6bbf6c79b93a` |
+| Don't do this — wrong form: Slightly slumped | female | [sheet](sheets/easy-pose__wrong__slightly-slumped-female.webp), [loop](sheets/easy-pose__wrong__slightly-slumped-female-loop.webp) | approved | `2cf540714b4d` |
 
 ## Tabletop Pose
 

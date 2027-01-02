@@ -73,7 +73,16 @@ Signed off by Claude on January 1, 2027: Staff Pose, all forms, pictures, and no
 - to move the blocks 1–2 cm closer, if the hips stay clear: the thumb side of the hands hangs over the inner edge;
 - not to raise the shoulders more in "Shoulders shrugged" without higher blocks (the female wrist bends 81°).
 
-**Waiting for review:** Easy Pose, all forms on both bodies: point 20 below.
+Signed off by Claude on January 1, 2027: Easy Pose, all forms, pictures, and notes on both bodies, at commit b890f76. For its next change the reviewer asks
+
+- to turn the camera of the wrong form more to the side or back: on the male body only a thin strip of the red mark shows;
+- not to turn the female ankles further (50° in all now);
+- to bend the male wrists less in the crossed-leg forms (70–74° now);
+- to bring the ears over the hips: they are 4–5 cm behind them in the hold;
+- not to move the hips farther back on the chair: on the male body about 2 cm are free at the backrest;
+- for all poses, to give a modification its own alt text: on the chair a screen reader still says "cross-legged on a folded blanket".
+
+**Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.

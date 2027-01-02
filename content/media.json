@@ -273,15 +273,19 @@
       "region": "back",
       "male": {
         "stillUrl": "/poses/easy-pose/male/wrong-slightly-slumped.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-male.bin",
-        "contentHash": "2197a4b0dd6805ad79448d5a91e24dc2fef5a45948cbfb1b0ff20cddc40666ce"
+        "contentHash": "2197a4b0dd6805ad79448d5a91e24dc2fef5a45948cbfb1b0ff20cddc40666ce",
+        "reviewedBy": "Claude",
+        "reviewHash": "211e1ca94bc50171c353514ecf3c3c336b311608c5c7edb6bd47b35796115a97"
       },
       "female": {
         "stillUrl": "/poses/easy-pose/female/wrong-slightly-slumped.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-female.bin",
-        "contentHash": "2cf540714b4d75f943b66239cf4247360383081c189ecb9f507397dc3ead99a3"
+        "contentHash": "2cf540714b4d75f943b66239cf4247360383081c189ecb9f507397dc3ead99a3",
+        "reviewedBy": "Claude",
+        "reviewHash": "5d01b450b0b250c788302c138fe56a018ce7877f985608a058483aec3353f001"
       }
     },
     "savasana__tense-shoulders": { "region": "shoulders" },
@@ -2482,7 +2486,7 @@
           "/poses/easy-pose/male/keyframe-3.webp",
           "/poses/easy-pose/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/easy-pose-male.bin",
         "contentHash": "7a6e6a2e86279fbdb6dcaad189bb728c5f17a15d8b68d050496d8db2dcc1412f",
         "clips": {
@@ -2505,7 +2509,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/easy-pose/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-male.bin",
             "contentHash": "6e17d118bfdbc515c7ef0429ef162f7b3a48416a9b25b7810f0fc018be597947",
@@ -2526,9 +2530,15 @@
             "props": [
               "chair"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+            "reviewedBy": "Claude",
+            "reviewHash": "9f298234396a364edd4833367d3f60e03ca0a20b9b2f4e7045004626b89c24f0"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "21a6d2bb9625282f20f1c157ce2111cd1a9ce128822ad55145de3037f516f74d",
+        "stillsReviewHash": "97e5a4f5c3e3136b5a62ec375036b528bc92c179b8148a6935e51e83b4a4ed74"
       },
       "female": {
         "posterUrl": "/poses/easy-pose/female/poster.webp",
@@ -2539,7 +2549,7 @@
           "/poses/easy-pose/female/keyframe-3.webp",
           "/poses/easy-pose/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/easy-pose-female.bin",
         "contentHash": "ee8e89fa9d2a19b53692671fee8fc3d79bfce391b9e5255548a6e146a24a88b9",
         "clips": {
@@ -2562,7 +2572,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/easy-pose/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/easy-pose__modified-female.bin",
             "contentHash": "6bbf6c79b93af0206c05da6d2623c87927c679e64fb95cb284a4c6e08264217f",
@@ -2583,9 +2593,15 @@
             "props": [
               "chair"
             ],
-            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide."
+            "note": "Use a stable chair without wheels, and put it on a mat or a floor where it cannot slide.",
+            "reviewedBy": "Claude",
+            "reviewHash": "8bbbd995f772696066e7e5abfc355fb3ee7a294f21ddf75ad56bd90e9706a5b8"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "4e653b8f66cb70338e0ae25c137d7389607ae68c061cfe662f0ba233e82a37ef",
+        "stillsReviewHash": "204ef993a3ca79e0b58fdd1f218251ac2bdce8e706fe6a96a13e870b5555d7e8"
       }
     }
   }
