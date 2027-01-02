@@ -59,6 +59,8 @@ export const REQUIRED: Record<string, Support & {
   "bridge-pose": { ends: ["pelvis", "back", "head", ...pair("heel", "ball", "hand")], hold: ["back", "head", ...pair("heel", "ball", "hand")], lifts: true },
   // Lies face down. Its `back` is the front of its chest here, which comes up, as the forehead does.
   "cobra-pose": { ends: ["pelvis", "back", "head", ...pair("thigh", "foot", "hand")], hold: ["pelvis", ...pair("thigh", "foot", "hand")], around: true },
+  // Lies face down too, and comes up on its forearms, which step in under the shoulders one after the other. While the chest moves, the elbow of a forearm that stands is drawn in or goes out, because its upper arm is as long as before.
+  "sphinx-pose": { ends: ["pelvis", "back", "head", ...pair("thigh", "foot", "hand")], hold: ["pelvis", ...pair("thigh", "foot", "hand", "fore")], steps: [["hand"]], slides: ["fore"], around: true },
   "downward-facing-dog": {
     ends: pair("knee", "shin", "foot", "hand"),
     hold: pair("ball", "hand"),
@@ -257,6 +259,25 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "knee", from: 172, to: 180, text: "the legs are extended" },
     { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
     { what: "wrist", from: 0, to: 85, text: "the wrist bends back by at most 85°, as on hands and knees" },
+  ],
+  "sphinx-pose": [
+    { what: "trunkUp", from: 20, to: 25, text: "the torso rises about 20–25°" },
+    { what: "elbow", from: 90, to: 110, text: "the elbows are at about 90–110°" },
+    { what: "elbowsAhead", from: 0.05, to: 0.1, text: "the elbows are about 5–10 cm in front of the shoulders" },
+    { what: "knee", from: 172, to: 180, text: "the legs are extended" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
+  ],
+  "sphinx-pose__modified": [
+    { what: "trunkUp", from: 10, to: 18, text: "the chest is lower than in the full form" },
+    { what: "elbowsAhead", from: 0.1, to: 0.16, text: "the elbows are farther forward than in the full form" },
+    { what: "elbow", from: 100, to: 130, text: "the elbows are bent" },
+    { what: "knee", from: 172, to: 180, text: "the legs are extended" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
+  ],
+  "sphinx-pose__shoulders-shrugged": [
+    { what: "shoulderToEars", more: true, from: 0.025, to: 0.035, text: "both shoulders rise about 3 cm toward the ears" },
+    { what: "trunkUp", more: true, from: -1.5, to: 1, text: "the chest stays at its normal height" },
+    { what: "neck", from: 0, to: 10, text: "the neck continues the line of the spine" },
   ],
   "cobra-pose__elbows-too-far-straightened": [
     { what: "elbow", more: true, from: 19.5, to: 30, text: "the elbows are about 20–30° straighter" },
@@ -795,6 +816,9 @@ export const MOVES: Record<string, { from: number; to: number; text: string; /**
   ],
   "cobra-pose__elbows-too-far-straightened": [
     { from: 0.03, to: 0.05, text: "the chest is about 3–5 cm higher", by: (before, now, { chest }) => shift(before, now, chest.flat(), 1) },
+  ],
+  "sphinx-pose__shoulders-shrugged": [
+    { from: -0.01, to: 0.005, text: "the chest stays at its normal height", by: (before, now, { chest }) => shift(before, now, chest.flat(), 1) },
   ],
   "thread-the-needle__head-support-removed": [
     { from: 0.03, to: 0.05, text: "the head sinks by about 3–5 cm", by: (before, now, { head }) => -shift(before, now, head, 1) },

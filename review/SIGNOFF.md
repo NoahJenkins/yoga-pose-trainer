@@ -184,6 +184,17 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Hands too far forward | female | [sheet](sheets/tabletop__wrong__hands-too-far-forward-female.webp), [loop](sheets/tabletop__wrong__hands-too-far-forward-female-loop.webp) | approved | `34245aa48247` |
 | Don't do this — wrong form: Back slightly sagging | female | [sheet](sheets/tabletop__wrong__back-slightly-sagging-female.webp), [loop](sheets/tabletop__wrong__back-slightly-sagging-female-loop.webp) | approved | `14a97f77b503` |
 
+## Sphinx Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/sphinx-pose-male.webp), [loop](sheets/sphinx-pose-male-loop.webp) | pending-review | `efefdef8db47` |
+| Modification: Walk the elbows forward to reduce the height of the chest. | male | [sheet](sheets/sphinx-pose__modified-male.webp), [loop](sheets/sphinx-pose__modified-male-loop.webp) | pending-review | `9c883e3e55cc` |
+| Don't do this — wrong form: Shoulders shrugged | male | [sheet](sheets/sphinx-pose__wrong__shoulders-shrugged-male.webp), [loop](sheets/sphinx-pose__wrong__shoulders-shrugged-male-loop.webp) | pending-review | `46f7f19b6213` |
+| Correct form | female | [sheet](sheets/sphinx-pose-female.webp), [loop](sheets/sphinx-pose-female-loop.webp) | pending-review | `de801d541602` |
+| Modification: Walk the elbows forward to reduce the height of the chest. | female | [sheet](sheets/sphinx-pose__modified-female.webp), [loop](sheets/sphinx-pose__modified-female-loop.webp) | pending-review | `507b2ac0751c` |
+| Don't do this — wrong form: Shoulders shrugged | female | [sheet](sheets/sphinx-pose__wrong__shoulders-shrugged-female.webp), [loop](sheets/sphinx-pose__wrong__shoulders-shrugged-female-loop.webp) | pending-review | `cfc3120889ca` |
+
 ## Low Lunge (Knee Down)
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

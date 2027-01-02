@@ -123,6 +123,7 @@ class Palm:
     clear: float = 0
     el: tuple = (.5, 0, -1)
     up: float = 0  # above 0 the back of the hand lies on the ground, the palm looks up, and the fingers point down from the forearm by these degrees, so that the knuckles rest and a thick forearm has room
+    fore: bool = False  # the forearm lies on the ground too, of a figure on its elbows: `el` says only to which side the elbow goes when the shoulder comes down
 
 @dataclass(frozen=True)
 class OnWall:
@@ -297,6 +298,8 @@ class Figure(Body):
         self.skull = Skinned(rig, np.nonzero(behind & (own == J.index('head')) & (q[:, 1] > self.p['neck'][1] + .09 * self.S))[0])      # not the nape
         # The back of the heel bends with the shin, so the height of an ankle that lies follows from the skin, as that of a knee that kneels.
         self.feet_skin = {k: Skinned(rig, np.nonzero(own == J.index('foot' + k))[0]) for k in 'LR'}; self.low_legs = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('foot' + k), J.index('shin' + k)]))[0]) for k in 'LR'}; self.ankle_y = dict(L=.07 * self.S, R=.07 * self.S)
+        # The half of the forearm at the elbow, and the elbow itself.
+        self.fore_skin = {k: Rounded(rig, np.nonzero(np.isin(own, [i for i, j in enumerate(J) if j.startswith(('upper', 'fore')) and j.endswith(k)]) & near(k, 'elbow', .5 * self.fore))[0]) for k in 'LR'}; self.elbow_y = dict(L=.045 * self.S, R=.045 * self.S)
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
         self.curves = 'spine1' in J      # a body of spine.py
 
@@ -304,6 +307,12 @@ class Figure(Body):
         """How high the middle of a hand is that lies on its back, from the fingers to the wrist."""
         if k not in self.hand: self.hand[k] = self.rig.rest[np.isin(self.rig.weight.argmax(1), [i for i, j in enumerate(self.rig.joints) if j.startswith(('grip', 'carp')) and j.endswith(k)])] - self.p['grip' + k]
         return -(self.hand[k] @ R.T)[:, 1].min()
+
+    def elbow_down(self, shoulder, wrist, el, y):
+        """Where the elbow points, so that it is at the height `y`, on the side of `el`, or as low as the arm lets it. Also says whether it gets there."""
+        d = wrist - shoulder; n = min(np.linalg.norm(d), SOFT * self.arm); d = unit(d); along = (self.upper ** 2 - self.fore ** 2 + n ** 2) / (2 * n); r = math.sqrt(max(1e-9, self.upper ** 2 - along ** 2))
+        up = Y - d * d[1]; s = np.linalg.norm(up); up = up / s; side = np.cross(d, up); side = side * (1 if side @ el > 0 else -1); c = (y - shoulder[1] - along * d[1]) / (r * s)
+        return max(-1, min(1, c)) * up + math.sqrt(max(0, 1 - c * c)) * side, abs(c) < 1
 
     def into_legs(self, M, w, *more, k='L'):
         """How deep the heel and the fingers of a hand, the right one if not said, are in the skin of the legs, the pelvis, and `more`, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
@@ -547,6 +556,9 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
         for k in 'LR':
             if isinstance(a.feet[k], Lie) and isinstance(b.feet[k], Lie):
                 low = (f.low_legs if b.feet[k].shin else f.feet_skin)[k](M)[:, 1].min() - lerp(a.feet[k].y, b.feet[k].y, float(ease(t))); off = max(off, abs(low)); f.ankle_y[k] -= low
+        for k, (ground, down) in w['fores'].items():
+            low = f.fore_skin[k](M)[:, 1].min() - ground + .001
+            if down: off = max(off, abs(low)); f.elbow_y[k] -= low
         if a.sit is not None and b.sit is not None:
             skin = f.seat_skin(M); low = (skin if b.front is None else skin[(skin[:, 2] < b.front) & (abs(skin[:, 0]) < .18)])[:, 1].min() - b.sit + PRESS; off = max(off, abs(low)); pull = pull - V(0, low, 0); w['on']['seat'] = b.sit
         if a.forehead is not None and b.forehead is not None:
@@ -660,7 +672,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         axis = A[:, 1]; top = unit(Y - axis * axis[1]); side = np.cross(axis, top)
         def turned(v): out = unit(v - axis * (v @ axis)); return math.degrees(math.atan2(out @ side, out @ top)), out
         return turned
-    waist = f.waist(hips, P, C); shifts, hands = {}, {}; arms = []
+    waist = f.waist(hips, P, C); shifts, hands = {}, {}; arms = []; fores = {}
     for sd, k in SIDES:
         x_ = own('hand' + k); extra = lerp(V(*a.shoulders[k]), V(*b.shoulders[k]), x); spots = []
         def girdle(task):
@@ -668,7 +680,10 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
             if not isinstance(task, Free): return V(0, 0, 0)
             c = C.T @ (C if task.chest else yaw(p.turn)) @ unit(V(sd * task.u[0], *task.u[1:])); up = float(ease((math.degrees(math.acos(max(-1, min(1, -c[1])))) - 50) / 115))
             return V(-sd * .020 * up, .040 * up, .012 * max(0, c[2]) * (1 - up) - .024 * max(0, -c[2]))
-        shift = lerp(girdle(a.hands[k]), girdle(b.hands[k]), x_) + V(sd * extra[0], extra[1] + .005 * full, extra[2]); shifts[k] = shift
+        on_elbow = all(getattr(q.hands[k], 'fore', False) for q in (a, b)); shift = lerp(girdle(a.hands[k]), girdle(b.hands[k]), x_) + V(sd * extra[0], extra[1] + .005 * full * (not on_elbow), extra[2])
+        if on_elbow:      # the chest breathes between the shoulders, or the elbows would slide with every breath
+            still = trunk(p.but(bend=p.bend - air[0]))[1]; local = f.p['shoulder' + k] - f.p['waist']; shift = C.T @ (f.waist(hips, P, still) + still @ (local + shift) - waist) - local
+        shifts[k] = shift
         shoulder = waist + C @ (f.p['shoulder' + k] - f.p['waist'] + shift)
         for q, turn in ((a.hands[k], a.turn), (b.hands[k], b.turn)):
             if isinstance(q, Free): spots.append(f.free(q, k, sd, shoulder, C if q.chest else yaw(p.turn))); continue
@@ -717,7 +732,11 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         Q = slerp(Q0, Q1, way if turned is None else turned)
         if rests is None: d = at - Q @ f.grip[k] - shoulder; at = at - d * max(0, 1 - max(.985, lerp(*far, x_)) * f.arm / np.linalg.norm(d))      # no straight elbow on the way
         if 'hand' + k in on: arms.append((shoulder, at - Q @ f.grip[k]))
-        hands[k] = at, (lambda Q: lambda axis: Q)(Q), aim(e0, e1, x_)
+        el = aim(e0, e1, x_)
+        if on_elbow:
+            ground = lerp(a.hands[k].y, b.hands[k].y, way) + up; el, down = f.elbow_down(shoulder, at - Q @ f.grip[k], el, ground + f.elbow_y[k]); fores[k] = ground, down
+            if 'hand' + k in on and down: on['fore' + k] = ground
+        hands[k] = at, (lambda Q: lambda axis: Q)(Q), el
     M, w = f.solve(dict(hips=hips, waist=waist, pelvis=P, chest=C, head=H, feet=feet, hands=hands, shoulders=shifts))
     trunk_, neck = lerp(V(*a.long), V(*b.long), x) * S
     if trunk_ or neck:
@@ -726,5 +745,5 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         for i, name in enumerate(f.rig.joints):
             if not name.startswith(legs): M[i][:, 3] += up * part.get(name, 1) + (H @ V(0, neck, 0) if name == 'head' else 0)
         for name in ('waist', 'neck', *(j + k for j in ('shoulder', 'elbow', 'wrist', 'grip') for k in 'LR')): w[name] = w[name] + up
-    w['on'] = on; w['arms'] = arms; w['com'] = f.com(w); w['chest'], w['pelvis'], w['turns'] = C, P, {k: feet[k][1] for k in 'LR'}; w['bent'] = math.degrees(math.acos(max(-1, min(1, (np.trace(C.T @ H) - 1) / 2))))
+    w['on'] = on; w['arms'] = arms; w['fores'] = fores; w['com'] = f.com(w); w['chest'], w['pelvis'], w['turns'] = C, P, {k: feet[k][1] for k in 'LR'}; w['bent'] = math.degrees(math.acos(max(-1, min(1, (np.trace(C.T @ H) - 1) / 2))))
     return M, w

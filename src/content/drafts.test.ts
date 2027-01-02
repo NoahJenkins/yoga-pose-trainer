@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose", "bridge-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose", "bridge-pose", "sphinx-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose", "bridge-pose"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose", "bound-angle", "knees-to-chest", "supine-twist", "savasana", "tree-pose", "low-lunge", "garland-pose", "puppy-pose", "thread-the-needle", "cobra-pose", "bridge-pose", "sphinx-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -701,6 +701,21 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("cobra-pose", "", raise)).toMatch(/thigh[LR] floats above its support/);
   });
 
+  it("wants the forearms of Sphinx on the floor during the hold, and one of them while the other steps", () => {
+    for (const part of ["foreL", "foreR", "handL", "pelvis", "thighR", "footL"]) {
+      const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
+      expect(formOf("sphinx-pose", "", without)).toMatch(new RegExp(`${part} must support the body`));
+    }
+    const raise = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>, joints: string[]) => {
+      const matrices = clip.floats("good");
+      joints.forEach((name, joint) => {
+        if (/^fore.*L$/.test(name)) for (let i = 12 * joint + 7; i < matrices.length; i += 12 * joints.length) matrices[i]! += by;
+      });
+    };
+    expect(formOf("sphinx-pose", "", raise(0.03))).toMatch(/foreL floats above its support/);
+    expect(formOf("sphinx-pose", "", unsupport(/^handR/, [90, 105]), [100])).toMatch(/both hands are in the air/);
+  });
+
   it("wants the feet, the arms, the upper back, and the head of Bridge to stay, and its pelvis to come back to the floor", () => {
     for (const part of ["back", "head", "heelL", "ballR", "handL"]) {
       const without = (header: ClipHeader) => (header.contacts = header.contacts!.filter(([name]) => name !== part));
@@ -839,6 +854,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["thread-the-needle__head-support-removed", "3–5 cm"],
     ["cobra-pose__elbows-too-far-straightened", "3–5 cm"],
     ["cobra-pose__elbows-too-far-straightened", "20–30°"],
+    ["sphinx-pose__shoulders-shrugged", "3 cm"],
     ["bridge-pose__head-turned-slightly", "15°"],
     ["bridge-pose__knees-slightly-apart", "3–4 cm"],
     ["low-lunge__front-knee-too-far-forward", "3–4 cm"],
@@ -863,7 +879,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(39);
+    expect(withNumber).toHaveLength(40);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

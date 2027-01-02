@@ -1439,6 +1439,86 @@
     "from": "47b59c5bc2e3f3f8c6e388d6d1319deabe684ae3c525b51073b57e97096adb7e",
     "file": "be6637910cfd9f9d4c434f9720186ded545b4e329a3cc53214c6e6f732887fa4"
   },
+  "poses/sphinx-pose/female/keyframe-1.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "f25ddd26886ffec860cd9ea6301b6c8c0cc026578118cfa1b27a55ac73a0f50c",
+    "file": "6d054d58b9659e48d351f86cf1cb9582859cb5243fb533f4b0b3a37050d656df"
+  },
+  "poses/sphinx-pose/female/keyframe-2.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "8eb2b192b6cbf4bb9b47a2c6cf243ce37cef5f66651ab1312d8224c72b20c60e",
+    "file": "1cff6e1bc833f1ea030a730a14b7467f7543c2a7bec05ccf30e9968b05844794"
+  },
+  "poses/sphinx-pose/female/keyframe-3.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "c2450db3cf60de5bb50b42c5824f4c2132c1ba0ece45ba1e044ce87289e3fd6c",
+    "file": "31e79db3c263dd2d55cdb1dd9c08d6e1ca112c066ac8feafeaf69251bf8be7e2"
+  },
+  "poses/sphinx-pose/female/keyframe-4.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "6385d43a986c3d130714eeade20dab23b0edf09e3566e8e6e41c450f23ffc0c9",
+    "file": "5194ae8fc85021325f76643ca5eb47eb4278127d8116de722e79c7a0f3807678"
+  },
+  "poses/sphinx-pose/female/modification-1.webp": {
+    "clip": "507b2ac0751cd3a9a24fcf395ae302b9785dd9dabc8367794946611f377baf79",
+    "from": "20694bb8a4b05cf9afa9c5e6109f141e40742a2bb0f9ef524039146f0295b74e",
+    "file": "8335e4c29e352291c2045ab7227592f2501fa7fd4413813a2b85f3a3f77fc1cc"
+  },
+  "poses/sphinx-pose/female/poster.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "c2450db3cf60de5bb50b42c5824f4c2132c1ba0ece45ba1e044ce87289e3fd6c",
+    "file": "31e79db3c263dd2d55cdb1dd9c08d6e1ca112c066ac8feafeaf69251bf8be7e2"
+  },
+  "poses/sphinx-pose/female/thumbnail.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "58002393362579ab1f577465ef4d9b6af57d5ffc630011ba319628deb29388c0",
+    "file": "9daadc2ddc61c68b2d90b71d9cc35b9ea1293adf20b3756dc892151ccc9d4ade"
+  },
+  "poses/sphinx-pose/female/wrong-shoulders-shrugged.webp": {
+    "clip": "cfc3120889cab5de91f5e00a99912f69b961ce96809bcb2e9d95f57cee48cabf",
+    "from": "52cc2208e170deb647bdf6a3251fb1b37a4f00ac7e38c9be9a220c595e9fd7ca",
+    "file": "77bf7cbfb8deed044be9627d8656fea20459684a5508638cd5f1e93d0a253aef"
+  },
+  "poses/sphinx-pose/male/keyframe-1.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "e5c67a222bc8453f661e2fb77a37731e444460cc9bdac227d0c048fd97b7d5c8",
+    "file": "f4ef98cd951909c9b246c597ca4d5c5eafb7b1aebb41c31cab88a48a03dcd06b"
+  },
+  "poses/sphinx-pose/male/keyframe-2.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "c7ee247c4a665709d419f656fb72793618af0084a38bcee34428670aea7b9b29",
+    "file": "77fb97633689262e773d3be974e7b00c267c5e8feaba3ef5b72dd3fa618c94e8"
+  },
+  "poses/sphinx-pose/male/keyframe-3.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "98e27c292f519a6fab1326f8b1d1e3e731863163ba1345dada21400bda891146",
+    "file": "e3c9e59c8c2829cd5e2589af603dca0c28078703750684a1db743dccec857057"
+  },
+  "poses/sphinx-pose/male/keyframe-4.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "06bbf7efbc115b467cfb21dc664c96afb0a0059f49a0550ca498da77ca40b763",
+    "file": "c5070b132944e50b6990e298f53389653250eafbf4521c6d960512d965962df5"
+  },
+  "poses/sphinx-pose/male/modification-1.webp": {
+    "clip": "9c883e3e55cc2bf540c64cd066eae2b7c020d163627dd1821066361126ccb3eb",
+    "from": "3aabc68b951d16ca17c9e53351b8b2ff95dc760ef7a4d8c44d8b479d361f3e9f",
+    "file": "e79a00341e247054cf6163c1e2d564cdffd6163ade54b48cdaa9934ca2a49846"
+  },
+  "poses/sphinx-pose/male/poster.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "98e27c292f519a6fab1326f8b1d1e3e731863163ba1345dada21400bda891146",
+    "file": "e3c9e59c8c2829cd5e2589af603dca0c28078703750684a1db743dccec857057"
+  },
+  "poses/sphinx-pose/male/thumbnail.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "53d1de409384e2deb0b68fe7cb1fc82a9b8f805f7356efad6497208ccb5ceffd",
+    "file": "c7a1d8b83f713496d44f6f2939b11d425cbfeea292c28ac6cf89551aea88eb12"
+  },
+  "poses/sphinx-pose/male/wrong-shoulders-shrugged.webp": {
+    "clip": "46f7f19b6213f06da3eb7b7e15b697c7572dd6df59e947858ba1eff5cee85d66",
+    "from": "d4526cf84df53139bcb49966c97d2257ebf6e01a747e95fd79490b673b32a255",
+    "file": "3db7e01bf07b11ec146fa7d9eead3dace12aeb0526c62f0ba241764e3a18e4a6"
+  },
   "poses/staff-pose/female/keyframe-1.webp": {
     "clip": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",
     "from": "bd5a310f2bf4e1d2f716cd5b00a8a266be11b968f1d97f16e3bf14d279b981a2",
@@ -3558,6 +3638,66 @@
     "clip": "f33f69481e3cd67f3d0caba0535bafb762cbfa9af8adc919eb27b57595ea1a67",
     "from": "bd97b65fe4801034a74ff7ad735d714904aca1a89ec76661ef07bc768beb9885",
     "file": "818772afd956852525ed89249de54c9a7cde8718a2a016806225a2adb1b54de5"
+  },
+  "sheets/sphinx-pose-female-loop.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "d20528adbae268e6f006b8fa24e1bc3b7003be4fefa767789cbf796f3a52fdc1",
+    "file": "d54a0d1fb845027163818fd4a25d139fe6efa3d40fe8ea42d2a8e238c61c1ad8"
+  },
+  "sheets/sphinx-pose-female.webp": {
+    "clip": "de801d541602e2ab1fac7051ba02b4cc31cadf4c76b87059fa4b1f3bd6adda72",
+    "from": "d30ec996c2635e0a49e0610d97580d3befb32902ab916488130a15145e58077d",
+    "file": "60e0c5216093a78b3df51dbe178baa67b7a61649b2d5ae1dafa557c425b3bd57"
+  },
+  "sheets/sphinx-pose-male-loop.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "8a04846ad70747b804f0c1744745c6f8a28b20d2df5bb6d41bbfd2e6b04ddbd6",
+    "file": "41af598ad867657799d456600a29ee8eec0f6d706b4809c7ed719c23166ed0cc"
+  },
+  "sheets/sphinx-pose-male.webp": {
+    "clip": "efefdef8db47ac844edd02f56f53a7ecde32560cc7db400a9da4337937c9a16f",
+    "from": "81710a56cf011c3e46be198c3b6ee19fe4e555014f831f8174f41107f3418038",
+    "file": "2b8bd050db69173647474feb302fa4a50d61e3ad5aa606e570d5c487f9f74a8f"
+  },
+  "sheets/sphinx-pose__modified-female-loop.webp": {
+    "clip": "507b2ac0751cd3a9a24fcf395ae302b9785dd9dabc8367794946611f377baf79",
+    "from": "538a11a3aa80c7cd2e6570ae4886852b5d770f32830d1a59a9bdb9d5157a1db7",
+    "file": "07d31512c0affd3687400a358fd82887c91edac69b31205d87c62e5dd86ccb10"
+  },
+  "sheets/sphinx-pose__modified-female.webp": {
+    "clip": "507b2ac0751cd3a9a24fcf395ae302b9785dd9dabc8367794946611f377baf79",
+    "from": "0e3e3fe28249c5c759cae5097ca6b63ade8042ebae3d626278c0f12a0e8a4bfa",
+    "file": "57846b86ee8fa0e202c0c97512b1548a9b6e61b01f9e756acea3959da0c87cda"
+  },
+  "sheets/sphinx-pose__modified-male-loop.webp": {
+    "clip": "9c883e3e55cc2bf540c64cd066eae2b7c020d163627dd1821066361126ccb3eb",
+    "from": "1bebddbd46551b8905fdd87899487c99e8ca3339e5b44859b5a4e1919599296d",
+    "file": "249fb6f46e76aa8acac9b11380297897ba538d96516b1b7943bf7d1ce3be81f1"
+  },
+  "sheets/sphinx-pose__modified-male.webp": {
+    "clip": "9c883e3e55cc2bf540c64cd066eae2b7c020d163627dd1821066361126ccb3eb",
+    "from": "6d4d37dd3890328ecea6413bf16dfd1ace312d99ce63c58ae490619dffa9ec50",
+    "file": "d23958f277956a6511f56b29f60cb4c16a338f8ce3594461a9f0208d6d945cde"
+  },
+  "sheets/sphinx-pose__wrong__shoulders-shrugged-female-loop.webp": {
+    "clip": "cfc3120889cab5de91f5e00a99912f69b961ce96809bcb2e9d95f57cee48cabf",
+    "from": "48939ea465e0ca956b5ad7425efa100d396d7b59cb50eff77bf34cdd2f442024",
+    "file": "f516f7fad8a254e81a3f1a6ecbbe87bca2fd6ee71fed39d29e596fb1532c738b"
+  },
+  "sheets/sphinx-pose__wrong__shoulders-shrugged-female.webp": {
+    "clip": "cfc3120889cab5de91f5e00a99912f69b961ce96809bcb2e9d95f57cee48cabf",
+    "from": "e55ffed356a668a32e2cc7113b503cf74c56c627301b451441f4c0b54213ad24",
+    "file": "daec0999913f81b0c47b06e1d430b5a333b0e9040e6a14ba5ba8d8c649c7850f"
+  },
+  "sheets/sphinx-pose__wrong__shoulders-shrugged-male-loop.webp": {
+    "clip": "46f7f19b6213f06da3eb7b7e15b697c7572dd6df59e947858ba1eff5cee85d66",
+    "from": "eaa94185ce6d3b7cbeb166f7e2ba0786f280aac65fa474451b1433aba94772c5",
+    "file": "4a32a7719238e659540b28fd7da0e0c874f9656f9cccacc309a5f661865f3384"
+  },
+  "sheets/sphinx-pose__wrong__shoulders-shrugged-male.webp": {
+    "clip": "46f7f19b6213f06da3eb7b7e15b697c7572dd6df59e947858ba1eff5cee85d66",
+    "from": "b5f3a769d800089acc3bb2f5cd73f35fd282646a641030f16c62037517c8c2c6",
+    "file": "3b7d4f0d9001b6410a2d55829bab217ae6599565c4da6d8f35c67cd5283fc652"
   },
   "sheets/staff-pose-female-loop.webp": {
     "clip": "cdfff7587c3aca6ee0ea2688a84e6b5177f409648a16b662e97a1ca2462c9d68",
