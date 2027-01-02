@@ -27,6 +27,12 @@ function serve(mode: "fixture" | "review" | "development", heldBack: string[], c
     for (const name of readdirSync(join(from, "data/clips")).filter((name) => name.startsWith(`${id}-`) || name.startsWith(`${id}__`)))
       cpSync(join(from, "data/clips", name), join(to, "data/clips", name));
   }
+  // Nothing of a held-back pose may ship, so its approved files are not in public/, as in scripts/check-draft.sh.
+  for (const id of heldBack) {
+    rmSync(join(root, "public/poses", id), { recursive: true, force: true });
+    const clips = readdirSync(join(root, "public/data/clips")).filter((name) => name.startsWith(`${id}-`) || name.startsWith(`${id}__`));
+    for (const name of clips) rmSync(join(root, "public/data/clips", name));
+  }
   const lines = text.split("\n").flatMap((line) => (heldBack.some((id) => line === `- **id**: \`${id}\``) ? [line, "- **status**: draft"] : [line]));
   expect(lines.length - text.split("\n").length).toBe(heldBack.length);
   writeFileSync(join(root, "content/poses.md"), lines.join("\n"));
@@ -57,7 +63,8 @@ describe("the previews", { timeout: 120_000 }, () => {
       const poses = await preview("fixture", heldBack);
       expect(poses).toHaveLength(36 - heldBack.length);
       const withClip = poses.filter(({ media }) => media.animationUrl).map(({ id }) => id);
-      expect(withClip.filter((id) => !(id in mediaJson.poses))).toEqual(["bridge-pose", "savasana"].filter((id) => !heldBack.includes(id)));
+      const test = ["bridge-pose", "savasana"];
+      expect(withClip.filter((id) => test.includes(id) || !(id in mediaJson.poses))).toEqual(test.filter((id) => !heldBack.includes(id)));
     },
   );
 

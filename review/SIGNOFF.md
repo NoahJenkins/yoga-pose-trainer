@@ -123,6 +123,17 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Modification: Sit upright on a stable chair with both feet flat on the floor. | female | [sheet](sheets/easy-pose__modified-female.webp), [loop](sheets/easy-pose__modified-female-loop.webp) | approved | `6bbf6c79b93a` |
 | Don't do this — wrong form: Slightly slumped | female | [sheet](sheets/easy-pose__wrong__slightly-slumped-female.webp), [loop](sheets/easy-pose__wrong__slightly-slumped-female-loop.webp) | approved | `2cf540714b4d` |
 
+## Corpse Pose
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/savasana-male.webp), [loop](sheets/savasana-male-loop.webp) | pending-review | `a2f302b07235` |
+| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | male | [sheet](sheets/savasana__modified-male.webp), [loop](sheets/savasana__modified-male-loop.webp) | pending-review | `bbc0415834c7` |
+| Don't do this — wrong form: Tense shoulders | male | [sheet](sheets/savasana__wrong__tense-shoulders-male.webp), [loop](sheets/savasana__wrong__tense-shoulders-male-loop.webp) | pending-review | `90ae5d23fe20` |
+| Correct form | female | [sheet](sheets/savasana-female.webp), [loop](sheets/savasana-female-loop.webp) | pending-review | `91fa9b6856f9` |
+| Modification: Place a bolster under the knees and use a blanket for warmth; support the head with a small pillow if needed. | female | [sheet](sheets/savasana__modified-female.webp), [loop](sheets/savasana__modified-female-loop.webp) | pending-review | `b9a7e5b015ea` |
+| Don't do this — wrong form: Tense shoulders | female | [sheet](sheets/savasana__wrong__tense-shoulders-female.webp), [loop](sheets/savasana__wrong__tense-shoulders-female-loop.webp) | pending-review | `cf9f2bef01f5` |
+
 ## Tabletop Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

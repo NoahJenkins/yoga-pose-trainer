@@ -190,7 +190,7 @@ test.describe("what is published", () => {
 });
 
 test("a pose without a clip shows a still image, its note, and no player controls", async ({ page }) => {
-  await openPose(page, "savasana");
+  await openPose(page, "legs-up-the-wall");
   const still = page.locator(".viewer img");
   await expect(still).toBeVisible();
   expect(await still.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
@@ -198,11 +198,9 @@ test("a pose without a clip shows a still image, its note, and no player control
   await expect(page.locator(".pose-visual").getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("slider")).toHaveCount(0);
   // Resting works no muscles, so there is no empty label.
-  await expect(page.getByText("Working muscles")).toHaveCount(0);
-
-  await page.goto("/poses/legs-up-the-wall");
   await expect(page.getByText("Hamstrings, Calves")).toBeVisible();
   await expect(page.getByText("Working muscles")).toHaveCount(0);
+
   await page.goto("/poses/staff-pose");
   await expect(page.getByRole("heading", { name: "Contraindications" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Caution flags" })).toHaveCount(0);

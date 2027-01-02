@@ -5,7 +5,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 """
 from functools import cache
 import props
-from engine import Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace
+from engine import Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace, pitch, roll, yaw
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -693,3 +693,22 @@ def supine_twist(f):
         support, top = under_shin(f, held, low); held = held.but(rests={'shin' + low: top}); first, ready = side_to(start), side_to(up)
         return Clip([Moment(2, first), Moment(3, ready), Moment(4, held)], 8, [Moment(2.1, ready), Moment(1.9, first)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (9, 'inhale'), (13, 'exhale'), (17, 'inhale')], props=pillow + support, camera=(25, 30), soft_hips=True, sides={('Glutes', 'stretched'): 'L' if one else 'R'}, note=note, **more)
     return {'': twist(), '__left': twist(side_to=mirrored), '__modified': twist(22, one=True), '__wrong__opposite-shoulder-lifting': twist(lifts=2 if male else 3, mark='R', shoulder=.013 if male else .01)}
+
+def fallen(up, out, sd):
+    """The turn of a foot whose toes point `up` degrees from the floor and then fall `out` degrees to the outside, as the feet of a figure that lies relaxed. Its knee falls out with it."""
+    R = roll(-sd * out) @ pitch(-up); ahead = R[:, 2]; turn, high = np.degrees(np.arctan2(ahead[0], ahead[2])), np.degrees(np.arcsin(ahead[1])); own = pitch(high) @ yaw(-turn) @ R
+    return dict(up=high, turn=turn, roll=sd * np.degrees(np.arctan2(own[1, 0], own[0, 0])), knee=(sd * np.sin(np.radians(out)), np.cos(np.radians(out)), .1))
+
+@pose('savasana', modification=0, rig='palm-bend-spine-hips')
+def savasana(f):
+    """The heels slide forward, one after the other, until both legs rest. The arms and the back never move."""
+    male = f.arm > .50; arm = lambda w: np.degrees(np.arctan2(*(w['wristR'] - w['shoulderR'])[[0, 2]]))
+    start, pillow = supine(f); start = start.but(feet=both(lambda sd: Lie(sd * .10, .62, 0, sd * 3, knee=(sd * .02, 1, .3), slides=True)))
+    palms = lambda x, z: both(lambda sd: Palm(sd * x, z, inward=-22, up=26 if male else 11, el=(.5, -1, -.5) if male else (.8, -.7, -.5)))
+    start = fit(f, lambda x, z: start.but(hands=palms(x, z)), (.43, .05), {'elbowR': 155, arm: 25})
+    def rest(knee=172, props_=lambda key: [], wrong=lambda key: key, **more):
+        long = fit(f, lambda z: start.but(feet=both(lambda sd: Lie(sd * .125, z, slides=True, **fallen(62, 22, sd)))), (1.0,), {'kneeL': knee})
+        out, back = {'footL': (0, .62), 'footR': (.38, 1)}, {'footL': (.38, 1), 'footR': (0, .62)}
+        return Clip([Moment(2, wrong(start)), Moment(4, wrong(long), out)], 12, [Moment(5, wrong(start), back)], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (9, 'exhale'), (12, 'inhale'), (15, 'exhale'), (18, 'inhale')], props=pillow + props_(long), camera=(25, 30), note='A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.', **more)
+    tense = lambda key: key.but(shoulders=both(lambda sd: (0, .026, 0)), hands={k: replace(hand, z=hand.z - .026 / f.S) for k, hand in key.hands.items()})      # the arms come along, and the tension is there from the start, so that the hands rest
+    return {'': rest(), '__modified': rest(145, lambda key: [('bolster', roll_under(f, key))]), '__wrong__tense-shoulders': rest(wrong=tense)}

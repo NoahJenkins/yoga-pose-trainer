@@ -288,7 +288,21 @@
         "reviewHash": "5d01b450b0b250c788302c138fe56a018ce7877f985608a058483aec3353f001"
       }
     },
-    "savasana__tense-shoulders": { "region": "shoulders" },
+    "savasana__tense-shoulders": {
+      "region": "shoulders",
+      "male": {
+        "stillUrl": "/poses/savasana/male/wrong-tense-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-male.bin",
+        "contentHash": "90ae5d23fe20403e85b39ed89ff4333bc83fb13d8eb034499640a16dde970d0f"
+      },
+      "female": {
+        "stillUrl": "/poses/savasana/female/wrong-tense-shoulders.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/savasana__wrong__tense-shoulders-female.bin",
+        "contentHash": "cf9f2bef01f5e94eae0e82fa2e68af40c239a9d22741fb2fa2f88166e2440867"
+      }
+    },
     "tree-pose__hip-pushed-sideways": { "region": "hips" },
     "tabletop__hands-too-far-forward": {
       "region": "wrists",
@@ -3148,6 +3162,126 @@
         "reviewedBy": "Claude",
         "reviewHash": "6092c1b439c4d78591a3d1f5ec75d5544f458e093fecd2cad8b320f058c1707e",
         "stillsReviewHash": "5792f5a0e42df0efa3163d2ba6e54260952b3373a1418145e6bacb180856d3e9"
+      }
+    },
+    "savasana": {
+      "male": {
+        "posterUrl": "/poses/savasana/male/poster.webp",
+        "thumbnailUrl": "/poses/savasana/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/savasana/male/keyframe-1.webp",
+          "/poses/savasana/male/keyframe-2.webp",
+          "/poses/savasana/male/keyframe-3.webp",
+          "/poses/savasana/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/savasana-male.bin",
+        "contentHash": "a2f302b0723511ab8f74348e22e777c4f8e0cf0eed2e92fb1c8e80c7d0f9d7ae",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 690
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/savasana/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/savasana__modified-male.bin",
+            "contentHash": "bbc0415834c7a427ea064bff8a0d68d467b206e6078354feba203f1de67a25ea",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 690
+              }
+            },
+            "props": [
+              "blanket",
+              "bolster"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/savasana/female/poster.webp",
+        "thumbnailUrl": "/poses/savasana/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/savasana/female/keyframe-1.webp",
+          "/poses/savasana/female/keyframe-2.webp",
+          "/poses/savasana/female/keyframe-3.webp",
+          "/poses/savasana/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/savasana-female.bin",
+        "contentHash": "91fa9b6856f9b776706af1107772c65bdebff5ffaca29358a176b2d7e039fe23",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 540
+          },
+          "exit": {
+            "startFrame": 541,
+            "endFrame": 690
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/savasana/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/savasana__modified-female.bin",
+            "contentHash": "b9a7e5b015ea8e5623d6ab7e8d888cbc1e506c922dd559ad7fab69cf2184259a",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 540
+              },
+              "exit": {
+                "startFrame": 541,
+                "endFrame": 690
+              }
+            },
+            "props": [
+              "blanket",
+              "bolster"
+            ],
+            "note": "A folded blanket under your head keeps your face level. Leave it out if your head rests well on the mat."
+          }
+        ]
       }
     }
   }
