@@ -11,7 +11,7 @@ import hashlib, json, re, struct, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import cache
 import numpy as np
-from engine import ROOT, Figure, Motion, Palm, angle, angles, belly, hollow, rounding, unit
+from engine import ROOT, Figure, Motion, OnLeg, Palm, angle, angles, belly, hollow, rounding, unit
 import muscles
 import poses
 from body import around
@@ -163,7 +163,7 @@ def contacts(motion):
     runs = {}
     for i, w in enumerate(motion.W):
         for part, task in w['on'].items():
-            where = (part, 'y', round(task.y, 4)) if isinstance(task, Palm) else (part, 'wall', task.far) if hasattr(task, 'far') else (part, 'y', round(task, 4)); r = runs.setdefault(where, [])
+            where = (part, 'y', round(task.y, 4)) if isinstance(task, Palm) else (part, 'leg', 0) if isinstance(task, OnLeg) else (part, 'wall', task.far) if hasattr(task, 'far') else (part, 'y', round(task, 4)); r = runs.setdefault(where, [])
             if r and r[-1][1] == i - 1: r[-1][1] = i
             else: r.append([i, i])
     return [[*where, r] for where, r in runs.items()]
@@ -175,6 +175,7 @@ NUMBERS = {'cat-cow': ('elbow', 'belly', 'headLift', 'rounded', 'handsAhead'), '
            'half-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'standing-forward-fold': ('knee', 'elbow', 'round', 'rounded', 'heelsUp', 'kneesIn', 'wrist'), 'warrior-ii': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneeIn', 'overFront'),
            'knees-to-chest': ('bentHip', 'bentKnee', 'straightKnee', 'elbow', 'handAround', 'handOff', 'handToKnee', 'face', 'bellyGap', 'bothMove'),
            'supine-twist': ('kneesTurned', 'pelvisTurned', 'chestTurned', 'hip', 'knee', 'elbow', 'armsOut', 'face'),
+           'tree-pose': ('straightKnee', 'bentKnee', 'kneeOut', 'footBelow', 'soleToLeg', 'pelvisLevel', 'overFoot', 'hipsAside', 'wrist'),
            'savasana': ('knee', 'elbow', 'armsOut', 'face', 'feetOut', 'stance'),
            'bound-angle': ('pelvisTilt', 'chestTilt', 'hollow', 'hipsAbove', 'handsOff', 'feetAhead', 'solesIn', 'solesApart'), 'easy-pose': ('pelvisTilt', 'chestTilt', 'hollow', 'hipsAbove', 'handsOff'), 'staff-pose': ('knee', 'elbow', 'pelvisTilt', 'shoulderUp', 'round', 'hollow', 'wrist'), 'wide-legged-forward-fold': ('stance', 'knee', 'kneeLine', 'elbow', 'round', 'rounded', 'heelsUp', 'wrist'), 'extended-side-angle': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeAhead', 'kneePast', 'kneeIn', 'handAbove', 'round', 'chestUp'), 'triangle-pose': ('stance', 'bentKnee', 'straightKnee', 'elbow', 'kneeIn', 'round', 'chestUp', 'wrist')}
 
@@ -226,6 +227,9 @@ def measured(motion, id):
         """The front knee from its ankle, along the foot or to the inside of it."""
         F = w['turns'][k]; toes = flat(F @ np.array([0, 0, 1.])); toes /= np.linalg.norm(toes); inside = np.array([toes[2], 0, -toes[0]]) * (1 if k == 'L' else -1)
         return (w['knee' + k] - w['ankle' + k]) @ (toes if axis == 0 else inside)
+    def raised(w):
+        """The leg that bends more, and the one that stands."""
+        return sorted('LR', key=lambda k: angles(w)['knee' + k])
     def off_line(w, k):
         """How far the knee is beside the plane of the hip, the ankle, and the toes, in a stance that is wider than the hips."""
         side = unit(np.cross(w['hip' + k] - w['ankle' + k], w['turns'][k] @ np.array([0, 0, 1.]))); return (w['knee' + k] - w['ankle' + k]) @ side
@@ -269,6 +273,13 @@ def measured(motion, id):
         wrist=lambda: [0, round(max(wrists(motion))[0], 1)], kneeLine=lambda: span([off_line(w, k) for w in held for k in 'LR'], 4), kneesIn=lambda: span([knee(w, k, 1) for w in held for k in 'LR'], 4), bentHip=lambda: span([min(angles(w)['hip' + k] for k in 'LR') for w in held], 1), bothMove=lambda: [0, round(float(both_move(motion)), 3)],
         **{name: lambda part=part, digits=digits: span(lying(motion)[part], digits) for name, part, digits in (('handAround', 'around', 1), ('handOff', 'off', 4), ('handToKnee', 'knee', 4), ('face', 'face', 1), ('bellyGap', 'belly', 4))},
         depth=lambda: span([w['hips'][1] for w in held], 4),
+        # Of a figure on one leg: where the raised knee points, seen from above (90 is straight out), how far the highest skin of the raised foot is below the standing knee, how far its sole is from looking straight at the standing
+        # leg, how far the pelvis tips to a side, how far the weight is beside the middle of the standing foot, and how far the hips are outside of its ankle.
+        kneeOut=lambda: span([np.degrees(np.arctan2(abs(t[0]), t[2])) for w in held for k, _ in [raised(w)] for t in [w['knee' + k] - w['hip' + k]]], 1),
+        footBelow=lambda: span([w['knee' + o][1] - b.rig.pose(M)[b.rig.weight.argmax(1) == b.rig.joints.index('foot' + k), 1].max() for w, M in zip(held, motion.M[E:H + 1]) for k, o in [raised(w)]], 4),
+        soleToLeg=lambda: span([np.degrees(np.arccos(-w['turns'][k][:, 1] @ unit(flat(w['knee' + o] - w['ankle' + k]) * [1, 0, 0]))) for w in held for k, o in [raised(w)]], 1),
+        pelvisLevel=lambda: span([np.degrees(np.arcsin(w['pelvis'][1, 0])) for w in held], 1),
+        overFoot=lambda: span([abs((w['com'] - w['ankle' + raised(w)[1]])[0]) for w in held], 4), hipsAside=lambda: span([((w['hips'] - w['ankle' + k]) * (1 if k == 'R' else -1))[0] for w in held for _, k in [raised(w)]], 4),
         # Of a figure on its back: how far the thighs, the pelvis, and the chest are turned to a side around the line from the feet to the head, and how far each arm is from the line to the feet.
         kneesTurned=lambda: span([abs(np.degrees(np.arctan2(*(w['knee' + k] - w['hip' + k])[:2]))) for w in held for k in 'LR' if 'heel' + k not in w['on']], 1), pelvisTurned=lambda: span([abs(np.degrees(np.arctan2(*w['pelvis'][:2, 2]))) for w in held], 1),
         feetOut=lambda: span([np.degrees(np.arctan2(sd * w['turns'][k][0, 2], w['turns'][k][1, 2])) for w in held for sd, k in ((-1, 'L'), (1, 'R'))], 1),      # how far the toes of a foot that points up fall to the outside
@@ -290,6 +301,13 @@ def outward(motion):
             upper, fore = local('shoulder', 'elbow'), local('elbow', 'wrist'); across = fore - upper * (fore @ upper); ahead = np.array([0, 0, 1]) - upper * upper[2]
             out.append(float(np.degrees(np.arctan2(np.cross(across, ahead) @ upper, across @ ahead))))
     return out
+
+FOREARM = 180      # degrees that a hand may be turned around its forearm: 0 is the palm up, 90 the thumb up, and 180 the palm down, which is as far as an arm goes
+# Approved before the builder measured this. Take a clip out when it changes.
+TURNED = {'warrior-i__modified': 260}
+def forearm(motion):
+    """The most that a hand is turned around its forearm in the whole clip: (degrees, frame, side)."""
+    return max((float(w['twist' + k]), i, k) for i, w in enumerate(motion.W) for k in 'LR')
 
 WRIST = 85      # degrees that the wrist of a hand that carries weight may bend back
 def wrists(motion):
@@ -330,7 +348,7 @@ def build(job):
     id, sex = job; make, modification, rig = poses.POSES[id]; working, stretched, wrongs = wanda(id); out, lines = {}, []; record = {}
     f, sha, areas = figure(rig, sex)
     for form, clip in make(f).items():
-        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
+        motion = Motion(f, clip); bend, at, side = max(wrists(motion), default=(0, 0, '')); assert bend <= WRIST, f'{id}{form} {sex}: the wrist of hand{side} bends back {bend:.0f} degrees at frame {at}, and a real one about {WRIST}'; turn, at, side = forearm(motion); most = TURNED.get(id + form, FOREARM); assert turn <= most, f'{id}{form} {sex}: the forearm of hand{side} is turned by {turn:.0f} degrees at frame {at}, and a real one turns to {FOREARM}'; parts = [p for _, some in clip.props for p in some]; depth, M = path(motion)
         wrong = form.startswith('__wrong__'); name = f'{id}{form}-{sex}'
         header = dict(rig=f.rig.name, rigHash=sha, fps=Motion.FPS, steps=[[0]])
         shared = dict(segments=motion.segments, contacts=contacts(motion), measured=measured(motion, id))

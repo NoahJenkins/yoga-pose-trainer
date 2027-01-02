@@ -307,7 +307,25 @@
         "reviewHash": "0a050fb73ee0530b8e3e0ad83b8e0e4004bca9cfba8ba119f08780487ad7a29b"
       }
     },
-    "tree-pose__hip-pushed-sideways": { "region": "hips" },
+    "tree-pose__hip-pushed-sideways": {
+      "region": "hips",
+      "male": {
+        "stillUrl": "/poses/tree-pose/male/wrong-hip-pushed-sideways.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/tree-pose__wrong__hip-pushed-sideways-male.bin",
+        "contentHash": "7a42b45c08789a49683f7830dc599170d02bfd8059895afe6cabe68db5c32a5e",
+        "reviewedBy": "Claude",
+        "reviewHash": "1cf6c3ce12f8848ba59fb5d9391266991f94ba3cc296649e80cc58d01d30b9b8"
+      },
+      "female": {
+        "stillUrl": "/poses/tree-pose/female/wrong-hip-pushed-sideways.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/tree-pose__wrong__hip-pushed-sideways-female.bin",
+        "contentHash": "c4828dd391e3d31ecec951c20081b1ab0d3e9db7fbcc8a0e62420bc5f55c1086",
+        "reviewedBy": "Claude",
+        "reviewHash": "ff9b82e0d75cc3d263813f434f755fe7037e0d3f8d5cd4dfc3e6df42523df06c"
+      }
+    },
     "tabletop__hands-too-far-forward": {
       "region": "wrists",
       "male": {
@@ -3298,6 +3316,176 @@
         "reviewedBy": "Claude",
         "reviewHash": "7b0d8df33cd6cb6a1007d40117c4b8bbfcc205ca4844ed8b4b721af761319e55",
         "stillsReviewHash": "9d03194b200a065fad6b29abb9063ca79a21013ddf27ab1a1eade007c10daf5c"
+      }
+    },
+    "tree-pose": {
+      "male": {
+        "posterUrl": "/poses/tree-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/tree-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/tree-pose/male/keyframe-1.webp",
+          "/poses/tree-pose/male/keyframe-2.webp",
+          "/poses/tree-pose/male/keyframe-3.webp",
+          "/poses/tree-pose/male/keyframe-4.webp",
+          "/poses/tree-pose/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/tree-pose-male.bin",
+        "contentHash": "bb8c0c5cb92a9011d80bff0c60f051b2de2a465d8c2e3eab4f669caa09e0401c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/tree-pose__left-male.bin",
+          "contentHash": "642ecdc7e8d00f0fc084320a1e6a3ac88ff9a0aaca3d91fbf06916fb960d9d55",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 600
+            }
+          },
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "eb910d992c0a18e70f323aa1724d3b066d4c0d6a4f6b6f1806799506397a6abd"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/tree-pose/male/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/tree-pose__modified-male.bin",
+            "contentHash": "1489fd5fadf72b638cce738c000440deb4efaeafff0a47176f351f74d6d00b69",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
+            "reviewedBy": "Claude",
+            "reviewHash": "1e72cfaabf2857a38168762e22fa684b50beb9fd97a51c8f015ee1ecfe6ed852"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "eb910d992c0a18e70f323aa1724d3b066d4c0d6a4f6b6f1806799506397a6abd",
+        "stillsReviewHash": "735196c1b10bc2ae819b82c5f87c1bc03bd508f8841eab2ac49455f3794f1161"
+      },
+      "female": {
+        "posterUrl": "/poses/tree-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/tree-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/tree-pose/female/keyframe-1.webp",
+          "/poses/tree-pose/female/keyframe-2.webp",
+          "/poses/tree-pose/female/keyframe-3.webp",
+          "/poses/tree-pose/female/keyframe-4.webp",
+          "/poses/tree-pose/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/tree-pose-female.bin",
+        "contentHash": "186881f979870eb59a6fae6f44dba953f5d689a7bcecf5f19abf51ef403dfb9c",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 239
+          },
+          "hold": {
+            "startFrame": 240,
+            "endFrame": 480
+          },
+          "exit": {
+            "startFrame": 481,
+            "endFrame": 600
+          }
+        },
+        "props": [],
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/tree-pose__left-female.bin",
+          "contentHash": "214373e3a83de4a32348c95bfb22aad8daf972e5584279b7ff7f1cd68d91b108",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 239
+            },
+            "hold": {
+              "startFrame": 240,
+              "endFrame": 480
+            },
+            "exit": {
+              "startFrame": 481,
+              "endFrame": 600
+            }
+          },
+          "props": [],
+          "reviewedBy": "Claude",
+          "reviewHash": "169fac9acc142d9bdf686563c45b1bbc15760499b0bc31a700a9267782701865"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/tree-pose/female/modification-1.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/tree-pose__modified-female.bin",
+            "contentHash": "1498cde626c1b75532ecac711b58330cbf4f0fac02d4183d7e9bf890b613eb9f",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 420
+              },
+              "exit": {
+                "startFrame": 421,
+                "endFrame": 540
+              }
+            },
+            "props": [
+              "wall"
+            ],
+            "note": "Stand beside the wall, close enough that one hand can rest on it all the time.",
+            "reviewedBy": "Claude",
+            "reviewHash": "201929b2571a3e6d5ec9c79e77ebcde51f966d0f8ba59f5e3da7c3d634e624b7"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "169fac9acc142d9bdf686563c45b1bbc15760499b0bc31a700a9267782701865",
+        "stillsReviewHash": "093705c6965d2ba0e2256c62b955d260aa3e553ae6d38d8636c9962ffe998afb"
       }
     }
   }

@@ -87,11 +87,14 @@ python3 -m venv .venv
   `shin` the middle 60% of the shin. All three must rest on something. `feet_for_shins()` turns the feet so that the shins do.
 - **Hands that land or leave:** `Palm.clear` lifts the hand before it moves along the floor or turns, so that the fingers do not drag.
 - **Wrists:** the build stops when the wrist of a hand that rests on something bends back by more than 85°. This measure can read up to about 4° less than one from the wrist to the tip of the middle finger, so stay well below the limit. A hand on a wall must be as high as the shoulder or higher.
+- **Forearms:** the build also stops when a hand is turned more than 180° around its forearm, which is the palm down. Change where the elbow points (`el`) and the fingers (`inward`) until both limits hold. `TURNED` in `build.py` names the clip that was approved before this check.
 - **Around a prop:** `Palm.around` takes a hand that slides over the ground past a prop between the hands. For a figure on its back it takes the hand past the hip to a thigh, and `OnBody.come` lets it come straight down onto the skin there.
 - **On the back:** start from `supine()`. `Key.back` has the heights of what the back and the head lie on. The solver finds the tilt of the trunk and the neck, so that the pelvis, the shoulder blades, and the back of the skull rest.
   `Hang` is a leg in the air, and `behind_thigh()` lays a hand behind its thigh. The skin at the shoulder blades moves along with the arms, so turn them on both bodies and look at the neck again.
   Keep the elbows of arms on the mat toward the floor (`el=(0, -1, 0)`): an elbow that points outward turns the upper arm far inward and pushes the chest up.
   `Palm.up` lays the back of the hand on the floor, with the palm up, and says by how many degrees the fingers point down.
+- **On one leg:** `weight=1` puts the weight over the left foot (`R`). `OnLeg` lays the sole of the other foot on the inner calf, and finds how far the foot goes from the skin of both. It leans the toes to the calf only as far as an ankle can point them.
+  `Flat.pivots` turns a foot on the floor without a step, and with `tips` its toes stay in place while the heel comes up. A contact of the kind `"leg"` says that a foot rests on the other leg.
 - **Twist on the back:** `Key.swivel` turns the pelvis around the long axis of the body, and `twist` turns the chest back. `Hang.roll` leans a leg to the side from the hip. `fallen()` gives the turn of a relaxed foot that falls outward, for `Lie`. `under_shin()` puts a bolster on blankets under the lower shin, and `Key.rests` says that the shin rests there.
 - **Growing taller:** the figure has no spine that straightens, so `Key.long` makes the trunk and neck some millimetres longer.
 - **Soft elbows:** when a hand that rests somewhere is almost out of reach, the body moves towards it.

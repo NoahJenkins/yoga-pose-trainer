@@ -115,6 +115,16 @@ Signed off by Claude on January 1, 2027: Corpse Pose (Savasana), all forms, pict
 - to keep both sides of the pelvis on the mat while only one leg is straight: the side of the bent leg comes up by 10–13 mm;
 - to add Wanda's "roll to one side before getting up slowly" to the note, because the clip ends on the back.
 
+Signed off by Claude on January 2, 2027: Tree Pose, all forms, pictures, and the note on both bodies, at commit a39dfaa. For its next change the reviewers ask
+
+- to turn the forearm of the wall hand by 170° or less: 180° is the very end of the range, and the female arm is at 170° now;
+- to bring the wall elbow a little forward at the start of the modification, where the upper arm is 28° behind the chest;
+- to let the raised forefoot rest on the shin, where it is 9–17 mm away now, and to keep the male heel off the other ankle, which it brushes by up to 5 mm;
+- to lay the fingers of the female hand on the hip: they stick out by about 5 cm, and only the palm rests;
+- to smooth the jagged skin in the female armpit, which Warrior II has too.
+
+The reviewer also found the forearm in the live modification of Warrior I turned to 254–259°, which no arm can do. Fix it soon, and remove it from `TURNED` in the builder. The builder should also get a limit for hands that turn too far palm up.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -250,6 +260,13 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    The modification is Wanda's first one: a round bolster of 15 cm under the knees, which bend to 145°. It stands ready between the bent legs and the pelvis. The blanket for warmth is on the page in words, because it would hide the body.
    In the wrong form the shoulders are 2–3 cm closer to the ears in the whole clip, and the arms come along, so that the hands still rest. Wanda's text has no muscles for this pose, so the correct form shows no color.
    On the way in and out the skin under the pelvis moves along with the thighs, so the check looks at the middle of the pelvis, as in the twist.
+25. **Tree Pose:** the first balance on one leg, and the first foot that rests on the other leg. The left leg stands. The weight is over that foot before the right foot leaves the floor: the right foot turns out on its toes first, as Wanda's second keyframe says, and its heel comes up beside the left ankle.
+   Then the sole goes to the inner calf on a small arc around the standing leg. The highest point of the foot is 5–6 cm below the middle of the knee. The knee points 70° outward, and the ankle points the toes by about 43°, which is near the end of what an ankle does, so the toes do not press on the thinner part of the shin.
+   The pelvis is level. It is 3 cm outside of the left ankle, because the raised leg weighs on the other side.
+   The modification is Wanda's first one: the kickstand with one hand on a wall, from the first frame to the last. Her text allows a wall or a chair, and a wall cannot slide. The wall is on the side of the raised leg, so that it is behind the figure in the side and three-quarter views. The other hand is on the hip.
+   The wall hand is at shoulder height, straight out to the side, with the fingers almost up. In the first draft the fingers pointed forward, and the forearm was turned 65° farther than an arm can. The builder now stops at 180°, where the palm looks down.
+   In the wrong form the pelvis goes 3.5 cm to the side of the raised leg, and the chest stays. Wanda's text says "the pelvis of the raised-leg side … sideways", without a direction. The weight is then about 2 cm beside the middle of the foot, and still over the foot.
+   The red color is on one side: the standing leg works, and the raised leg stretches.
 
 ## For developers
 

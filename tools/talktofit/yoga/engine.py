@@ -35,6 +35,7 @@ class Flat:
     knee: tuple | None = None  # where the knee points; the direction of the toes if not given
     y: float = 0  # height of the surface, in metres
     tips: bool = False  # the heel lifts while the tips of the toes stay where they are, not the ball
+    pivots: bool = False  # the foot turns without a step, and stays on the ground
 
 @dataclass(frozen=True)
 class Kneel:
@@ -76,6 +77,21 @@ class Hang:
     toes: float = 15
     sway: float = 0
     roll: float = 0  # degrees that the whole leg leans from upright towards -x, around a line from the feet to the head
+
+
+@dataclass(frozen=True)
+class OnLeg:
+    """The sole rests on the inner side of the calf of the other leg, which stands, and moves along with it. The toes point down that shin and `ahead` degrees forward, and lean to it until the heel and the ball both touch, but by `lean` degrees at most, because the ankle cannot point them farther. The back of the heel is `below`
+    metres under the middle of the knee and `front` metres in front of it, and the sole looks `face` degrees back from the other side. The skin gives way by `press` metres.
+    On its way from the ground or back to it, the foot goes `out` metres away from that leg."""
+    below: float
+    ahead: float = 10
+    front: float = 0
+    face: float = 0
+    lean: float = 8
+    knee: tuple = (1, 0, .6)  # where the knee points, as (out, up, forward)
+    press: float = .003
+    out: float = .08
 
 
 # --- What a hand does
@@ -242,13 +258,20 @@ def hollow(rig, M):
     low, *back, high = (skin[middle & (abs(rest[:, 1] - y) < .011)].mean(0)[1:] for y in (.56, .60, .62, .64, .66, .68, .78))
     line = (high - low) / np.linalg.norm(high - low); return max((q - low) @ np.array([-line[1], line[0]]) for q in back)
 
+def reach(points, triangles, way):
+    """How far the points can go along `way`, at least, until one of them meets a triangle. Below 0 one is past it."""
+    a, u, v = triangles[:, 0], triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0]; n = np.cross(u, v); d = n @ way; meets = d < -1e-9      # from outside
+    a, u, v, n, d = a[meets], u[meets], v[meets], n[meets], d[meets]; from_ = points[:, None] - a[None]; c = np.cross(from_, way)
+    s, t = -(c * v[None]).sum(2) / d, (c * u[None]).sum(2) / d; inside = (s >= 0) & (t >= 0) & (s + t <= 1); far = -(from_ * n[None]).sum(2) / d
+    return float(far[inside].min()) if inside.any() else math.inf
+
 class Figure(Body):
     """TalktoFit's body, with feet and hands that find the ground by themselves."""
     def __init__(self, rig):
         super().__init__(rig)
         self.hips = [n for n in rig.joints if n.startswith('hip')]      # a body of hips.py. Everywhere else, its upper thigh counts as thigh
         for n in self.hips: rig.weight[:, rig.joints.index('thigh' + n[-1])] += rig.weight[:, rig.joints.index(n)]; rig.weight[:, rig.joints.index(n)] = 0
-        self.hand = {}; self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
+        self.hand = {}; self.soles = {}; self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
         near = lambda k, joint, r: np.linalg.norm(q - self.p[joint + k], axis=1) < r
         self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
         low = {k: (foot @ pitch(28).T)[:, 1] for k, foot in self.foot.items()}; self.tips = {k: self.foot[k][low[k] < low[k].min() + .004].mean(0) for k in 'LR'}      # what touches the floor when the heel is up
@@ -333,6 +356,21 @@ class Figure(Body):
         """Ankle, turn of the foot, and where the knee points, of a leg in the air."""
         turn = roll(task.roll - sd * task.out); way = lambda degrees: turn @ V(0, math.sin(math.radians(degrees)), math.cos(math.radians(degrees))); up = task.hip - task.sway * full; shin = up - 180 + task.knee
         return hip + way(up) * self.thigh + way(shin) * self.shin, turn @ pitch(task.toes - shin - 90), way(up + 90)
+
+    def on_leg(self, task, k, sd):
+        """Ankle and turn of a foot whose sole rests on the other calf, in the axes of that shin and from its ankle."""
+        if (k, task) in self.soles: return self.soles[k, task]
+        o = OTHER[k]; rest, tri = self.rig.rest, self.rig.tri; own = self.rig.weight.argmax(1); J = self.rig.joints; of = lambda part: tri[part[tri].all(1)]
+        calf = np.isin(own, [J.index('shin' + o), J.index('thigh' + o)]); foot = own == J.index('foot' + k); z = (rest - self.p['ankle' + k])[:, 2]; middle = (z[foot].min() + z[foot].max()) / 2; halves = foot & (z < middle), foot & (z > middle)
+        a = math.radians(task.ahead); up, toes = V(sd, 0, 0), V(0, -math.cos(a), math.sin(a)); flat = yaw(sd * task.face) @ np.column_stack([np.cross(up, toes), up, toes]); way = flat @ V(0, -1, 0)
+        def put(lean):
+            """The ankle and turn with the toes `lean` degrees nearer to the calf, and how far the heel and the ball are from it."""
+            F = flat @ pitch(lean); heel = self.p['knee' + o] + V(0, -task.below, task.front) * self.S; ankle = heel - F @ V(0, 0, z[foot].min()); skin = (rest - self.p['ankle' + k]) @ F.T + ankle
+            return ankle, F, [min(reach(skin[half], rest[of(calf)], way), reach(rest[calf], skin[of(half)], -way)) for half in halves]
+        low, high = 0., task.lean
+        for _ in range(12):
+            lean = (low + high) / 2; ankle, F, (heel, ball) = put(lean); low, high = (lean, high) if ball > heel else (low, lean)
+        self.soles[k, task] = ankle + way * (min(heel, ball) + task.press) - self.p['ankle' + o], F; return self.soles[k, task]
 
     def kneel(self, task, k, sd):
         """Knee, ankle, and turn of the foot of a leg that kneels."""
@@ -440,11 +478,11 @@ def found(b, key):
     if key.hips is not None: return key
     hips = b.p['hips'].copy()
     for _ in range(60):
-        now = key.but(hips=tuple(hips / b.S)); _, w = solved(b, now, now); feet = {k: b.plant(key.feet[k], k) for k in 'LR'}
-        target = sum(share * (feet[k][0] + feet[k][1] @ V(0, 0, .5 * (b.toe + b.heel) + key.ahead - b.p['ankle' + k][2])) for k, share in (('L', 1 - key.weight), ('R', key.weight)))
+        now = key.but(hips=tuple(hips / b.S)); _, w = solved(b, now, now); feet = {k: b.plant(key.feet[k], k) for k in 'LR' if not isinstance(key.feet[k], OnLeg)}
+        target = sum(share * (feet[k][0] + feet[k][1] @ V(0, 0, .5 * (b.toe + b.heel) + key.ahead - b.p['ankle' + k][2])) for k, share in (('L', 1 - key.weight), ('R', key.weight)) if k in feet)
         error = (b.com(w) - target) * V(1, 0, 1); P = trunk(key)[0]; top = []
         reach = math.sqrt(b.thigh ** 2 + b.shin ** 2 - 2 * b.thigh * b.shin * math.cos(math.radians(key.knee)))
-        for k in 'LR':
+        for k in feet:
             d = hips + P @ (b.p['hip' + k] - b.p['hips']) - feet[k][0]; top.append(math.sqrt(max(.01, reach ** 2 - d[0] ** 2 - d[2] ** 2)) - d[1])
         hips = hips - .8 * error + V(0, min(top), 0)
         if np.abs(error).max() < 2e-4 and abs(min(top)) < 1e-4: break
@@ -516,8 +554,19 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         from_, to = when.get(limb, (0, 1)); return float(ease((t - from_) / (to - from_)))
     p = b.but(**{n: lerp(getattr(a, n), getattr(b, n), x) for n in ANGLES}); p = p.but(lean=p.lean + lean, bend=p.bend + air[0] + rest[0], nod=p.nod + air[1] + rest[1]) if b.back is None else p.but(lean=p.lean + rest[0], bend=p.bend + air[0], nod=p.nod + rest[1])
     P, C, H = trunk(p); hips = lerp(V(*a.hips), V(*b.hips), x) * S + pull; feet, on = {}, {}; knees = {}
-    for sd, k in SIDES:
+    for sd, k in sorted(SIDES, key=lambda side: any(isinstance(q.feet[side[1]], OnLeg) for q in (a, b))):      # the leg that stands first
         A, B = a.feet[k], b.feet[k]; x_ = own('foot' + k)
+        if isinstance(A, OnLeg) or isinstance(B, OnLeg):
+            o = OTHER[k]; stands, _, pole = feet[o]; shin = fast.leg(hips + P @ (f.p['hip' + o] - f.p['hips']), stands, pole, f.thigh, f.shin, f.p['knee' + o] - f.p['hip' + o], f.p['ankle' + o] - f.p['knee' + o])[4]
+            def end(q):
+                if isinstance(q, OnLeg): at, F = f.on_leg(q, k, sd); return stands + shin @ at, shin @ F, V(sd * q.knee[0], *q.knee[1:])
+                return *f.plant(q, k), V(*q.knee) if q.knee else yaw(q.turn) @ Z
+            (g0, F0, p0), (g1, F1, p1) = end(A), end(B); out = max(q.out for q in (A, B) if isinstance(q, OnLeg)) * S * math.sin(math.pi * x_) * (A != B)
+            feet[k] = lerp(g0, g1, x_) + V(sd * out, 0, 0), slerp(F0, F1, x_), aim(unit(p0), unit(p1), x_); near = A if x_ == 0 else B if x_ == 1 else None
+            if A == B: near = A
+            if isinstance(near, OnLeg): on['foot' + k] = near
+            elif near: on |= {'ball' + k: near.y} | ({'heel' + k: near.y} if abs(near.heel) < .5 else {})
+            continue
         if isinstance(A, Kneel) and isinstance(B, Kneel):
             task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'foot', 'y', 'toe_in', 'drop', 'press')})
             knees[k], ankle, F = f.kneel(task, k, sd); feet[k] = ankle, F, None
@@ -540,7 +589,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
         task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'turn', 'heel', 'y')}); ankle, F = f.plant(task, k)
-        if moves and 0 < x_ < 1:
+        if moves and 0 < x_ < 1 and not (A.pivots or B.pivots):
             ankle = ankle + V(0, lift * S * math.sin(math.pi * x_) ** 1.2, 0); d = ankle - hips - P @ (f.p['hip' + k] - f.p['hips'])
             ankle = ankle - d * max(0, 1 - SOFT * (f.thigh + f.shin) / np.linalg.norm(d))      # no straight knee on the way
         else:

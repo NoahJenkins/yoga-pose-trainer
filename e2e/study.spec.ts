@@ -293,8 +293,8 @@ test("the safety notes open over a card without turning it", async ({ page }) =>
   await expect(page.getByRole("dialog", { name: "Safety notes" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(question(page)).toBeVisible();
-  // A tap on the picture turns the card.
-  await page.locator(".flash-card img").click();
+  // A tap on the picture, or on the 3D figure that takes its place, turns the card.
+  await page.locator(".flash-card .card-tap").click();
   await expect(heading(page, /^Tree Pose/, 2)).toBeVisible();
 });
 

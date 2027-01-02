@@ -5,7 +5,7 @@ Every function gets the figure and gives its clips by the last part of their id:
 """
 from functools import cache
 import props
-from engine import Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace, pitch, roll, yaw
+from engine import OTHER, Clip, Flat, Free, Hang, Key, Kneel, Lie, Moment, OnBody, OnLeg, OnWall, Palm, angles, belly, both, fit, found, lerp, mirrored, rounding, np, pose as solve, replace, pitch, roll, yaw
 
 POSES = {}
 def pose(id, modification=None, rig='palm'):
@@ -403,6 +403,44 @@ def warrior_ii(f):
         # The legs and pelvis stay. The waist bends until the line from the hips to the neck leans 10°.
         '__wrong__torso-leaning-forward': warrior(f, wrong=lambda key: key.but(side=12.5)),
         '__wrong__shoulders-shrugged': warrior(f, wrong=lambda key: key.but(shoulders=both(lambda sd: (0, .030, 0)))),
+    }
+
+
+# --- Tree
+
+TREE_NOTE = 'Stand beside the wall, close enough that one hand can rest on it all the time.'
+ON_CALF = OnLeg(.07, 10, -.03, -8, knee=(.93, 0, .37))
+
+def one_leg(stands='R'):
+    """The muscles of the leg that stands work, and the raised leg stretches."""
+    return {**{(name, 'working'): stands for name in ('Glutes', 'Abductors', 'Quads', 'Calves', 'Tibialis')}, **{(name, 'stretched'): OTHER[stands] for name in ('Adductors', 'Glutes')}}
+
+def tree(f, side=lambda key: key, wrong=lambda key: key):
+    """The left leg (R) stands. The weight goes over it first, then the right heel (L) comes up, and the sole goes to the calf."""
+    start, kick = (kickstand(f, CHAIR.but(knee=173, bend=3, nod=-3), share) for share in (.5, 1)); held = found(f, kick.but(feet=dict(kick.feet, L=ON_CALF)))
+    turned = lambda *moments: [Moment(seconds, side(key), {'foot' + ('R' if side is mirrored else 'L'): when}) for seconds, key, when in moments]
+    return Clip(turned((2, start, (0, 1)), (3, kick, (.3, 1)), (3, wrong(held), (0, 1))), 8, turned((2, kick, (0, 1)), (2, start, (0, 1))),
+                [(0, 'inhale'), (2, 'exhale'), (5, 'inhale'), (8, 'exhale'), (12, 'inhale'), (16, 'exhale')], mark='L', camera=(25, 10), sides=one_leg('L' if side is mirrored else 'R'))
+
+def kickstand(f, stand, weight):
+    """With the weight on the left foot, the right foot has turned out on the tips of its toes, which stay where they are, and its heel is up beside the left ankle. With half of the weight on each foot, both stand."""
+    foot = replace(stand.feet['L'], tips=True, pivots=True); tip = f.tips['L'] - (f.ball - f.p['ankleL']) * (0, 0, 1)
+    if weight != .5: x, _, z = (yaw(foot.turn) @ tip - yaw(-38) @ tip) / f.S; foot = replace(foot, x=foot.x + x, z=foot.z + z, turn=-38, heel=42, knee=(-1, 0, .8))
+    return found(f, stand.but(feet=dict(stand.feet, L=foot), weight=weight))
+
+@pose('tree-pose', modification=0, rig='palm-bend-spine-hips')
+def tree_pose(f):
+    hips = on_hips(f); wall = lambda far: CHAIR.but(knee=173, bend=3, nod=-3, hands=dict(hips, L=OnWall(0, 1.46, far, (1, -1, 0), turn=-90, inward=22)))
+    kick = fit(f, lambda far: kickstand(f, wall(far), .85), (.50 * f.S,), dict(elbowL=150)); far = kick.hands['L'].far; start = kickstand(f, wall(far), .5)      # soft in the hold, so that the arm does not pull the body along
+    def aside(key):
+        """The pelvis goes 3.5 cm to the side of the raised leg. The left knee stays as soft as it was, and the chest stays where it was."""
+        x, y, z = key.hips; neck = lambda w: 100 * w['neck'][0]; before = solve(f, key, key)[1]; d = before['hipR'] - before['ankleR']
+        y += (float(np.sqrt(d @ d - (d[0] - .035) ** 2 - d[2] ** 2)) - d[1]) / f.S; return fit(f, lambda side: key.but(hips=(x - .035 / f.S, y, z), side=side), (-6,), {neck: neck(before)})
+    return {
+        '': tree(f), '__left': tree(f, mirrored),
+        '__modified': Clip([Moment(2, start), Moment(4, kick, dict(footL=(.25, 1)))], 8, [Moment(4, start, dict(footL=(0, .75)))], [(0, 'inhale'), (2, 'exhale'), (6, 'inhale'), (10, 'exhale'), (14, 'inhale')],
+                           props=[('wall', props.wall(-far, 'x'))], note=TREE_NOTE, camera=(25, 10), sides=one_leg()),
+        '__wrong__hip-pushed-sideways': tree(f, wrong=aside),
     }
 
 

@@ -74,7 +74,7 @@ describe("the previews", { timeout: 120_000 }, () => {
 
   it("still refuse test files that no pose uses", async () => {
     const stray = (name: string) => () => cpSync("fixtures/data/clips/savasana-male.bin", join(root, "fixtures/data/clips", name));
-    await expect(preview("fixture", ["savasana"], stray("tree-pose-male.bin"))).rejects.toThrow(/tree-pose-male.bin is not an approved/);
+    await expect(preview("fixture", ["savasana"], stray("pose-without-clip-male.bin"))).rejects.toThrow(/pose-without-clip-male.bin is not an approved/);
     await expect(preview("fixture", ["savasana"], stray("bridge-pose__other-male.bin"))).rejects.toThrow(/__other-male.bin is not an approved/);
   });
 
