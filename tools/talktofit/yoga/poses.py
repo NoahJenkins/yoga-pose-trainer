@@ -557,5 +557,41 @@ def staff_pose(f):
         over = mid(start, tall, .5).but(feet={k: replace(task, up=73) for k, task in tall.feet.items()}, hands=both(lambda sd: Free((1.1, -1, -.25), (.3, 0, -1), 102, 150)))
         support = [('blanket', props.blanket(0, -.03, .38, .36, 0, BLANKET) + (roll_under(f, tall) if roll else [])), ('block', [p for sd in (-1, 1) for p in props.block(sd * out, .03, high, turned=True)])]
         return Clip([Moment(2, start), Moment(1.5, over), Moment(2, wrong(tall))], 8, [Moment(2, over), Moment(1.5, start)], [(0, 'exhale'), (2, 'inhale'), (5.5, 'exhale'), (9.5, 'inhale'), (13.5, 'exhale')], props=support, soft_hips=roll, note=BLOCK_NOTE, camera=(50, 12), **more)
-    return {'': sit(167), '__modified': sit(150, roll=True), '__wrong__lower-back-rounded': sit(167, lambda key: key.but(lean=-15, bend=key.bend + slump, nod=-12), lower=True),
+    return {'': sit(167), '__modified': sit(150, roll=True), '__wrong__lower-back-rounded': sit(167, lambda key: key.but(lean=-15, bend=key.bend + slump, nod=-12), span=(.58, .68)),
             '__wrong__shoulders-shrugged': sit(167, lambda key: key.but(shoulders=both(lambda sd: (0, .026, 0))))}
+
+def on_knees(f, key, down):
+    """The palms lie on top of the thighs of crossed legs, `down` metres from the hip joints, with the fingers to the knees. The skin gives way by 3 mm."""
+    _, w = solve(f, key, key); hands = {}; Y = np.array([0, 1., 0])
+    for sd, k in ((-1, 'L'), (1, 'R')):
+        up = w['hip' + k] - w['knee' + k]; up /= np.linalg.norm(up); ahead = np.array(key.feet[k].knee, float); ahead -= up * (ahead @ up); ahead /= np.linalg.norm(ahead)
+        A = np.column_stack([np.cross(up, ahead), up, ahead]); top = Y - up * up[1]; top /= np.linalg.norm(top); own = lambda v: tuple(A.T @ v * np.array([sd, 1, 1]))
+        high, slope = .09, 0.
+        for _ in range(14):
+            hands[k] = OnBody(own(top * high - up * down), own(top * slope - up), own(-top - up * slope), own(np.array([sd, -.3, -.5])), 'thigh')
+            now = key.but(hands={**key.hands, **hands}); heel, fingers = (deep - .003 for deep in f.into_legs(*solve(f, now, now), k=k))
+            if max(abs(heel), abs(fingers)) < .0015: break
+            high += .5 * (heel + fingers) / f.S; slope += .5 * (fingers - heel) / .10
+    return key.but(hands=hands)
+
+def crossed(numbers, under=None):
+    """Crossed legs, the right one in front. For each leg: the ankle beyond the middle and in front of the hips, where the knee points (up, and out from the front), and how far the foot points and its sole turns."""
+    legs = {}
+    for sd, k, (x, z, up, out, point, sole) in zip((-1, 1), 'LR', numbers):
+        e, a = np.radians((up, out)); legs[k] = Lie(-sd * x, z, point, 0, sole, (float(sd * np.cos(e) * np.sin(a)), float(np.sin(e)), float(np.cos(e) * np.cos(a))), 0, True, under)
+    return legs
+
+@pose('easy-pose', modification=0, rig='palm-bend-spine-hips')
+def easy_pose(f):
+    """The figure sits on a folded blanket with crossed legs, the right shin in front. The legs never move. The numbers of the legs come from a search for places where no skin goes into other skin."""
+    male = f.arm > .50
+    low = ((.107, .410, 1, 70, 37, -15), (.106, .236, -15, 46, 50, -15)) if male else ((.105, .410, -14, 33, 37, -15), (.103, .211, -22, 30, 50, -15))
+    high = ((.089, .402, 4, 92, 37, -14), (.089, .214, -3, 56, 49, -15)) if male else ((.099, .410, -6, 70, 37, -15), (.099, .215, -10, 49, 50, -15))
+    def sit(legs, seat, wrong=lambda key: key, under=None, **more):
+        base = Key(feet=crossed(legs, under), hands=SIDE, hips=(0, seat + .12, 0), sit=seat, front=.07, bend=3, nod=-3, breath=(-.8, .6))
+        tall = on_knees(f, base, .27); start = tall.but(lean=-3, bend=9, nod=2)
+        support = [('blanket', props.blanket(0, -.10, .36, .34, 0, seat))]
+        if under:
+            _, w = solve(f, tall, tall); support.append(('block', [p for sd, k in ((-1, 'L'), (1, 'R')) for p in props.block(float(w['knee' + k][0]) + sd * .095, float(w['knee' + k][2]) - .05, under)]))
+        return Clip([Moment(2, start), Moment(3, wrong(tall))], 12, [Moment(3, start)], [(0, 'exhale'), (2, 'inhale'), (5, 'exhale'), (8, 'inhale'), (11, 'exhale'), (14, 'inhale'), (17, 'exhale')], props=support, camera=(25, 14), **more)
+    return {'': sit(low, .10), '__modified': sit(high, .15, under=.10), '__wrong__slightly-slumped': sit(low, .10, lambda key: key.but(lean=-10, bend=key.bend + 24, nod=3, hips=(0, .22, -.005)), span=(.58, .80))}

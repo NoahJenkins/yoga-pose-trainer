@@ -208,7 +208,8 @@ This decision takes precedence over conflicting viewer details in section 13 of 
    unmount, including React Strict Mode remounts. Record local patches beside the vendored code.
    Reuse both the male and female bodies and their skin textures, keeping their smooth light-gray anatomical look.
    Ship only the hand/rig variants the yoga clips use: `palm` for ordinary open hands and `palm-bend` for hands
-   planted on the floor. `palm-bend-spine` is ours: `palm-bend` with a spine that curves. Do not copy the whole ~300 MB upstream repository.
+   planted on the floor. `palm-bend-spine` is ours: `palm-bend` with a spine that curves.
+   `palm-bend-spine-hips` is ours too: its thighs also turn outward gradually. Do not copy the whole ~300 MB upstream repository.
 2. **Motion format:** one binary TTF1 clip per pose and body at
    `public/data/clips/<poseId>-male.bin` and `public/data/clips/<poseId>-female.bin`, with rigs and skins under
    `public/data/rigs/` and `public/data/skins/`. The file starts with `TTF1`, a uint32 offset, a JSON header, and

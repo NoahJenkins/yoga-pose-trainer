@@ -36,20 +36,23 @@ def write(name, sex, folder):
     trunk = [J.index('pelvis'), J.index('chest')]; weight = np.hstack([rig.weight, np.zeros((len(rig.rest), len(joints) - len(J)))])
     whole = weight[:, trunk].sum(1); weight[:, trunk] = 0
     weight[:, [joints.index(n) for n in NAMES]] = shares(rig.rest[:, 1] / rig.h, rig.rest[:, 2] / rig.h) * whole[:, None]
+    save(rig, joints, weight, NAMES, folder / f'body-{name}-spine-{sex}')
+
+def save(rig, joints, weight, changed, path):
+    """Writes the body with other joints and weights. Only the numbers of the joints in `changed` are new."""
     weight[weight < .002] = 0; spans, bones, bind = [], [], []; old = {}
     for k, (v, b) in enumerate(zip(rig.owner, rig.bones)): old[v, b] = rig.bind[k]
     for v, row in enumerate(weight):
         used = np.nonzero(row)[0]; total = row.sum(); spans.append(len(used)); bones += list(used)
         for b in used:
             # Arms and legs keep their numbers, because a hand is stored in its own axes.
-            bind.append((old[v, b] if joints[b] not in NAMES else np.append(rig.rest[v] * row[b], row[b])) / total)
+            bind.append((old[v, b] if joints[b] not in changed else np.append(rig.rest[v] * row[b], row[b])) / total)
     def raw(key): o, n = rig.header['layout'][key]; return rig.raw[o:o + n]
     layout, out = {}, b''
     for key, data in dict(weld=raw('weld'), uv=raw('uv'), indices=raw('indices'), spans=np.array(spans, 'u1').tobytes(), bones=np.array(bones, 'u1').tobytes(), bind=np.array(bind, '<f4').tobytes()).items():
         out += b'\0' * (-len(out) % 4); layout[key] = [len(out), len(data)]; out += data
-    path = folder / f'body-{name}-spine-{sex}'
     path.with_suffix('.bin').write_bytes(out); path.with_suffix('.json').write_text(json.dumps({**rig.header, 'layout': layout, 'joints': joints}, separators=(',', ':')) + '\n')
-    new = Rig(path.name, folder); still = np.zeros((len(joints), 3, 4)); still[:, :, :3] = np.eye(3)
+    new = Rig(path.name, path.parent); still = np.zeros((len(joints), 3, 4)); still[:, :, :3] = np.eye(3)
     for i, n in enumerate(joints):
         if n.startswith('grip'): still[i, :, :3], still[i, :, 3] = rig.at['gripR' + n[-1]], rig.at['grip' + n[-1]]
     print(f'{path.name}: {len(out) // 1024} KB, the resting skin differs by {1000 * abs(new.pose(still) - rig.rest).max():.3f} mm')

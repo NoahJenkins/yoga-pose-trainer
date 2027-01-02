@@ -73,7 +73,7 @@ Signed off by Claude on January 1, 2027: Staff Pose, all forms, pictures, and no
 - to move the blocks 1–2 cm closer, if the hips stay clear: the thumb side of the hands hangs over the inner edge;
 - not to raise the shoulders more in "Shoulders shrugged" without higher blocks (the female wrist bends 81°).
 
-**Waiting for review:** nothing.
+**Waiting for review:** Easy Pose, all forms on both bodies: point 20 below.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
 To see them move, run `npm run review`, or put the result of `npm run review:build` on a private address.
@@ -173,6 +173,12 @@ The clips follow Wanda's keyframes and times. These points, where her text left 
    In "Lower back rounded" the pelvis tilts 15° backward and the back bends 32° more on the male body and 40° more on the female body, whose lower back is more hollow. The hollow goes from 4.1 to 0.9 cm and from 6.6 to 2.3 cm, measured on the skin. The first version bent only 20° more and still looked like a good back, so a
    reviewer refused it, and the check now measures the hollow. The red mark is only on the lower back. In "Shoulders shrugged" the shoulder joints rise by 2.6 cm: with 3 cm the elbows were almost straight.
    The hands go around the thighs, and the way in and out takes 3.5 s instead of her 3 s, so that the arms are calm: the elbow bends by at most 110° per second, and 128° in "Shoulders shrugged".
+20. **Easy Pose:** the first pose with crossed legs. The right shin is in front, and the legs never move. The figure sits on a folded blanket of 10 cm, and the hip joints are 6–14 cm higher than the knees. The outer edges of the feet are on the floor.
+   The pelvis is upright and the torso at 86–88°. At the start the upper back is a little rounded and the head lower, and the way in makes the figure tall. The palms rest on the thighs above the knees.
+   The modification is Wanda's first one: the blanket is 15 cm high, and both knees rest on blocks of 10 cm, so the hips are 10–11 cm above the knees.
+   In "Slightly slumped" the pelvis tilts 10° backward and the upper back tips 14° more forward, with the head forward. The hollow of the lower back goes from 4.2 to 1.7 cm (male) and from 6.6 to 4.1 cm (female), whose lower back is more hollow. The red mark is on the back from the waist to the shoulder blades.
+   These clips use a new body, `palm-bend-spine-hips`. On the other bodies the buttock turns along with a thigh that turns outward, and it floated above the blanket here. Its skin at rest is the same.
+   The check of a wrong form now compares the seat where it rests on the prop. Before, it looked at the lowest skin of the thighs, which hangs beside the blanket in this pose. All clips of the other poses pass it too.
 
 ## For developers
 

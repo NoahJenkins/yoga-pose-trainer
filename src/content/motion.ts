@@ -66,6 +66,11 @@ export const REQUIRED: Record<string, Support & {
   },
   "standing-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "triangle-pose": { ends: pair("heel", "ball"), hold: [...pair("heel", "ball"), "handL"] },
+  "easy-pose": {
+    ends: ["seat", ...pair("foot")],
+    hold: ["seat", ...pair("foot")],
+    modified: { ends: ["seat", ...pair("foot", "knee")], hold: ["seat", ...pair("foot", "knee")] },
+  },
   "staff-pose": { ends: ["seat", ...pair("foot")], hold: ["seat", ...pair("foot", "hand")] },
   "wide-legged-forward-fold": { ends: pair("heel", "ball"), hold: pair("heel", "ball", "hand") },
   "extended-side-angle": {
@@ -308,6 +313,22 @@ export const MEASURES: Record<string, Measure[]> = {
     { what: "chest", more: true, from: -3, to: 3, text: "the tilt of the torso stays" },
     { what: "bentKnee", more: true, from: -2, to: 2, text: "the legs stay" },
   ],
+  "easy-pose": [
+    { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "hollow", from: 0.03, to: 0.075, text: "the lower back keeps its natural hollow" },
+    { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
+    { what: "neck", from: 0, to: 8, text: "the head is over the shoulders and hips" },
+  ],
+  "easy-pose__modified": [
+    { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
+    { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
+    { what: "hipsAbove", from: 0.03, to: 0.2, text: "the hips are higher than the knees" },
+  ],
+  "easy-pose__slightly-slumped": [
+    { what: "pelvisTilt", more: true, from: -15, to: -5, text: "the pelvis tilts backward" },
+    { what: "chestTilt", more: true, from: 10, to: 15, text: "the upper back is rounded about 10–15° forward" },
+  ],
   "staff-pose": [
     { what: "chest", from: 83, to: 92, text: "the torso is vertical" },
     { what: "pelvisTilt", from: -3, to: 3, text: "the pelvis is upright" },
@@ -531,7 +552,8 @@ function partsOf(rig: Asset<RigHeader>, name: string) {
       if (bind[4 * c + 3]! > bind[4 * best + 3]!) best = c;
     }
     rest.push(at);
-    owner.push(joints[bones[best]!]!);
+    // The joints hip0 and hip1 of a thigh that turns outward gradually are parts of the thigh.
+    owner.push(joints[bones[best]!]!.replace(/^hip\d/, "thigh"));
     firm.push(bind[4 * best + 3]! > 0.85);
   }
   const take = (pattern: RegExp, { step = 1, onlyFirm = false } = {}) =>
@@ -919,6 +941,12 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     }),
   );
 
+  /** How far a point of the skin is over the floor or over the prop that a contact names. */
+  const gapTo = (kind: string, height: number) => {
+    if (kind === "y" && height === 0) return (from: Float32Array, v: number) => from[3 * v + 1]!;
+    const surfaces = boxes.filter(({ center, axes, half }) => kind === "wall" || Math.abs(center[1]! + half[1]! * axes[1]![1]! - height) < 0.002);
+    return surfaces.length > 0 && ((from: Float32Array, v: number) => Math.min(...surfaces.map((box) => distance(box, from[3 * v]!, from[3 * v + 1]!, from[3 * v + 2]!))));
+  };
   const used = boxes.map(() => Infinity);
   /** The last frames, the newest first. */
   const past: { points: Float32Array; touching: Map<string, Set<number>> }[] = [];
@@ -934,19 +962,15 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
     const active = contacts.filter(([, , , ranges]) => ranges.some(([from, to]) => from <= frame && frame <= to));
     if (active.length === 0) note("no part supports the body", 1, 0, frame);
     for (const [name, kind, height] of active) {
-      const floor = kind === "y" && height === 0;
-      const surfaces = boxes.filter(
-        ({ center, axes, half }) => kind === "wall" || Math.abs(center[1]! + half[1]! * axes[1]![1]! - height) < 0.002,
-      );
-      if (!floor && surfaces.length === 0) {
+      const over = gapTo(kind, height);
+      if (!over) {
         note(`${name} rests on an invisible prop`, 1, 0, frame);
         continue;
       }
       let gap = Infinity;
       const near = new Set<number>();
       for (const v of parts.contact[name as Part]) {
-        const [x, y, z] = [points[3 * v]!, points[3 * v + 1]!, points[3 * v + 2]!];
-        const d = floor ? y : Math.min(...surfaces.map((box) => distance(box, x, y, z)));
+        const d = over(points, v);
         gap = Math.min(gap, d);
         if (d < 0.004) near.add(v);
       }
@@ -1083,11 +1107,14 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
         const change = Math.max(...ways.map((way, i) => apart(way, first![i]!)));
         note("the wrong form does not breathe together with the correct form", change, LIMITS.together, frame);
       }
-      for (const [name] of planted) {
+      for (const [name, kind, height] of planted) {
+        const over = gapTo(kind, height);
+        if (!over) continue;
         // The skin above it may move with the wrong form, so look at the part that touches in the correct form.
         const list = parts.contact[name as Part];
-        const low = Math.min(...list.map((v) => correct[3 * v + 1]!));
-        const touching = list.filter((v) => correct[3 * v + 1]! < low + 0.004);
+        const gaps = list.map((v) => over(correct, v));
+        const low = Math.min(...gaps);
+        const touching = list.filter((_, i) => gaps[i]! < low + 0.004);
         note(`${name} is not where it is in the correct form`, apart(middle(correct, touching), middle(now, touching)), LIMITS.planted, frame);
       }
     }

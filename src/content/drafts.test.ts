@@ -16,7 +16,7 @@ import { buildContent, checkAssets, type MediaFile } from "./source";
 
 /** With every pose finished, so that holding one back does not fail these tests. */
 const markdown = finished(posesFile);
-const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose"];
+const FIRST = ["mountain-pose", "childs-pose", "cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose"];
 const drafts = buildContent(markdown, mediaJson, { review: true }).poses;
 const published = buildContent(markdown, mediaJson).poses;
 const bodies = ["male", "female"] as const;
@@ -322,7 +322,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
       some(hold.startFrame, [hold.endFrame, ...frames]),
     ).join("\n");
   };
-  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose"];
+  const NEW = ["cat-cow", "tabletop", "downward-facing-dog", "warrior-i", "warrior-ii", "chair-pose", "half-forward-fold", "standing-forward-fold", "triangle-pose", "extended-side-angle", "wide-legged-forward-fold", "staff-pose", "easy-pose"];
   const forms = NEW.flatMap((id) => ["", "modified", ...drafts.find((pose) => pose.id === id)!.mistakeVariants.map((variant) => variant.id)].map((form) => [id, form] as const));
 
   it.each(forms)("accepts %s %s as it is", (id, form) => expect(formOf(id, form)).toBe(""));
@@ -462,6 +462,26 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     expect(formOf("staff-pose", "", (header) => (header.contacts = header.contacts!.filter(([part]) => part !== "seat")))).toMatch(/seat must support the body/);
   });
 
+  it("compares the place of the seat where it rests, not at the lower skin of crossed thighs", () => {
+    // The last of the 12 numbers of a joint moves it forward.
+    const slid = (by: number) => (_: ClipHeader, clip: Asset<ClipHeader>) => {
+      const matrices = clip.floats("wrong");
+      for (let at = 11; at < matrices.length; at += 12) matrices[at]! += by;
+    };
+    expect(formOf("easy-pose", "easy-pose__slightly-slumped", slid(0))).toBe("");
+    expect(formOf("easy-pose", "easy-pose__slightly-slumped", slid(0.008))).toMatch(/seat is not where it is in the correct form/);
+  });
+
+  it("wants the knees of the easier version of Easy Pose to rest on their blocks", () => {
+    const blocks = (by: number) => (header: ClipHeader) => {
+      header.parts!.slice(1).forEach((part) => ((part as number[])[8]! += by));
+      header.contacts!.filter(([part]) => part.startsWith("knee")).forEach((contact) => (contact[2] = Number((Number(contact[2]) + by).toFixed(4))));
+    };
+    expect(formOf("easy-pose", "modified", blocks(0))).toBe("");
+    expect(formOf("easy-pose", "modified", blocks(-0.02))).toMatch(/knee[LR] floats above its support/);
+    expect(formOf("easy-pose", "modified", (header) => (header.contacts = header.contacts!.filter(([part]) => !part.startsWith("knee"))))).toMatch(/knee[LR] must support the body/);
+  });
+
   it("wants the front knee over the ankle on the way in too, and the hand above the kneecap, in Extended Side Angle", () => {
     const measure = (what: string, value: number) => (header: ClipHeader) => void Object.assign(header.measured!, { [what]: [value, value] });
     expect(formOf("extended-side-angle", "modified", measure("kneePast", 0.1))).toMatch(/never goes past the ankle/);
@@ -543,6 +563,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
     ["wide-legged-forward-fold__stance-a-little-too-wide", "15–20 cm"],
     ["staff-pose__lower-back-rounded", "10–15°"],
     ["staff-pose__shoulders-shrugged", "3 cm"],
+    ["easy-pose__slightly-slumped", "10–15°"],
     ["standing-forward-fold__legs-straightened", "165–170°"],
   ])("needs the measurement of %s that names %s, also next to others", (id, number) => {
     const { animation } = drafts.flatMap(({ mistakeVariants }) => mistakeVariants).find((variant) => variant.id === id)!;
@@ -563,7 +584,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(24);
+    expect(withNumber).toHaveLength(25);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {

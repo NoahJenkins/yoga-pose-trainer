@@ -269,7 +269,21 @@
     },
     "bridge-pose__head-turned-slightly": { "region": "neck" },
     "bridge-pose__knees-slightly-apart": { "region": "knees" },
-    "easy-pose__slightly-slumped": { "region": "back" },
+    "easy-pose__slightly-slumped": {
+      "region": "back",
+      "male": {
+        "stillUrl": "/poses/easy-pose/male/wrong-slightly-slumped.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-male.bin",
+        "contentHash": "4b2b0d6832b39e5b0f83f25230861f48fc0a13f1be75fa48f8cb3e4ee1b40da5"
+      },
+      "female": {
+        "stillUrl": "/poses/easy-pose/female/wrong-slightly-slumped.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/easy-pose__wrong__slightly-slumped-female.bin",
+        "contentHash": "c961a1aee0032653939eddb8bf89396c2f63816a462b47c3a29a6e97f7c0a105"
+      }
+    },
     "savasana__tense-shoulders": { "region": "shoulders" },
     "tree-pose__hip-pushed-sideways": { "region": "hips" },
     "tabletop__hands-too-far-forward": {
@@ -2456,6 +2470,122 @@
         "reviewedBy": "Claude",
         "reviewHash": "2a8678dd8dd2a1325e1cea92b19312e99a926f6e359bd44b8d340d40eefd0519",
         "stillsReviewHash": "960dddf367560ed6ac0bf94d596e18a62ebd290c9ee32b6881f3ef7384c73489"
+      }
+    },
+    "easy-pose": {
+      "male": {
+        "posterUrl": "/poses/easy-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/easy-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/easy-pose/male/keyframe-1.webp",
+          "/poses/easy-pose/male/keyframe-2.webp",
+          "/poses/easy-pose/male/keyframe-3.webp",
+          "/poses/easy-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/easy-pose-male.bin",
+        "contentHash": "b153ff76cacccb0aaa39cd94500d75087450c622eebf1ddee22d127ded90aa40",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 149
+          },
+          "hold": {
+            "startFrame": 150,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 600
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/easy-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/easy-pose__modified-male.bin",
+            "contentHash": "8f277802de2793025883e9447ee89d3ae8e24906b644c4bde724501590ec7591",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 149
+              },
+              "hold": {
+                "startFrame": 150,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 600
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ]
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/easy-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/easy-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/easy-pose/female/keyframe-1.webp",
+          "/poses/easy-pose/female/keyframe-2.webp",
+          "/poses/easy-pose/female/keyframe-3.webp",
+          "/poses/easy-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/easy-pose-female.bin",
+        "contentHash": "aca4def517543a385f1cb9c33a25f85355d3a0c42b1b6153f34714ea5bcb74f1",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 149
+          },
+          "hold": {
+            "startFrame": 150,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 600
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "modifications": [
+          {
+            "stillUrl": "/poses/easy-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/easy-pose__modified-female.bin",
+            "contentHash": "7e4325527dd7bfa95fe5aaddaec72ee4bec3c31c8885652d25e3e097a65647c3",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 149
+              },
+              "hold": {
+                "startFrame": 150,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 600
+              }
+            },
+            "props": [
+              "blanket",
+              "block"
+            ]
+          }
+        ]
       }
     }
   }

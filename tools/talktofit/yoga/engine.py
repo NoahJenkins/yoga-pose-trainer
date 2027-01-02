@@ -15,6 +15,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'tools/talktofit/motions'))
 import fast  # noqa: E402
+import hips as hips_  # noqa: E402
 import spine  # noqa: E402
 from body import V, X, Y, Z, Body, around, ease, pitch, roll, rot, unit, yaw  # noqa: E402
 
@@ -52,7 +53,9 @@ class Kneel:
 @dataclass(frozen=True)
 class Lie:
     """The foot of a leg that lies on the ground, with the ankle above (x, z) and the lowest skin of the foot at the height `y`. `up` is how far the toes point up from the floor:
-    90 stands the foot on the back of its heel. `roll` turns the sole to the middle: 90 lays the foot on its outer edge. The knee points to `knee`."""
+    90 stands the foot on the back of its heel. `roll` turns the sole to the middle: 90 lays the foot on its outer edge. The knee points to `knee`.
+    With `shin`, the foot keeps its angle to the shin, as in crossed legs: `up` is then how far its toes point away from the shin, and the shin may rest on the ground too.
+    `under` is the height of a prop that the knee rests on."""
     x: float
     z: float
     up: float = 80
@@ -60,6 +63,8 @@ class Lie:
     roll: float = 0
     knee: tuple = (0, 1, 0)
     y: float = 0
+    shin: bool = False
+    under: float | None = None
 
 
 # --- What a hand does
@@ -132,6 +137,7 @@ class Key:
     knees_in: dict = field(default_factory=lambda: dict(L=0, R=0))  # metres that a knee moves to the inside of the leg
     forehead: float | None = None  # height of the prop below the head: `lean` is found, so that the head rests on it
     sit: float | None = None  # height of what the seat rests on: then the height of the hips is found
+    front: float | None = None  # z of the front edge of that, 36 cm wide, because the thighs of crossed legs go down in front of it and beside it
     long: tuple = (0, 0)  # metres that the trunk and the neck get longer, because the figure has no spine that straightens. Only with free hands
     breath: tuple = (-1.6, 1.1)  # degrees that a full breath adds to `bend` and `nod`
 
@@ -201,6 +207,8 @@ class Figure(Body):
     """TalktoFit's body, with feet and hands that find the ground by themselves."""
     def __init__(self, rig):
         super().__init__(rig)
+        self.hips = [n for n in rig.joints if n.startswith('hip')]      # a body of hips.py. Everywhere else, its upper thigh counts as thigh
+        for n in self.hips: rig.weight[:, rig.joints.index('thigh' + n[-1])] += rig.weight[:, rig.joints.index(n)]; rig.weight[:, rig.joints.index(n)] = 0
         self.S = rig.h / 1.82; J = rig.joints; own = rig.weight.argmax(1); q = rig.rest
         near = lambda k, joint, r: np.linalg.norm(q - self.p[joint + k], axis=1) < r
         self.foot = {k: q[rig.weight[:, J.index('foot' + k)] > .8] - self.p['ankle' + k] for k in 'LR'}
@@ -216,18 +224,18 @@ class Figure(Body):
         # The skin that a seated figure sits on.
         self.seat_skin = Skinned(rig, np.nonzero(np.isin(own, [J.index('pelvis'), J.index('thighL'), J.index('thighR')]) & (q[:, 1] > self.p['hipL'][1] - .22 * self.S) & (q[:, 1] < self.p['hipL'][1] + .05 * self.S))[0])
         # The back of the heel bends with the shin, so the height of an ankle that lies follows from the skin, as that of a knee that kneels.
-        self.feet_skin = {k: Skinned(rig, np.nonzero(own == J.index('foot' + k))[0]) for k in 'LR'}; self.ankle_y = dict(L=.07 * self.S, R=.07 * self.S)
+        self.feet_skin = {k: Skinned(rig, np.nonzero(own == J.index('foot' + k))[0]) for k in 'LR'}; self.low_legs = {k: Skinned(rig, np.nonzero(np.isin(own, [J.index('foot' + k), J.index('shin' + k)]))[0]) for k in 'LR'}; self.ankle_y = dict(L=.07 * self.S, R=.07 * self.S)
         self.knee_y = .05 * self.S      # height of the middle of a knee that kneels
         self.curves = 'spine1' in J      # a body of spine.py
 
-    def into_legs(self, M, w, *more):
-        """How deep the heel and the fingers of the right hand are in the skin of the legs, the pelvis, and `more`, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
+    def into_legs(self, M, w, *more, k='L'):
+        """How deep the heel and the fingers of a hand, the right one if not said, are in the skin of the legs, the pelvis, and `more`, in metres, or how far away below 0. The fifth deepest point of each counts, as in src/content/motion.ts."""
         J, own, tri = self.rig.joints, self.rig.weight.argmax(1), self.rig.tri; part = lambda *names: np.isin(own, [i for i, j in enumerate(J) if j.startswith(names)])
         q = self.rig.pose(M); normal = np.zeros_like(q); cross = np.cross(q[tri[:, 1]] - q[tri[:, 0]], q[tri[:, 2]] - q[tri[:, 0]])
         for i in range(3): np.add.at(normal, tri[:, i], cross)
-        hand = q[part('gripL', 'carpL')]; near = part('thigh', 'pelvis', *more) & (q > hand.min(0) - .05).all(1) & (q < hand.max(0) + .05).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
+        hand = q[part('grip' + k, 'carp' + k)]; near = part('thigh', 'pelvis', *more) & (q > hand.min(0) - .05).all(1) & (q < hand.max(0) + .05).all(1); skin, normal = q[near], normal[near] / np.linalg.norm(normal[near], axis=1)[:, None]
         i = ((hand[:, None] - skin[None]) ** 2).sum(2).argmin(1); deep = ((skin[i] - hand) * normal[i]).sum(1)
-        far = (hand - w['wristL']) @ unit(hand.mean(0) - w['wristL']); middle = (far.min() + far.max()) / 2; return [float(np.sort(deep[half])[-5]) for half in (far < middle, far > middle)]
+        far = (hand - w['wrist' + k]) @ unit(hand.mean(0) - w['wrist' + k]); middle = (far.min() + far.max()) / 2; return [float(np.sort(deep[half])[-5]) for half in (far < middle, far > middle)]
 
     def deepest(self, M, names, others):
         """How deep the skin of some joints goes into the skin of others, in metres, or how far away it is below 0."""
@@ -253,7 +261,13 @@ class Figure(Body):
         if not self.curves: return super().solve(pose)
         M, w = super().solve(pose); chain = self.chain(pose['hips'], pose['pelvis'], pose['chest'])
         for name, R, move in chain[1:-1]: M[self.index[name]] = np.column_stack([R, move])
-        _, R, move = chain[1]; w['waist'] = R @ self.p['waist'] + move; return M, w
+        _, R, move = chain[1]; w['waist'] = R @ self.p['waist'] + move
+        for n in self.hips:
+            k = n[-1]; rest = unit(self.p['knee' + k] - self.p['hip' + k]); T = pose['pelvis'].T @ M[self.index['thigh' + k]][:, :3]; now = T @ rest
+            swing = rot(unit(np.cross(rest, now)), math.degrees(math.acos(max(-1, min(1, rest @ now))))) if np.linalg.norm(np.cross(rest, now)) > 1e-6 else np.eye(3)
+            turn = swing.T @ T; side = unit(np.cross(rest, Z)); angle_ = math.degrees(math.atan2(np.cross(side, turn @ side) @ rest, side @ turn @ side))
+            R = pose['pelvis'] @ swing @ rot(rest, hips_.TURN[n[:-1]] * angle_); M[self.index[n]] = np.column_stack([R, w['hip' + k] - R @ self.p['hip' + k]])
+        return M, w
 
     def plant(self, task, k):
         """Ankle and turn of a standing foot. The lowest part of the sole is on the ground, and the ball stays in place."""
@@ -262,9 +276,11 @@ class Figure(Body):
         if task.tips: flat = yaw(task.turn); ball = flat @ V(0, 0, self.ball[2] - self.p['ankle' + k][2]) + (F - flat) @ self.tips[k]
         return V(task.x * S - ball[0], task.y - (self.foot[k] @ F.T)[:, 1].min(), task.z * S - ball[2]), F
 
-    def lay_foot(self, task, k, sd):
+    def lay_foot(self, task, k, sd, hip, pole):
         """Ankle and turn of a foot that lies on the ground."""
-        return V(task.x * self.S, task.y + self.ankle_y[k], task.z * self.S), yaw(task.turn) @ pitch(-task.up) @ roll(sd * task.roll)
+        ankle = V(task.x * self.S, task.y + self.ankle_y[k], task.z * self.S)
+        if task.shin: return ankle, fast.leg(hip, ankle, pole, self.thigh, self.shin, self.p['knee' + k] - self.p['hip' + k], self.p['ankle' + k] - self.p['knee' + k])[4] @ pitch(task.up) @ roll(sd * task.roll)
+        return ankle, yaw(task.turn) @ pitch(-task.up) @ roll(sd * task.roll)
 
     def kneel(self, task, k, sd):
         """Knee, ankle, and turn of the foot of a leg that kneels."""
@@ -310,7 +326,7 @@ class Clip:
     sides: dict = field(default_factory=dict)  # {(muscle, view): 'L' or 'R'} for muscles that work or stretch on one side only
     mark: str = 'LR'  # which sides a wrong form marks in red, when only one is wrong
     upper: bool = False  # a mark on the back leaves out the lower back
-    lower: bool = False  # a mark on the back is only on the lower back
+    span: tuple | None = None  # where a mark on the back starts and ends, in shares of the height at rest: the lower back is .58 to .68
     lift: float = .07  # how high a foot goes when it takes a step
     note: str | None = None  # what the page must say next to the clip, for example how to set up a prop
     arms_swing: bool = False  # in a wrong form, the player swings the arms from where they are in the correct form
@@ -427,9 +443,9 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
         if lows: off = max(off, abs(np.mean(lows))); f.knee_y -= np.mean(lows)      # the same for both, because one pair of hips has to fit them
         for k in 'LR':
             if isinstance(a.feet[k], Lie) and isinstance(b.feet[k], Lie):
-                low = f.feet_skin[k](M)[:, 1].min() - lerp(a.feet[k].y, b.feet[k].y, float(ease(t))); off = max(off, abs(low)); f.ankle_y[k] -= low
+                low = (f.low_legs if b.feet[k].shin else f.feet_skin)[k](M)[:, 1].min() - lerp(a.feet[k].y, b.feet[k].y, float(ease(t))); off = max(off, abs(low)); f.ankle_y[k] -= low
         if a.sit is not None and b.sit is not None:
-            low = f.seat_skin(M)[:, 1].min() - b.sit + PRESS; off = max(off, abs(low)); pull = pull - V(0, low, 0); w['on']['seat'] = b.sit
+            skin = f.seat_skin(M); low = (skin if b.front is None else skin[(skin[:, 2] < b.front) & (abs(skin[:, 0]) < .18)])[:, 1].min() - b.sit + PRESS; off = max(off, abs(low)); pull = pull - V(0, low, 0); w['on']['seat'] = b.sit
         if a.forehead is not None and b.forehead is not None:
             low = f.head_skin(M)[:, 1].min() - b.forehead; off = max(off, abs(low)); lean += math.degrees(low / (.62 * f.S)); w['on']['head'] = b.forehead
         if off < 4e-4: break
@@ -453,8 +469,10 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0.):
             if still: on['foot' + k] = task.y - task.drop      # also while it turns: its lowest part stays on the ground
             continue
         if isinstance(A, Lie) and isinstance(B, Lie):
-            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'up', 'turn', 'roll', 'y')}); ankle, F = f.lay_foot(task, k, sd); feet[k] = ankle, F, aim(unit(V(*A.knee)), unit(V(*B.knee)), x_)
-            if abs(A.x - B.x) + abs(A.z - B.z) < 1e-6: on['foot' + k] = task.y
+            task = replace(B, **{n: lerp(getattr(A, n), getattr(B, n), x_) for n in ('x', 'z', 'up', 'turn', 'roll', 'y')}); pole = aim(unit(V(*A.knee)), unit(V(*B.knee)), x_); ankle, F = f.lay_foot(task, k, sd, hips + P @ (f.p['hip' + k] - f.p['hips']), pole); feet[k] = ankle, F, pole
+            if abs(A.x - B.x) + abs(A.z - B.z) < 1e-6:
+                on['foot' + k] = task.y
+                if A.under is not None and A.under == B.under: on['knee' + k] = A.under
             continue
         A, B = (f.as_flat(q, k, sd) if isinstance(q, Kneel) else q for q in (A, B))
         step = math.hypot(A.x - B.x, A.z - B.z); moves = step > .005 or abs(A.turn - B.turn) > 1
