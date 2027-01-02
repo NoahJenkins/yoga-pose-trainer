@@ -628,7 +628,7 @@ def solved(f, a, b, t=1., full=0., when={}, lift=.07, lean=0., pull=0., rest=(0,
         feet[k] = ankle, F, pole
     for sd, k in SIDES:
         if not min(getattr(q.feet[k], 'tracks', 0) for q in (a, b)): continue
-        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; toes = F @ Z; most = b.feet[k].tracks; line = unit(ankle - hip); low, high = -most, 4. * most
+        hip = hips + P @ (f.p['hip' + k] - f.p['hips']); ankle, F, _ = feet[k]; toes = F @ Z; most = b.feet[k].tracks; low, high = -most, 4. * most
         bend = lambda turn: fast.two_bone(hip, ankle, f.thigh, f.shin, yaw(sd * turn) @ toes)[0]; inside = lambda turn: -sd * (np.cross(toes, bend(turn) - ankle)[1])
         for _ in range(24): turn = (low + high) / 2; low, high = (turn, high) if inside(turn) > 0 else (low, turn)
         # A leg that is almost straight has its knee beside that line, and points it where the toes do.

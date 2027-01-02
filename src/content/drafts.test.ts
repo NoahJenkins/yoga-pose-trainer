@@ -770,7 +770,7 @@ describe("the check of the movement", { timeout: 60_000 }, () => {
 
   it("covers every wrong form with a number in the tests above", () => {
     const withNumber = drafts.filter(({ id }) => FIRST.includes(id)).flatMap(({ mistakeVariants }) => mistakeVariants).filter(({ animation }) => /\d\s*(cm|°)/.test(animation));
-    expect(withNumber).toHaveLength(33);
+    expect(withNumber).toHaveLength(34);
   });
 
   it("allows at most 12 mm between any two parts of the body", () => {
