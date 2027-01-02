@@ -35,7 +35,7 @@ Run `./check`. It includes Playwright browser tests at desktop and phone sizes. 
 `npm run build && npx playwright install --only-shell chromium && npm run test:e2e`.
 
 GitHub runs the same checks for each change as [parallel jobs](.github/workflows/check.yml): `./check browser 1/3` is the first
-of three parts of the browser tests, `./check clips 1/4` measures the first of four parts of the clips and tests held-back poses,
+of three parts of the browser tests, `./check clips 1/8` measures the first of eight parts of the clips and tests held-back poses,
 and `./check rest` has everything else. The job `check` passes only when all jobs passed, every browser test ran, and every clip
 was measured. It shows the numbers of each part on the pull request.
 

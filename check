@@ -3,7 +3,7 @@
 #   ./check                every check
 #   ./check rest           every check except those of the two lines below
 #   ./check clips          only the movement of the clips, and the build with held-back poses, which uses its result
-#   ./check clips 1/4      part 1 of 4 of the same
+#   ./check clips 1/8      part 1 of 8 of the same
 #   ./check browser 1/3    only the browser tests, part 1 of 3
 # GitHub runs these parts side by side for each change: see .github/workflows/check.yml.
 set -euo pipefail

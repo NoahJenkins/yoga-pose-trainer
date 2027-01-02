@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PART: 1/4
+      PART: 1/8
     outputs: &outputs
       tests: ${{ steps.check.outputs.tests }}
     steps: &clips
@@ -63,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PART: 2/4
+      PART: 2/8
     outputs: *outputs
     steps: *clips
 
@@ -71,7 +71,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PART: 3/4
+      PART: 3/8
     outputs: *outputs
     steps: *clips
 
@@ -79,7 +79,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      PART: 4/4
+      PART: 4/8
+    outputs: *outputs
+    steps: *clips
+
+  clips-5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PART: 5/8
+    outputs: *outputs
+    steps: *clips
+
+  clips-6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PART: 6/8
+    outputs: *outputs
+    steps: *clips
+
+  clips-7:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PART: 7/8
+    outputs: *outputs
+    steps: *clips
+
+  clips-8:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PART: 8/8
     outputs: *outputs
     steps: *clips
 
@@ -118,7 +150,7 @@ jobs:
     steps: *browser
 
   check:
-    needs: [rest, clips-1, clips-2, clips-3, clips-4, browser-1, browser-2, browser-3]
+    needs: [rest, clips-1, clips-2, clips-3, clips-4, clips-5, clips-6, clips-7, clips-8, browser-1, browser-2, browser-3]
     # Also after a failed, cancelled, or skipped job, so that it fails then and is never skipped itself.
     if: always()
     runs-on: ubuntu-latest
