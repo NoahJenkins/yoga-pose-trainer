@@ -45,7 +45,8 @@ export function Layout() {
           </NavLink>
         ))}
       </nav>
-      <ScrollRestoration />
+      {/* The router gives every page that is loaded first the key "default", and one page must not get the position of another. */}
+      <ScrollRestoration getKey={({ key, pathname }) => (key === "default" ? pathname : key)} />
     </>
   );
 }
