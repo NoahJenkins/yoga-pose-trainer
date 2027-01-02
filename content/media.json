@@ -281,8 +281,36 @@
         "reviewHash": "931936b1ac6d38a1e7ad7c00206f10fdec848d1b42ed0d45f36ebca368de532d"
       }
     },
-    "bridge-pose__head-turned-slightly": { "region": "neck" },
-    "bridge-pose__knees-slightly-apart": { "region": "knees" },
+    "bridge-pose__head-turned-slightly": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/bridge-pose/male/wrong-head-turned-slightly.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-male.bin",
+        "contentHash": "3c922a25c5ab1597e79abf2e02bc3efad5458d9284d804a68bcc46ca4c53bb4b"
+      },
+      "female": {
+        "stillUrl": "/poses/bridge-pose/female/wrong-head-turned-slightly.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose__wrong__head-turned-slightly-female.bin",
+        "contentHash": "feec7d65d9cfcaa5e5007186a2edfce535800bfc32f1780a298e8426b57691ac"
+      }
+    },
+    "bridge-pose__knees-slightly-apart": {
+      "region": "knees",
+      "male": {
+        "stillUrl": "/poses/bridge-pose/male/wrong-knees-slightly-apart.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-male.bin",
+        "contentHash": "c69776f57c6b6ad5374add97a7b000364053efa4c14ce503d2b174e38e62352f"
+      },
+      "female": {
+        "stillUrl": "/poses/bridge-pose/female/wrong-knees-slightly-apart.webp",
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose__wrong__knees-slightly-apart-female.bin",
+        "contentHash": "ea41365897061098281cf3b24670bb6b31ee433e981098d3ed6820c4857356e0"
+      }
+    },
     "easy-pose__slightly-slumped": {
       "region": "back",
       "male": {
@@ -4368,6 +4396,118 @@
               "blanket"
             ],
             "note": "Lay a folded blanket, about 8 cm high, under your forehead. Leave your nose and mouth free, so that you can breathe easily."
+          }
+        ]
+      }
+    },
+    "bridge-pose": {
+      "male": {
+        "posterUrl": "/poses/bridge-pose/male/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/bridge-pose/male/keyframe-1.webp",
+          "/poses/bridge-pose/male/keyframe-2.webp",
+          "/poses/bridge-pose/male/keyframe-3.webp",
+          "/poses/bridge-pose/male/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose-male.bin",
+        "contentHash": "fb74d4e7a26fba41064344d8ce2b26367a35f544610b242da20bde73ab77645e",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 504
+          }
+        },
+        "props": [
+          "blanket"
+        ],
+        "note": "A thin folded blanket under your head, about 6 cm high, keeps your face level. Leave it out if your head rests well on the mat.",
+        "modifications": [
+          {
+            "stillUrl": "/poses/bridge-pose/male/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/bridge-pose__modified-male.bin",
+            "contentHash": "21bab2b269b3ef1b8fe0a10f50c79172a3f0bb78f641774d0fdca379df9bb809",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 504
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "A thin folded blanket under your head, about 6 cm high, keeps your face level. Leave it out if your head rests well on the mat."
+          }
+        ]
+      },
+      "female": {
+        "posterUrl": "/poses/bridge-pose/female/poster.webp",
+        "thumbnailUrl": "/poses/bridge-pose/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/bridge-pose/female/keyframe-1.webp",
+          "/poses/bridge-pose/female/keyframe-2.webp",
+          "/poses/bridge-pose/female/keyframe-3.webp",
+          "/poses/bridge-pose/female/keyframe-4.webp"
+        ],
+        "animationStatus": "pending-review",
+        "animationUrl": "/data/clips/bridge-pose-female.bin",
+        "contentHash": "be4f8947fb2db7379b66f45a3123b547a1cfa7c776df35432c90eaae8c9d96b1",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 179
+          },
+          "hold": {
+            "startFrame": 180,
+            "endFrame": 360
+          },
+          "exit": {
+            "startFrame": 361,
+            "endFrame": 504
+          }
+        },
+        "props": [],
+        "modifications": [
+          {
+            "stillUrl": "/poses/bridge-pose/female/modification-1.webp",
+            "animationStatus": "pending-review",
+            "modificationIndex": 0,
+            "animationUrl": "/data/clips/bridge-pose__modified-female.bin",
+            "contentHash": "77de89d532c226e3c173e096e69fc2f7064b1bff8f6382b079906b65022890f1",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 179
+              },
+              "hold": {
+                "startFrame": 180,
+                "endFrame": 360
+              },
+              "exit": {
+                "startFrame": 361,
+                "endFrame": 504
+              }
+            },
+            "props": []
           }
         ]
       }

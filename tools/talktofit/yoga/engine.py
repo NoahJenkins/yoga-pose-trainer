@@ -176,6 +176,7 @@ class Key:
     thighs: float | None = None  # height of the blocks that the outer thighs rest on. Says only that they do: the numbers of the legs must fit
     rests: dict = field(default_factory=dict)  # {'shinL': height} of a leg that lies on a prop. Says only that it does: the prop must fit
     back: tuple | None = None  # heights of what the back and the head of a figure lie on: then `lean`, `nod`, and the height of the hips are found, so that the pelvis, the shoulder blades, and the head rest, with the given `bend` between them. Start with `lean` at -90
+    up: tuple | None = None  # with `back`: metres that the skin of the pelvis is above that, and z of the neck in units of S, which stays there while the hips rise
     prone: float | None = None  # height of what the front of the pelvis and the thighs lie on, of a figure that lies face down, with its feet to -z and `lean` near 90: then the height of the hips is found
     head_up: float = 0  # metres that the back of the head of a figure that lies comes up, by the neck alone
     long: tuple = (0, 0)  # metres that the trunk and the neck get longer, because the figure has no spine that straightens. Only with free hands
@@ -551,8 +552,10 @@ def pose(f, a, b, t=1., full=0., when={}, lift=.07):
         if a.forehead is not None and b.forehead is not None:
             low = f.head_skin(M)[:, 1].min() - b.forehead; off = max(off, abs(low)); lean += math.degrees(low / (.62 * f.S)); w['on']['head'] = b.forehead
         if a.back is not None and b.back is not None:
-            mat, pillow = b.back; low = {n: skin(M)[:, 1].min() - mat for n, skin in f.back_skin.items()}; head = f.skull(M)[:, 1].min() - pillow; off = max(off, *(abs(v) for v in low.values()), abs(head))
-            pull = pull - V(0, low['pelvis'], 0); rest = rest - .8 * np.degrees(V(low['back'] - low['pelvis'], head - low['back'])) / (.45 * f.S, .2 * f.S); w['on'] |= dict(pelvis=mat, back=mat, head=pillow)
+            mat, pillow = b.back; low = {n: skin(M)[:, 1].min() - mat for n, skin in f.back_skin.items()}; lifted = a.up is not None and b.up is not None
+            if lifted: up = lerp(a.up[0], b.up[0], float(ease(t))); low['pelvis'] -= up; aside = w['neck'][2] - lerp(a.up[1], b.up[1], float(ease(t))) * f.S; off = max(off, abs(aside)); pull = pull - V(0, 0, aside)
+            head = f.skull(M)[:, 1].min() - pillow; off = max(off, *(abs(v) for v in low.values()), abs(head))
+            pull = pull - V(0, low['pelvis'], 0); rest = rest - .8 * np.degrees(V(low['back'] - low['pelvis'], head - low['back'])) / (.45 * f.S, .2 * f.S); w['on'] |= dict(back=mat, head=pillow) | ({} if lifted and up > 1e-4 else dict(pelvis=mat))
         if a.prone is not None and b.prone is not None:
             low = f.front_skin['pelvis'](M)[:, 1].min() - b.prone + PRESS; off = max(off, abs(low)); pull = pull - V(0, low, 0); w['on']['pelvis'] = b.prone
         if off < 4e-4: break
