@@ -903,6 +903,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
   if (!measured) return ["does not say how far the limbs reach (measured): build it again"];
 
   const parts = cachedParts(rig, clip.header.rig);
+  const pelvis = new Set(parts.seat);
   const skin = new Skin(clip, rig);
   if (wrong) skin.addForm("wrong", wrong);
   const weights: Record<string, number> = wrong ? { wrong: 1 } : { good: 1 };
@@ -1088,7 +1089,7 @@ export function checkMotion({ poseId, clip, rig, clips, wrong, wrongId, modified
       for (const [name, near] of touching) {
         let both = [...near].filter((v) => before.touching.get(name)?.has(v));
         // The skin of a thigh that turns outward rolls over the seat, so there only the pelvis shows whether the figure slides.
-        if (name === "seat" && required.slides && !inHold) both = both.filter((v) => parts.seat.includes(v));
+        if (name === "seat" && required.slides && !inHold) both = both.filter((v) => pelvis.has(v));
         // A foot of a figure that kneels rolls over its toes when it tucks or untucks them.
         if (!inHold && required.slides?.some((limb) => name.startsWith(limb))) continue;
         if (both.length === 0 || (/^foot/.test(name) && turned(parts, name.at(-1) as Side, before.points, points) > 1)) continue;

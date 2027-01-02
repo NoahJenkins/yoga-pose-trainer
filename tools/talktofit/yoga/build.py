@@ -179,6 +179,7 @@ def hands_off(motion):
     """How far the skin of each hand is from the thighs, in metres, in every fifth frame of the whole clip. Below 0 it presses on them."""
     return [-max(motion.b.into_legs(motion.M[t], motion.W[t], k=k)) for t in range(0, len(motion.M), 5) for k in 'LR']
 
+@cache
 def soles(motion):
     """Which way each sole looks during the hold, in degrees: 90 is to the other foot, and below 0 away from it. And how far the heel and the ball of each foot are from the middle, in metres, measured on the skin."""
     rig, (first, last) = motion.b.rig, motion.segments['hold']; own = rig.weight.argmax(1); facing, apart = [], []

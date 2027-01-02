@@ -490,30 +490,38 @@
       "region": "knees",
       "male": {
         "stillUrl": "/poses/bound-angle/male/wrong-feet-pulled-closer.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle__wrong__feet-pulled-closer-male.bin",
-        "contentHash": "b7c360c5d41ba03b3d8a7cf5e81a57a2fa025ae1e254c9562d90fe9aefc8dadc"
+        "contentHash": "b7c360c5d41ba03b3d8a7cf5e81a57a2fa025ae1e254c9562d90fe9aefc8dadc",
+        "reviewedBy": "Claude",
+        "reviewHash": "8221079ddb90d403552c5f7ce84d918fed917ea270f9a5aabbd614517be0061d"
       },
       "female": {
         "stillUrl": "/poses/bound-angle/female/wrong-feet-pulled-closer.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle__wrong__feet-pulled-closer-female.bin",
-        "contentHash": "e1cf36e0e7e3c30c5d34296a9e489f7a27ba9ac0cdbac71e4330cf12865718b0"
+        "contentHash": "e1cf36e0e7e3c30c5d34296a9e489f7a27ba9ac0cdbac71e4330cf12865718b0",
+        "reviewedBy": "Claude",
+        "reviewHash": "6256301f1e1accd6535616d9ddf708b34ad9b2c8afa20e9ca30ab075f2b59e89"
       }
     },
     "bound-angle__chest-collapsed": {
       "region": "chest",
       "male": {
         "stillUrl": "/poses/bound-angle/male/wrong-chest-collapsed.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle__wrong__chest-collapsed-male.bin",
-        "contentHash": "d010dca040ffc15b9962e5102be7a6818109ffb3dac6ecf1ae72722d5563baba"
+        "contentHash": "d010dca040ffc15b9962e5102be7a6818109ffb3dac6ecf1ae72722d5563baba",
+        "reviewedBy": "Claude",
+        "reviewHash": "622d3018aeadfbc729ee329ca2b21d9770a8a1634989a12178f6327e5fa82ccd"
       },
       "female": {
         "stillUrl": "/poses/bound-angle/female/wrong-chest-collapsed.webp",
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle__wrong__chest-collapsed-female.bin",
-        "contentHash": "b1d8e7df39d3ec8a2572f761aba232cfbd2eff9095bd4e461beb70c75022ff6b"
+        "contentHash": "b1d8e7df39d3ec8a2572f761aba232cfbd2eff9095bd4e461beb70c75022ff6b",
+        "reviewedBy": "Claude",
+        "reviewHash": "0538386b1457612210c3708020105b4d9f3af003f831a76e4e333d03b5f176e7"
       }
     },
     "seated-spinal-twist__rounding-before-turning": { "region": "back" },
@@ -2642,7 +2650,7 @@
           "/poses/bound-angle/male/keyframe-3.webp",
           "/poses/bound-angle/male/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle-male.bin",
         "contentHash": "6e3a2b9f55b6fc509e2ca1c6b46af8fcfdac2a72c31655ce8929525c42b3130f",
         "clips": {
@@ -2666,7 +2674,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/bound-angle/male/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/bound-angle__modified-male.bin",
             "contentHash": "b8ba8a93db3df4bbcea90fd5258ecd5b6ba0aeffefff566d1d3f4b09fc165cf3",
@@ -2687,9 +2695,15 @@
             "props": [
               "blanket",
               "block"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "7e3266f8fc62a529376ed933966b1681cc644963f4016c68c99e60d6b3558430"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "9aaaed209c21be5cd7b4a0f2713d03578dca9b0c7b92209993dd506ba956b507",
+        "stillsReviewHash": "d54c29479b014d3a8ed642e20d1adf4ba44f8c080f6f409edde5f3ac6d1bf538"
       },
       "female": {
         "posterUrl": "/poses/bound-angle/female/poster.webp",
@@ -2700,7 +2714,7 @@
           "/poses/bound-angle/female/keyframe-3.webp",
           "/poses/bound-angle/female/keyframe-4.webp"
         ],
-        "animationStatus": "pending-review",
+        "animationStatus": "approved",
         "animationUrl": "/data/clips/bound-angle-female.bin",
         "contentHash": "525e7860f564b450f05dff4cadbf4463f6fc401628a98d6dbc7a762fe3ab0eab",
         "clips": {
@@ -2724,7 +2738,7 @@
         "modifications": [
           {
             "stillUrl": "/poses/bound-angle/female/modification-2.webp",
-            "animationStatus": "pending-review",
+            "animationStatus": "approved",
             "modificationIndex": 1,
             "animationUrl": "/data/clips/bound-angle__modified-female.bin",
             "contentHash": "17a30bf2d9379209f32eab4b48d585b624e37a640d08e7064f4f777dc36e7fcc",
@@ -2745,9 +2759,15 @@
             "props": [
               "blanket",
               "block"
-            ]
+            ],
+            "reviewedBy": "Claude",
+            "reviewHash": "4a40b4b7e9d922a99752d356d7677c114b5924099522b79083ec32070a8be399"
           }
-        ]
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "e4e61dee3a799f706d382cede416893480223653bd97de736fe3dd539aaa5a91",
+        "stillsReviewHash": "2c3db469bf28a1ff0c0344d52693c0ed5543e71919d47778749c3264a18eda55"
       }
     }
   }

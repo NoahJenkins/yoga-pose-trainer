@@ -203,11 +203,11 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
 | --- | --- | --- | --- | --- |
-| Correct form | male | [sheet](sheets/bound-angle-male.webp), [loop](sheets/bound-angle-male-loop.webp) | pending-review | `6e3a2b9f55b6` |
-| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | male | [sheet](sheets/bound-angle__modified-male.webp), [loop](sheets/bound-angle__modified-male-loop.webp) | pending-review | `b8ba8a93db3d` |
-| Don't do this — wrong form: Feet pulled closer | male | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-male.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-male-loop.webp) | pending-review | `b7c360c5d41b` |
-| Don't do this — wrong form: Chest collapsed | male | [sheet](sheets/bound-angle__wrong__chest-collapsed-male.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-male-loop.webp) | pending-review | `d010dca040ff` |
-| Correct form | female | [sheet](sheets/bound-angle-female.webp), [loop](sheets/bound-angle-female-loop.webp) | pending-review | `525e7860f564` |
-| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | female | [sheet](sheets/bound-angle__modified-female.webp), [loop](sheets/bound-angle__modified-female-loop.webp) | pending-review | `17a30bf2d937` |
-| Don't do this — wrong form: Feet pulled closer | female | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-female.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-female-loop.webp) | pending-review | `e1cf36e0e7e3` |
-| Don't do this — wrong form: Chest collapsed | female | [sheet](sheets/bound-angle__wrong__chest-collapsed-female.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-female-loop.webp) | pending-review | `b1d8e7df39d3` |
+| Correct form | male | [sheet](sheets/bound-angle-male.webp), [loop](sheets/bound-angle-male-loop.webp) | approved | `6e3a2b9f55b6` |
+| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | male | [sheet](sheets/bound-angle__modified-male.webp), [loop](sheets/bound-angle__modified-male-loop.webp) | approved | `b8ba8a93db3d` |
+| Don't do this — wrong form: Feet pulled closer | male | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-male.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-male-loop.webp) | approved | `b7c360c5d41b` |
+| Don't do this — wrong form: Chest collapsed | male | [sheet](sheets/bound-angle__wrong__chest-collapsed-male.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-male-loop.webp) | approved | `d010dca040ff` |
+| Correct form | female | [sheet](sheets/bound-angle-female.webp), [loop](sheets/bound-angle-female-loop.webp) | approved | `525e7860f564` |
+| Modification: Move the feet farther away from the pelvis, or sit on a stable chair with both feet on the floor. | female | [sheet](sheets/bound-angle__modified-female.webp), [loop](sheets/bound-angle__modified-female-loop.webp) | approved | `17a30bf2d937` |
+| Don't do this — wrong form: Feet pulled closer | female | [sheet](sheets/bound-angle__wrong__feet-pulled-closer-female.webp), [loop](sheets/bound-angle__wrong__feet-pulled-closer-female-loop.webp) | approved | `e1cf36e0e7e3` |
+| Don't do this — wrong form: Chest collapsed | female | [sheet](sheets/bound-angle__wrong__chest-collapsed-female.webp), [loop](sheets/bound-angle__wrong__chest-collapsed-female-loop.webp) | approved | `b1d8e7df39d3` |
