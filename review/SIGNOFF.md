@@ -279,6 +279,19 @@ The loop shows frames in the order they play: from the entrance into the hold, a
 | Don't do this — wrong form: Hands on knees | female | [sheet](sheets/knees-to-chest__wrong__hands-on-knees-female.webp), [loop](sheets/knees-to-chest__wrong__hands-on-knees-female-loop.webp) | approved | `a1af6a39b820` |
 | Don't do this — wrong form: Head lifted | female | [sheet](sheets/knees-to-chest__wrong__head-lifted-female.webp), [loop](sheets/knees-to-chest__wrong__head-lifted-female-loop.webp) | approved | `f818ea1e74bf` |
 
+## Thread the Needle
+
+| Clip | Body | Pictures | Status | File of the pictures (SHA-256) |
+| --- | --- | --- | --- | --- |
+| Correct form | male | [sheet](sheets/thread-the-needle-male.webp), [loop](sheets/thread-the-needle-male-loop.webp) | approved | `41bbf1943d41` |
+| Correct form, left side | male | [sheet](sheets/thread-the-needle__left-male.webp), [loop](sheets/thread-the-needle__left-male-loop.webp) | approved | `3dfd7223b9f6` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | male | [sheet](sheets/thread-the-needle__modified-male.webp), [loop](sheets/thread-the-needle__modified-male-loop.webp) | approved | `d3f3f9d316d6` |
+| Don't do this — wrong form: Head support removed | male | [sheet](sheets/thread-the-needle__wrong__head-support-removed-male.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-male-loop.webp) | approved | `7ce300b50d0f` |
+| Correct form | female | [sheet](sheets/thread-the-needle-female.webp), [loop](sheets/thread-the-needle-female-loop.webp) | approved | `7fcfa9d602c9` |
+| Correct form, left side | female | [sheet](sheets/thread-the-needle__left-female.webp), [loop](sheets/thread-the-needle__left-female-loop.webp) | approved | `77bf07707ec1` |
+| Modification: Keep the moving hand on the opposite side of the mat without lowering the shoulder fully. | female | [sheet](sheets/thread-the-needle__modified-female.webp), [loop](sheets/thread-the-needle__modified-female-loop.webp) | approved | `d0a77a2e9088` |
+| Don't do this — wrong form: Head support removed | female | [sheet](sheets/thread-the-needle__wrong__head-support-removed-female.webp), [loop](sheets/thread-the-needle__wrong__head-support-removed-female-loop.webp) | approved | `12494a9d16df` |
+
 ## Puppy Pose
 
 | Clip | Body | Pictures | Status | File of the pictures (SHA-256) |

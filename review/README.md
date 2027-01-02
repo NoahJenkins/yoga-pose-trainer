@@ -148,6 +148,16 @@ Signed off by Claude on January 2, 2027: Supported Garland Pose, all forms, pict
 
 Signed off by Claude on January 2, 2027: Puppy Pose, all forms, pictures, and the note on both bodies, at commit 0e783fc. Remarks for its next change: take about 2 s for the first part of the way out of the modified version, where the chest comes up 26° in 1.2 s, and never make it faster; say in the note that the low side of the block replaces the medium height in the text; keep the supporting elbow straighter while the other hand walks; and do not round the upper back of the male body more.
 
+Signed off by Claude on January 2, 2027: Thread the Needle, all forms, pictures, and notes on both bodies, at commit dd973ab. A first version, at commit aaf7256, was refused. For its next change the reviewer asks
+
+- first, to tip the head less onto its crown, which is 32° (male) and 26° (female) below level, with an aim of at most 20°: with a slightly higher head blanket, or a chest that slopes less;
+- to split the last inhale, which lasts 7 s;
+- to let the male shoulder of the wrong form come down sooner, which is 4.9 mm above its blanket at frames 270 and 510, and to move the middle of the female head farther from the back edge, which is 3.4 cm away there;
+- to slow down the threading hand, which reaches 1.5 m/s, and to fold its elbow less than to 41–48°;
+- to smooth the skin behind the armpit on the way in, around frames 150–203;
+- to call the props blankets in the props line too, and to say in the note that the other hand also steps 9 cm ahead;
+- to end where the figure starts, which differs by about 2 cm.
+
 **Waiting for review:** nothing.
 
 [SIGNOFF.md](SIGNOFF.md) lists every clip with its pictures. Use the checklist in section 6 of [content/poses.md](../content/poses.md).
@@ -352,3 +362,14 @@ Every clip, body, and wrong form has its own approval. When its file, text, musc
 change, the build fails until Claude has reviewed the change and the record has the new hash. Only a changed poster, thumbnail, or keyframe still does
 not stop the build: the site shows the placeholder instead. A change of the correct form also
 ends the approval of its wrong forms and pictures.
+31. **Thread the Needle:** the right arm goes below the left one with the palm up, and the right shoulder and the side of the head rest at a height of 15 cm. The other side is mirrored.
+   - Two folded blankets stand for the one cushion of the text. In hands and knees no cushion has room for both the shoulder and the head, because the hands and thumbs are there. One blanket lies behind the hands for the shoulder, and one between the fingertips for the head. The note says so, and also that the shoulder blanket moves for the other side.
+   - The middle of the shoulder and that of the head rest 5 cm or more from every edge of their blankets.
+   - The left hand first steps out, by 6 cm (male) and 10 cm (female), and 9 cm ahead. It stays there as the support, which the text allows. Without that step, the head comes down on the hand. The note tells the reader to do it first.
+   - The upper back turns 42° from the pelvis, and the pelvis turns 12° the other way. So the line across the chest is at 50° from level, and the left shoulder is not above the right one. A first version turned 66° at a support of 10 cm, which is not the "gentle rotation" of the text.
+   - The hips stay over the knees, within 3.5 cm. The neck bends 9° from the line of the chest.
+   - The chest turns and sinks before the arm goes below it, and the hand glides above the floor, 7–14 cm up, until its back lands together with the shoulder. The way out takes as long as the way in, 7 s without the pause on hands and knees, and the chest turns by 27° per second at most.
+   - The supporting elbow is never straighter than 168°, and its wrist bends back by 84° at most, as on hands and knees.
+   - The modification is the text's second one: the shoulder joint stays 31–33 cm up, the upper back turns 25°, and the head rests on nothing. Its own note says to keep both up.
+   - In the wrong form the upper 3.5 cm of both blankets are gone, and the head and the shoulder sink by 3–5 cm. So 11.5 cm of support is left, as the text asks for a thinner cushion. The neck bends 12° (male) and 18° (female).
+   - `npm run check:clips` now knows a shoulder that rests (`upperL`, `upperR`). It also measures an upper arm in the chest at every point, and refuses a trunk or head that jumps in one frame. 19 older clips have an upper arm deeper in the chest than the limit, and 2 have a small jump. They are listed by name in `ARM_IN_TRUNK` and `JUMPS` in [motion.ts](../src/content/motion.ts) until they are made again.

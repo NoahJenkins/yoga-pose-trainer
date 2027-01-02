@@ -679,7 +679,25 @@
       }
     },
     "legs-up-the-wall__hips-moved-toward-wall": { "region": "hips" },
-    "thread-the-needle__head-support-removed": { "region": "neck" },
+    "thread-the-needle__head-support-removed": {
+      "region": "neck",
+      "male": {
+        "stillUrl": "/poses/thread-the-needle/male/wrong-head-support-removed.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/thread-the-needle__wrong__head-support-removed-male.bin",
+        "contentHash": "7ce300b50d0fc684d1280dcfee2a14e0b8a8ae1ad12984a44993b4b80e25d097",
+        "reviewedBy": "Claude",
+        "reviewHash": "3a70e1c6e8215c59c62778fb95cb372c1acce25ad50c1bd133b19d7d7a49ea1a"
+      },
+      "female": {
+        "stillUrl": "/poses/thread-the-needle/female/wrong-head-support-removed.webp",
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/thread-the-needle__wrong__head-support-removed-female.bin",
+        "contentHash": "12494a9d16dfcdca14f525230ebb6a015b8258759fbe3eaf1fec4d5eba11a192",
+        "reviewedBy": "Claude",
+        "reviewHash": "1e52c2fe529a0fe27297378cb3524e1de0114d550be23eca402d60da2bfe0241"
+      }
+    },
     "puppy-pose__lower-back-slightly-sagging": {
       "region": "back",
       "male": {
@@ -4034,6 +4052,192 @@
         "reviewedBy": "Claude",
         "reviewHash": "6fbd9fec30a2388be08e6679f26bb31ad66c954430b25781732a48c5327cd49b",
         "stillsReviewHash": "7240f27454c611997287a1345332d75d488f55d0f53c434068dd28729fe81f63"
+      }
+    },
+    "thread-the-needle": {
+      "male": {
+        "posterUrl": "/poses/thread-the-needle/male/poster.webp",
+        "thumbnailUrl": "/poses/thread-the-needle/male/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/thread-the-needle/male/keyframe-1.webp",
+          "/poses/thread-the-needle/male/keyframe-2.webp",
+          "/poses/thread-the-needle/male/keyframe-3.webp",
+          "/poses/thread-the-needle/male/keyframe-4.webp",
+          "/poses/thread-the-needle/male/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/thread-the-needle-male.bin",
+        "contentHash": "41bbf1943d4128cf1dba83493c8407ffd2507028d45e8eba4484a3823467c96e",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 720
+          }
+        },
+        "props": [
+          "bolster",
+          "blanket"
+        ],
+        "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 15 cm high: lay one just behind your right hand, where your right shoulder comes down, and one between your fingertips for the side of your head. First step your left hand out to the side, so that your head has room beside it. For the other side, move the shoulder blanket behind your left hand, and step your right hand out.",
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/thread-the-needle__left-male.bin",
+          "contentHash": "3dfd7223b9f628e959f463bb726cac7d586ea49e82d6ec811595e4f3cac9d6aa",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 720
+            }
+          },
+          "props": [
+            "bolster",
+            "blanket"
+          ],
+          "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 15 cm high: lay one just behind your right hand, where your right shoulder comes down, and one between your fingertips for the side of your head. First step your left hand out to the side, so that your head has room beside it. For the other side, move the shoulder blanket behind your left hand, and step your right hand out.",
+          "reviewedBy": "Claude",
+          "reviewHash": "deac9be9c7b4c76c109fbd9d3d4c4d36229cf6be2b7ea1f088b87684bbd199ff"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/thread-the-needle/male/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/thread-the-needle__modified-male.bin",
+            "contentHash": "d3f3f9d316d6e344cf32768f82400342a8d2e3486aac775f5c702b4197246c8d",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 720
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Fold a thin blanket under your knees and shins. First step your other hand out to the side. Rest the back of your moving hand on the floor on the other side, and keep your shoulder and your head up.",
+            "reviewedBy": "Claude",
+            "reviewHash": "33acdb1d5cf2ea527af9879093d4d70a099e058cef373b79595d49496fe40af0"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "deac9be9c7b4c76c109fbd9d3d4c4d36229cf6be2b7ea1f088b87684bbd199ff",
+        "stillsReviewHash": "56d1be09f2db376fd9fdf119699cd589f2ac19083683ac5696ef1e05c7193231"
+      },
+      "female": {
+        "posterUrl": "/poses/thread-the-needle/female/poster.webp",
+        "thumbnailUrl": "/poses/thread-the-needle/female/thumbnail.webp",
+        "keyframeStillUrls": [
+          "/poses/thread-the-needle/female/keyframe-1.webp",
+          "/poses/thread-the-needle/female/keyframe-2.webp",
+          "/poses/thread-the-needle/female/keyframe-3.webp",
+          "/poses/thread-the-needle/female/keyframe-4.webp",
+          "/poses/thread-the-needle/female/keyframe-5.webp"
+        ],
+        "animationStatus": "approved",
+        "animationUrl": "/data/clips/thread-the-needle-female.bin",
+        "contentHash": "7fcfa9d602c986725ad02744ce3057d481c7af92f5232986a863077dd03df6e5",
+        "clips": {
+          "enter": {
+            "startFrame": 0,
+            "endFrame": 269
+          },
+          "hold": {
+            "startFrame": 270,
+            "endFrame": 510
+          },
+          "exit": {
+            "startFrame": 511,
+            "endFrame": 720
+          }
+        },
+        "props": [
+          "bolster",
+          "blanket"
+        ],
+        "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 15 cm high: lay one just behind your right hand, where your right shoulder comes down, and one between your fingertips for the side of your head. First step your left hand out to the side, so that your head has room beside it. For the other side, move the shoulder blanket behind your left hand, and step your right hand out.",
+        "mirrored": {
+          "animationStatus": "approved",
+          "animationUrl": "/data/clips/thread-the-needle__left-female.bin",
+          "contentHash": "77bf07707ec1e83df6d2b92ce2fd1c23605536efd6d263b3cc6067691335db80",
+          "clips": {
+            "enter": {
+              "startFrame": 0,
+              "endFrame": 269
+            },
+            "hold": {
+              "startFrame": 270,
+              "endFrame": 510
+            },
+            "exit": {
+              "startFrame": 511,
+              "endFrame": 720
+            }
+          },
+          "props": [
+            "bolster",
+            "blanket"
+          ],
+          "note": "Fold a thin blanket under your knees and shins. Before you start, fold two blankets, each about 15 cm high: lay one just behind your right hand, where your right shoulder comes down, and one between your fingertips for the side of your head. First step your left hand out to the side, so that your head has room beside it. For the other side, move the shoulder blanket behind your left hand, and step your right hand out.",
+          "reviewedBy": "Claude",
+          "reviewHash": "eb49797d53b33a60931ff9c92fb869cd22c598d77a828b0a420a6e4e48134c95"
+        },
+        "modifications": [
+          {
+            "stillUrl": "/poses/thread-the-needle/female/modification-2.webp",
+            "animationStatus": "approved",
+            "modificationIndex": 1,
+            "animationUrl": "/data/clips/thread-the-needle__modified-female.bin",
+            "contentHash": "d0a77a2e9088207417628894651870f3c8406199b987c77cc400d17c57265ea8",
+            "clips": {
+              "enter": {
+                "startFrame": 0,
+                "endFrame": 269
+              },
+              "hold": {
+                "startFrame": 270,
+                "endFrame": 510
+              },
+              "exit": {
+                "startFrame": 511,
+                "endFrame": 720
+              }
+            },
+            "props": [
+              "blanket"
+            ],
+            "note": "Fold a thin blanket under your knees and shins. First step your other hand out to the side. Rest the back of your moving hand on the floor on the other side, and keep your shoulder and your head up.",
+            "reviewedBy": "Claude",
+            "reviewHash": "760cad18fbebc0897494c0547012b0ba5f46915d0bfebbf939f1faea62b378d2"
+          }
+        ],
+        "stillsReviewedBy": "Claude",
+        "reviewedBy": "Claude",
+        "reviewHash": "eb49797d53b33a60931ff9c92fb869cd22c598d77a828b0a420a6e4e48134c95",
+        "stillsReviewHash": "659e9d599cb93ca94eb3cb84b5f5e011a76e2444cf6c10c51c0537c70e295ab8"
       }
     }
   }
